@@ -2,7 +2,7 @@ extends Node
 # Ilova ichidan yangilanish: GitHub'dagi versiya.json bilan solishtiradi, oyin.pck ni yuklab, SHA-256 bilan tekshiradi
 const Ui = preload("res://kod/ui.gd")
 const MANBA := "https://raw.githubusercontent.com/umar2006q-ui/temur-qadami/main/yangilanish/"
-const APK := "https://github.com/umar2006q-ui/temur-qadami/raw/main/yangilanish/temur-qadami.apk"
+static func apk_url() -> String: return "https://github.com/umar2006q-ui/temur-qadami/raw/main/yangilanish/temur-qadami%s.apk" % ("-32bit" if Engine.get_architecture_name() == "arm32" else "")
 const VAQTINCHA := "user://yangilanish.yuklanmoqda"
 
 static func joriy() -> Dictionary: return JSON.parse_string(FileAccess.get_file_as_string("res://versiya.json"))
@@ -26,7 +26,7 @@ static func och(ui: Control) -> void:
 		b.show()
 		if int(m.apk) > int(joriy().apk): # dvijok o'zgargan: butun APK kerak
 			b.text = "Yangi APK ni yuklash"
-			b.pressed.connect(func(): OS.shell_open(APK))
+			b.pressed.connect(func(): OS.shell_open(apk_url()))
 		else: b.pressed.connect(func(): y._yukla(m, l, b), CONNECT_ONE_SHOT)
 
 # Menyuda: yangilik bo'lsa, bildirib qo'yadi. Internet bo'lmasa, jim turadi.

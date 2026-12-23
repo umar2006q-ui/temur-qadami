@@ -70,6 +70,7 @@ func qosh(tur: String, rang: int, sigim: int, namlik: float) -> void:
 		mi.multimesh = mm
 		mi.material_override = mat
 		mi.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 260, 400))
+		if FUQARO.has(tur): mi.name = tur + str(u)
 		add_child(mi)
 		var sy: MultiMesh = null # soyani bir pog'ona yengil model tashlaydi: ko'zga farqi yo'q, ish ancha kam
 		if M[asli].size() > 1:
@@ -94,6 +95,9 @@ static func daraja(uz: float) -> int:
 	var c: Array = CHEGARA[H.s.grafika]
 	uz /= lod
 	return 0 if uz < c[0] else (1 if uz < c[1] else (2 if uz < c[2] else 3))
+
+func olka(o: float) -> void: # qurolsiz odamlar kiyimi: 0 Turon, 1 dasht, 2 janub, 3 Xitoy
+	for t: String in FUQARO: for u in 4: get_node(NodePath(t + str(u))).material_override.set_shader_parameter("olka", o)
 
 func boshla() -> void:
 	for q: Array in qat.values(): q[2] = 0

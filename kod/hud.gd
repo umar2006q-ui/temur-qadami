@@ -167,6 +167,9 @@ func _draw() -> void:
 	# ikki tomon kuchi
 	_shkala(Rect2(w / 2 - 256, 24, 150, 14), j.kuch(0), Color(0.2, 0.42, 0.85), true)
 	_shkala(Rect2(w / 2 - 86, 24, 150, 14), j.kuch(1), Color(0.75, 0.16, 0.12))
+	if j.bir > 1.0: # butun qo'shin sonlari
+		_yoz(self, Vector2(w / 2 - 181, 58), "%d" % (j.kuch(0) * H.jami()), 18, Ui.QOGOZ)
+		_yoz(self, Vector2(w / 2 - 11, 58), "%d" % (j.kuch(1) * j.dushman_jami), 18, Ui.QOGOZ)
 	# kichik xarita
 	var xm := Vector2(w - 92, 88)
 	draw_circle(xm, 72, Color(0.12, 0.13, 0.08, 0.72))

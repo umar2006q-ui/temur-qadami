@@ -339,4 +339,58 @@ for uz in(0,1):
         s.quti(q*5.6,-100,.6,.6,6.8,i=19,tom=19); s.quti(q*5.6,-100,1.4,1.7,.8,i=17,tom=17)
     s.quti(0,-100,12.8,.45,.8,5.2,i=18,tom=18); tomx(s,0,-100,11.8,.8,1.5,6.7,uz,0.,.8)
     s.yoz('qamalx_shahar'+('_uzoq' if uz else ''))
+# ---- yo'l bo'yidagi qishloqlar: uch o'lka, yettita joylashuv (yo'l +z tomonda). Past-baland yerda osilib qolmasin uchun uylarning poydevori bor
+def poy(s,x,z,w,d,a): s.quti(x,z,w+.5,d+.5,1.75,-1.6,a,0,3)
+def panjara(s,x,z,w,d,uz,i=0,h=1.5): # hovli devori: old tomoni ochiq
+    if uz: return
+    for q in(-1,1): s.quti(x+q*w/2,z,.35,d,h+1.4,-1.4,i=i,tom=3 if i==0 else 16)
+    s.quti(x,z-d/2,w,.35,h+1.4,-1.4,i=i,tom=3 if i==0 else 16); s.quti(x-w*.3,z+d/2,w*.4,.35,h+1.4,-1.4,i=i,tom=3 if i==0 else 16)
+def quduq(s,x,z,uz):
+    if uz: return
+    s.dum(x,z,[(1.,-1.),(.95,.85),(.75,.86),(.7,.3)],1,10)
+    for q in(-1,1): s.quti(x+q*.95,z,.14,.14,2.2,0,i=5,tom=5,m=3.)
+    s.quti(x,z,2.1,.12,.12,2.1,i=5,tom=5,m=3.)
+def loyuy(s,x,z,a,uz,w=0,d=0,h=0):
+    w,d,h=w or r.uniform(5.5,8.5),d or r.uniform(5,6.5),h or r.choice([3.1,3.4,3.7]); poy(s,x,z,w,d,a); uycha(s,x,z,w,d,h,a,r.choice([0,0,0,1]),uz)
+    if r.random()<.35: s.qoy(gum,x,z,a,.34,h-.45) if not uz else s.dum(x,z,[(1.9,h-.4),(1.4,h+.9),(.01,h+1.6)],0,8)
+def xuy(s,x,z,a,uz):
+    w,d=r.uniform(6,8.5),r.uniform(4.6,5.8); poy(s,x,z,w,d,a); saroy(s,x,z,w,d,r.uniform(2.6,3.1),1,uz,a,0.,r.choice([17,18,19],p=[.6,.25,.15]))
+def qishloq(tur,k,uz):
+    s=Q()
+    if tur=='qishloq':
+        if k==0: # yo'l bo'ylab ikki qator
+            for i in range(9): loyuy(s,-28+14*(i//2)+r.uniform(-1.5,1.5),(9 if i%2 else -9)+r.uniform(-1.5,1.5),0 if i%2==0 else np.pi,uz)
+            quduq(s,0,0,uz)
+        elif k==1: # guzar atrofida, kichik masjidi bilan
+            for i in range(8):
+                q=i*2*np.pi/9+.7; loyuy(s,np.sin(q)*21,np.cos(q)*21,q+np.pi+r.uniform(-.2,.2),uz)
+            poy(s,0,-19,11,8,0); s.quti(0,-19,11,8,4.6,0,0.,1,3); s.quti(0,-14.7,5,1.2,6.4,0,0.,1,3); s.quti(0,-14.05,2.8,.14,4.4,.1,i=5,tom=None); s.dum(0,-19.5,[(3.1,4.6),(3.2,5.6),(2.5,7.1),(1.2,8.1),(.01,8.9)],4,16 if not uz else 8)
+            s.dum(8.5,-16,[(1.2,-1),(.95,8.),(.8,11.),(1.15,11.3),(1.15,11.8),(.01,13.8)],1,10 if not uz else 5); quduq(s,0,2,uz)
+        else: # tarqoq qo'rg'onchalar: har biri o'z hovlisi bilan
+            for x,z in((-22,-10),(2,-20),(24,-6),(-6,10),(18,17)): panjara(s,x,z,16,14,uz); loyuy(s,x,z-3.4,0,uz,8.5,5.5); r.random()<.6 and loyuy(s,x+5,z+3,-np.pi/2,uz,5,4,2.8)
+    elif tur=='ovul':
+        if k==0:
+            for i in range(7): q=i*2*np.pi/7; otov(s,np.sin(q)*15,np.cos(q)*15,r.uniform(.8,1.15),q+np.pi,16 if not uz else 7)
+        else:
+            for i in range(9): otov(s,-26+6.6*i+r.uniform(-1,1),8*np.sin(i*1.3)+r.uniform(-1.5,1.5),r.uniform(.75,1.2),r.uniform(-.5,.5),16 if not uz else 7)
+        if not uz: # qo'ra: yog'och panjara
+            for i in range(14):
+                q=i*2*np.pi/15; f=lambda e,R=6.5:((0 if k==0 else 4)+np.sin(e)*R,(0 if k==0 else -18)+np.cos(e)*R); a_,b_=f(q),f(q+2*np.pi/15)
+                for y in(.55,1.05): m=((a_[0]+b_[0])/2,(a_[1]+b_[1])/2); s.quti(*m,2.75,.09,.12,y,q+np.pi/15,5,5,3.)
+                s.quti(*a_,.14,.14,2.,-.6,q,5,5,3.)
+    elif k==0: # Xitoy qishlog'i: qator uylar, ko'cha va darvoza
+        for i in range(8): xuy(s,-24+16*(i//2)+r.uniform(-1,1),(9.5 if i%2 else -9.5)+r.uniform(-1,1),0,uz)
+        for q in(-1,1): s.quti(-34,q*3.,.4,.4,6.,-1.2,i=19,tom=19)
+        saroy(s,-34,0,1.2,7,.4,1,uz,0.,4.4)
+    else: # Xitoy hovlilari: to'rt tomoni bino
+        for cx in(-17,17): xuy(s,cx,-13,0,uz); xuy(s,cx-9.5,0,np.pi/2,uz); xuy(s,cx+9.5,0,np.pi/2,uz); panjara(s,cx,-1,25,26,uz,17,2.)
+        y=0.; rr=2.4
+        for _ in range(3): s.dum(0,-20,[(rr,y-(1. if y==0 else 0)),(rr*.97,y+2.3)],18,8,3.); s.dum(0,-20,[(rr*1.45,y+2.15),(rr*1.1,y+2.5),(rr*.85,y+3.)],16,8,3.); y+=2.9; rr*=.86
+        s.dum(0,-20,[(rr,y),(.2,y+1.6),(.01,y+3.4)],16,8)
+    return s
+for tur,N in(('qishloq',3),('ovul',2),('xqishloq',2)):
+    for k in range(N):
+        for uz in(0,1):
+            r=np.random.default_rng(60+k); s=qishloq(tur,k,uz); s.yoz(f'{tur}{k}'+('_uzoq' if uz else ''))
+            if not uz: TOS[f'{tur}{k}']=s.K
 import json; json.dump(TOS,open('malumot/tosiq.json','w'),separators=(',',':')); print({k:len(v) for k,v in TOS.items()})

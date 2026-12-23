@@ -41,11 +41,12 @@ func _askarlar() -> void: # gulxan atrofida yarim doira
 	var g := RandomNumberGenerator.new()
 	g.seed = 5
 	joylar.clear()
-	for i in H.jami():
+	var kop := mini(140, H.jami())
+	for i in kop:
 		var qat := int(i / 11.0)
 		var a := -PI * 0.93 + (i % 11) / 10.0 * PI * 0.86 + g.randf_range(-0.05, 0.05)
 		var r := 9.0 + qat * 4.0
-		joylar.append([Vector2(cos(a) * r, sin(a) * r - 2.0), "otliq0" if i < H.s.otliq else "kamonchi0", g.randf_range(0.75, 1.15), g.randf()])
+		joylar.append([Vector2(cos(a) * r, sin(a) * r - 2.0), "otliq0" if i * H.jami() < H.s.otliq * kop else "kamonchi0", g.randf_range(0.75, 1.15), g.randf()])
 
 func _mesh(m: Mesh, p: Vector3, rang: Color) -> MeshInstance3D:
 	var i := MeshInstance3D.new()
@@ -181,7 +182,7 @@ func _asosiy() -> void:
 	_holat()
 
 func _holat() -> void:
-	holat.text = "%d-kun\nOtliq: %d    Kamonchi: %d\nOltin: %d\nAskar sig'imi: %d (har shahar +12)" % [H.s.kun, H.s.otliq, H.s.kamonchi, H.s.oltin, H.sigim()]
+	holat.text = "%d-kun\nOtliq: %d    Kamonchi: %d\nOltin: %d\nAskar sig'imi: %d" % [H.s.kun, H.s.otliq, H.s.kamonchi, H.s.oltin, H.sigim()]
 	if H.s.ittifoq: holat.text += "\nHusayn bilan ittifoqdasiz (ishonch: %d)" % H.s.husayn
 
 func _yollash() -> void:
@@ -193,17 +194,12 @@ func _yollash() -> void:
 	v.add_child(l)
 	for x: Array in [["otliq", "Otliq", "Yaqin jangda kuchli. Tez kelib urganda zarbasi oshadi, botqoqda sekinlashadi."], ["kamonchi", "Otliq kamonchi", "Uzoqdan otadi, tepalikdan uzoqroqqa yetadi. Yomg'irda kuchsizroq, yaqin jangdan qochadi."]]:
 		var q := Ui.qator()
-		q.add_child(Ui.matn("%s\n%s" % [x[1], x[2]], 520, 21))
-		for n: int in [1, 5]:
+		q.add_child(Ui.matn("%s\n%s" % [x[1], x[2]], 440, 21))
+		for n: int in [1, 10, 100] if H.sigim() < 1000 else [10, 100, 1000]:
 			q.add_child(Ui.tugma("+%d\n%d oltin" % [n, n * H.NARX[x[0]]], func():
-				for i in n:
-					if not H.yolla(x[0]):
-						l.text = "Oltin yetmaydi" if H.s.oltin < H.NARX[x[0]] else "Joy to'ldi: har olingan shahar yana 12 askar boqadi"
-						_askarlar()
-						_holat()
-						return
-				yoz.call()
+				if H.yolla(x[0], n): yoz.call()
+				else: l.text = "Oltin yetmaydi" if H.s.oltin < H.NARX[x[0]] else "Joy to'ldi: yangi shahar oling, u ko'proq askar boqadi"
 				_askarlar()
-				_holat(), 130))
+				_holat(), 118))
 		v.add_child(q)
 	v.add_child(Ui.tugma("Tayyor", func(): o[0].queue_free(), 520))

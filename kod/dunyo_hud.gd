@@ -72,7 +72,7 @@ func _draw() -> void:
 	draw_line(Vector2(w * 0.5, y), Vector2(w * 0.5, y + 26), Ui.OLTIN, 2.0)
 	var k: Camera3D = j.kam
 	var band: Array[float] = []
-	var yaqinlar: Array = j.shaharlar.keys()
+	var yaqinlar: Array = j.shaharlar.keys().filter(func(k): return not j.qishloqlar.has(k))
 	yaqinlar.sort_custom(func(a, b): return Olam.joy(a).distance_squared_to(j.tp) < Olam.joy(b).distance_squared_to(j.tp))
 	for n: String in yaqinlar:
 		var p: Vector2 = Olam.joy(n)

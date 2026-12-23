@@ -11,6 +11,7 @@ uniform float kamonchi = 0.0;
 uniform float temur = 0.0;
 uniform float piyoda = 0.0;
 uniform float fuqaro = 0.0; // qurolsiz odam: chopon, salla yoki do'ppi
+uniform float olka = 0.0; // qurolsiz odamlar o'lkasi: 0 Turon, 1 dasht, 2 janub, 3 Xitoy
 uniform float sovutli = 0.6; // askarlarning qanchasi sovut kiygan
 uniform vec3 hayvon = vec3(0.0); // tuya, qo'y, echki: son balandligi, oyoqlar yarim oralig'i, rang farqi
 varying vec3 joy;
@@ -56,7 +57,7 @@ void vertex() {
 	if (g > 0) {
 		int yz = int(ts(53.3) * 3.0);
 		float b = ts(71.9), sv = step(ts(29.3), sovutli) * (1.0 - fuqaro), zr = ts(43.7);
-		int bk = fuqaro > 0.5 ? (b < 0.45 ? 10 : b < 0.62 ? 11 : 12) : b < 0.2 ? 7 : b < 0.5 ? 8 : b < 0.68 ? 9 : b < 0.84 ? 10 : 11;
+		int bk = fuqaro > 0.5 ? (olka > 2.5 ? (b < 0.12 ? 11 : 12) : olka > 1.5 ? (b < 0.85 ? 10 : 12) : olka > 0.5 ? (b < 0.12 ? 10 : b < 0.85 ? 11 : 12) : b < 0.45 ? 10 : b < 0.62 ? 11 : 12) : b < 0.2 ? 7 : b < 0.5 ? 8 : b < 0.68 ? 9 : b < 0.84 ? 10 : 11;
 		bool kor = temur > 0.5;
 		if (g <= 3) kor = kor || g - 1 == yz;
 		else if (g <= 6) kor = kor || (g - 4 == yz && ts(17.9) > 0.2);
@@ -98,9 +99,13 @@ void vertex() {
 	} else if (tur == 2.0) tus = temur > 0.5 ? vec3(0.13, 0.05, 0.022) : soch(ts(67.3));
 	else if (tur == 3.0) {
 		tus = mix(mato(ts(19.7)), jamoa * 0.55 + 0.02, (1.0 - fuqaro) * step(0.4, ts(47.1))) * oz;
-		tus2 = ts(11.9) < 0.5 ? tus : mato(ts(31.1)) * 1.1;
+		if (fuqaro > 0.5 && olka > 0.5 && ts(47.1) < 0.7) { // o'lkaning o'z matosi
+			float o3 = ts(19.7);
+			tus = (olka > 2.5 ? (o3 < 0.5 ? vec3(0.045, 0.075, 0.16) : o3 < 0.8 ? vec3(0.15, 0.16, 0.17) : vec3(0.3, 0.25, 0.17)) : olka > 1.5 ? (o3 < 0.6 ? vec3(0.6, 0.55, 0.45) : vec3(0.42, 0.33, 0.2)) : (o3 < 0.5 ? vec3(0.3, 0.19, 0.1) : o3 < 0.8 ? vec3(0.13, 0.07, 0.04) : vec3(0.4, 0.1, 0.05))) * oz;
+		}
+		tus2 = ts(11.9) < 0.5 || (olka > 1.5 && fuqaro > 0.5) ? tus : mato(ts(31.1)) * 1.1;
 	} else if (tur == 4.0) tus = ts(59.3) < 0.5 || fuqaro > 0.5 && ts(59.3) < 0.7 ? vec3(0.62, 0.59, 0.52) : mix(mato(ts(23.3)), jamoa * 0.8, 1.0 - fuqaro);
-	else if (tur == 5.0) tus = temur > 0.5 ? vec3(1.0) : mix(vec3(0.66, 0.56, 0.48), vec3(1.12, 1.03, 0.94), ts(23.1));
+	else if (tur == 5.0) tus = temur > 0.5 ? vec3(1.0) : mix(vec3(0.66, 0.56, 0.48), vec3(1.12, 1.03, 0.94), ts(23.1)) * (fuqaro > 0.5 && olka > 1.5 && olka < 2.5 ? vec3(0.68, 0.6, 0.55) : vec3(1.0));
 	vec2 el = vec2(0.7165, 0.22) * piyoda; // piyodaning yelkasi egardagidan past
 	if (piyoda > 0.5 && q >= 1 && q <= 2) { // odam qadami: ot fazasidan ikki barobar tez
 		float u = f * 2.0 + (q == 1 ? 0.0 : PI);

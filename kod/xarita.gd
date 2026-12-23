@@ -51,6 +51,11 @@ func _ready() -> void:
 	q.grow_vertical = GROW_DIRECTION_BEGIN
 	q.add_child(Ui.tugma("Yo'lga chiqish", func(): H.asosiy.och("dunyo"), 230))
 	q.add_child(Ui.tugma("Qarorgoh", func(): H.asosiy.och("qarorgoh"), 170))
+	q.add_child(Ui.tugma("Dunyo xabarlari", func():
+		var o := Ui.oyna(ui, "Dunyo xabarlari")
+		for x: Array in H.s.xabar.slice(0, 9): o[1].add_child(Ui.matn("%d-kun. %s" % [x[0], x[1]], 760, 20))
+		if H.s.xabar.is_empty(): o[1].add_child(Ui.matn("Hozircha hamma joy tinch.", 760, 22))
+		o[1].add_child(Ui.tugma("Yopish", func(): o[0].queue_free(), 760)), 210))
 	ui.add_child(q)
 	_ranglar()
 	kamk = maxf(size.x / Olam.CHEKKA.size.x, size.y / Olam.CHEKKA.size.y) if size.x > 0 else 0.1
@@ -168,6 +173,18 @@ func _chiz() -> void:
 		band.append(j)
 		u.draw_string_outline(f, Vector2(p.x - w * 0.5, j.position.y + o), nom, HORIZONTAL_ALIGNMENT_LEFT, -1, o, 7, Color(0.05, 0.03, 0.01, 0.85))
 		u.draw_string(f, Vector2(p.x - w * 0.5, j.position.y + o), nom, HORIZONTAL_ALIGNMENT_LEFT, -1, o, Ui.QOGOZ)
+	for y: Dictionary in H.s.yurish: # davlatlarning qo'shinlari
+		var a := _e(Olam.joy(y.dan))
+		var b := _e(Olam.joy(y.ga))
+		var o := (b - a).normalized()
+		var c := Color(1.0, 0.3, 0.2) if H.meniki(y.ga) else Color(Olam.J.davlat[y.davlat].rang).lightened(0.25)
+		b -= o * 16.0
+		a += o * 12.0
+		if a.distance_to(b) < 8.0 or (b - a).dot(o) < 0.0: continue
+		for q: Array in [[Color(0.05, 0.03, 0.01, 0.8), 9.0], [c, 5.0]]: u.draw_line(a, b - o * 10.0, q[0], q[1], true)
+		u.draw_colored_polygon(PackedVector2Array([b, b - o * 16.0 + o.orthogonal() * 9.0, b - o * 16.0 - o.orthogonal() * 9.0]), c)
+		if k > kamk * 3.0: u.draw_string_outline(f, (a + b) / 2.0, str(int(y.n)), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 6, Color(0.05, 0.03, 0.01))
+		if k > kamk * 3.0: u.draw_string(f, (a + b) / 2.0, str(int(y.n)), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Ui.QOGOZ)
 	var t := _e(tp)
 	u.draw_circle(t, 11, Color(0.05, 0.03, 0.01))
 	u.draw_circle(t, 8, Ui.OLTIN)
@@ -201,7 +218,7 @@ func _tanla(n: String) -> void:
 	panel.add_child(v)
 	v.add_child(Ui.yozuv(j.nom, 30, Ui.OLTIN, true))
 	v.add_child(Ui.matn(j.izoh, 400, 19))
-	if H.meniki(n): v.add_child(Ui.matn("Sizniki. Kuniga %d oltin." % (j.boj * H.BOJ), 400, 20))
+	if H.meniki(n): v.add_child(Ui.matn("Sizniki. Kuniga %d oltin." % H.shahar_boji(n), 400, 20))
 	else: v.add_child(Ui.matn("%s (%s)\nMunosabat: %s\nHimoyachilar: %d    Siz: %d" % [dn.nom, dn.hukmdor, Dunyo.soz(d), H.garnizon(n), H.jami()], 400, 20))
 	var ora: Array = Olam.yol_top(Olam.yaqin_joy(tp), n).slice(1, -1)
 	if ora.size():

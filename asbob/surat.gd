@@ -91,6 +91,29 @@ func _yur() -> void:
 			j.kyon += PI
 			j.kqol = 1.0
 			await _kut(12)
+		elif u == "jang": # yo'lda ikki davlat jangi
+			for i in 60:
+				if j.todalar.any(func(t): return t.has("raqib")): break
+				j._begona_jang()
+			j.toxta = 1e9
+			for t in j.todalar:
+				if not t.has("raqib"): continue
+				var m: Vector2 = (t.p + t.raqib.p) / 2.0
+				j.hud.joy = Vector2.ZERO
+				j.tp = m + Vector2(34, 0)
+				j.tyon = PI / 2
+				j.kyon = PI / 2 - 0.25
+				j.kqol = 1e9
+				break
+			await _kut(150)
+		elif u == "qoshin": # ortidagi katta qo'shin
+			H.s.otliq = 4000
+			await _kut(300)
+			j.hud.joy = Vector2.ZERO
+			j.kyon = j.tyon + PI - 0.35
+			j.kqiya = 0.25
+			j.kqol = 1e9
+			await _kut(30)
 		elif u != "":
 			j.hud.joy = Vector2.ZERO
 			j._buyruq("ot")
@@ -100,6 +123,30 @@ func _yur() -> void:
 			j.hud.joy = Vector2.ZERO
 			if u == "gulxan": j._buyruq("olov")
 			await _kut(40)
+		await _ol(faqat[0])
+		return quit()
+	if faqat.size() and faqat[0].begins_with("k_"): # k_joy_model_masofa_burchak : shu joyga yaqin, shu modeldagi qishloq
+		var q: PackedStringArray = faqat[0].split("_")
+		var W = load("res://kod/dunyo.gd")
+		H.s.merge({"otliq": 5, "kamonchi": 3, "dunyo_organdi": true, "kun": 95, "soat": 9.0}, true)
+		W.Olam.yer_yukla()
+		var qs := load("res://kod/dunyo.gd").new() as Node3D
+		qs._qishloqlar()
+		print("QISHLOQ soni ", qs.qishloqlar.size())
+		var m: Vector2 = W.Olam.joy(q[1])
+		var ro: Array = qs.qishloqlar.values().filter(func(x): return x[2] == q[2])
+		ro.sort_custom(func(a, b): return a[0].distance_to(m) < b[0].distance_to(m))
+		var c: Vector2 = ro[0][0]
+		var a: float = ro[0][1] + deg_to_rad(float(q[4]))
+		var p := c + Vector2(sin(a), cos(a)) * float(q[3])
+		qs.free()
+		H.s.joyim = [p.x, p.y]
+		A.och("dunyo")
+		A.joriy.tyon = a
+		A.joriy.kyon = a
+		A.joriy.kqiya = 0.16
+		A.joriy.kqol = 1e9
+		await _kut(60)
 		await _ol(faqat[0])
 		return quit()
 	if faqat.size() and faqat[0].begins_with("m_"): # m_joy_kattalik : xarita shu joy ustida
@@ -152,6 +199,26 @@ func _yur() -> void:
 			j.tyon = j.kyon
 			j.kqol = 1.0
 			if j.bosqich == "jang": await process_frame
+		await _ol(faqat[0])
+		return quit()
+	if faqat.size() and faqat[0].begins_with("l_"): # l_joy_askar_soniya_x_z_burchak: katta qo'shin (soniya "r": reja, manfiy: tepadan)
+		var q: PackedStringArray = faqat[0].split("_")
+		H.s.merge({"otliq": int(int(q[2]) * 0.75), "kamonchi": int(int(q[2]) * 0.25), "yengilgan": {"ilyos": int(q[2]) / 250}, "oltin": 900, "organdi": true}, true)
+		A.och("jang", {"joy": q[1]})
+		var j: Node = A.joriy
+		await _kut(3)
+		if q[3] != "r":
+			j.boshla()
+			for g in j.guruh: if g.tomon == 0: g.hol = "hujum"
+			for n in absi(int(q[3])) * 24:
+				j.tp = Vector2(float(q[4]), float(q[5]))
+				j.tjon = 100.0
+				j.kyon = deg_to_rad(float(q[6]))
+				j.tyon = j.kyon
+				j.kqol = 1.0
+				await process_frame
+			if int(q[3]) < 0: j.tepadan(true)
+			await _kut(2)
 		await _ol(faqat[0])
 		return quit()
 	if faqat.size() and faqat[0].begins_with("t_"): # t_joy_soniya : tepadan ko'rinish

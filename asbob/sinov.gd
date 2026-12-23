@@ -149,7 +149,7 @@ func _qoida(H) -> void:
 	t.call(H.soni("qaroqchi") == 12, "yengilgan raqib kuchayadi")
 	H.s.oltin = 0
 	H.yakunla("soliqchi", {"galaba": false, "otliq": 0, "kamonchi": 0, "yaralandi": true})
-	t.call(H.jami() == 3 and H.sigim() == 40, "hammasidan ayrilsa ham 3 sodiq askar qoladi")
+	t.call(H.jami() == 3 and H.sigim() == 60, "hammasidan ayrilsa ham 3 sodiq askar qoladi")
 	H.s.ittifoq = true
 	H.yakunla("husayn", {"galaba": true, "otliq": 3, "kamonchi": 0, "yaralandi": false})
 	t.call(not H.s.ittifoq and not H.husayn_tirik(), "yengilgan Husayn ittifoqchi bo'lolmaydi")
@@ -162,18 +162,18 @@ func _qoida(H) -> void:
 	var W = load("res://kod/olam.gd")
 	W.yer_yukla()
 	t.call(H.meniki("kesh") and not H.meniki("samarqand") and H.dushmanmi("mogul") and not H.dushmanmi("kart"), "boshlang'ich egalik va munosabat")
-	t.call(H.soni("samarqand") == 150, "bir jangga 150 kishi")
+	t.call(H.soni("samarqand") > 2500 and H.soni("andxud") < 60 and H.soni("xonbaliq") > 30000, "katta shaharda katta qo'shin")
 	H.s.merge({"otliq": 60}, true)
 	r = H.yakunla("samarqand", {"galaba": false, "otliq": 40, "kamonchi": 0, "yaralandi": false, "dushman": 100})
 	t.call(H.garnizon("samarqand") == 100 and not H.meniki("samarqand") and not r.olindi, "yutqazilgan qamalda ham garnizon kamayadi")
 	r = H.yakunla("samarqand", {"galaba": true, "otliq": 30, "kamonchi": 0, "yaralandi": false, "dushman": 0})
-	t.call(r.olindi and H.meniki("samarqand") and H.boj() == 72, "shahar olindi va boj beradi")
+	t.call(r.olindi and H.meniki("samarqand") and H.boj() == H.shahar_boji("samarqand") and H.boj() > 300, "shahar olindi va boj beradi")
 	var olt: int = H.s.oltin
 	H.kunlar(2)
-	t.call(H.s.oltin == olt + 144, "ikki kunlik boj")
+	t.call(H.s.oltin == olt + 2 * H.boj(), "ikki kunlik boj")
 	H.s.soat = 23.0
 	var kn: int = H.s.kun
-	t.call(H.soat_ot(2.0) == 1 and H.s.kun == kn + 1 and absf(H.s.soat - 1.0) < 0.001 and H.s.oltin == olt + 216, "yarim tunda kun almashadi")
+	t.call(H.soat_ot(2.0) == 1 and H.s.kun == kn + 1 and absf(H.s.soat - 1.0) < 0.001 and H.s.oltin == olt + 3 * H.boj(), "yarim tunda kun almashadi")
 	H.munosabat_ozgar("kart", -200)
 	t.call(H.munosabat("kart") == -100 and H.dushmanmi("kart"), "munosabat chegarasi")
 	H.s.merge({"otliq": 100}, true)
@@ -192,6 +192,22 @@ func _qoida(H) -> void:
 	t.call(r.oltin == 46 and H.s.todalar.has("t1"), "yo'ldagi to'da")
 	H.kunlar(9)
 	t.call(not H.s.todalar.has("t1"), "to'da qayta yig'iladi")
+	# davlatlar o'zaro urushadi: shaharlar qo'ldan-qo'lga o'tadi, lekin hech kim bir oyda dunyoni yutib yubormaydi
+	H.s = H.YANGI.duplicate(true)
+	for i in 60: H.kunlar(1)
+	var oz := 0
+	for b: String in W.J.joy: if H.egasi(b) != W.J.joy[b].davlat: oz += 1
+	t.call(oz > 5 and oz < W.J.joy.size() / 2 and H.s.xabar.size() > 0 and H.s.xabar.size() <= 14, "davlatlar o'zaro urushadi: %d" % oz)
+	t.call(H.s.kuch.values().all(func(x): return x >= 0) and H.meniki("kesh"), "garnizon manfiy emas, Kesh sizniki")
+	# katta jang: yarmi qolsa, yarmi qoladi
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"otliq": 20000, "egalik": {"samarqand": "temur"}}, true)
+	r = H.yakunla("hirot", {"galaba": true, "otliq": 12000, "kamonchi": 0, "yaralandi": false, "dushman": 0})
+	t.call(H.s.otliq == 12000 and r.olindi, "katta qo'shin hisobi")
+	H.s.usul = {"hujum": 4, "kut": 1}
+	t.call(H.odat() == "hujum", "dushman odatni biladi")
+	H.s.usul = {"hujum": 1, "kut": 1, "kamon": 1}
+	t.call(H.odat() == "", "aralash usulni bilib bo'lmaydi")
 	var f := FileAccess.open(H.FAYL, FileAccess.WRITE)
 	f.store_string("{buzuq")
 	f.close()
@@ -464,7 +480,9 @@ func _tosiq(H, joy: String) -> void: # har tomondan shaharga ot choptirib: Temur
 	j.piyoda = false
 	j.hud.joy = Vector2.ZERO
 	j.odamlar.clear()
-	for i in 400: if j.odamlar.is_empty(): j._odam_qosh(100.0, 500.0)
+	for i in 400: # shahar devori ichida emas, ochiq yo'lda
+		if j.odamlar.is_empty(): j._odam_qosh(100.0, 500.0)
+		if j.odamlar.size() and j.shaharlar.keys().any(func(k): return (j.qishloqlar[k][0] if j.qishloqlar.has(k) else W.Olam.joy(k)).distance_to(j.odamlar[0].p) < 130.0): j.odamlar.clear()
 	var o: Dictionary = j.odamlar[0]
 	o.merge({"tur": "karvon", "son": 4, "hol": "kut", "oy": 1e9, "v": Vector2.ZERO}, true)
 	j.odamlar = [o]

@@ -50,7 +50,38 @@ func _namuna(a: PackedFloat32Array, x: float, z: float) -> float:
 	var o := j * N + i
 	return lerpf(lerpf(a[o], a[o + 1], u), lerpf(a[o + N], a[o + N + 1], u), v)
 
-func bal(x: float, z: float) -> float: return _namuna(bal_m, x, z)
+func bal(x: float, z: float) -> float:
+	if keng and maxf(absf(x), absf(z)) > YARIM - 0.1: return _chet_bal(x, z)
+	return _namuna(bal_m, x, z)
+
+# Katta jang: maydon atrofi yana 200 m tekislik, tog'lar uzoqroqda
+const KM := 340.0
+const KK := 10.0
+var keng := false
+var _shv := FastNoiseLite.new()
+func _chet_bal(x: float, z: float) -> float:
+	var h := _shv.get_noise_2d(x, z) * 3.2
+	return lerpf(h, -3.0, smoothstep(250.0, KM, maxf(absf(x), absf(z)))) # tog' etagi ostiga kiradi
+
+func _chet_mesh() -> void:
+	var v := PackedVector3Array()
+	var c := PackedColorArray()
+	var n := PackedVector3Array()
+	var ix := PackedInt32Array()
+	var q := int(KM / KK) * 2 + 1
+	for j in q:
+		for i in q:
+			var x := i * KK - KM
+			var z := j * KK - KM
+			var ichda := maxf(absf(x), absf(z)) < YARIM - 1.0
+			v.append(Vector3(x, bal(x, z) - (0.6 if ichda else 0.0), z))
+			c.append(Color(0, 0, 0))
+			n.append(Vector3(_chet_bal(x - 5, z) - _chet_bal(x + 5, z), 10.0, _chet_bal(x, z - 5) - _chet_bal(x, z + 5)).normalized())
+			if i == q - 1 or j == q - 1 or maxf(absf(x + 5.0), absf(z + 5.0)) < YARIM - 10.0: continue
+			var o := j * q + i
+			ix.append_array([o, o + 1, o + q, o + 1, o + q + 1, o + q])
+	_qosh(v, n, c, ix)
+
 func loy(x: float, z: float) -> float: return _namuna(loy_m, x, z)
 func loy_yol(a: Vector2, b: Vector2) -> float: # yo'lning qancha qismi botqoqda
 	var s := 0.0
@@ -64,6 +95,7 @@ func qur(urug: int, ob: String) -> void:
 	var f := FastNoiseLite.new()
 	f.seed = urug
 	f.frequency = 0.011
+	_shv = f
 	bal_m.resize(N * N)
 	loy_m.resize(N * N)
 	for j in N:
@@ -79,7 +111,8 @@ func qur(urug: int, ob: String) -> void:
 				var d := Vector2((x - b.x) / b.z, (z - b.y) / b.w).length() + f.get_noise_2d(x * 5.0, z * 5.0) * 0.25
 				l = maxf(l, 1.0 - smoothstep(0.75, 1.1, d))
 			var chet := maxf(absf(x), absf(z)) # chetda qirlar
-			h += pow(maxf(0.0, chet - 105.0) / 35.0, 2.0) * 7.0
+			if keng: h -= f.get_noise_2d(x * 4.0, z * 4.0) * 0.35 * smoothstep(125.0, 138.0, chet) # tashqi tekislikka ulanadi
+			else: h += pow(maxf(0.0, chet - 105.0) / 35.0, 2.0) * 7.0
 			if devor < INF: # shahar ichi tekis
 				var k := smoothstep(devor + 34.0, devor + 12.0, z)
 				h = lerpf(h, 0.0, k)
@@ -87,6 +120,7 @@ func qur(urug: int, ob: String) -> void:
 			bal_m[j * N + i] = lerpf(h, minf(h, -0.5) * 0.35 - 0.5, l * 0.9)
 			loy_m[j * N + i] = l
 	_mesh()
+	if keng: _chet_mesh()
 	_tog(urug)
 	_ot(urug)
 	_daraxt(urug)
@@ -131,6 +165,7 @@ func _tog(urug: int) -> void: # uzoq tog'lar: har jangda boshqa tomoni ko'rinadi
 	mi.mesh = mesh_ol(preload("res://model/tog.glb"))
 	mi.material_override = m
 	mi.rotation.y = (urug % 4) * PI / 2.0
+	if keng: mi.scale = Vector3(2.3, 1.5, 2.3)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 
