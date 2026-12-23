@@ -1,5 +1,5 @@
 """1360-yillar joylari -> malumot/joylar.json. Ishga tushirish: python3 asbob/joylar.py
-Manba: Iranica va Vikipediya maqolalari (Sufid, Kart, Sarbadar, Muzaffarid, Jalayirid, White Horde, Moghulistan), koordinatalar haqiqiy.
+Manba: Iranica va Vikipediya maqolalari (Sufid, Kart, Sarbadar, Muzaffarid, Jalayirid, White Horde, Moghulistan, Mamluk, Eretna, Karaman, Ottoman, Aq/Qara Qoyunlu, Georgia, Trebizond), koordinatalar haqiqiy.
 Askar soni va boj o'yin uchun tanlangan, tarixiy raqam emas. tur: shahar, qala, orda (o'tovlar), xaroba"""
 import json
 # kalit: nom, uzunlik, kenglik, davlat, tur, askar, boj, izoh
@@ -66,6 +66,50 @@ kashmir|Srinagar|74.8|34.12|kashmir|shahar|110|9|Kashmir sultoni Shihobiddin sha
 lohur|Lohur|74.32|31.55|dehli|shahar|130|10|Dehli sultonligining shimoliy darvozasi.
 multon|Mo'lton|71.47|30.2|dehli|shahar|140|11|Hind daryosi vodiysidagi katta shahar.
 dehli|Dehli|77.21|28.65|dehli|shahar|200|20|Feruzshoh Tug'luq poytaxti: boylik va fillar.
+tiflis|Tiflis|44.8|41.72|gurjiston|shahar|120|9|Gurjiston poytaxti. Tog'lar orasidagi mustahkam shahar, Temur unga bir necha marta yurish qilgan.
+kutaisi|Kutaisi|42.7|42.25|gurjiston|qala|65|5|G'arbiy Gurjiston qal'asi, o'rmonli tog'lar ortida.
+trabzon|Trabzon|39.72|40.95|trabzon|shahar|80|9|Qora dengiz bo'yidagi kichik imperiya poytaxti, ipak yo'lining bandargohi.
+erzurum|Erzurum|41.27|39.9|eretna|qala|60|5|Baland sovuq yaylovdagi qal'a, Anatoliya darvozasi.
+arzinjon|Arzinjon|39.49|39.74|eretna|qala|65|6|Frot boshidagi shahar, gazlamasi mashhur.
+sivas|Sivas|37.02|39.75|eretna|shahar|120|10|Eretna beyligi markazi. 1400-yilda Temur shu qal'ani olgan.
+qaysariya|Qaysariya|35.48|38.73|eretna|shahar|90|8|Erjiyas tog'i etagidagi savdo shahri.
+arjish|Arjish|43.35|39.03|qoraqoyunli|qala|75|5|Van ko'li bo'yida, Qora Qo'yunli turkmanlari qarorgohi.
+mosul|Mosul|43.13|36.34|qoraqoyunli|shahar|100|9|Dajla bo'yidagi shahar, turkmanlar uni Jaloyiriylardan talashadi.
+boyburt|Boyburt|40.22|40.26|oqqoyunli|qala|60|4|Oq Qo'yunli turkmanlari qal'asi. Keyin ular Temur tomonida bo'ladi.
+mordin|Mordin|40.73|37.31|artuqiy|qala|100|7|Baland qoya ustidagi qal'a. Olish juda qiyin.
+omid|Omid|40.23|37.91|artuqiy|shahar|90|7|Qora tosh devorli shahar, Dajla bo'yida.
+ruho|Ruho|38.79|37.16|misr|qala|60|5|Frot ortidagi chegara shahri.
+tikrit|Tikrit|43.68|34.6|jaloiriy|qala|65|4|Dajla ustidagi tik qoya qal'a. Temur uni 1393-yilda qamal qilgan.
+hilla|Hilla|44.43|32.48|jaloiriy|shahar|60|6|Qadimiy Bobil yonidagi xurmozor shahar.
+basra|Basra|47.75|30.42|jaloiriy|shahar|70|8|Xurmozorlar orasidagi bandargoh, Hind dengiziga yo'l.
+elbiston|Elbiston|37.19|38.2|zulqadir|qala|80|5|Zulqadir turkmanlari markazi, Misr bilan Anatoliya orasida.
+sis|Sis|35.81|37.45|kilikiya|qala|70|6|Kilikiya arman qirolligining so'nggi poytaxti.
+halab|Halab|37.16|36.2|misr|shahar|170|14|Tepalik ustidagi ulkan qal'a. Temur 1400-yilda shu yerda Shom qo'shinini yengan.
+hims|Hims|36.72|34.73|misr|qala|75|6|Shom yo'lining o'rtasidagi qal'a.
+tarobulus|Tarobulus|35.88|34.42|misr|qala|80|8|O'rta yer dengizi bandargohi.
+dimashq|Dimashq|36.3|33.51|misr|shahar|180|17|Shomning yuragi, bog'lar va ustalar shahri.
+tadmur|Tadmur|38.27|34.55|arab|xaroba|40|3|Cho'l o'rtasidagi qadimiy ustunli shahar xarobasi, badaviy arablar makoni.
+rahba|Rahba|40.42|35.03|misr|qala|55|4|Frot bo'yidagi chegara qal'asi.
+quddus|Quddus|35.23|31.78|misr|shahar|80|7|Uch din uchun muqaddas shahar.
+karak|Karak|35.7|31.18|misr|qala|85|5|O'lik dengiz ustidagi salibchilar qurgan qal'a.
+gazza|G'azza|34.45|31.5|misr|qala|55|5|Misr bilan Shom orasidagi darvoza.
+qohira|Qohira|31.24|30.05|misr|shahar|200|20|Misr sultoni poytaxti. O'sha davrning eng katta shaharlaridan biri, yonida ehromlar.
+iskandariya|Iskandariya|29.95|31.15|misr|shahar|120|13|Dengiz savdosi bandargohi. 1365-yilda salibchilar talagan.
+dimyot|Dimyot|31.8|31.38|misr|qala|60|6|Nil quyilishidagi bandargoh qal'a.
+konya|Konya|32.49|37.87|qaramon|shahar|120|9|Saljuqiylarning eski poytaxti, Jaloliddin Rumiy qabri shu yerda.
+larende|Larende|33.22|37.18|qaramon|qala|70|5|Qaramon beylari markazi.
+anqara|Anqara|32.86|39.93|usmonli|qala|90|7|Tepalikdagi qal'a. 1402-yilda Temur bilan Boyazid jangi shu yaqinda bo'lgan.
+bursa|Bursa|29.06|40.17|usmonli|shahar|160|13|Usmonlilar poytaxti, Uludog' etagidagi ipak shahri.
+adirna|Adirna|26.6|41.68|usmonli|shahar|110|9|Bo'g'oz ortidagi, Usmonlilar yaqinda olgan shahar.
+kostantiniya|Kostantiniya|28.9|41.05|vizantiya|shahar|190|18|Vizantiya poytaxti. Devorlarini ming yil davomida kam qo'shin buzib kirgan.
+kutohiya|Kutohiya|29.98|39.42|germiyon|qala|85|6|Germiyon beylari markazi.
+ayosuluq|Ayosuluq|27.4|37.95|oydin|qala|75|7|Egey dengizi bo'yidagi Oydin beyligi shahri.
+izmir|Izmir|27.18|38.43|ritsar|qala|90|8|Dengiz bo'yidagi ritsarlar qal'asi. Temur 1402-yilda uni ikki haftada olgan.
+kastamonu|Kastamonu|33.78|41.38|jandar|qala|75|6|Jandar beyligi, mis konlari bor.
+kafa|Kafa|35.38|45.05|genuya|shahar|90|12|Genuyalik savdogarlar shahri, Qora dengizning eng boy bozori.
+azoq|Azoq|39.42|47.12|oltin|qala|80|9|Don quyilishidagi savdo shahri. Temur 1395-yilda olgan.
+majar|Majar|44.1|44.8|oltin|shahar|80|6|Kavkaz shimolidagi dasht shahri.
+oqkirmon|Oqkirmon|30.4|46.2|oltin|qala|60|6|Dnestr quyilishidagi qal'a, O'rdaning g'arbiy chekkasi.
 qaroqchi|Qaroqchilar uyasi|65.55|39.25|qaroqchi|orda|0|0|
 soliqchi|Mo'g'ul soliqchilari|68.75|39.95|mogul|orda|0|0|
 ilyos|Ilyosxo'ja qo'shini|69.05|40.88|mogul|orda|0|0|'''
@@ -97,10 +141,28 @@ duglat|Dug'lotlar|Dug'lot amiri|94a06a|-20|0.6
 oltin|Oltin O'rda|Saroy xonlari|c9a14a|-10|0.6
 kashmir|Kashmir|Sulton Shihobiddin|9bb0a5|0|0.2
 dehli|Dehli sultonligi|Feruzshoh Tug'luq|b5653f|0|0.3
+gurjiston|Gurjiston|Qirol Bagrat|b8656a|0|0.3
+trabzon|Trabzon imperiyasi|Imperator Aleksiy|8a6fae|0|0.1
+eretna|Eretna beyligi|G'iyosiddin Muhammad|a88d5a|0|0.4
+qoraqoyunli|Qora Qo'yunli|Bayram Xoja|5a6470|-20|0.8
+oqqoyunli|Oq Qo'yunli|Qutlug' bek|c8c0a8|10|0.6
+artuqiy|Artuqiylar|Artuqiy sultoni|9c7a4a|0|0.3
+zulqadir|Zulqadirlar|Xalil bek|a86f4a|-10|0.6
+kilikiya|Kilikiya|Qirol Kostandin|7a8fb8|0|0.1
+misr|Misr sultonligi|Sulton Sha'bon|c9b458|-10|0.4
+arab|Badaviy arablar|Qabila shayxlari|d8bf90|-10|0.7
+qaramon|Qaramon|Alouddin Ali bek|5f8a7a|0|0.6
+usmonli|Usmonlilar|Sulton Murod|a84a44|-10|0.7
+vizantiya|Vizantiya|Imperator Ioann|7f5f9f|0|0.1
+germiyon|Germiyon|Sulaymonshoh|8fa05f|0|0.4
+oydin|Oydin|Iso bek|5f9fa0|0|0.4
+ritsar|Rodos ritsarlari|Buyuk magistr|b04a4a|-20|0.4
+jandar|Jandar|Boyazid Kotrum|7f8f4f|0|0.4
+genuya|Genuya|Kafa konsuli|c07a8a|10|0.1
 qaroqchi|Qaroqchilar|Boshliqsiz|5a4a3a|-100|1.0'''
 j={}
 for q in J.split('\n'):
     k,n,x,y,d,t,a,b,i=q.split('|'); j[k]=dict(nom=n,joy=[float(x),float(y)],davlat=d,tur=t,asos=int(a),boj=int(b),izoh=i)
 d={q.split('|')[0]:dict(zip(('nom','hukmdor','rang','munosabat','xulq'),(lambda p:[p[1],p[2],p[3],int(p[4]),float(p[5])])(q.split('|')))) for q in D.split('\n')}
-assert all(v['davlat'] in d for v in j.values()); assert all(44<v['joy'][0]<82 and 28<v['joy'][1]<48 for v in j.values())
+assert all(v['davlat'] in d for v in j.values()); assert all(26<v['joy'][0]<82 and 28<v['joy'][1]<48 for v in j.values())
 json.dump({'joy':j,'davlat':d},open('malumot/joylar.json','w'),ensure_ascii=False,indent=0); print(len(j),'joy',len(d),'davlat')

@@ -2,6 +2,7 @@ shader_type spatial;
 // Ochiq dunyo yeri (CDLOD): har bo'lak 16x16 katak, INSTANCE_CUSTOM.x shu daraja tugaydigan masofa
 #include "yer_rang.gdshaderinc"
 #include "dunyo_bal.gdshaderinc"
+#include "bulut.gdshaderinc"
 uniform sampler2D qiya_d : filter_linear_mipmap_anisotropic, repeat_disable; // rg qiyalik, b suv yo'li
 uniform sampler2D tur_d : filter_linear_mipmap, repeat_disable; // r suv, g yo'l, b ko'kat
 uniform sampler2D rang_d : source_color, filter_linear_mipmap, repeat_disable;
@@ -21,7 +22,7 @@ void vertex() {
 	NORMAL = vec3(0.0, 1.0, 0.0);
 }
 void fragment() {
-	vec2 uv = w.xz * 0.2 / OLCHAM + 0.5;
+	vec2 uv = (w.xz * 0.2 + ORTA) / OLCHAM;
 	float d = length(w - CAMERA_POSITION_WORLD), uz = smoothstep(12.0, 70.0, d), olis = smoothstep(60.0, 420.0, d);
 	vec3 t = texture(qiya_d, uv).rgb, m = texture(tur_d, uv).rgb, C = texture(rang_d, uv).rgb;
 	vec3 n = vec3(t.r * 2.0 - 1.0, 0.0, t.g * 2.0 - 1.0);
@@ -33,11 +34,15 @@ void fragment() {
 	vec3 o = mix(g1, g2, qt) * tus * (0.72 + 0.56 * b.r);
 	// sun'iy yo'ldosh rangi: cho'l sariq, voha yashil, tog' kulrang
 	float l = dot(o, vec3(0.3, 0.55, 0.15));
-	o = mix(o, C * (0.24 + l * 2.5) * mix(vec3(0.98, 0.97, 0.9), vec3(0.70, 0.88, 0.50), m.b), 0.62);
+	o = mix(o, C * (0.24 + l * 2.5) * mix(vec3(0.98, 0.97, 0.9), vec3(0.70, 0.78, 0.52), m.b), 0.62);
 	o *= 0.86 + 0.28 * kt.g;
+	vec3 e = texture(sh, w.zx * 0.13).rgb; // butazor va siyrak joylar: yalang tekis ko'rinmaydi
+	o = mix(o, o * mix(vec3(0.52, 0.60, 0.50), vec3(1.30, 1.18, 1.02), smoothstep(0.34, 0.66, e.g * 0.55 + b.b * 0.45)), 0.35 + 0.45 * uz);
+	o /= 1.0 + 0.9 * max(0.0, dot(o, vec3(0.33)) - 0.22); // cho'l qumi oqarib ketmasin
 	// yo'l: tuyoqlar yalang'ochlagan tuproq, ikki iz
-	float yl = smoothstep(0.30, 0.62, m.g + (b.r - 0.5) * 0.35) * (1.0 - smoothstep(0.05, 0.3, m.r));
-	o = mix(o, mix(g2 * tus, C, 0.35) * vec3(1.12, 0.98, 0.8) * (0.85 + 0.3 * b.b), yl * 0.85);
+	o *= mix(1.0, smoothstep(0.02, 0.30, dot(g1, vec3(0.4))) * 0.55 + 0.62, 1.0 - olis); // o't orasidagi soya
+	float yl = smoothstep(0.30, 0.62, m.g + (b.r - 0.5) * 0.6 + (g1.g - 0.3) * 0.5 * (1.0 - uz)) * (1.0 - smoothstep(0.05, 0.3, m.r));
+	o = mix(o, mix(g2 * tus, C, 0.35) * vec3(1.0, 0.93, 0.84) * (0.62 + 0.75 * b.b) * (1.0 - 0.22 * smoothstep(0.75, 0.95, m.g) * a.b), yl * 0.88);
 	// qoya (faqat tik joyda o'qiladi)
 	vec2 yon = abs(n.x) > abs(n.z) ? w.zy : w.xy, y1 = dFdx(yon), y2 = dFdy(yon), x1 = dFdx(w.xz), x2 = dFdy(w.xz);
 	float ny = n.y + (b.g - 0.5) * 0.2 - max(0.0, w.y - 55.0) * 0.0016;
@@ -58,11 +63,16 @@ void fragment() {
 	c = mix(c, c * 0.5, qirg);
 	vec2 tq = vec2(0.0);
 	if (sv > 0.0) tq = (textureGrad(sh, w.xz * 0.09 + TIME * vec2(0.021, 0.013), x1 * 0.09, x2 * 0.09).gb - textureGrad(sh, w.xz * 0.07 - TIME * vec2(0.017, 0.02), x1 * 0.07, x2 * 0.07).gb) * (1.0 - 0.75 * olis);
-	c = mix(c, mix(vec3(0.075, 0.105, 0.085), vec3(0.018, 0.05, 0.065), smoothstep(0.6, 1.0, m.r)), sv);
-	ALBEDO = c;
+	float chuq = smoothstep(0.62, 1.0, m.r); // qirg'oqda och, ichkarida to'q
+	c = mix(c, mix(vec3(0.085, 0.125, 0.10), vec3(0.012, 0.055, 0.080), chuq), sv);
+	float kopik = smoothstep(0.40, 0.50, m.r) * smoothstep(0.66, 0.54, m.r + 0.05 * sin(TIME * 0.7 + a.r * 20.0)) * smoothstep(0.46, 0.60, b.b + tq.x * 0.6) * (1.0 - olis);
+	c = mix(c, vec3(0.55, 0.58, 0.56), kopik * 0.6);
+	ALBEDO = c * mix(bulut(w.xz), 1.0, sv * 0.6);
 	ROUGHNESS = mix(mix(0.95, 0.6, qor * 0.5), 0.07, sv);
 	SPECULAR = mix(0.2, 0.55, sv);
 	vec2 mk = uz > 0.99 ? vec2(0.0) : (textureGrad(maysa_n, w.xz * 0.38, x1 * 0.38, x2 * 0.38).rg * 2.0 - 1.0) * vec2(1.0, -1.0) * (1.0 - uz) * 0.8;
+	vec2 mo = (textureGrad(maysa_n, w.zx * 0.045, x1.yx * 0.045, x2.yx * 0.045).rg * 2.0 - 1.0) * vec2(-1.0, 1.0) * uz * (1.0 - olis * 0.7) * 0.55; // o'rta masofada ham yer g'adir-budur
+	mk += mo.yx;
 	n = normalize(mix(n + vec3(mk.x, 0.0, mk.y), vec3(tq.x * 0.35, 1.0, tq.y * 0.35), sv));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 }

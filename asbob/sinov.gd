@@ -170,6 +170,14 @@ func _qoida(H) -> void:
 	H.s.merge({"otliq": 100}, true)
 	t.call(H.taslim("sarahs") and not H.taslim("hirot"), "kuchsiz shahar taslim bo'ladi, kuchlisi yo'q")
 	for b: String in W.J.joy: t.call(b == "kesh" or W.yol_top("kesh", b).size() > 1, "yo'l bor: " + b)
+	W.yer_yukla()
+	for y: Array in W.J.yol: # yo'l dengizga tegmaydi: ot to'xtab qolmaydi
+		var dengiz := false
+		for i in range(3, y.size()):
+			for u in 12:
+				var p := Vector2(y[i - 1][0], y[i - 1][1]).lerp(Vector2(y[i][0], y[i][1]), u / 12.0)
+				if W.tur(p.x, p.y).x > 0.9: dengiz = true
+		t.call(not dengiz, "yo'l dengizda: %s - %s" % [y[0], y[1]])
 	H.toda = {"id": "t1", "nom": "x", "davlat": "qaroqchi", "n": 9}
 	r = H.yakunla("toda", {"galaba": true, "otliq": 90, "kamonchi": 0, "yaralandi": false})
 	t.call(r.oltin == 46 and H.s.todalar.has("t1"), "yo'ldagi to'da")

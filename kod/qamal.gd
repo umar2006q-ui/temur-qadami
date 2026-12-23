@@ -29,7 +29,7 @@ var tosh: Array = [] # uchayotgan: [bosh, tezlik, t, davom, bo'lak yoki -1]
 var jism: Array = [] # [joy, tezlik, burilish, aylanish, kattalik, uxlaganmi]
 var jism_i := 0
 var mm: MultiMesh
-var yogoch: StandardMaterial3D
+var yogoch: ShaderMaterial
 var tosh_mm: MultiMesh
 
 static func x_ol(i: int) -> float: return (i - DAR) * EN
@@ -43,7 +43,7 @@ func _model(n: String, o: Node3D, p := Vector3.ZERO, uz := "") -> MeshInstance3D
 	if n in ["eshik", "manjaniq", "yelka", "narvon"]: # yog'och soyada qorayib ketmasin
 		if not yogoch:
 			yogoch = Dunyo._shahar_mat().duplicate()
-			yogoch.albedo_color = Color(2.1, 1.95, 1.75)
+			yogoch.set_shader_parameter("rang", Vector3(2.1, 1.95, 1.75))
 		m.material_override = yogoch
 	m.position = p
 	if uz: # uzoq modeli bilan

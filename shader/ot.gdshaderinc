@@ -7,6 +7,7 @@ uniform vec3 kam;
 uniform sampler2D rang_d : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D tur_d : filter_linear_mipmap, repeat_disable;
 #endif
+#include "bulut.gdshaderinc"
 uniform float maydon = 70.0;
 uniform float yarim = 140.0;
 uniform vec2 markaz = vec2(0.0); // balandlik xaritasi markazi (ochiq dunyoda Temur bilan yuradi)
@@ -22,12 +23,12 @@ void vertex() {
 	float qq = quruq_ulush(textureLod(sh, p * 0.008, 0.0).r, n);
 	yr = yer_ortacha(p);
 #ifdef DUNYO
-	vec2 du = p * 0.2 / vec2(2560.0, 1708.0) + 0.5;
+	vec2 du = (p * 0.2 + vec2(2496.0, 854.0)) / vec2(3776.0, 1708.0);
 	vec3 C = textureLod(rang_d, du, 0.0).rgb;
 	float kk = textureLod(tur_d, du, 0.0).b;
 	qq = clamp(1.0 - kk * 1.15 + (textureLod(sh, p * 0.008, 0.0).r - 0.5) * 0.9, 0.0, 1.0);
 	yr = mix(textureLod(maysa, p * 0.071, 5.0).rgb, textureLod(quruq, p * 0.057, 5.0).rgb, qq) * tus;
-	yr = mix(yr, C * (0.24 + dot(yr, vec3(0.3, 0.55, 0.15)) * 2.5) * mix(vec3(0.98, 0.97, 0.9), vec3(0.70, 0.88, 0.50), kk), 0.62) * (0.72 + 0.56 * textureLod(sh, p * 0.043, 0.0).r);
+	yr = mix(yr, C * (0.24 + dot(yr, vec3(0.3, 0.55, 0.15)) * 2.5) * mix(vec3(0.98, 0.97, 0.9), vec3(0.70, 0.78, 0.52), kk), 0.62) * (0.72 + 0.56 * textureLod(sh, p * 0.043, 0.0).r);
 #endif
 #ifdef TIG
 	float bor = ich * (0.35 + 0.65 * smoothstep(0.2, 0.6, n));
@@ -39,8 +40,13 @@ void vertex() {
 	float q = step(1.0 - qq * 0.8, fract(o.x * 7.31 + o.y * 3.17)); // qurigan tuplar
 	UV.x = (UV.x * 0.98 + 0.01 + (q > 0.5 ? 3.0 : floor(fract(o.x * 3.7) * 3.0))) / 4.0;
 	bh = 1.0 - UV.y;
-	uch = vec3(0.9 + 0.35 * n) * (q > 0.5 ? 0.55 : 1.0);
+	uch = vec3(0.9 + 0.35 * n) * (q > 0.5 ? 0.85 : 1.0);
 #endif
+#ifdef DUNYO
+	yr /= 1.0 + 0.9 * max(0.0, dot(yr, vec3(0.33)) - 0.22);
+#endif
+	yr *= bulut(p);
+	uch *= bulut(p);
 	VERTEX *= bor;
 	float sh1 = sin(TIME * 1.1 + p.x * 0.12 + p.y * 0.09); // shamol to'lqini
 	VERTEX.xz += bh * bh * bor * (0.10 + 0.10 * sh1) * vec2(1.0 + 0.5 * sin(TIME * 3.1 + p.x * 1.7), 0.5 * cos(TIME * 2.6 + p.y * 1.9));
@@ -55,7 +61,7 @@ void fragment() {
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.35;
 	float l = dot(t.rgb, vec3(0.35, 0.5, 0.15));
-	vec3 c = mix(t.rgb * tus * 1.5, yr * l * 3.4, 0.6) * uch;
+	vec3 c = mix(t.rgb * tus * 1.5, yr * (0.55 + l * 2.6), 0.75) * uch; // uzoqda qora dog' bo'lmasin
 	c = mix(yr * 0.75, c, smoothstep(0.05, 0.6, bh)); // ildizi yer rangida
 #endif
 	ALBEDO = c;

@@ -4,6 +4,9 @@ const K := 5.0
 static var J: Dictionary # json: joy, davlat, yol, h0
 static var W: int
 static var B: int
+static var OX: float # (0,0) nuqta turgan katak: xarita g'arbga kengaysa ham eski joylar siljimaydi
+static var OZ: float
+const CHEKKA := Rect2(-12480, -4270, 18880, 8540) # dunyo chegarasi, metr (asbob/dunyo.py)
 static var bal_i: Image
 static var _b: PackedByteArray
 static var _t: PackedByteArray # rgb: suv, yo'l, ko'kat (yarim aniqlikda)
@@ -15,6 +18,8 @@ static func yukla() -> void: # faqat joylar: xarita va qoidalar uchun yetarli
 	J = JSON.parse_string(FileAccess.get_file_as_string("res://malumot/joylar.json"))
 	W = int(J.olcham[0])
 	B = int(J.olcham[1])
+	OX = J.orta[0]
+	OZ = J.orta[1]
 	for i in J.yol.size():
 		var y: Array = J.yol[i]
 		var u := 0.0
@@ -39,8 +44,8 @@ static func joy(k: String) -> Vector2:
 	return Vector2(a[0], a[1])
 
 static func bal(x: float, z: float) -> float: # shader bilan bir xil: silliq B-splayn (dunyo_bal.gdshaderinc)
-	var u := clampf(x / K + W * 0.5 - 0.5, 1.0, W - 2.51)
-	var v := clampf(z / K + B * 0.5 - 0.5, 1.0, B - 2.51)
+	var u := clampf(x / K + OX - 0.5, 1.0, W - 2.51)
+	var v := clampf(z / K + OZ - 0.5, 1.0, B - 2.51)
 	var i := int(u + 0.5)
 	var j := int(v + 0.5)
 	u -= i
@@ -58,8 +63,8 @@ static func bal(x: float, z: float) -> float: # shader bilan bir xil: silliq B-s
 	return r * 0.02 + float(J.h0)
 
 static func tur(x: float, z: float) -> Vector3: # suv (1 dengiz, ~0.6 daryo), yo'l, ko'kat
-	var i := clampi(int((x / K + W * 0.5) * 0.5), 0, _tw - 1)
-	var j := clampi(int((z / K + B * 0.5) * 0.5), 0, int(B / 2.0) - 1)
+	var i := clampi(int((x / K + OX) * 0.5), 0, _tw - 1)
+	var j := clampi(int((z / K + OZ) * 0.5), 0, int(B / 2.0) - 1)
 	var o := (j * _tw + i) * 3
 	return Vector3(_t[o], _t[o + 1], _t[o + 2]) / 255.0
 

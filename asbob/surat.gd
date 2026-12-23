@@ -29,7 +29,7 @@ func _yur() -> void:
 		A.och("xarita")
 		await _kut(4)
 		await _ol("3xarita")
-		A.joriy._tanla("hirot")
+		A.joriy._tanla("anqara")
 		await _kut(3)
 		await _ol("3b")
 		A.och("qarorgoh")
@@ -46,7 +46,7 @@ func _yur() -> void:
 		H.s.merge({"egalik": {"samarqand": "temur", "buxoro": "temur"}, "nishon": "hirot", "otliq": 40}, true)
 		A.och("xarita")
 		await _kut(4)
-		A.joriy._tanla("hirot")
+		A.joriy._tanla("anqara")
 		await _kut(4)
 		await _ol("x1")
 		A.joriy.k = A.joriy.kamk
@@ -79,6 +79,15 @@ func _yur() -> void:
 		j.kyon = a
 		j.hud.joy = Vector2(0, -1)
 		await _kut(40)
+		await _ol(faqat[0])
+		return quit()
+	if faqat.size() and faqat[0].begins_with("m_"): # m_joy_kattalik : xarita shu joy ustida
+		H.s.nishon = ""
+		A.och("xarita")
+		A.joriy.k = A.joriy.kamk * float(faqat[0].get_slice("_", 2))
+		A.joriy.m = load("res://kod/olam.gd").joy(faqat[0].get_slice("_", 1))
+		A.joriy._joyla()
+		await _kut(4)
 		await _ol(faqat[0])
 		return quit()
 	if faqat.size() and faqat[0].begins_with("o_"): # o_tur : yo'ldagi odamlar Temurning oldida

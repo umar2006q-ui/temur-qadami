@@ -1,10 +1,10 @@
 // Butun dunyo balandligi: 16 bit (r past, a yuqori bayt), 5 m katak, silliq B-splayn. kod/olam.gd bal() bilan bir xil
 uniform sampler2D bal_x : filter_nearest, repeat_disable;
 uniform float h0 = 0.0;
-const vec2 OLCHAM = vec2(2560.0, 1708.0);
+const vec2 OLCHAM = vec2(3776.0, 1708.0), ORTA = vec2(2496.0, 854.0); // ORTA: (0,0) nuqta turgan katak
 float dh(ivec2 p) { vec4 t = texelFetch(bal_x, clamp(p, ivec2(0), ivec2(OLCHAM) - 1), 0); return t.r * 5.1 + t.a * 1305.6; }
 vec3 dbal(vec2 w) { // balandlik, x va z bo'yicha qiyalik
-	vec2 p = clamp(w * 0.2 + OLCHAM * 0.5 - 0.5, vec2(1.0), OLCHAM - 2.51), i = floor(p + 0.5), f = p - i;
+	vec2 p = clamp(w * 0.2 + ORTA - 0.5, vec2(1.0), OLCHAM - 2.51), i = floor(p + 0.5), f = p - i;
 	ivec2 c = ivec2(i);
 	vec2 a = 0.5 * (0.5 - f) * (0.5 - f), q = 0.5 * (0.5 + f) * (0.5 + f), b = 1.0 - a - q, da = f - 0.5, dq = f + 0.5, db = -2.0 * f;
 	vec3 X = vec3(a.x, b.x, q.x), D = vec3(da.x, db.x, dq.x);

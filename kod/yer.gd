@@ -23,7 +23,7 @@ const H = preload("res://kod/holat.gd")
 const OSMON := {"yomgir": preload("res://rasm/osmon_yomgir.exr"), "kunduz": preload("res://rasm/osmon_kunduz.exr"), "shom": preload("res://rasm/osmon_shom.exr")}
 const YER_R := {"maysa": preload("res://rasm/yer_maysa.jpg"), "maysa_n": preload("res://rasm/yer_maysa_n.jpg"), "quruq": preload("res://rasm/yer_quruq.jpg"),
 	"loy_r": preload("res://rasm/yer_loy.jpg"), "loy_n": preload("res://rasm/yer_loy_n.jpg")}
-const CHEKSIZ := AABB(Vector3(-9000, -100, -9000), Vector3(18000, 400, 18000))
+const CHEKSIZ := AABB(Vector3(-15000, -100, -9000), Vector3(24000, 400, 18000))
 const SHOVQIN = preload("res://rasm/shovqin.png")
 
 func _namuna(a: PackedFloat32Array, x: float, z: float) -> float:
@@ -248,9 +248,9 @@ func _osmon(ob: String) -> void:
 	muhit.sky_rotation.y = r[7] + deg_to_rad(burilish)
 	muhit.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	muhit.ambient_light_energy = r[6]
-	muhit.tonemap_mode = Environment.TONE_MAPPER_ACES
-	muhit.tonemap_exposure = 1.0
-	muhit.tonemap_white = 5.0
+	muhit.tonemap_mode = Environment.TONE_MAPPER_AGX # plyonkaga o'xshash: yorug' joy oqarib, soya qorayib ketmaydi
+	muhit.tonemap_agx_contrast = 1.5
+	muhit.tonemap_exposure = {"yomgir": 1.5, "kunduz": 1.35, "shom": 1.45}[ob]
 	muhit.fog_enabled = true
 	muhit.fog_light_color = r[4]
 	muhit.fog_density = r[5]
@@ -261,8 +261,8 @@ func _osmon(ob: String) -> void:
 	muhit.glow_bloom = 0.04
 	muhit.glow_hdr_threshold = 1.1
 	muhit.adjustment_enabled = true
-	muhit.adjustment_contrast = 1.06
-	muhit.adjustment_saturation = 0.85
+	muhit.adjustment_contrast = 1.04
+	muhit.adjustment_saturation = 0.98
 	var we := WorldEnvironment.new()
 	we.environment = muhit
 	add_child(we)

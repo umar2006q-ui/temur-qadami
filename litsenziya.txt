@@ -28,6 +28,7 @@ creativecommons.org/licenses/by/4.0
 Yaqindagi o't barglari: grass_medium_02 modeli
 Yer relyefi: NASA SRTM, GEBCO; sun'iy yo'ldosh ranglari: NASA Blue Marble
 Daryo va ko'llar: Natural Earth (ommaviy mulk)
+Dengiz qirg'oqlari: GSHHG, Paul Wessel va Walter H. F. Smith (LGPL), soest.hawaii.edu/pwessel/gshhg
 
 Yer va osmon suratlari: Poly Haven (CC0)
 Shriftlar: Cinzel, Alegreya Sans (SIL OFL)

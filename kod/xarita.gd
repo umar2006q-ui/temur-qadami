@@ -53,7 +53,7 @@ func _ready() -> void:
 	q.add_child(Ui.tugma("Qarorgoh", func(): H.asosiy.och("qarorgoh"), 170))
 	ui.add_child(q)
 	_ranglar()
-	kamk = maxf(size.x / Dunyo.CHEKKA.x, size.y / Dunyo.CHEKKA.y) if size.x > 0 else 0.1
+	kamk = maxf(size.x / Olam.CHEKKA.size.x, size.y / Olam.CHEKKA.size.y) if size.x > 0 else 0.1
 	get_viewport().size_changed.connect(_olcham)
 	_olcham()
 	k = kamk * 4.2
@@ -65,7 +65,7 @@ func orqaga() -> void: H.asosiy.och("dunyo" if param.get("dunyo", false) else "q
 
 func _olcham() -> void:
 	var e := get_viewport_rect().size
-	kamk = maxf(e.x / Dunyo.CHEKKA.x, e.y / Dunyo.CHEKKA.y)
+	kamk = maxf(e.x / Olam.CHEKKA.size.x, e.y / Olam.CHEKKA.size.y)
 	k = maxf(k, kamk)
 	_joyla()
 
@@ -81,10 +81,9 @@ func _ranglar() -> void:
 func _joyla() -> void:
 	var e := get_viewport_rect().size
 	k = clampf(k, kamk, kamk * 14.0)
-	var chet: Vector2 = Dunyo.CHEKKA * 0.5 - e * 0.5 / k
-	m = m.clamp(-chet, chet)
-	x.size = Dunyo.CHEKKA * k
-	x.position = _e(-Dunyo.CHEKKA * 0.5)
+	m = m.clamp(Olam.CHEKKA.position + e * 0.5 / k, Olam.CHEKKA.end - e * 0.5 / k)
+	x.size = Olam.CHEKKA.size * k
+	x.position = _e(Olam.CHEKKA.position)
 	u.queue_redraw()
 
 func _e(p: Vector2) -> Vector2: return (p - m) * k + get_viewport_rect().size * 0.5

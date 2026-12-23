@@ -12,8 +12,8 @@ const DEVOR := {"shahar": 56.0, "qala": 39.0, "orda": 0.0, "xaroba": 0.0}
 const SHAHAR := {
 	"shahar": [preload("res://model/shahar.glb"), preload("res://model/shahar_uzoq.glb")], "qala": [preload("res://model/qala.glb"), preload("res://model/qala_uzoq.glb")],
 	"orda": [preload("res://model/orda.glb"), preload("res://model/orda_uzoq.glb")], "xaroba": [preload("res://model/xaroba.glb"), preload("res://model/xaroba_uzoq.glb")]}
-const DARAXT := [[preload("res://model/daraxt0.glb"), preload("res://model/daraxt0_uzoq.glb")], [preload("res://model/daraxt1.glb"), preload("res://model/daraxt1_uzoq.glb")], [preload("res://model/daraxt2.glb"), preload("res://model/daraxt2_uzoq.glb")]]
-const CHEKKA := Vector2(12800, 8540) # dunyo o'lchami, metr
+const DARAXT := [[preload("res://model/daraxt0.glb"), preload("res://model/daraxt0_uzoq.glb")], [preload("res://model/daraxt1.glb"), preload("res://model/daraxt1_uzoq.glb")], [preload("res://model/daraxt2.glb"), preload("res://model/daraxt2_uzoq.glb")], [preload("res://model/daraxt3.glb"), preload("res://model/daraxt3_uzoq.glb")],
+	[preload("res://model/tosh0.glb"), preload("res://model/tosh0.glb")], [preload("res://model/tosh2.glb"), preload("res://model/tosh2.glb")]] # 3 xurmo, 4-5 tosh
 const KUN_YOL := 420.0 # shuncha metr yurilsa bir kun o'tadi
 var param := {}
 var yer: Node3D
@@ -108,18 +108,20 @@ func _yer() -> void:
 	yer.quruqlik = 0.6
 	ot_i = Image.create_empty(48, 48, false, Image.FORMAT_RGH)
 	ot_t = ImageTexture.create_from_image(ot_i)
-	yer.olam = {"rang_d": preload("res://rasm/dunyo_r.jpg"), "tur_d": preload("res://rasm/dunyo_m.png"), "bal": ot_t, "yarim": 72.0}
+	yer.olam = {"rang_d": preload("res://rasm/dunyo_r.jpg"), "tur_d": preload("res://rasm/dunyo_m.png"), "bal": ot_t, "yarim": 72.0, "bsh": Yer.SHOVQIN, "bulut_k": 0.34}
 	yer._ot(7)
 	yer.burilish = 175.0
 	yer._osmon(ob)
 	yer.muhit.fog_density = 0.00055 if ob == "kunduz" else 0.0007
-	yer.muhit.ambient_light_energy = 1.3
+	yer.muhit.tonemap_agx_contrast = 1.32
+	yer.muhit.ambient_light_energy = 1.55
 	yer.muhit.fog_aerial_perspective = 0.55
+	yer.muhit.fog_sun_scatter = 0.18
 	yer.quyosh.directional_shadow_max_distance = 55.0
 	yer_mat = ShaderMaterial.new()
 	yer_mat.shader = preload("res://shader/dunyo_yer.gdshader")
 	for k: Array in [["bal_x", bt], ["h0", float(Olam.J.h0)], ["qiya_d", preload("res://rasm/dunyo_n.png")], ["tur_d", preload("res://rasm/dunyo_m.png")], ["rang_d", preload("res://rasm/dunyo_r.jpg")],
-			["qoya", preload("res://rasm/yer_qoya.jpg")], ["maysa_n", Yer.YER_R.maysa_n], ["sh", Yer.SHOVQIN], ["maysa", Yer.YER_R.maysa], ["quruq", Yer.YER_R.quruq], ["tus", yer.tus], ["quruqlik", 0.6]]: yer_mat.set_shader_parameter(k[0], k[1])
+			["qoya", preload("res://rasm/yer_qoya.jpg")], ["maysa_n", Yer.YER_R.maysa_n], ["sh", Yer.SHOVQIN], ["maysa", Yer.YER_R.maysa], ["quruq", Yer.YER_R.quruq], ["tus", yer.tus], ["quruqlik", 0.6], ["bsh", Yer.SHOVQIN], ["bulut_k", 0.34]]: yer_mat.set_shader_parameter(k[0], k[1])
 	var v := PackedVector3Array()
 	var ix := PackedInt32Array()
 	for j in 17:
@@ -142,7 +144,7 @@ func _yer() -> void:
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = yer_mm
 	mi.material_override = yer_mat
-	mi.custom_aabb = AABB(Vector3(-9000, -100, -9000), Vector3(18000, 500, 18000))
+	mi.custom_aabb = AABB(Vector3(-15000, -100, -9000), Vector3(24000, 500, 18000))
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 
@@ -156,7 +158,7 @@ func _yer_tanla() -> void: # yaqin joy mayda, uzoq joy yirik bo'laklar; kamera k
 	soni = 0
 	var f := Vector2(-sin(kam.rotation.y), -cos(kam.rotation.y))
 	for z in range(-3, 3):
-		for x in range(-4, 4): _bolak(Vector2(x, z) * 2048.0, DARAJA - 1, k, f)
+		for x in range(-7, 4): _bolak(Vector2(x, z) * 2048.0, DARAJA - 1, k, f)
 	yer_mm.buffer = bufer
 	yer_mm.visible_instance_count = soni
 
@@ -208,16 +210,25 @@ func _ot_davom(qator: int) -> void:
 # ---------- Daraxtlar ----------
 func _daraxt_tayyorla() -> void:
 	var m := Yer.daraxt_mat()
-	for t in 3:
+	m.set_shader_parameter("bsh", Yer.SHOVQIN)
+	m.set_shader_parameter("bulut_k", 0.34)
+	_shahar_mat().set_shader_parameter("bulut_k", 0.34)
+	for t in DARAXT.size():
+		var tm: Material = m
+		if t > 3:
+			tm = StandardMaterial3D.new()
+			tm.albedo_texture = [preload("res://rasm/tosh0.jpg"), preload("res://rasm/tosh2.jpg")][t - 4]
+			tm.albedo_color = Color(0.66, 0.62, 0.55)
+			tm.roughness = 0.92
 		for u in 2:
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
 			mm.mesh = Yer.mesh_ol(DARAXT[t][u])
-			mm.instance_count = [[26, 900], [26, 900], [70, 900]][t][u]
+			mm.instance_count = [[26, 900], [26, 900], [70, 900], [26, 900], [40, 160], [40, 160]][t][u]
 			var mi := MultiMeshInstance3D.new()
 			mi.multimesh = mm
-			mi.material_override = m
-			mi.custom_aabb = AABB(Vector3(-9000, -100, -9000), Vector3(18000, 500, 18000)) if u else AABB()
+			mi.material_override = tm
+			mi.custom_aabb = AABB(Vector3(-15000, -100, -9000), Vector3(24000, 500, 18000)) if u else AABB()
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if u else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			add_child(mi)
 			daraxt_mm.append(mm)
@@ -231,13 +242,15 @@ func _katak_yarat(k: Vector2i) -> void: # 64 m katak: joyi doim bir xil chiqadi
 		var t := Olam.tur(p.x, p.y)
 		var s := g.randf()
 		var tur := 2 if g.randf() < 0.62 - t.z * 0.3 else g.randi() % 2
-		if t.x > 0.12 or t.y > 0.15 or s > (0.10 + t.z * 0.75 if tur < 2 else 0.35 + t.z * 0.3): continue
+		if tur < 2 and p.y > 1300.0 and p.x < 2600.0 and g.randf() < 0.75: tur = 3 # issiq janubda xurmozor
+		if g.randf() < 0.16 - t.z * 0.08: tur = 4 + g.randi() % 2
+		if t.x > 0.12 or t.y > 0.15 or s > (0.10 + t.z * 0.75 if tur < 2 or tur == 3 else 0.35 + t.z * 0.3): continue
 		var y := Olam.bal(p.x, p.y)
 		if y > 88.0 or absf(Olam.bal(p.x + 3.0, p.y) - y) > 2.6: continue
 		var ichida := false
 		for q: String in Olam.J.joy: if Olam.joy(q).distance_squared_to(p) < 9500.0: ichida = true
 		if ichida: continue
-		var b := g.randf_range(6.0, 10.5) if tur < 2 else g.randf_range(0.7, 1.9)
+		var b := g.randf_range(6.0, 10.5) if tur < 2 or tur == 3 else (g.randf_range(0.7, 1.9) if tur == 2 else pow(g.randf(), 3.0) * 2.6 + 0.35)
 		r.append([tur, Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3(b, b * g.randf_range(0.9, 1.15), b)), Vector3(p.x, y - 0.12, p.y)), p])
 	katak[k] = r
 
@@ -258,15 +271,17 @@ func _daraxt(nechta: int) -> void:
 		if katak_nav.is_empty(): break
 		_katak_yarat(katak_nav.pop_back())
 	if not (bor and katak_nav.is_empty()) and kadr % 24 != 3: return
-	var n := [0, 0, 0, 0, 0, 0]
+	var n := []
+	n.resize(daraxt_mm.size())
+	n.fill(0)
 	for l: Array in katak.values():
 		for d: Array in l:
-			var u := 0 if d[2].distance_squared_to(tp) < (3000.0 if d[0] < 2 else 900.0) else 1
+			var u := 0 if d[2].distance_squared_to(tp) < (3000.0 if d[0] < 2 or d[0] == 3 else 900.0) else 1
 			var o: int = d[0] * 2 + u
 			if n[o] < daraxt_mm[o].instance_count:
 				daraxt_mm[o].set_instance_transform(n[o], d[1])
 				n[o] += 1
-	for i in 6: daraxt_mm[i].visible_instance_count = n[i]
+	for i in n.size(): daraxt_mm[i].visible_instance_count = n[i]
 
 # ---------- Shaharlar ----------
 func _shaharlar() -> void: # faqat 3 km ichidagilar yuklanadi
@@ -276,6 +291,7 @@ func _shaharlar() -> void: # faqat 3 km ichidagilar yuklanadi
 		var uz := p.distance_to(tp)
 		var tur: String = Olam.J.joy[k].tur
 		if uz < 400.0 and DEVOR[tur] > 0.0: devorlar.append([p, DEVOR[tur]])
+		if k == "qohira" and uz < 1500.0: for e: Vector3 in EHROM: devorlar.append([Vector2(e.x, e.y), e.z * 0.66])
 		if shaharlar.has(k):
 			if uz > 3400.0:
 				shaharlar[k].queue_free()
@@ -287,6 +303,11 @@ func _shahar(k: String, p: Vector2, tur: String) -> Node3D:
 	n.position = Vector3(p.x, Olam.bal(p.x, p.y), p.y)
 	n.rotation.y = darvoza(k)
 	add_child(n)
+	if k == "qohira":
+		var e := Node3D.new()
+		n.add_child(e)
+		e.global_transform = Transform3D(Basis(), n.position)
+		_ehromlar(e)
 	return n
 
 static func shahar_yasa(tur: String) -> Node3D: # yaqin va uzoq modeli bilan; darvoza +z tomonda
@@ -302,18 +323,33 @@ static func shahar_yasa(tur: String) -> Node3D: # yaqin va uzoq modeli bilan; da
 		n.add_child(mi)
 	return n
 
-static var _sm: StandardMaterial3D
-static func _shahar_mat() -> StandardMaterial3D:
+static var _sm: ShaderMaterial
+static func _shahar_mat() -> ShaderMaterial:
 	if not _sm:
-		_sm = StandardMaterial3D.new()
-		_sm.albedo_texture = preload("res://rasm/qala.jpg")
-		_sm.albedo_color = Color(0.82, 0.8, 0.77)
-		_sm.vertex_color_use_as_albedo = true
-		_sm.normal_enabled = true
-		_sm.normal_texture = preload("res://rasm/qala_n.jpg")
-		_sm.roughness = 0.92
-		_sm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		_sm = ShaderMaterial.new()
+		_sm.shader = preload("res://shader/bino.gdshader")
+		_sm.set_shader_parameter("rasm", preload("res://rasm/qala.jpg"))
+		_sm.set_shader_parameter("nor", preload("res://rasm/qala_n.jpg"))
+		_sm.set_shader_parameter("bsh", Yer.SHOVQIN)
 	return _sm
+
+const EHROM := [Vector3(-11100, 3297, 92), Vector3(-11165, 3385, 86), Vector3(-11215, 3455, 44)] # x, z, asosi: Qohiraning g'arbida
+func _ehromlar(o: Node3D) -> void: # qoplamasi ko'chgan zinapoyali toshlar
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = preload("res://rasm/yer_qoya.jpg")
+	m.albedo_color = Color(2.7, 2.25, 1.6)
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE * 0.11
+	m.roughness = 0.95
+	var ts: Array[Transform3D] = []
+	for e: Vector3 in EHROM:
+		var y := Olam.bal(e.x, e.y) - 4.0
+		var b := e.z * 0.64 / 36.0
+		for i in 36: ts.append(Transform3D(Basis.from_scale(Vector3(e.z * (1.0 - i / 36.0), b, e.z * (1.0 - i / 36.0))), Vector3(e.x, y + (i + 0.5) * b, e.y) - o.global_position))
+	var mi: MultiMeshInstance3D = yer._mm(BoxMesh.new(), m, ts, 0.0)
+	mi.reparent(o, false)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 static func darvoza(k: String) -> float: # darvoza eng yaqin yo'lga qaraydi
 	for y: Array in Olam.J.yol:
@@ -672,8 +708,8 @@ func _temur(dt: float) -> void:
 			tv = Vector2.ZERO
 	y = _devor(y)
 	for d: Array in katak.get(Vector2i((y / 64.0).floor()), []): # daraxt tanasiga urilmaydi, yonidan o'tadi
-		if d[0] < 2 and d[2].distance_squared_to(y) < 1.7: y = d[2] + (y - d[2]).normalized() * 1.31
-	y = y.clamp(Vector2(-6350, -4220), Vector2(6350, 4220))
+		if d[0] in [0, 1, 3] and d[2].distance_squared_to(y) < 1.7: y = d[2] + (y - d[2]).normalized() * 1.31
+	y = y.clamp(Olam.CHEKKA.position + Vector2(50, 50), Olam.CHEKKA.end - Vector2(50, 50))
 	H.s.yol = float(H.s.yol) + tp.distance_to(y)
 	if H.s.yol > KUN_YOL:
 		H.s.yol = 0.0
