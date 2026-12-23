@@ -10,10 +10,20 @@ uniform float namlik = 0.0;
 uniform float kamonchi = 0.0;
 uniform float temur = 0.0;
 uniform float piyoda = 0.0;
+uniform float fuqaro = 0.0; // qurolsiz odam: chopon, salla yoki do'ppi
+uniform float sovutli = 0.6; // askarlarning qanchasi sovut kiygan
+uniform vec3 hayvon = vec3(0.0); // tuya, qo'y, echki: son balandligi, oyoqlar yarim oralig'i, rang farqi
 varying vec3 joy;
-varying float ot;
 varying float xos;
-varying float teri;
+varying flat vec3 tus; // yung, soch, chopon yoki teri tusi
+varying flat vec3 tus2; // ot oyog'i va tumshug'i, choponning yo'li
+varying flat float tur; // 0 oddiy, 1 ot terisi, 2 soch va yol, 3 chopon, 4 salla, 5 odam terisi, 6 jun
+float ts(float k) { return fract(xos * k); }
+vec3 mato(float k) { // o'simlik bo'yoqlari: nil, ro'yan, oxra, zaytun, jigar, oq, kul, feruza
+	int i = int(k * 8.0);
+	return i == 0 ? vec3(0.05, 0.09, 0.24) : i == 1 ? vec3(0.34, 0.06, 0.045) : i == 2 ? vec3(0.42, 0.24, 0.07) : i == 3 ? vec3(0.13, 0.17, 0.07) : i == 4 ? vec3(0.17, 0.09, 0.05) : i == 5 ? vec3(0.55, 0.5, 0.4) : i == 6 ? vec3(0.12, 0.12, 0.13) : vec3(0.05, 0.22, 0.24);
+}
+vec3 soch(float k) { return k < 0.62 ? vec3(0.022, 0.017, 0.014) : k < 0.8 ? vec3(0.075, 0.04, 0.022) : k < 0.9 ? vec3(0.17, 0.06, 0.022) : vec3(0.36, 0.34, 0.32); }
 void ayl(inout vec3 v, inout vec3 n, inout vec3 t, float y, float z, float a) {
 	float c = cos(a), s = sin(a);
 	v.yz = vec2((v.y - y) * c - (v.z - z) * s + y, (v.y - y) * s + (v.z - z) * c + z);
@@ -21,44 +31,109 @@ void ayl(inout vec3 v, inout vec3 n, inout vec3 t, float y, float z, float a) {
 	t.yz = vec2(t.y * c - t.z * s, t.y * s + t.z * c);
 }
 void vertex() {
-	int q = int(UV2.x + 0.5);
-	ot = q >= 16 ? 1.0 : 0.0;
+	int q = int(UV2.x + 0.5), g = q / 32;
+	q -= g * 32;
+	float ot = q >= 16 ? 1.0 : 0.0;
 	if (q >= 16) q -= 16;
-	teri = q == 10 ? 1.0 : 0.0;
 	joy = VERTEX;
 	xos = COLOR.a;
 	vec3 w = COLOR.rgb;
 	vec4 k = INSTANCE_CUSTOM;
 	float f = k.x * TAU, t = k.y, kuch = pow(t, 0.75);
+	// to'plam: yuz, soqol, bosh kiyim, kiyim, qurol, jabduq har askarga o'zinikicha
+	if (g > 0) {
+		int yz = int(ts(53.3) * 3.0);
+		float b = ts(71.9), sv = step(ts(29.3), sovutli) * (1.0 - fuqaro), zr = ts(43.7);
+		int bk = fuqaro > 0.5 ? (b < 0.45 ? 10 : b < 0.62 ? 11 : 12) : b < 0.2 ? 7 : b < 0.5 ? 8 : b < 0.68 ? 9 : b < 0.84 ? 10 : 11;
+		bool kor = temur > 0.5;
+		if (g <= 3) kor = kor || g - 1 == yz;
+		else if (g <= 6) kor = kor || (g - 4 == yz && ts(17.9) > 0.2);
+		else if (g <= 12) kor = kor || g == bk;
+		else if (g == 13) kor = kor || sv > 0.5;
+		else if (g == 14) kor = sv < 0.5;
+		else if (g == 15) kor = kor || fuqaro < 0.5;
+		else if (g == 16) kor = kor || (fuqaro < 0.5 && ts(83.1) < 0.76);
+		else if (g == 17) kor = fuqaro < 0.5 && ts(83.1) >= 0.76;
+		else if (g == 18) kor = fuqaro > 0.5 && ts(83.1) < 0.45;
+		else if (g == 19) kor = kor || (fuqaro < 0.5 || zr < 0.5);
+		else if (g == 20) kor = fuqaro > 0.5 || zr > 0.55;
+		else if (g == 21) kor = fuqaro < 0.5 && zr < 0.2;
+		else if (g == 22) kor = kor || (fuqaro < 0.5 && zr < 0.42);
+		else kor = fuqaro > 0.5;
+		if (!kor) VERTEX = vec3(0.0, 1.0, 0.0);
+	}
+	tur = 0.0;
+	tus = vec3(1.0);
+	tus2 = vec3(0.0);
+	float oz = 0.8 + 0.4 * ts(61.3); // ochroq yoki to'qroq
+	if (hayvon.x > 0.0) {
+		tur = 6.0;
+		float h = ts(37.7);
+		tus = h < hayvon.z ? vec3(0.13, 0.1, 0.085) : h < hayvon.z * 2.0 ? vec3(0.55, 0.42, 0.32) : vec3(oz);
+	} else if (UV.x < 0.3333 && UV.y < 0.3333) { // ot tusi: to'riq, jiyron, qora, bo'z, saman, to'q to'riq, qula, ko'k
+		tur = 1.0;
+	} else if (UV.x > 0.8333 && UV.y > 0.3333 && UV.y < 0.5) tur = 2.0;
+	else if (UV.x > 0.8333 && UV.y > 0.6666 && UV.y < 0.8334) tur = 3.0;
+	else if (UV.x > 0.5 && UV.x < 0.5834 && UV.y > 0.5833 && UV.y < 0.6667) tur = 4.0;
+	else if (UV.y > 0.6666 && UV.x < 0.3334) tur = 5.0;
+	if (tur == 1.0 || (tur == 2.0 && ot > 0.5)) {
+		float h = temur > 0.5 ? 0.99 : ts(37.7);
+		vec3 a = h < 0.24 ? vec3(0.15, 0.058, 0.024) : h < 0.42 ? vec3(0.23, 0.085, 0.03) : h < 0.53 ? vec3(0.022, 0.018, 0.017) : h < 0.66 ? vec3(0.42, 0.4, 0.37) : h < 0.76 ? vec3(0.36, 0.22, 0.095) : h < 0.88 ? vec3(0.065, 0.028, 0.016) : h < 0.95 ? vec3(0.4, 0.23, 0.08) : vec3(0.11, 0.045, 0.022);
+		bool toza = (h >= 0.24 && h < 0.42) || (h >= 0.88 && h < 0.95); // oyog'i ham tanasi tusida
+		tus2 = toza ? a * 0.8 : h >= 0.53 && h < 0.66 ? vec3(0.1, 0.095, 0.09) : vec3(0.016, 0.013, 0.012);
+		if (tur == 2.0) a = h >= 0.88 && h < 0.95 ? vec3(0.62, 0.5, 0.33) : h >= 0.53 && h < 0.66 ? vec3(0.3, 0.29, 0.27) : toza ? a * 0.7 : vec3(0.022, 0.018, 0.016);
+		tus = a * oz;
+	} else if (tur == 2.0) tus = temur > 0.5 ? vec3(0.13, 0.05, 0.022) : soch(ts(67.3));
+	else if (tur == 3.0) {
+		tus = mix(mato(ts(19.7)), jamoa * 0.55 + 0.02, (1.0 - fuqaro) * step(0.4, ts(47.1))) * oz;
+		tus2 = ts(11.9) < 0.5 ? tus : mato(ts(31.1)) * 1.1;
+	} else if (tur == 4.0) tus = ts(59.3) < 0.5 || fuqaro > 0.5 && ts(59.3) < 0.7 ? vec3(0.62, 0.59, 0.52) : mix(mato(ts(23.3)), jamoa * 0.8, 1.0 - fuqaro);
+	else if (tur == 5.0) tus = temur > 0.5 ? vec3(1.0) : mix(vec3(0.66, 0.56, 0.48), vec3(1.12, 1.03, 0.94), ts(23.1));
 	vec2 el = vec2(0.7165, 0.22) * piyoda; // piyodaning yelkasi egardagidan past
 	if (piyoda > 0.5 && q >= 1 && q <= 2) { // odam qadami: ot fazasidan ikki barobar tez
 		float u = f * 2.0 + (q == 1 ? 0.0 : PI);
 		ayl(VERTEX, NORMAL, TANGENT, 0.495, 0.02, -w.y * t * (0.35 + 0.75 * max(0.0, cos(u))));
 		ayl(VERTEX, NORMAL, TANGENT, 0.885, 0.02, w.x * t * (0.12 + 0.62 * sin(u)));
+	} else if (hayvon.x > 0.0) { // to'rt oyoqli hayvon qadami
+		if (q >= 1 && q <= 4) {
+			float u = f * 1.6 + (q == 1 ? 0.0 : q == 2 ? 3.14 : q == 3 ? 1.1 : 4.24), zz = q <= 2 ? -hayvon.y : hayvon.y;
+			ayl(VERTEX, NORMAL, TANGENT, hayvon.x * 0.5, zz, w.y * t * max(0.0, cos(u)) * (q <= 2 ? -0.7 : 0.7));
+			ayl(VERTEX, NORMAL, TANGENT, hayvon.x, zz, w.x * t * 0.42 * sin(u));
+		} else if (q == 5) ayl(VERTEX, NORMAL, TANGENT, hayvon.x * 1.2, -hayvon.y, w.x * (sin(f * 3.2) * 0.05 * t + sin(TIME * 0.6 + xos * 40.0) * 0.1 * (1.0 - t)));
 	} else if (q >= 1 && q <= 4) {
 		float u = f - FAZA[q - 1];
 		vec4 c1 = vec4(1.0, cos(u), sin(u), cos(2.0 * u));
 		vec3 c2 = vec3(sin(2.0 * u), cos(3.0 * u), sin(3.0 * u));
 		if (q <= 2) {
-			ayl(VERTEX, NORMAL, TANGENT, 0.19, -0.19, w.z * kuch * (dot(O3a, c1) + dot(O3b, c2)));
-			ayl(VERTEX, NORMAL, TANGENT, 0.52, -0.20, w.y * kuch * (dot(O2a, c1) + dot(O2b, c2)));
-			ayl(VERTEX, NORMAL, TANGENT, 1.02, -0.20, w.x * kuch * (dot(O1a, c1) + dot(O1b, c2) - 0.15) * 1.15);
+			ayl(VERTEX, NORMAL, TANGENT, 0.155, -0.24, w.z * kuch * (dot(O3a, c1) + dot(O3b, c2)));
+			ayl(VERTEX, NORMAL, TANGENT, 0.475, -0.245, w.y * kuch * (dot(O2a, c1) + dot(O2b, c2)));
+			ayl(VERTEX, NORMAL, TANGENT, 1.0, -0.24, w.x * kuch * (dot(O1a, c1) + dot(O1b, c2) - 0.15) * 1.15);
 		} else {
 			float son = (dot(R2a, c1) + dot(R2b, c2) + 0.08) * kuch, tovon = (dot(R3a, c1) + dot(R3b, c2)) * kuch;
-			ayl(VERTEX, NORMAL, TANGENT, 0.19, 0.99, -UV2.y * max(tovon, 0.0) * 0.9);
-			ayl(VERTEX, NORMAL, TANGENT, 0.58, 1.01, w.z * tovon);
-			ayl(VERTEX, NORMAL, TANGENT, 0.90, 0.72, w.y * son * 0.55);
-			ayl(VERTEX, NORMAL, TANGENT, 1.24, 0.74, w.x * son * 0.85);
+			ayl(VERTEX, NORMAL, TANGENT, 0.16, 1.08, -UV2.y * max(tovon, 0.0) * 0.9);
+			ayl(VERTEX, NORMAL, TANGENT, 0.57, 1.07, w.z * tovon);
+			ayl(VERTEX, NORMAL, TANGENT, 0.88, 0.80, w.y * son * 0.55);
+			ayl(VERTEX, NORMAL, TANGENT, 1.2, 0.83, w.x * son * 0.85);
 		}
 	} else if (q == 5) {
-		ayl(VERTEX, NORMAL, TANGENT, 1.32, -0.45, w.x * (0.22 * t - sin(f + 0.8) * 0.13 * t + sin(TIME * 0.7 + xos * 40.0) * 0.06 * (1.0 - t)));
+		ayl(VERTEX, NORMAL, TANGENT, 1.2, -0.42, w.x * (0.22 * t - sin(f + 0.8) * 0.13 * t + sin(TIME * 0.7 + xos * 40.0) * 0.06 * (1.0 - t)));
 	} else if (q == 6) {
-		ayl(VERTEX, NORMAL, TANGENT, 1.42, 1.08, -w.x * (0.75 * t + 0.12 * sin(f * 2.0) * t));
+		ayl(VERTEX, NORMAL, TANGENT, 1.38, 1.04, -w.x * (0.75 * t + 0.12 * sin(f * 2.0) * t));
 		VERTEX.x += sin(TIME * 2.5 + VERTEX.y * 3.0 + xos * 30.0) * 0.06 * w.x;
+	} else if (q == 10 || q == 11) { // yuz suyagi: jag', burun, iyak, qosh, yonoq har kimda boshqacha
+		vec3 m = vec3(0.0, 2.36 - el.x, 0.215 - el.y), d = VERTEX - m;
+		float a = ts(13.7) - 0.5, b = ts(41.3) - 0.5, c = ts(89.9) - 0.4, e = ts(77.7) - 0.5, old = smoothstep(0.02, -0.07, d.z), p = 1.0 - temur;
+		if (q == 11) d.y -= UV2.y * UV2.y * (temur > 0.5 ? 0.05 : ts(17.9) * ts(17.9) * 0.085 - 0.012); // soqol uzunligi
+		d.x *= 1.0 + p * (a * 0.09 + b * 0.2 * smoothstep(-0.01, -0.08, d.y));
+		d.x += sign(d.x) * p * c * 0.009 * exp(-pow((d.y + 0.02) / 0.022, 2.0)) * old;
+		d.z -= p * old * (c * 0.018 * exp(-pow(d.x / 0.017, 2.0) - pow((d.y + 0.006) / 0.024, 2.0)) + e * 0.018 * exp(-pow((d.y + 0.088) / 0.026, 2.0)) + a * 0.012 * exp(-pow((d.y - 0.046) / 0.013, 2.0)));
+		d.y += p * e * 0.022 * smoothstep(0.0, -0.09, d.y);
+		VERTEX = m + d;
 	} else if (q == 7 && kamonchi < 0.5) {
 		float a = k.z < 0.4 ? smoothstep(0.0, 0.4, k.z) * 1.5 : mix(1.5, -0.95, smoothstep(0.4, 0.62, k.z)) * (1.0 - smoothstep(0.7, 1.0, k.z));
 		ayl(VERTEX, NORMAL, TANGENT, 1.88 - el.x, 0.23 - el.y, w.y * (a > 0.0 ? 0.3 : 0.9) * a);
-		ayl(VERTEX, NORMAL, TANGENT, 2.13 - el.x, 0.25 - el.y, w.x * (a + 0.09 * sin(f) * t));
+		if (fuqaro > 0.5) a = -0.75 * piyoda * step(0.45, ts(83.1)); // tayoqsiz qo'l pastga tushadi
+		ayl(VERTEX, NORMAL, TANGENT, 2.13 - el.x, 0.25 - el.y, w.x * (a + (0.09 + 0.3 * fuqaro) * sin(f) * t));
 	} else if (q == 7 || (q == 8 && kamonchi > 0.5)) {
 		float a = smoothstep(0.0, 0.25, k.z) * (1.0 - smoothstep(0.75, 1.0, k.z));
 		if (q == 7) ayl(VERTEX, NORMAL, TANGENT, 1.88 - el.x, 0.23 - el.y, w.y * a * -0.7 * step(k.z, 0.6));
@@ -69,10 +144,12 @@ void vertex() {
 		VERTEX.y += p * p * t * 0.24;
 		NORMAL = normalize(NORMAL + vec3(0.0, 0.4 * t, 0.35 * cos(b) * p * (0.3 + t)));
 	}
-	VERTEX.y += (sin(f + 0.6) * 0.07 + 0.02) * t;
-	ayl(VERTEX, NORMAL, TANGENT, 1.0, 0.2, cos(f + 0.6) * 0.055 * t);
-	// egasiz ot: chavandoz yig'ib qo'yiladi (egar atlasning o'z kataklarida turadi)
-	if (k.w < 0.0 && ot < 0.5 && q != 5 && q != 6 && !(UV.x > 0.3334 && UV.x < 0.6666 && UV.y < 0.3333) && !(UV.x > 0.6667 && UV.y > 0.3333 && UV.y < 0.5)) VERTEX = vec3(0.0, 1.0, 0.0);
+	if (ot < 0.5 && temur < 0.5 && hayvon.x == 0.0 && q < 10) VERTEX.x *= 0.95 + 0.11 * ts(7.3); // ozg'in yoki to'la
+	float sak = 1.0 - 0.75 * max(piyoda, sign(hayvon.x));
+	VERTEX.y += (sin(f + 0.6) * 0.07 + 0.02) * t * sak;
+	ayl(VERTEX, NORMAL, TANGENT, 1.0, 0.2, cos(f + 0.6) * 0.055 * t * sak);
+	// egasiz ot: chavandoz yig'ib qo'yiladi
+	if (k.w < 0.0 && ot < 0.5) VERTEX = vec3(0.0, 1.0, 0.0);
 	if (k.w > 0.0) {
 		float a = k.w * k.w * 1.5, c = cos(a), s = sin(a);
 		mat2 m = mat2(vec2(c, s), vec2(-s, c));
@@ -82,13 +159,22 @@ void vertex() {
 }
 void fragment() {
 	vec3 c = texture(rasm, UV).rgb, o = texture(orm, UV).rgb;
-	if (ot > 0.5 && o.r < 0.1) { // otlar har xil tusda: to'riq, saman, qora, bo'z
-		float h = fract(xos * 37.7), l = dot(c, vec3(0.35, 0.5, 0.15));
-		c = temur > 0.5 ? c * vec3(0.5, 0.42, 0.38) : h < 0.4 ? c * vec3(0.72, 0.68, 0.72) : h < 0.52 ? c * vec3(0.33, 0.29, 0.3) : h < 0.66 ? vec3(l) * vec3(1.7, 1.62, 1.5) : h < 0.9 ? c * vec3(1.1, 1.25, 1.35) : c * vec3(0.5, 0.42, 0.4);
-	}
-	c = mix(c, c * 0.35 + jamoa * dot(c, vec3(0.333)) * 1.5, o.r) * (0.85 + 0.25 * fract(xos * 11.3));
-	if (temur > 0.5) c = mix(c, c * vec3(1.5, 1.12, 0.6), smoothstep(0.3, 0.6, o.b) * 0.8);
-	if (teri > 0.5) c = pow(c, vec3(0.92)) * mix(vec3(1.0), mix(vec3(0.78, 0.7, 0.64), vec3(1.18, 1.12, 1.05), fract(xos * 23.1)), 1.0 - temur);
+	if (tur == 1.0) {
+		float l = dot(c, vec3(0.35, 0.5, 0.15)) / 0.13, oq = smoothstep(0.16, 0.42, min(c.r, min(c.g, c.b))); // manbadagi oq paypoq va qashqa
+		float uch = smoothstep(0.75, 0.42, joy.y + sin(joy.z * 9.0) * 0.03) + smoothstep(-1.08, -1.3, joy.z) * step(1.2, joy.y) * 0.7;
+		vec3 a = mix(tus, tus2, min(uch, 1.0)) * clamp(0.35 + 0.65 * l, 0.3, 1.9);
+		float qashqa = step(0.55, ts(joy.y > 1.0 ? 27.1 : 73.9)) * (1.0 - temur);
+		vec3 oqi = vec3(0.6, 0.57, 0.52);
+		if (ts(33.3) > 0.9) oq = max(oq, smoothstep(0.15, 0.4, sin(joy.z * 4.1 + xos * 90.0) + sin(joy.y * 5.3 + joy.x * 3.0 + 1.0) * 0.7 + sin(joy.z * 9.0 + joy.y * 7.0) * 0.3)); // ola
+		c = mix(a, oqi * clamp(0.5 + 0.5 * l, 0.6, 1.1), oq * qashqa);
+		o = vec3(0.0, o.g - 0.12, 0.0);
+	} else if (tur == 2.0) c *= tus * 2.2;
+	else if (tur == 3.0) {
+		c = mix(tus, tus2, smoothstep(0.62, 0.5, c.r)) * (0.4 + 0.8 * c.r);
+	} else if (tur >= 4.0) c *= tus;
+	if (tur == 5.0) c = pow(c, vec3(0.95));
+	c = mix(c, c * 0.1 + jamoa * dot(c, vec3(0.333)) * 2.1, o.r * (1.0 - fuqaro)) * (0.88 + 0.22 * ts(11.3));
+	if (temur > 0.5 && tur == 0.0) c = mix(c, c * vec3(1.5, 1.12, 0.6), smoothstep(0.3, 0.6, o.b) * 0.8);
 	float loy = smoothstep(0.8, 0.1, joy.y + sin(joy.z * 31.0) * 0.06 + sin(joy.x * 47.0) * 0.05) * (0.25 + 0.6 * namlik);
 	c = mix(c, vec3(0.06, 0.043, 0.03), loy);
 	ALBEDO = c * (1.0 - 0.25 * namlik);

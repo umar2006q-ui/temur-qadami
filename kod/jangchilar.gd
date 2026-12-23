@@ -1,14 +1,19 @@
 extends Node3D
-# Ko'p jangchini MultiMesh bilan chizadi: 0 yaqin, 1 o'rta, 2 uzoq model
+# Ko'p jangchini MultiMesh bilan chizadi: 0 yaqin, 1 o'rta, 2 uzoq, 3 juda uzoq model
 const M := {
-	"otliq": [preload("res://model/otliq.glb"), preload("res://model/otliq_orta.glb"), preload("res://model/otliq_uzoq.glb")],
-	"kamonchi": [preload("res://model/kamonchi.glb"), preload("res://model/kamonchi_orta.glb"), preload("res://model/kamonchi_uzoq.glb")],
-	"piyoda": [preload("res://model/piyoda.glb"), preload("res://model/piyoda_orta.glb"), preload("res://model/piyoda_uzoq.glb")],
-	"piyodak": [preload("res://model/piyodak.glb"), preload("res://model/piyodak_orta.glb"), preload("res://model/piyodak_uzoq.glb")],
+	"otliq": [preload("res://model/otliq.glb"), preload("res://model/otliq_orta.glb"), preload("res://model/otliq_uzoq.glb"), preload("res://model/otliq_olis.glb")],
+	"kamonchi": [preload("res://model/kamonchi.glb"), preload("res://model/kamonchi_orta.glb"), preload("res://model/kamonchi_uzoq.glb"), preload("res://model/kamonchi_olis.glb")],
+	"piyoda": [preload("res://model/piyoda.glb"), preload("res://model/piyoda_orta.glb"), preload("res://model/piyoda_uzoq.glb"), preload("res://model/piyoda_olis.glb")],
+	"piyodak": [preload("res://model/piyodak.glb"), preload("res://model/piyodak_orta.glb"), preload("res://model/piyodak_uzoq.glb"), preload("res://model/piyodak_olis.glb")],
+	"tuya": [preload("res://model/tuya.glb"), preload("res://model/tuya_orta.glb"), preload("res://model/tuya_uzoq.glb"), preload("res://model/tuya_olis.glb")],
+	"qoy": [preload("res://model/qoy.glb"), preload("res://model/qoy_orta.glb"), preload("res://model/qoy_uzoq.glb"), preload("res://model/qoy_olis.glb")],
+	"echki": [preload("res://model/echki.glb"), preload("res://model/echki_orta.glb"), preload("res://model/echki_uzoq.glb"), preload("res://model/echki_olis.glb")],
 	"temur": [preload("res://model/temur.glb")],
 }
+const FUQARO := {"savdogar": "otliq", "yolovchi": "piyoda"} # qurolsiz odamlar askar modelidan: shader chopon va salla kiygizadi
+const HAYVON := {"tuya": Vector3(1.22, 0.77, 0.12), "qoy": Vector3(0.36, 0.35, 0.12), "echki": Vector3(0.41, 0.38, 0.25)}
 const RANG := {0: Color(0.07, 0.16, 0.42), 1: Color(0.46, 0.07, 0.05), 2: Color(0.08, 0.3, 0.16)}
-const CHEGARA := [[7.0, 30.0], [11.0, 42.0], [16.0, 55.0]] # grafika sozlamasi bo'yicha model almashadigan masofalar
+const CHEGARA := [[7.0, 26.0, 60.0], [10.0, 36.0, 85.0], [15.0, 50.0, 110.0]] # grafika sozlamasi bo'yicha model almashadigan masofalar
 const Yer = preload("res://kod/yer.gd")
 const H = preload("res://kod/holat.gd")
 var asl := Vector2.ZERO: # ochiq dunyoda sanoq boshi Temur bilan yuradi: soya aniq, uzoqda titramaydi
@@ -18,12 +23,13 @@ var asl := Vector2.ZERO: # ochiq dunyoda sanoq boshi Temur bilan yuradi: soya an
 var qat := {} # kalit -> [MultiMesh, bufer, soni, soya MultiMesh]
 
 func qosh(tur: String, rang: int, sigim: int, namlik: float) -> void:
-	for u in M[tur].size():
+	var asli: String = FUQARO.get(tur, tur)
+	for u in M[asli].size():
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
 		mm.use_custom_data = true
-		mm.mesh = Yer.mesh_ol(M[tur][u])
+		mm.mesh = Yer.mesh_ol(M[asli][u])
 		mm.instance_count = sigim
 		mm.visible_instance_count = 0
 		var mat := ShaderMaterial.new()
@@ -35,18 +41,21 @@ func qosh(tur: String, rang: int, sigim: int, namlik: float) -> void:
 		mat.set_shader_parameter("jamoa", RANG[rang])
 		mat.set_shader_parameter("namlik", namlik)
 		mat.set_shader_parameter("kamonchi", 1.0 if tur in ["kamonchi", "piyodak"] else 0.0)
-		mat.set_shader_parameter("piyoda", 1.0 if tur.begins_with("piyoda") else 0.0)
+		mat.set_shader_parameter("piyoda", 1.0 if asli.begins_with("piyoda") else 0.0)
+		mat.set_shader_parameter("fuqaro", 1.0 if tur != asli else 0.0)
+		mat.set_shader_parameter("sovutli", 0.62 if tur in ["otliq", "piyoda"] else 0.35)
+		mat.set_shader_parameter("hayvon", HAYVON.get(tur, Vector3.ZERO))
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.material_override = mat
 		mi.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 260, 400))
 		add_child(mi)
 		var sy: MultiMesh = null # soyani bir pog'ona yengil model tashlaydi: ko'zga farqi yo'q, ish ancha kam
-		if M[tur].size() > 1:
+		if M[asli].size() > 1:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if u < 2 and not (u == 1 and H.s.grafika == 0):
 				sy = mm.duplicate()
-				sy.mesh = Yer.mesh_ol(M[tur][u + 1])
+				sy.mesh = Yer.mesh_ol(M[asli][u + 1])
 				var si := MultiMeshInstance3D.new()
 				si.multimesh = sy
 				si.material_override = mat
@@ -59,7 +68,7 @@ func qosh(tur: String, rang: int, sigim: int, namlik: float) -> void:
 
 static func daraja(uz: float) -> int:
 	var c: Array = CHEGARA[H.s.grafika]
-	return 0 if uz < c[0] else (1 if uz < c[1] else 2)
+	return 0 if uz < c[0] else (1 if uz < c[1] else (2 if uz < c[2] else 3))
 
 func boshla() -> void:
 	for q: Array in qat.values(): q[2] = 0

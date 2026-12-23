@@ -38,6 +38,10 @@ func _yur() -> void:
 		await _kut(3)
 		await _ol("3c")
 	if "ui" in faqat: return quit()
+	for f: String in faqat:
+		if f.begins_with("saf"):
+			await _saf(f)
+			return
 	if "xarita" in faqat:
 		H.s.merge({"egalik": {"samarqand": "temur", "buxoro": "temur"}, "nishon": "hirot", "otliq": 40}, true)
 		A.och("xarita")
@@ -179,4 +183,34 @@ func _yaqin(n: String) -> void: # yon tomondan yaqin kadr: model va qadamni teks
 			j._askarlar(0.0)
 			await _ol("9%saskar" % n)
 			break
+	quit()
+
+func _saf(f: String) -> void: # model ko'rigi: saf_<tur>_<daraja>_<masofa>_<burchak>_<ko'z balandligi>
+	var q := f.split("_")
+	A.joriy.queue_free()
+	await _kut(2)
+	var y: Node3D = load("res://kod/yer.gd").new()
+	root.add_child(y)
+	y.burilish = 175.0
+	y.qur(77, "kunduz")
+	var j: Node3D = load("res://kod/jangchilar.gd").new()
+	root.add_child(j)
+	for r in 2: j.qosh(q[1], r, 40, 0.0)
+	var k := Camera3D.new()
+	root.add_child(k)
+	k.make_current()
+	k.fov = 40.0
+	var m := float(q[3])
+	var b := deg_to_rad(float(q[4]))
+	var h := float(q[5])
+	k.position = Vector3(0, y.bal(0, 0) + h + m * 0.08, m)
+	k.look_at(Vector3(0, y.bal(0, 0) + h, 0))
+	for kd in 3:
+		j.boshla()
+		for i in 8 if q[1] != "temur" else 1:
+			var a: float = (i % 8 - 3.5) * m * 0.165 if q[1] != "temur" else 0.0
+			j.chiz("%s%d" % [q[1], int(i >= 4)], int(q[2]), a, y.bal(a, 0), 0, PI + b, 1.0, 0, 0, 0.72 + fmod(i * 0.0831 + float(q[6]) * 0.0177, 0.43), i * 0.13, float(q[7]) if q.size() > 7 else 0.0, 0.0, 0.0)
+		j.tugat()
+		await process_frame
+	await _ol(f)
 	quit()
