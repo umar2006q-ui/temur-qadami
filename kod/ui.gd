@@ -1,0 +1,95 @@
+extends RefCounted
+# Lojuvard va oltin uslubidagi umumiy UI bo'laklari
+const OLTIN := Color(0.9, 0.74, 0.38)
+const QOGOZ := Color(0.97, 0.92, 0.8)
+const KOK := Color(0.045, 0.1, 0.24, 0.92)
+const SARLAVHA = preload("res://shrift/sarlavha.ttf")
+const MATN = preload("res://shrift/matn.ttf")
+
+static func quti(rang: Color, chet := OLTIN, qalin := 2, chekka := 14) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new()
+	b.bg_color = rang
+	b.border_color = chet
+	b.set_border_width_all(qalin)
+	b.set_corner_radius_all(6)
+	b.set_content_margin_all(chekka)
+	b.shadow_color = Color(0, 0, 0, 0.35)
+	b.shadow_size = 6
+	return b
+
+static func mavzu() -> Theme:
+	var t := Theme.new()
+	t.default_font = MATN
+	t.default_font_size = 24
+	for x: Array in [["normal", KOK], ["hover", Color(0.07, 0.16, 0.36, 0.95)], ["pressed", Color(0.5, 0.36, 0.1, 0.98)], ["disabled", Color(0.08, 0.09, 0.12, 0.8)]]:
+		t.set_stylebox(x[0], "Button", quti(x[1], OLTIN if x[0] != "disabled" else Color(0.35, 0.33, 0.28)))
+	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	t.set_color("font_color", "Button", QOGOZ)
+	t.set_color("font_disabled_color", "Button", Color(0.55, 0.53, 0.48))
+	t.set_color("font_color", "Label", QOGOZ)
+	t.set_stylebox("panel", "PanelContainer", quti(Color(0.03, 0.06, 0.14, 0.93), OLTIN, 3, 24))
+	return t
+
+static func ildiz(ota: Node) -> Control:
+	var l := CanvasLayer.new()
+	ota.add_child(l)
+	var c := Control.new()
+	c.theme = mavzu()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_child(c)
+	return c
+
+static func yozuv(m: String, olcham := 24, rang := QOGOZ, sarlavha := false) -> Label:
+	var l := Label.new()
+	l.text = m
+	l.add_theme_font_size_override("font_size", olcham)
+	l.add_theme_color_override("font_color", rang)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
+	l.add_theme_constant_override("outline_size", 5)
+	if sarlavha: l.add_theme_font_override("font", SARLAVHA)
+	return l
+
+static func matn(m: String, eni: float, olcham := 22) -> Label:
+	var l := yozuv(m, olcham)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = eni
+	return l
+
+static func tugma(m: String, ish: Callable, eni := 260.0) -> Button:
+	var b := Button.new()
+	b.text = m
+	b.custom_minimum_size = Vector2(eni, 60)
+	b.pressed.connect(func():
+		load("res://kod/ovoz.gd").chal("zarba", 0.4, 1.6)
+		ish.call())
+	return b
+
+static func ustun(oraliq := 12) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", oraliq)
+	return v
+
+static func qator(oraliq := 14) -> HBoxContainer:
+	var v := HBoxContainer.new()
+	v.add_theme_constant_override("separation", oraliq)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	return v
+
+# Ekran o'rtasida oyna; ichini to'ldirish uchun ustun qaytaradi. Yopish: oyna.queue_free()
+static func oyna(c: Control, sarlavha: String) -> Array:
+	var p := ColorRect.new()
+	p.color = Color(0, 0, 0, 0.55)
+	p.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.add_child(p)
+	var o := CenterContainer.new()
+	o.set_anchors_preset(Control.PRESET_FULL_RECT)
+	p.add_child(o)
+	var q := PanelContainer.new()
+	o.add_child(q)
+	var v := ustun(14)
+	q.add_child(v)
+	var s := yozuv(sarlavha, 34, OLTIN, true)
+	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(s)
+	return [p, v]

@@ -1,0 +1,151 @@
+extends Control
+# Jang boshqaruvi. Bir nechta barmoq bilan ishlashi uchun tugmalar o'zi chiziladi.
+const Ui = preload("res://kod/ui.gd")
+const H = preload("res://kod/holat.gd")
+var j: Node # jang.gd
+var joy := Vector2.ZERO
+var joy_b := -1
+var joy_m := Vector2.ZERO
+var kam_b := -1
+var bosilgan := {} # barmoq -> tugma
+var xab: Array = [] # [matn, vaqt, yaxshimi]
+var _tugma := {}
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_IGNORE
+	if not H.s.organdi:
+		xabar("Chap tomon: ot. O'ng tomon: qarash. Dushman sarkardasini toping!", true)
+		H.s.organdi = true
+
+func xabar(m: String, yaxshi: bool) -> void:
+	xab.append([m, 4.0, yaxshi])
+	if xab.size() > 3: xab.pop_front()
+
+func _joylar() -> Dictionary: # nom -> [markaz, radius]
+	var w := size.x
+	var h := size.y
+	return {"qilich": [Vector2(w - 120, h - 115), 68.0], "kamon": [Vector2(w - 262, h - 82), 48.0], "qalqon": [Vector2(w - 238, h - 206), 48.0],
+		"hujum": [Vector2(w - 60, h - 282), 38.0], "ergash": [Vector2(w - 60, h - 372), 38.0], "chekin": [Vector2(w - 60, h - 462), 38.0], "pauza": [Vector2(44, 44), 28.0]}
+
+func _input(e: InputEvent) -> void:
+	if not is_visible_in_tree(): return
+	if e is InputEventScreenTouch:
+		var p: Vector2 = get_global_transform_with_canvas().affine_inverse() * e.position
+		if e.pressed and not e.canceled:
+			for n: String in _tugma:
+				if p.distance_to(_tugma[n][0]) < _tugma[n][1] * 1.2:
+					bosilgan[e.index] = n
+					match n:
+						"qilich": j.zarba_ber()
+						"kamon": j.kamon_ot()
+						"qalqon": j.qalqon = true
+						"pauza":
+							bosilgan.erase(e.index)
+							j.orqaga()
+						_: j._buyruq(n)
+					return
+			if p.x < size.x * 0.42 and joy_b < 0:
+				joy_b = e.index
+				joy_m = p
+			elif kam_b < 0: kam_b = e.index
+		else:
+			if bosilgan.get(e.index) == "qalqon": j.qalqon = false
+			bosilgan.erase(e.index)
+			if e.index == joy_b:
+				joy_b = -1
+				joy = Vector2.ZERO
+			if e.index == kam_b: kam_b = -1
+	elif e is InputEventScreenDrag:
+		if e.index == joy_b:
+			var p: Vector2 = get_global_transform_with_canvas().affine_inverse() * e.position
+			joy = ((p - joy_m) / 72.0).limit_length()
+		elif e.index == kam_b: j.ksurish += e.relative.x
+
+func _process(dt: float) -> void:
+	_tugma = _joylar()
+	if "qilich" in bosilgan.values(): j.zarba_ber() # bosib turilsa, ketma-ket uradi
+	for x: Array in xab: x[1] -= dt
+	xab = xab.filter(func(x): return x[1] > 0.0)
+	queue_redraw()
+
+func _yoz(p: Vector2, m: String, o: int, r: Color, f: Font = Ui.MATN) -> void:
+	var e := f.get_string_size(m, HORIZONTAL_ALIGNMENT_LEFT, -1, o).x
+	p.x -= e / 2.0
+	draw_string_outline(f, p, m, HORIZONTAL_ALIGNMENT_LEFT, -1, o, 6, Color(0, 0, 0, 0.7 * r.a))
+	draw_string(f, p, m, HORIZONTAL_ALIGNMENT_LEFT, -1, o, r)
+
+func _chiziq(m: Vector2, s: float, n: Array, r := Ui.QOGOZ, q := 4.0) -> void:
+	var a := PackedVector2Array()
+	for x: Vector2 in n: a.append(m + x * s)
+	draw_polyline(a, r, q, true)
+
+func _draw() -> void:
+	var w := size.x
+	for n: String in _tugma:
+		var m: Vector2 = _tugma[n][0]
+		var r: float = _tugma[n][1]
+		var bos: bool = n in bosilgan.values()
+		draw_circle(m, r, Color(0.5, 0.36, 0.1, 0.8) if bos else Color(0.04, 0.08, 0.18, 0.62))
+		draw_arc(m, r, 0, TAU, 40, Ui.OLTIN, 3.0, true)
+		match n:
+			"qilich":
+				_chiziq(m, r, [Vector2(-0.42, 0.45), Vector2(-0.05, 0.12), Vector2(0.28, -0.22), Vector2(0.42, -0.55)], Ui.QOGOZ, 8.0)
+				_chiziq(m, r, [Vector2(-0.4, 0.1), Vector2(-0.08, 0.42)], Ui.OLTIN, 6.0)
+			"kamon":
+				draw_arc(m - Vector2(r * 0.25, 0), r * 0.6, -1.25, 1.25, 20, Ui.QOGOZ, 5.0, true)
+				_chiziq(m, r, [Vector2(-0.06, -0.57), Vector2(-0.4, 0), Vector2(-0.06, 0.57)], Ui.QOGOZ, 2.0)
+				_chiziq(m, r, [Vector2(-0.4, 0), Vector2(0.62, 0)], Ui.OLTIN, 3.0)
+				_yoz(m + Vector2(0, r + 20), str(j.toq), 20, Ui.QOGOZ)
+				if j.tkamon_kut > 0.0: draw_arc(m, r - 5, -PI / 2, -PI / 2 + TAU * j.tkamon_kut / 0.9, 24, Color(1, 1, 1, 0.5), 6.0)
+			"qalqon":
+				draw_arc(m, r * 0.52, 0, TAU, 24, Ui.QOGOZ, 5.0, true)
+				draw_circle(m, r * 0.17, Ui.OLTIN)
+			"pauza":
+				for x: float in [-7.0, 7.0]: draw_line(m + Vector2(x, -10), m + Vector2(x, 10), Ui.QOGOZ, 5.0)
+			_:
+				var t: Array = {"hujum": [Vector2(0, 0.45), Vector2(0, -0.45), Vector2(-0.32, -0.1), Vector2(0, -0.45), Vector2(0.32, -0.1)],
+					"chekin": [Vector2(0, -0.45), Vector2(0, 0.45), Vector2(-0.32, 0.1), Vector2(0, 0.45), Vector2(0.32, 0.1)],
+					"ergash": [Vector2(-0.35, 0.35), Vector2(0, -0.05), Vector2(0.35, 0.35), Vector2(0, -0.05), Vector2(0, -0.45)]}[n]
+				_chiziq(m, r, t)
+				_yoz(m + Vector2(-r - 42, 7), {"hujum": "Hujum", "chekin": "Chekin", "ergash": "Ergash"}[n], 20, Ui.QOGOZ)
+	# joystik
+	var jm := joy_m if joy_b >= 0 else Vector2(150, size.y - 140)
+	draw_circle(jm, 78, Color(0.04, 0.08, 0.18, 0.35))
+	draw_arc(jm, 78, 0, TAU, 48, Color(Ui.OLTIN, 0.6), 2.0, true)
+	draw_circle(jm + joy * 60.0, 32, Color(Ui.OLTIN, 0.7))
+	# jon
+	_shkala(Rect2(88, 26, 250, 16), j.tjon / 100.0, Color(0.7, 0.13, 0.09))
+	_yoz(Vector2(213, 66), "Temur", 20, Ui.QOGOZ)
+	# ikki tomon kuchi
+	_shkala(Rect2(w / 2 - 236, 24, 220, 14), j.kuch(0), Color(0.2, 0.42, 0.85), true)
+	_shkala(Rect2(w / 2 + 16, 24, 220, 14), j.kuch(1), Color(0.75, 0.16, 0.12))
+	# kichik xarita
+	var xm := Vector2(w - 92, 88)
+	draw_circle(xm, 72, Color(0.12, 0.13, 0.08, 0.72))
+	for b: Vector4 in j.yer.botqoqlar: draw_circle(xm + Vector2(b.x, b.y) * 0.62, minf(b.z, b.w) * 0.72, Color(0.3, 0.2, 0.1, 0.9))
+	for g in j.guruh:
+		if g.tirik > 0: draw_circle(xm + (g.mar * 0.62).limit_length(68), 3.0 + sqrt(g.tirik) * 0.7, [Color(0.35, 0.6, 1.0), Color(0.95, 0.25, 0.18), Color(0.3, 0.8, 0.4)][g.rang] * (Color(1, 1, 1, 0.4) if g.hol == "qoch" else Color.WHITE))
+	var f := Vector2(-sin(j.tyon), -cos(j.tyon))
+	var t: Vector2 = xm + (j.tp * 0.62).limit_length(68)
+	draw_colored_polygon(PackedVector2Array([t + f * 9, t - f * 5 + f.orthogonal() * 5, t - f * 5 - f.orthogonal() * 5]), Ui.OLTIN)
+	draw_arc(xm, 72, 0, TAU, 48, Ui.OLTIN, 3.0, true)
+	# kamon nishoni va dushman sarkardasi
+	var k: Camera3D = j.kam
+	for a in j.hamma:
+		if a.olim >= 0.0 or not (a.sarkarda or a == j.mol): continue
+		var p := Vector3(a.p.x, j.yer.bal(a.p.x, a.p.y) + (3.4 if a.sarkarda else 1.7), a.p.y)
+		if k.is_position_behind(p): continue
+		var e: Vector2 = get_global_transform_with_canvas().affine_inverse() * k.unproject_position(p)
+		if a.sarkarda:
+			draw_colored_polygon(PackedVector2Array([e, e + Vector2(-9, -16), e + Vector2(9, -16)]), Color(1, 0.3, 0.2))
+			_shkala(Rect2(e.x - 28, e.y - 26, 56, 6), a.jon / a.toliq, Color(0.9, 0.2, 0.15))
+		else: draw_arc(e, 15, 0, TAU, 24, Color(1, 0.85, 0.4, 0.9), 2.5, true)
+	for i in xab.size(): _yoz(Vector2(w / 2, 92 + i * 34), xab[i][0], 27, Color(Ui.OLTIN if xab[i][2] else Color(1, 0.5, 0.4), minf(1.0, xab[i][1])))
+	if j.tjon < 30.0: draw_rect(Rect2(Vector2.ZERO, size), Color(0.6, 0, 0, 0.16 * (1.0 - j.tjon / 30.0)))
+
+func _shkala(r: Rect2, q: float, c: Color, teskari := false) -> void:
+	draw_rect(r.grow(2), Color(0, 0, 0, 0.65))
+	var e := r.size.x * clampf(q, 0, 1)
+	draw_rect(Rect2(r.position + Vector2(r.size.x - e if teskari else 0.0, 0), Vector2(e, r.size.y)), c)
+	draw_rect(r.grow(2), Ui.OLTIN, false, 1.5)
