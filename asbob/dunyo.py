@@ -1,5 +1,5 @@
 """Ochiq dunyo: NASA SRTM balandligi, NASA Blue Marble rangi, Natural Earth daryolari -> o'yin maydoni.
-python3 asbob/dunyo.py <dem/xom.npz> <bmng.jpg> <ne papka> <gshhs papka>   (18880 x 8540 m, 1 m = haqiqiy 260 m, balandlik 7.8 marta bo'rttirilgan)
+python3 asbob/dunyo.py <dem/xom.npz> <bmng.jpg> <ne papka> <gshhs papka>   (32000 x 8540 m, 1 m = haqiqiy 260 m, balandlik 7.8 marta bo'rttirilgan)
 Chiqadi: malumot/dunyo.bin (u16 balandlik, zlib), rasm/dunyo_n.png (rg qiyalik, b suv yo'li), rasm/dunyo_m.png (r suv, g yo'l, b ko'kat),
 rasm/dunyo_r.jpg (yer rangi), rasm/viloyat.png (qaysi joyga qarashli), rasm/dunyo_x.jpg (xarita), malumot/joylar.json ga xz va yo'llar"""
 import sys,json,numpy as np,pyarrow.parquet as pq,shapely
@@ -8,7 +8,7 @@ from skimage.graph import MCP_Geometric, route_through_array
 from PIL import Image, ImageDraw
 from numba import njit
 Image.MAX_IMAGE_PIXELS=None
-KX,KZ=337.,427.; K=5.; W,H=3776,1708; OX,OZ=2496,854 # OX,OZ: dunyo markazi (0,0) turgan katak. G'arbga kengaysa ham eski joylar siljimaydi
+KX,KZ=337.,427.; K=5.; W,H=6400,1708; OX,OZ=2496,854 # OX,OZ: dunyo markazi (0,0) turgan katak. G'arbga kengaysa ham eski joylar siljimaydi
 L0,T0=44.-1216*K/KX,48.; X_=lambda i:(i+.5-OX)*K; Z_=lambda j:(j+.5-OZ)*K
 r=np.random.default_rng(3)
 d=np.load(sys.argv[1]); M=d['M'].astype('f4'); n=int(d['n']); E=M[...,0]*256+M[...,1]+M[...,2]/256-32768
@@ -20,11 +20,11 @@ xz=lambda x,y:((x-L0)*KX/K-.5,(T0-y)*KZ/K-.5) # -> piksel
 def chiz(im,g,f):
     for q in getattr(g,'geoms',[g]): f(im,q)
 def ol(f):
-    t=pq.read_table(f'{sys.argv[3]}/{f}.pq',columns=['name','scalerank','geometry']).to_pydict(); b=shapely.box(25,27,83,49)
+    t=pq.read_table(f'{sys.argv[3]}/{f}.pq',columns=['name','scalerank','geometry']).to_pydict(); b=shapely.box(25,27,122,49)
     for a,s,g in zip(t['name'],t['scalerank'],shapely.from_wkb(t['geometry'])):
         if g is not None and g.intersects(b): yield a or '',s,g.intersection(b)
 kol=Image.new('L',(W,H)); D=ImageDraw.Draw(kol)
-YANGI=('Shardara','Aydar','Kapchagay','Gobind','Mingevir','Obanbori','Tarbela','Toktogul','Hammar','Ataturk','Buhayrat','Kakhovka','Keban','Kremenchuk','Lake Razazah','Saksak','Tsimlyansk') # 14-asrda bo'lmagan suv omborlari
+YANGI=('Shardara','Aydar','Kapchagay','Gobind','Mingevir','Obanbori','Tarbela','Toktogul','Hammar','Ataturk','Buhayrat','Kakhovka','Keban','Kremenchuk','Lake Razazah','Saksak','Tsimlyansk','Danjiangkou','Xinanjiang','Guanting','Baidagang') # 14-asrda bo'lmagan suv omborlari
 for a,s,g in ol('lakes'):
     if a.startswith(YANGI) or s>6: continue
     for p in getattr(g,'geoms',[g]):
@@ -37,14 +37,14 @@ kasp=(E<-24)&(LO>46)&(np.arange(W)[None]*K/KX+L0<55)&(np.arange(H)[:,None]*-K/KZ
 yer=Image.new('L',(W,H)); D=ImageDraw.Draw(yer); b=open(sys.argv[4]+'/gshhs_i.dat','rb').read()
 for q in open(sys.argv[4]+'/gshhsmeta_i.dat'):
     q=q.split(); a=np.frombuffer(b[int(q[5]):int(q[5])+int(q[6])],'<f4').reshape(-1,2)
-    if q[0]=='1' and a[:,0].max()>25 and a[:,0].min()<50 and a[:,1].max()>27 and a[:,1].min()<49: D.polygon([xz(*c) for c in a.astype(float)],fill=255)
-deng=(np.array(yer)==0)&(LO<43); E=np.where(deng,-1,E); kol|=deng
+    if q[0]=='1' and a[:,0].max()>25 and a[:,0].min()<125 and a[:,1].max()>27 and a[:,1].min()<49: D.polygon([xz(*c) for c in a.astype(float)],fill=255)
+deng=(np.array(yer)==0)&((LO<43)|(LO>117)); E=np.where(deng,-1,E); kol|=deng
 bog=Image.new('L',(W,H)); ImageDraw.Draw(bog).line([xz(*c) for c in((29.2,41.32),(29.08,41.15),(29.0,41.0),(28.95,40.88))],fill=255,width=1); bog=edt(np.array(bog)==0); kol&=bog>7 # Bosfor: otda kechib o'tiladigan tor suv
 kol=gf(kol.astype('f4'),1.2)>.5
 dar=np.zeros((H,W),'f4'); 
 for a,s,g in ol('rivers_lake_centerlines'):
     if 'Channel' in a or 'Canal' in a or s>8 or g.is_empty: continue
-    im=Image.new('L',(W,H)); D=ImageDraw.Draw(im); q=2.0 if a in('Amu Darya','Syr Darya','Indus','Volga','Tigris','Euphrates','Dicle','Al Furat','Nile','Rosetta Branch','Damietta Branch','Danube','Dnipro','Don') else 1.5 if s<7 else 1.05
+    im=Image.new('L',(W,H)); D=ImageDraw.Draw(im); q=2.0 if a in('Amu Darya','Syr Darya','Indus','Volga','Tigris','Euphrates','Dicle','Al Furat','Nile','Rosetta Branch','Damietta Branch','Danube','Dnipro','Don','Chang Jiang','Yangtze','Jinsha','Huang','Yarlung','Brahmaputra','Ertix') else 1.5 if s<7 else 1.05
     for p in getattr(g,'geoms',[g]):
         if p.geom_type=='LineString': D.line([xz(*c) for c in p.coords],fill=255,width=1)
     dar=np.maximum(dar,np.clip(q+.6-edt(np.array(im)==0),0,1)) if np.array(im).any() else dar
@@ -77,7 +77,7 @@ def yuv(h,n,urug):
             h[j,i]+=e*(1-u)*(1-t);h[j,i+1]+=e*u*(1-t);h[j+1,i]+=e*(1-u)*t;h[j+1,i+1]+=e*u*t
             v=np.sqrt(max(.01,v*v-f*.4)); w*=.972
     return oq
-h=h.astype('f8'); oq=yuv(h,4400000,3)
+h=h.astype('f8'); oq=yuv(h,7400000,3)
 @njit(cache=True)
 def yumsht(h,m,n): # talus: juda tik joy pastga to'kiladi
     A,B=h.shape
@@ -135,8 +135,10 @@ h0=h.min(); u=np.round((h-h0)/.02).astype('<u2'); assert u.max()<65535; J['h0']=
 Image.fromarray(np.dstack([u&255,u>>8]).astype('u1'),'LA').save('malumot/bal.bin',format='png',optimize=True) # .bin: Godot uni siqib buzmasin
 json.dump(J,open('malumot/joylar.json','w'),ensure_ascii=False)
 det=gf(r.normal(size=(H,W)),1)*np.clip(t*1.6-.25,0,1)*3.2; gz,gx=np.gradient(gf(h,.5)+det*.5,K); N=np.dstack([-gx,np.ones_like(gx),-gz]); N/=np.linalg.norm(N,axis=2,keepdims=True)
-su=np.clip(np.log1p(gf(oq,.6))/5,0,1); I=lambda a,f:Image.fromarray((np.dstack(a).clip(0,1)*255).astype('u1')).save(f)
-I([N[...,0]*.5+.5,N[...,2]*.5+.5,su],'rasm/dunyo_n.png')
+su=np.clip(np.log1p(gf(oq,.6))/5,0,1)
+def ikki(p,f): # 6400 piksel ko'p telefonning chegarasidan (4096) katta: ustma-ust ikki qatlam, chetida 8 piksel zaxira. shader/dunyo_bal.gdshaderinc qatlam()
+    a=np.pad((np.dstack(p).clip(0,1)*255).astype('u1'),((0,0),(8,8),(0,0)),'edge'); Image.fromarray(np.vstack([a[:,:3216],a[:,3200:]])).save(f)
+ikki([N[...,0]*.5+.5,N[...,2]*.5+.5,su],'rasm/dunyo_n.png')
 # rang: sun'iy yo'ldosh surati
 bm=Image.open(sys.argv[2]).convert('RGB'); s=bm.width/360; bm=np.array(bm.crop((int((L0-1+180)*s),int((90-T0-1)*s),int((L0+W*K/KX+1+180)*s),int((90-T0+H*K/KZ+1)*s)))).astype('f4')
 cx=(lon-L0+1)*s-.5; cy=(T0+1-lat)*s-.5; C=np.dstack([mc(bm[...,i],np.meshgrid(cy,cx,indexing='ij'),order=1,mode='nearest') for i in range(3)])
@@ -144,17 +146,17 @@ cx=(lon-L0+1)*s-.5; cy=(T0+1-lat)*s-.5; C=np.dstack([mc(bm[...,i],np.meshgrid(cy
 sv=(C[...,2]>C[...,0]*1.15)&(C.sum(2)<200)|kol; ix=edt(sv,return_distances=False,return_indices=True); C=C[tuple(ix)]; C=np.dstack([gf(C[...,i],3) for i in range(3)])
 yash=np.clip((C[...,1]-C[...,0])/22+.35+np.clip(1-ds/26,0,1)*.5*(e<1800),0,1); vo=np.zeros((H,W))
 for x,y in P.values(): vo=np.maximum(vo,np.exp(-(np.hypot(yy-y,xx-x)/26)**2))
-yash=np.clip(yash+vo*.45*(e<2600),0,1)*np.clip((3600-e)/900,0,1)
+yash=np.clip(yash+vo*.45*(e<2600),0,1)*np.maximum(np.clip((3600-e)/900,0,1),.42*np.clip((5100-e)/500,0,1)*(LO>79)) # Tibet yaylovi baland bo'lsa ham o'tloq
 # vohalar: shahar va daryolar atrofi yashil
 vq=np.ones(yash.shape,bool)
 for v in J['joy'].values():
     if v['tur']!='xaroba': vq[int(v['xz'][1]/K+OZ),int(v['xz'][0]/K+OX)]=False
 from scipy.ndimage import distance_transform_edt as uzq
 vn=gf(np.random.default_rng(4).standard_normal(yash.shape),9); vn/=vn.std(); yash=np.maximum(yash,gf(np.maximum(np.clip(1.15-uzq(vq)*5/330+vn*.16,0,.95),np.clip(.8-uzq(np.maximum(kol,dar)<.42)*5/150+vn*.16,0,.8)),2))
-m=[gf(np.maximum(kol,dar*.62),.5),np.clip(ym*2.2,0,1),yash]; I(m,'rasm/dunyo_m.png')
+m=[gf(np.maximum(kol,dar*.62),.5),np.clip(ym*2.2,0,1),yash]; ikki(m,'rasm/dunyo_m.png')
 m[0]=np.where(kol,1,m[0]*.6) # protsessor uchun: 1 = dengiz va ko'l, ~0.6 = daryo
 Image.fromarray((np.dstack(m).clip(0,1)*255).astype('u1')[::2,::2]).save('malumot/tur.bin',format='png',optimize=True)
-Image.fromarray(C.clip(0,255).astype('u1')).resize((1888,854),Image.LANCZOS).save('rasm/dunyo_r.jpg',quality=92)
+Image.fromarray(C.clip(0,255).astype('u1')).resize((3200,854),Image.LANCZOS).save('rasm/dunyo_r.jpg',quality=92)
 # viloyatlar: eng tez yetib boriladigan joy qaysi bo'lsa
 nk=1+(tk*5)**2+sk*6+kk*40; m=MCP_Geometric(nk[::2,::2]); q=[(int(y/2),int(x/2)) for x,y in Q if 1]; ks2=[i for i,k in enumerate(ks) if k not in('qaroqchi','soliqchi','ilyos')]
 eng=np.full(nk[::2,::2].shape,1e18); vi=np.zeros(eng.shape,'u1')
@@ -162,4 +164,4 @@ for i in ks2: c,_=MCP_Geometric(nk[::2,::2]).find_costs([q[i]]); b=c<eng; eng=np
 vi[kol[::4,::4][:vi.shape[0],:vi.shape[1]]]=0; Image.fromarray(vi).save('rasm/viloyat.png')
 # xarita: qog'oz uslubidagi soya
 az=N[...,0]*-.6+N[...,1]*.55+N[...,2]*-.58; so=np.clip(.62+(az-.55)*1.15,.25,1.25); g=C.mean(2,keepdims=True); T=np.dstack([np.full((H,W),v) for v in(232,212,168)]).astype('f4'); X=(T*.62+(C*.75+g*.25)*.62)*so[...,None]
-s_=gf(np.maximum(kol,dar*.95),.6)[...,None]; X=X*(1-s_)+np.array([112,150,160])*s_; q=np.clip(ym*1.6,0,1)[...,None]*.6; X=X*(1-q)+np.array([120,74,36])*q; Image.fromarray(X.clip(0,255).astype('u1')).save('rasm/dunyo_x.jpg',quality=88)
+s_=gf(np.maximum(kol,dar*.95),.6)[...,None]; X=X*(1-s_)+np.array([112,150,160])*s_; q=np.clip(ym*1.6,0,1)[...,None]*.6; X=X*(1-q)+np.array([120,74,36])*q; Image.fromarray(X.clip(0,255).astype('u1')).resize((4096,1093),Image.LANCZOS).save('rasm/dunyo_x.jpg',quality=88)

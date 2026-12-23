@@ -9,6 +9,7 @@ const M := {
 	"qoy": [preload("res://model/qoy.glb"), preload("res://model/qoy_orta.glb"), preload("res://model/qoy_uzoq.glb"), preload("res://model/qoy_olis.glb")],
 	"echki": [preload("res://model/echki.glb"), preload("res://model/echki_orta.glb"), preload("res://model/echki_uzoq.glb"), preload("res://model/echki_olis.glb")],
 	"temur": [preload("res://model/temur.glb")],
+	"temurp": [preload("res://model/temurp.glb")], # otdan tushgan Temur
 }
 const FUQARO := {"savdogar": "otliq", "yolovchi": "piyoda"} # qurolsiz odamlar askar modelidan: shader chopon va salla kiygizadi
 const HAYVON := {"tuya": Vector3(1.22, 0.77, 0.12), "qoy": Vector3(0.36, 0.35, 0.12), "echki": Vector3(0.41, 0.38, 0.25)}
@@ -37,11 +38,11 @@ func qosh(tur: String, rang: int, sigim: int, namlik: float) -> void:
 		mat.set_shader_parameter("rasm", preload("res://rasm/jangchi.png"))
 		mat.set_shader_parameter("qiya", preload("res://rasm/jangchi_n.png"))
 		mat.set_shader_parameter("orm", preload("res://rasm/jangchi_o.png"))
-		mat.set_shader_parameter("temur", 1.0 if tur == "temur" else 0.0)
+		mat.set_shader_parameter("temur", 1.0 if tur.begins_with("temur") else 0.0)
 		mat.set_shader_parameter("jamoa", RANG[rang])
 		mat.set_shader_parameter("namlik", namlik)
 		mat.set_shader_parameter("kamonchi", 1.0 if tur in ["kamonchi", "piyodak"] else 0.0)
-		mat.set_shader_parameter("piyoda", 1.0 if asli.begins_with("piyoda") else 0.0)
+		mat.set_shader_parameter("piyoda", 1.0 if asli.begins_with("piyoda") or tur == "temurp" else 0.0)
 		mat.set_shader_parameter("fuqaro", 1.0 if tur != asli else 0.0)
 		mat.set_shader_parameter("sovutli", 0.62 if tur in ["otliq", "piyoda"] else 0.35)
 		mat.set_shader_parameter("hayvon", HAYVON.get(tur, Vector3.ZERO))
@@ -65,6 +66,9 @@ func qosh(tur: String, rang: int, sigim: int, namlik: float) -> void:
 		var b := PackedFloat32Array()
 		b.resize(sigim * 20)
 		qat["%s%d%d" % [tur, rang, u]] = [mm, b, 0, sy]
+
+static func qadam(v: float) -> float: # shu tezlikda soniyasiga necha to'liq qadam: sekin yurganda qadam qisqa
+	return v / (1.1 + 0.30 * minf(v, 12.5) + 0.14 * maxf(0.0, v - 12.5))
 
 static func daraja(uz: float) -> int:
 	var c: Array = CHEGARA[H.s.grafika]

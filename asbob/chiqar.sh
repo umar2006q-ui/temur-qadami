@@ -13,6 +13,18 @@ godot --headless --export-release Android yangilanish/temur-qadami.apk
 godot --headless --export-release Android32 yangilanish/temur-qadami-32bit.apk
 godot --headless --export-pack Android yangilanish/oyin.pck
 rm -f yangilanish/*.idsig
+# teksturalar APK ichida siqilmagan holda turadi: siqib qayta imzolaymiz (~20 MB kam), aks holda 100 MiB dan oshadi
+siq(){ local t; t=$(mktemp -d); python3 - "$1" "$t/a.apk" <<'P'
+import sys,zipfile
+with zipfile.ZipFile(sys.argv[1]) as a, zipfile.ZipFile(sys.argv[2],'w') as b:
+    for i in a.infolist():
+        if i.filename.startswith('META-INF/') and i.filename.endswith(('.SF','.RSA','.MF')): continue
+        n=zipfile.ZipInfo(i.filename,(1980,1,1,0,0,0)); n.external_attr=i.external_attr
+        n.compress_type=zipfile.ZIP_DEFLATED if '.ctex' in i.filename else i.compress_type; b.writestr(n,a.read(i),compresslevel=9)
+P
+zipalign -p -f 4 "$t/a.apk" "$t/b.apk"
+apksigner sign --ks "$TQ_KALIT/temur-qadami.keystore" --ks-key-alias temur --ks-pass "file:$TQ_KALIT/parol.txt" --min-sdk-version 24 --out "$1" "$t/b.apk"; rm -r "$t"; }
+for a in yangilanish/*.apk; do siq "$a"; done; rm -f yangilanish/*.idsig
 for a in yangilanish/*.apk; do apksigner verify --min-sdk-version 24 "$a"; done
 python3 - <<'P'
 import json,hashlib

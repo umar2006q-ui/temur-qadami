@@ -5,6 +5,9 @@ func _yur() -> void:
 	var tak := OS.get_cmdline_user_args()
 	var H = load("res://kod/holat.gd")
 	if tak[0] == "qoida": return _qoida(H)
+	if tak[0] == "jism":
+		await _jism(H)
+		return
 	if tak[0] == "uchrashuv":
 		await _uchrashuv(H)
 		return
@@ -161,10 +164,13 @@ func _qoida(H) -> void:
 	r = H.yakunla("samarqand", {"galaba": false, "otliq": 40, "kamonchi": 0, "yaralandi": false, "dushman": 100})
 	t.call(H.garnizon("samarqand") == 100 and not H.meniki("samarqand") and not r.olindi, "yutqazilgan qamalda ham garnizon kamayadi")
 	r = H.yakunla("samarqand", {"galaba": true, "otliq": 30, "kamonchi": 0, "yaralandi": false, "dushman": 0})
-	t.call(r.olindi and H.meniki("samarqand") and H.boj() == 12, "shahar olindi va boj beradi")
+	t.call(r.olindi and H.meniki("samarqand") and H.boj() == 72, "shahar olindi va boj beradi")
 	var olt: int = H.s.oltin
 	H.kunlar(2)
-	t.call(H.s.oltin == olt + 24, "ikki kunlik boj")
+	t.call(H.s.oltin == olt + 144, "ikki kunlik boj")
+	H.s.soat = 23.0
+	var kn: int = H.s.kun
+	t.call(H.soat_ot(2.0) == 1 and H.s.kun == kn + 1 and absf(H.s.soat - 1.0) < 0.001 and H.s.oltin == olt + 216, "yarim tunda kun almashadi")
 	H.munosabat_ozgar("kart", -200)
 	t.call(H.munosabat("kart") == -100 and H.dushmanmi("kart"), "munosabat chegarasi")
 	H.s.merge({"otliq": 100}, true)
@@ -231,6 +237,102 @@ func _yol(H, a: String, b: String) -> void: # ot yo'ldan o'zi yurib manzilga yet
 	var yetdi: bool = j.tp.distance_to(j.nishon) < 95.0
 	print("Yo'l %s ga %s: %s, %d m, %d soniya, to'xtab qolish %d kadr, kadr o'rtacha %.2f ms, eng uzuni %.1f ms, ochilish %d ms, kun %d" % [a, b, "YETDI" if yetdi else "YETMADI (%s, %s)" % [j.tp, j.yol_ch.slice(0, 2)], uz, n / 20, tosh, jam / 1000.0 / maxi(1, n - 6), eng / 1000.0, och, H.s.kun])
 	quit(0 if yetdi else 1)
+
+func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosilgan o't, ovoz fayllari
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"otliq": 12, "dunyo_organdi": true}, true)
+	var A = load("res://asosiy.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	A.och("dunyo")
+	var j = A.joriy
+	j.toxta = 1e9
+	var t := func(b: bool, m: String): if not b: print("XATO: ", m)
+	var soat: float = H.s.soat
+	j.hud.joy = Vector2(0, -1)
+	j.chop = true
+	var tepa := 0.0
+	for i in 200:
+		await process_frame
+		tepa = maxf(tepa, j.tez)
+	t.call(tepa > 15.0, "yeldirish tezligi %.1f" % tepa)
+	t.call(H.s.kuch_ot < 90.0, "ot charchamadi %.1f" % H.s.kuch_ot)
+	t.call(absf(H.s.soat - soat - 0.4) < 0.05, "10 soniyada 0.4 soat: %.3f" % (H.s.soat - soat))
+	var bos := 0
+	for x in 128: for y in 128: if j.yer.iz_i.get_pixel(x, y).a > 0.0: bos += 1
+	t.call(bos > 40, "bosilgan o't izi %d" % bos)
+	H.s.kuch_ot = 1.0
+	for i in 60: await process_frame
+	t.call(j.charchadi and not j.chop and j.tez < 9.0, "charchagan ot sekinlashmadi %.1f" % j.tez)
+	j.hud.joy = Vector2.ZERO
+	j._buyruq("ot")
+	for i in 60: await process_frame
+	t.call(j.piyoda, "otdan tushmadi")
+	j.kyon += PI # oldinda qal'a devori
+	j.hud.joy = Vector2(0, -1)
+	for i in 160: await process_frame
+	t.call(j.tp.distance_to(j.otp) > 12.0 and j.tez < 4.0, "piyoda yurish %.1f m, %.1f m/s" % [j.tp.distance_to(j.otp), j.tez])
+	j.hud.joy = Vector2.ZERO
+	j._buyruq("ot")
+	for i in 200: await process_frame
+	t.call(j.tp.distance_to(j.otp) < 4.0, "ot kelmadi %.1f" % j.tp.distance_to(j.otp))
+	j._buyruq("olov")
+	await process_frame
+	var kun: int = H.s.kun
+	H.s.kuch_ot = 20.0
+	j._buyruq("olov")
+	_bos(j.ui, "Tonggacha")
+	for i in 60: await process_frame
+	t.call(H.s.kun == kun + 1 and absf(H.s.soat - 6.6) < 0.4 and H.s.kuch_ot > 99.0, "tonggacha uxlash: kun %d soat %.2f" % [H.s.kun, H.s.soat])
+	j._buyruq("ot")
+	await process_frame
+	t.call(not j.piyoda, "otga minmadi")
+	var O = load("res://kod/ovoz.gd")
+	var yoq := []
+	var kerak := [["temur", ["Olg'a! Hujum!", "To'xtang! Turib himoyalaning!", "Ortimdan yuring!", "Chekinamiz!", "Shu yerda dam olamiz.", "Qani, ketdik!"]], ["chopon", ["Qo'y boqib yuribman, amir."]]]
+	for k: String in H.Olam.J.joy: if k not in ["qaroqchi", "soliqchi", "ilyos"]: kerak.append(["savdogar", ["%s tomon ketyapmiz." % H.Olam.J.joy[k].nom]])
+	for k: String in ["savdogar", "chopon", "soqchi"]: kerak.append([k, ["Bu atrofda yo'llar tinch.", "qaroqchilar yuribdi.", "yov otliqlari yuribdi.", "Ehtiyot bo'ling: janub tomonda", "Xayr, amir! Yo'lingiz bexatar bo'lsin!"]])
+	for q: Array in kerak: for m: String in q[1]: if not ResourceLoader.exists("res://ovoz/g/%s.mp3" % (q[0] + m).md5_text().left(12)): yoq.append(q[0] + ": " + m)
+	t.call(yoq.is_empty(), "ovozi yo'q %s" % str(yoq.slice(0, 6)))
+	A.och("jang", {"joy": "ilyos"}) # tepadan: ikki barmoq bilan yaqinlashtirish, surish, yo'l chizish
+	j = A.joriy
+	await process_frame
+	j.boshla()
+	await process_frame
+	j.tepadan(true)
+	var bos2 := func(i: int, p: Vector2, b: bool):
+		var e := InputEventScreenTouch.new()
+		e.index = i
+		e.position = p
+		e.pressed = b
+		j._unhandled_input(e)
+	var sur := func(i: int, p: Vector2):
+		var e := InputEventScreenDrag.new()
+		e.index = i
+		e.position = p
+		j._unhandled_input(e)
+	var ot: Vector2 = root.get_visible_rect().size / 2.0
+	bos2.call(0, ot + Vector2(-40, -120), true)
+	bos2.call(1, ot + Vector2(40, -120), true)
+	var orta: Vector2 = j._yer_nuqta(ot + Vector2(0, -120))
+	for i in 12:
+		sur.call(0, ot + Vector2(-40 - i * 8, -120))
+		sur.call(1, ot + Vector2(40 + i * 8, -120))
+	t.call(j.yaq > 0.4 and j.yaq < 0.9, "yaqinlashtirish %.2f" % j.yaq)
+	t.call(orta.distance_to(j._yer_nuqta(ot + Vector2(0, -120))) < 6.0, "barmoqlar ostidagi joy siljidi %.1f" % orta.distance_to(j._yer_nuqta(ot + Vector2(0, -120))))
+	bos2.call(0, ot, false)
+	bos2.call(1, ot, false)
+	j.tanlangan = null
+	var mb: Vector2 = j.tep_m
+	bos2.call(0, ot + Vector2(0, 60), true)
+	for i in 5: sur.call(0, ot + Vector2(i * 14, 60))
+	bos2.call(0, ot, false)
+	t.call(j.chizyapti or absf(j.tep_m.x - mb.x) > 1.0, "surish %s %s" % [mb, j.tep_m])
+	j.tepadan(false)
+	await process_frame
+	t.call(j.yer.muhit.fog_enabled and not j.tepa, "jangga qaytish")
+	print("Qoidalar: jism tamom")
+	quit()
 
 func _bos(n: Node, matn: String) -> bool: # matni shunday boshlanadigan tugmani bosadi
 	for b: Button in n.find_children("*", "Button", true, false):

@@ -1,16 +1,21 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "bulut.gdshaderinc"
+#include "shamol.gdshaderinc"
+uniform vec4 fasl = vec4(0.0); // bahor, kuz, qish, tun
+varying float qorli;
 uniform sampler2D rasm : source_color, filter_linear_mipmap, repeat_disable;
 varying float soya;
 varying vec3 tus;
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz;
-	float t = sin(TIME * 1.3 + o.x * 0.12 + o.z * 0.09) + 0.4 * sin(TIME * 3.7 + VERTEX.x * 9.0 + o.x);
-	VERTEX.xz += VERTEX.y * VERTEX.y * t * 0.014;
+	float es = esish(o.xz), x0 = o.x * 1.7 + o.z;
+	VERTEX.xz += VERTEX.y * VERTEX.y * (SHY * (es * 0.05 + 0.012 * sin(TIME * 1.3 + x0)) + vec2(sin(TIME * 3.7 + VERTEX.x * 9.0 + x0), cos(TIME * 3.1 + VERTEX.z * 9.0 + x0)) * 0.012 * (0.3 + es));
+	qorli = fasl.z * smoothstep(3500.0, -300.0, o.z) * smoothstep(0.0, 0.7, NORMAL.y + 0.25);
 	soya = COLOR.r * bulut(o.xz);
 	float x = fract(o.x * 0.137 + o.z * 0.271);
 	tus = mix(vec3(0.56, 0.60, 0.42), vec3(0.80, 0.70, 0.42), x * x) * (0.85 + 0.3 * fract(x * 7.0));
+	tus = mix(tus, mix(vec3(1.35, 0.78, 0.28), vec3(1.25, 0.42, 0.20), fract(x * 13.0)), fasl.y * step(0.25, fract(x * 5.0)));
 }
 void fragment() {
 	float yq = length(VERTEX); // kameraga yaqin shox-barg ko'rinishni to'smaydi
@@ -19,7 +24,8 @@ void fragment() {
 	t.rgb = mix(vec3(dot(t.rgb, vec3(0.3, 0.6, 0.1))), t.rgb, 0.72); // tiniq yashil emas, tabiiy zaytunrang
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.42;
-	ALBEDO = t.rgb * tus * soya;
+	t.rgb = mix(t.rgb, vec3(0.62, 0.66, 0.72), qorli * 0.55);
+	ALBEDO = t.rgb * mix(tus, vec3(1.0), qorli * 0.55) * soya;
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.1;
 	if (!FRONT_FACING) NORMAL = -NORMAL;

@@ -5,9 +5,15 @@ uniform sampler2D bal : filter_linear, repeat_disable; // r balandlik, g botqoq
 uniform vec3 kam;
 #ifdef DUNYO
 uniform sampler2D rang_d : source_color, filter_linear_mipmap, repeat_disable;
-uniform sampler2D tur_d : filter_linear_mipmap, repeat_disable;
+uniform sampler2DArray tur_d : filter_linear_mipmap, repeat_disable;
 #endif
 #include "bulut.gdshaderinc"
+#include "shamol.gdshaderinc"
+uniform sampler2D iz : filter_nearest, repeat_enable; // bosilgan o't: rg yo'nalish, b bosilgan payti, a kuchi (kod/yer.gd iz_bos)
+uniform float iz_v = 0.0; // hozirgi payt, 32 soniyalik doira
+uniform vec2 iz_m = vec2(1e6);
+uniform vec4 fasl = vec4(0.0); // bahor, kuz, qish, tun
+varying float gul; // 0 barg, 1.. gul rangi
 uniform float maydon = 70.0;
 uniform float yarim = 140.0;
 uniform vec2 markaz = vec2(0.0); // balandlik xaritasi markazi (ochiq dunyoda Temur bilan yuradi)
@@ -23,20 +29,32 @@ void vertex() {
 	float qq = quruq_ulush(textureLod(sh, p * 0.008, 0.0).r, n);
 	yr = yer_ortacha(p);
 #ifdef DUNYO
-	vec2 du = (p * 0.2 + vec2(2496.0, 854.0)) / vec2(3776.0, 1708.0);
+	vec2 dp = p * 0.2 + vec2(2496.0, 854.0), du = dp / vec2(6400.0, 1708.0);
+	float dq = step(3200.0, dp.x);
 	vec3 C = textureLod(rang_d, du, 0.0).rgb;
-	float kk = textureLod(tur_d, du, 0.0).b;
+	float kk = textureLod(tur_d, vec3((dp.x - dq * 3200.0 + 8.0) / 3216.0, du.y, dq), 0.0).b;
 	qq = clamp(1.0 - kk * 1.15 + (textureLod(sh, p * 0.008, 0.0).r - 0.5) * 0.9, 0.0, 1.0);
 	yr = mix(textureLod(maysa, p * 0.071, 5.0).rgb, textureLod(quruq, p * 0.057, 5.0).rgb, qq) * tus;
 	yr = mix(yr, C * (0.24 + dot(yr, vec3(0.3, 0.55, 0.15)) * 2.5) * mix(vec3(0.98, 0.97, 0.9), vec3(0.70, 0.78, 0.52), kk), 0.62) * (0.72 + 0.56 * textureLod(sh, p * 0.043, 0.0).r);
+	yr = mix(yr, yr * vec3(0.94, 1.05, 0.86), fasl.x * smoothstep(0.1, 0.5, kk));
+	yr = mix(yr, yr * vec3(1.12, 0.95, 0.72), fasl.y * smoothstep(0.1, 0.5, kk));
+#else
+	float kk = 0.55;
 #endif
+	// joyiga qarab: yirik dog'larda baland va zich, past, siyrak yoki yalang
+	vec3 dg = textureLod(sh, p.yx * 0.0052 + 0.31, 0.0).rgb;
+	float serob = clamp(kk * 0.75 + (dg.r - 0.5) * 2.0 + (n - 0.5) * 0.5 + 0.12, 0.0, 1.0);
+	float boy = mix(0.42, 1.0, serob) * mix(0.8, 1.45, smoothstep(0.56, 0.74, dg.g) * serob) * (0.75 + 0.5 * fract(o.x * 5.13 + o.y * 1.7));
+	float zich = smoothstep(-0.12, 0.12, serob + 0.22 - fract(o.x * 2.71 + o.y * 9.13)); // siyrak joyda tuplarning bir qismigina
+	gul = 0.0;
 #ifdef TIG
-	float bor = ich * (0.35 + 0.65 * smoothstep(0.2, 0.6, n));
+	float bor = ich * (0.35 + 0.65 * smoothstep(0.2, 0.6, n)) * zich;
 	bh = UV.y;
 	float xil = fract(UV.x * 7.3 + o.x * 3.7);
-	uch = COLOR.rgb * 2.0 * mix(yr * vec3(1.25, 1.4, 0.95), mix(vec3(0.42, 0.36, 0.17), vec3(0.52, 0.45, 0.27), xil) * (0.35 + tus.g), clamp(qq * 0.75 + (xil - 0.5) * 0.7, 0.0, 1.0));
+	uch = COLOR.rgb * 2.0 * mix(yr * vec3(1.25, 1.4, 0.95), mix(vec3(0.42, 0.36, 0.17), vec3(0.52, 0.45, 0.27), xil) * (0.35 + tus.g), clamp(qq * 0.75 + (xil - 0.5) * 0.7 + fasl.y * 0.35 - fasl.x * 0.25, 0.0, 1.0));
+	gul = step(0.86, fract(xil * 13.7)) * step(0.80, fract(o.y * 5.37)) * smoothstep(0.50, 0.62, dg.b + serob * 0.12) * (1.0 + 2.99 * fract(dg.r * 9.0 + o.x * 0.7)) * step(fasl.y + fasl.z * 2.0, 0.4 + 0.6 * fasl.x);
 #else
-	float bor = ich * smoothstep(0.25, 0.5, n);
+	float bor = ich * smoothstep(0.25, 0.5, n) * zich;
 	float q = step(1.0 - qq * 0.8, fract(o.x * 7.31 + o.y * 3.17)); // qurigan tuplar
 	UV.x = (UV.x * 0.98 + 0.01 + (q > 0.5 ? 3.0 : floor(fract(o.x * 3.7) * 3.0))) / 4.0;
 	bh = 1.0 - UV.y;
@@ -47,15 +65,33 @@ void vertex() {
 #endif
 	yr *= bulut(p);
 	uch *= bulut(p);
+	float qorli = 0.0;
+#ifdef DUNYO
+	qorli = fasl.z * smoothstep(0.92, 0.5, du.y);
+#endif
 	VERTEX *= bor;
-	float sh1 = sin(TIME * 1.1 + p.x * 0.12 + p.y * 0.09); // shamol to'lqini
-	VERTEX.xz += bh * bh * bor * (0.10 + 0.10 * sh1) * vec2(1.0 + 0.5 * sin(TIME * 3.1 + p.x * 1.7), 0.5 * cos(TIME * 2.6 + p.y * 1.9));
-	VERTEX += transpose(mat3(MODEL_MATRIX)) * vec3(p.x - o.x, y.r - 0.03, p.y - o.y) / dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz);
+	VERTEX.y *= boy * (1.0 - 0.45 * qorli);
+	float es = esish(p), xos = fract(o.x * 1.93 + o.y * 4.41) * TAU;
+	uch *= 0.92 + 0.30 * es * bh; // esish o'tganda o't yaltirab to'lqinlanadi
+	uch = mix(uch, vec3(0.70, 0.74, 0.80), qorli * 0.65 * bh);
+	vec2 ol = (SHY * (es * 0.42 + 0.05 * sin(TIME * 1.7 + xos)) + vec2(sin(TIME * 5.3 + xos), cos(TIME * 4.7 + xos)) * 0.05 * es) * bh * bh;
+	// tuyoq va oyoq bosgan joy: yotib qoladi, keyin asta turadi
+	vec4 b = textureLod(iz, p / 64.0, 0.0);
+	float bos = 0.0;
+	if (b.a > 0.0 && max(abs(p.x - iz_m.x), abs(p.y - iz_m.y)) < 30.0) bos = b.a * (1.0 - smoothstep(2.0, 15.0, fract(iz_v - b.b + 1.0) * 32.0));
+	ol = mix(ol, (b.rg * 2.0 - 1.0) * 0.55 * bh, bos);
+	VERTEX.y *= 1.0 - 0.80 * bos;
+	mat3 mt = transpose(mat3(MODEL_MATRIX));
+	float ko = dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz), uzun = VERTEX.y;
+	VERTEX += mt * vec3(ol.x, 0.0, ol.y) * bor * boy / sqrt(ko);
+	VERTEX.y -= dot(ol, ol) * uzun * 0.5; // egilgan barg cho'zilmaydi
+	VERTEX += mt * vec3(p.x - o.x, y.r - 0.03, p.y - o.y) / ko;
 	NORMAL = normalize(vec3(NORMAL.x * 0.45, 1.0, NORMAL.z * 0.45));
 }
 void fragment() {
 #ifdef TIG
 	vec3 c = mix(yr * 0.8, uch, smoothstep(0.0, 0.9, bh));
+	if (gul > 0.5 && bh > 0.72) c = gul < 2.0 ? vec3(0.62, 0.035, 0.02) : gul < 3.0 ? vec3(0.66, 0.44, 0.03) : vec3(0.50, 0.42, 0.62); // lola, momaqaymoq, binafsha
 #else
 	vec4 t = texture(rasm, UV);
 	ALPHA = t.a;

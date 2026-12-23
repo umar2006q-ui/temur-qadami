@@ -6,7 +6,7 @@ static var W: int
 static var B: int
 static var OX: float # (0,0) nuqta turgan katak: xarita g'arbga kengaysa ham eski joylar siljimaydi
 static var OZ: float
-const CHEKKA := Rect2(-12480, -4270, 18880, 8540) # dunyo chegarasi, metr (asbob/dunyo.py)
+const CHEKKA := Rect2(-12480, -4270, 32000, 8540) # dunyo chegarasi, metr (asbob/dunyo.py)
 static var bal_i: Image
 static var _b: PackedByteArray
 static var _t: PackedByteArray # rgb: suv, yo'l, ko'kat (yarim aniqlikda)
@@ -61,6 +61,14 @@ static func bal(x: float, z: float) -> float: # shader bilan bir xil: silliq B-s
 	o += q
 	r += 0.5 * (0.5 + v) * (0.5 + v) * (a * _b.decode_u16(o) + b * _b.decode_u16(o + 2) + c * _b.decode_u16(o + 4))
 	return r * 0.02 + float(J.h0)
+
+static func bal_rasm() -> Texture2DArray: # shader uchun: 4096 dan keng rasmni ko'p telefon olmaydi, ikki qatlam
+	var t := Texture2DArray.new()
+	t.create_from_images([bal_i.get_region(Rect2i(0, 0, W / 2, B)), bal_i.get_region(Rect2i(W / 2, 0, W / 2, B))])
+	return t
+
+static func qor_y(x: float, z: float) -> float: # doimiy qor chizig'i (shader/dunyo_bal.gdshaderinc bilan bir xil)
+	return 104.0 + 46.0 * smoothstep(3800.0, 6500.0, x) * smoothstep(-900.0, 300.0, z)
 
 static func tur(x: float, z: float) -> Vector3: # suv (1 dengiz, ~0.6 daryo), yo'l, ko'kat
 	var i := clampi(int((x / K + OX) * 0.5), 0, _tw - 1)

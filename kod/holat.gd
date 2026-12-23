@@ -4,7 +4,10 @@ const Olam = preload("res://kod/olam.gd")
 const FAYL := "user://saqlov.json"
 const YANGI := {"kun": 1, "otliq": 6, "kamonchi": 2, "oltin": 60, "husayn": 50, "ittifoq": false,
 	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "titra": true, "sezgir": 1.0, "boshlangan": false, "organdi": false,
-	"egalik": {}, "kuch": {}, "munosabat": {}, "todalar": {}, "joyim": [], "nishon": "", "yol": 0.0, "dunyo_organdi": false}
+	"egalik": {}, "kuch": {}, "munosabat": {}, "todalar": {}, "joyim": [], "nishon": "", "yol": 0.0, "soat": 8.0, "kuch_ot": 100.0, "dunyo_organdi": false}
+const FASL := 7.0 # bir fasl necha kun
+const KUN := 600.0 # bir kecha-kunduz necha soniya
+const BOJ := 6 # kunlar uzaydi: bir kunlik boj ham shuncha barobar
 const NARX := {"otliq": 12, "kamonchi": 9}
 # Joylar: [uzunlik, kenglik] haqiqiy koordinata
 const JOY := {
@@ -25,7 +28,7 @@ static var toda := {} # hozir jang qilinayotgan yo'ldagi to'da: {id, nom, davlat
 static func joy(k: String) -> Dictionary: # jang uchun joy ta'rifi: maxsus to'da, yo'ldagi to'da yoki shahar
 	if JOY.has(k): return JOY[k]
 	Olam.yukla()
-	var ob: String = ["kunduz", "kunduz", "shom"][int(s.kun) % 3]
+	var ob := "shom" if s.soat < 7.5 or s.soat > 16.5 else "kunduz" # osmonning o'zi soatga qarab chiziladi
 	if k == "toda": return {"nom": toda.nom, "ob": ob, "aql": toda.davlat != "qaroqchi", "oltin": 15 + int(toda.n * 3.5) + (40 if toda.get("karvon", false) else 0)}
 	var j: Dictionary = Olam.J.joy[k]
 	return {"nom": j.nom, "ob": ob, "aql": true, "oltin": 60 + int(j.boj) * 10}
@@ -42,7 +45,7 @@ static func munosabat_ozgar(d: String, n: int) -> void:
 static func dushmanmi(d: String) -> bool: return munosabat(d) < -30
 static func boj() -> int:
 	var n := 0
-	for k: String in s.egalik: if meniki(k): n += int(Olam.J.joy[k].boj)
+	for k: String in s.egalik: if meniki(k): n += int(Olam.J.joy[k].boj) * BOJ
 	return n
 # Kuchi ikki yarim barobar katta qo'shinga shahar jangsiz taslim bo'lishi mumkin
 static func taslim(k: String) -> bool: return not JOY.has(k) and k != "balx" and jami() >= garnizon(k) * 2.5
@@ -50,15 +53,23 @@ static func egalla(k: String) -> void:
 	s.egalik[k] = "temur"
 	s.kuch.erase(k)
 
+static func fasl_nomi() -> String: return ["bahor", "yoz", "kuz", "qish"][int(fposmod((s.kun - 1.0 + s.soat / 24.0) / FASL + 0.2, 4.0))]
+static func soat_ot(n: float) -> int: # n soat o'tdi; nechta yangi kun boshlandi
+	s.soat = float(s.soat) + n
+	var k := int(s.soat / 24.0)
+	s.soat -= k * 24.0
+	kunlar(k)
+	return k
+
 static func kunlar(n: int) -> void: # vaqt o'tdi: boj yig'iladi, qamaldagi shaharlar kuch to'playdi
 	if n <= 0: return
 	Olam.yukla()
 	s.kun += n
 	s.oltin += boj() * n
 	for k: String in s.kuch.keys():
-		s.kuch[k] = int(s.kuch[k]) + n
+		s.kuch[k] = int(s.kuch[k]) + n * 6
 		if s.kuch[k] >= Olam.J.joy[k].asos: s.kuch.erase(k)
-	for k: String in s.todalar.keys(): if s.kun - int(s.todalar[k]) > 8: s.todalar.erase(k) # tarqalgan to'da o'rniga yangisi yig'iladi
+	for k: String in s.todalar.keys(): if s.kun - int(s.todalar[k]) > 1: s.todalar.erase(k) # tarqalgan to'da o'rniga yangisi yig'iladi
 
 static func yukla() -> void:
 	if not FileAccess.file_exists(FAYL): return
@@ -107,7 +118,7 @@ static func yakunla(joy_: String, n: Dictionary) -> Dictionary:
 	var r := {"oltin": 0, "davlat": {"toda": toda.get("davlat", ""), "qaroqchi": "qaroqchi", "husayn": "husayn"}.get(joy_, "mogul" if JOY.has(joy_) else ("" if joy_ == "toda" else egasi(joy_))), "asir": 0, "olindi": false, "qoldi": 0, "yoqotish": jami() - n.otliq - n.kamonchi, "ketdi": 0}
 	s.otliq = n.otliq
 	s.kamonchi = n.kamonchi
-	kunlar(3 if n.yaralandi else 1)
+	soat_ot(20.0 if n.yaralandi else 3.0) # yarador bo'lsa bir kun davolanadi
 	if n.galaba:
 		r.oltin = j.oltin + 15 * int(s.yengilgan.get(joy_, 0))
 		if s.ittifoq and joy_ != "husayn":

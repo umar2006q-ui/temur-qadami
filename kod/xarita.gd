@@ -201,7 +201,7 @@ func _tanla(n: String) -> void:
 	panel.add_child(v)
 	v.add_child(Ui.yozuv(j.nom, 30, Ui.OLTIN, true))
 	v.add_child(Ui.matn(j.izoh, 400, 19))
-	if H.meniki(n): v.add_child(Ui.matn("Sizniki. Kuniga %d oltin." % j.boj, 400, 20))
+	if H.meniki(n): v.add_child(Ui.matn("Sizniki. Kuniga %d oltin." % (j.boj * H.BOJ), 400, 20))
 	else: v.add_child(Ui.matn("%s (%s)\nMunosabat: %s\nHimoyachilar: %d    Siz: %d" % [dn.nom, dn.hukmdor, Dunyo.soz(d), H.garnizon(n), H.jami()], 400, 20))
 	var ora: Array = Olam.yol_top(Olam.yaqin_joy(tp), n).slice(1, -1)
 	if ora.size():
@@ -222,9 +222,9 @@ func _tanla(n: String) -> void:
 			H.saqla()
 			_yop(), 400))
 	if H.meniki(n) and tp.distance_to(Olam.joy(n)) > 150.0:
-		var kun := maxi(1, int(tp.distance_to(Olam.joy(n)) / Dunyo.KUN_YOL))
-		v.add_child(Ui.tugma("U yerga ko'chish (%d kun)" % kun, func():
-			H.kunlar(kun)
+		var soat := maxi(1, int(tp.distance_to(Olam.joy(n)) / Dunyo.SOAT_YOL))
+		v.add_child(Ui.tugma("U yerga ko'chish (%s)" % ("%d soat" % soat if soat < 36 else "%d kun" % roundi(soat / 24.0)), func():
+			H.soat_ot(soat)
 			var p := Dunyo.eshik(n)
 			H.s.joyim = [p.x, p.y]
 			H.saqla()

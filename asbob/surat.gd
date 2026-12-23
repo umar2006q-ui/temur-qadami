@@ -64,12 +64,13 @@ func _yur() -> void:
 		await _kut(3)
 		await _ol("x4")
 		return quit()
-	if faqat.size() and faqat[0].begins_with("d_"): # d_joy_masofa_burchak[_kun] : ochiq dunyoda shu joy oldida
+	if faqat.size() and faqat[0].begins_with("d_"): # d_joy_masofa_burchak[_kun][_soat][_piyoda|qadam|iz|gulxan] : ochiq dunyoda shu joy oldida
 		var q: PackedStringArray = faqat[0].split("_")
 		H.s.merge({"otliq": 14, "kamonchi": 6, "dunyo_organdi": true, "nishon": "hirot"}, true)
 		var W = load("res://kod/dunyo.gd")
 		W.Olam.yer_yukla()
 		if q.size() > 4: H.s.kun = int(q[4])
+		if q.size() > 5: H.s.soat = float(q[5])
 		var a: float = W.darvoza(q[1]) + deg_to_rad(float(q[3]))
 		var p: Vector2 = W.Olam.joy(q[1]) + Vector2(sin(a), cos(a)) * float(q[2])
 		H.s.joyim = [p.x, p.y]
@@ -79,6 +80,26 @@ func _yur() -> void:
 		j.kyon = a
 		j.hud.joy = Vector2(0, -1)
 		await _kut(40)
+		var u := q[6] if q.size() > 6 else ""
+		if u == "qadam":
+			j.hud.joy = Vector2(0, -0.35)
+			await _kut(40)
+		elif u == "iz": # yurib o'tgan izga orqaga qarab
+			j.hud.joy = Vector2(0, -0.7)
+			await _kut(60)
+			j.hud.joy = Vector2.ZERO
+			j.kyon += PI
+			j.kqol = 1.0
+			await _kut(12)
+		elif u != "":
+			j.hud.joy = Vector2.ZERO
+			j._buyruq("ot")
+			await _kut(50)
+			j.hud.joy = Vector2(0.5, -0.6)
+			await _kut(50)
+			j.hud.joy = Vector2.ZERO
+			if u == "gulxan": j._buyruq("olov")
+			await _kut(40)
 		await _ol(faqat[0])
 		return quit()
 	if faqat.size() and faqat[0].begins_with("m_"): # m_joy_kattalik : xarita shu joy ustida
@@ -149,6 +170,12 @@ func _yur() -> void:
 		j._tasma(j.guruh[0])
 		await _kut(3)
 		await _ol(faqat[0])
+		for y: float in [0.35, 0.65, 1.0]:
+			j.yaq = y
+			j.tep_m = j.guruh[0].mar
+			j._tepa_kamera()
+			await _kut(2)
+			await _ol(faqat[0] + "y%d" % (y * 100))
 		return quit()
 	if "kunduz" in faqat or "shom" in faqat:
 		H.s.merge({"otliq": 24, "kamonchi": 8}, true)
@@ -235,7 +262,6 @@ func _saf(f: String) -> void: # model ko'rigi: saf_<tur>_<daraja>_<masofa>_<burc
 	await _kut(2)
 	var y: Node3D = load("res://kod/yer.gd").new()
 	root.add_child(y)
-	y.burilish = 175.0
 	y.qur(77, "kunduz")
 	var j: Node3D = load("res://kod/jangchilar.gd").new()
 	root.add_child(j)

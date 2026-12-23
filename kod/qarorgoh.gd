@@ -26,7 +26,7 @@ func _ready() -> void:
 	jch.qosh("otliq", 0, 150, 0.0)
 	jch.qosh("kamonchi", 0, 150, 0.0)
 	_askarlar()
-	_gulxan()
+	olov = Yer.gulxan(self, Vector3(0, yer.bal(0, -2), -2))
 	for i in 3 + mini(5, int(H.jami() / 12.0)): _otov(Vector2(-15 + i * 9.5, -17 - 5.0 * (i % 2)))
 	kam = Camera3D.new()
 	kam.fov = 48.0
@@ -69,51 +69,6 @@ func _otov(p: Vector2) -> void:
 	i.position = Vector3(p.x, yer.bal(p.x, p.y) - 0.15, p.y)
 	i.rotation.y = 0.4 + p.x * 0.05
 	add_child(i)
-
-func _gulxan() -> void:
-	var y: float = yer.bal(0, -2)
-	for i in 5:
-		var c := CylinderMesh.new()
-		c.top_radius = 0.08
-		c.bottom_radius = 0.11
-		c.height = 1.3
-		var m := _mesh(c, Vector3(cos(i * 1.26) * 0.28, y + 0.35, -2 + sin(i * 1.26) * 0.28), Color(0.1, 0.05, 0.03))
-		m.rotation = Vector3(0.7 * sin(i * 1.26 + PI), 0, 0.7 * cos(i * 1.26))
-	for q: Array in [[0.16, 0.9, 42, Color(1.0, 0.45, 0.1), 2.3], [0.025, 2.6, 24, Color(1.0, 0.6, 0.2), 3.2]]:
-		var p := CPUParticles3D.new()
-		var s := SphereMesh.new()
-		s.radius = q[0]
-		s.height = q[0] * 2.6
-		s.radial_segments = 6
-		s.rings = 3
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		m.vertex_color_use_as_albedo = true
-		s.material = m
-		p.mesh = s
-		p.amount = q[2]
-		p.lifetime = q[1]
-		p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-		p.emission_sphere_radius = 0.25
-		p.direction = Vector3.UP
-		p.spread = 12.0
-		p.gravity = Vector3(0.3, 0.8, 0)
-		p.initial_velocity_min = q[4] * 0.6
-		p.initial_velocity_max = q[4]
-		var e := Curve.new()
-		e.add_point(Vector2(0, 0.7))
-		e.add_point(Vector2(0.25, 1))
-		e.add_point(Vector2(1, 0))
-		p.scale_amount_curve = e
-		p.color = q[3] * 0.8
-		p.position = Vector3(0, y + 0.4, -2)
-		add_child(p)
-	olov = OmniLight3D.new()
-	olov.light_color = Color(1.0, 0.52, 0.2)
-	olov.omni_range = 17.0
-	olov.position = Vector3(0, y + 1.7, -2)
-	add_child(olov)
 
 func _process(dt: float) -> void:
 	t += dt

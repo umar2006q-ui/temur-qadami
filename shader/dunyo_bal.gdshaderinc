@@ -1,8 +1,10 @@
 // Butun dunyo balandligi: 16 bit (r past, a yuqori bayt), 5 m katak, silliq B-splayn. kod/olam.gd bal() bilan bir xil
-uniform sampler2D bal_x : filter_nearest, repeat_disable;
+uniform highp sampler2DArray bal_x : filter_nearest, repeat_disable; // ikki qatlam: har biri 3200 katak
 uniform float h0 = 0.0;
-const vec2 OLCHAM = vec2(3776.0, 1708.0), ORTA = vec2(2496.0, 854.0); // ORTA: (0,0) nuqta turgan katak
-float dh(ivec2 p) { vec4 t = texelFetch(bal_x, clamp(p, ivec2(0), ivec2(OLCHAM) - 1), 0); return t.r * 5.1 + t.a * 1305.6; }
+const vec2 OLCHAM = vec2(6400.0, 1708.0), ORTA = vec2(2496.0, 854.0); // ORTA: (0,0) nuqta turgan katak
+vec3 qatlam(vec2 px) { float q = step(3200.0, px.x); return vec3((px.x - q * 3200.0 + 8.0) / 3216.0, px.y / 1708.0, q); } // piksel -> ikki qatlamli rasm (asbob/dunyo.py ikki)
+float qor_y(vec2 w) { return 104.0 + 46.0 * smoothstep(3800.0, 6500.0, w.x) * smoothstep(-900.0, 300.0, w.y); } // qor chizig'i: Tibetda ancha baland. kod/olam.gd qor_y
+float dh(ivec2 p) { p = clamp(p, ivec2(0), ivec2(OLCHAM) - 1); int q = p.x / 3200; vec4 t = texelFetch(bal_x, ivec3(p.x - q * 3200, p.y, q), 0); return t.r * 5.1 + t.a * 1305.6; }
 vec3 dbal(vec2 w) { // balandlik, x va z bo'yicha qiyalik
 	vec2 p = clamp(w * 0.2 + ORTA - 0.5, vec2(1.0), OLCHAM - 2.51), i = floor(p + 0.5), f = p - i;
 	ivec2 c = ivec2(i);

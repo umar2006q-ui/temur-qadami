@@ -39,7 +39,9 @@ void vertex() {
 	xos = COLOR.a;
 	vec3 w = COLOR.rgb;
 	vec4 k = INSTANCE_CUSTOM;
-	float f = k.x * TAU, t = k.y, kuch = pow(t, 0.75);
+	float f = k.x * TAU, t = min(k.y, 1.0), kuch = pow(t, 0.75);
+	// ot yurishi: qadam (to'rt zarb) -> yo'rtish (oyoqlar juft-juft) -> chopish; k.y 1 dan oshsa chopadi
+	float cho = smoothstep(0.98, 1.22, k.y), yort = smoothstep(0.42, 0.62, k.y) * (1.0 - cho);
 	// to'plam: yuz, soqol, bosh kiyim, kiyim, qurol, jabduq har askarga o'zinikicha
 	if (g > 0) {
 		int yz = int(ts(53.3) * 3.0);
@@ -101,19 +103,20 @@ void vertex() {
 			ayl(VERTEX, NORMAL, TANGENT, hayvon.x, zz, w.x * t * 0.42 * sin(u));
 		} else if (q == 5) ayl(VERTEX, NORMAL, TANGENT, hayvon.x * 1.2, -hayvon.y, w.x * (sin(f * 3.2) * 0.05 * t + sin(TIME * 0.6 + xos * 40.0) * 0.1 * (1.0 - t)));
 	} else if (q >= 1 && q <= 4) {
-		float u = f - FAZA[q - 1];
+		const vec4 QF = vec4(0.351, 3.492, -2.5, 0.64), YF = vec4(1.92, 5.063, -2.5, 0.64), CF = FAZA + vec4(0.0, 6.2832, -6.2832, 0.0); // tuyoq yerga tegadigan payt: qadamda 0 1/4 2/4 3/4, yo'rtishda 0 1/2 (kod/ovoz.gd ZARB)
+		float u = f - mix(mix(QF[q - 1], YF[q - 1], yort), CF[q - 1], cho), yig = mix(0.72, 1.0, cho);
 		vec4 c1 = vec4(1.0, cos(u), sin(u), cos(2.0 * u));
 		vec3 c2 = vec3(sin(2.0 * u), cos(3.0 * u), sin(3.0 * u));
 		if (q <= 2) {
 			ayl(VERTEX, NORMAL, TANGENT, 0.155, -0.24, w.z * kuch * (dot(O3a, c1) + dot(O3b, c2)));
 			ayl(VERTEX, NORMAL, TANGENT, 0.475, -0.245, w.y * kuch * (dot(O2a, c1) + dot(O2b, c2)));
-			ayl(VERTEX, NORMAL, TANGENT, 1.0, -0.24, w.x * kuch * (dot(O1a, c1) + dot(O1b, c2) - 0.15) * 1.15);
+			ayl(VERTEX, NORMAL, TANGENT, 1.0, -0.24, w.x * kuch * yig * (dot(O1a, c1) + dot(O1b, c2) - 0.15 - 0.2 * (1.0 - cho)) * 1.15);
 		} else {
 			float son = (dot(R2a, c1) + dot(R2b, c2) + 0.08) * kuch, tovon = (dot(R3a, c1) + dot(R3b, c2)) * kuch;
 			ayl(VERTEX, NORMAL, TANGENT, 0.16, 1.08, -UV2.y * max(tovon, 0.0) * 0.9);
 			ayl(VERTEX, NORMAL, TANGENT, 0.57, 1.07, w.z * tovon);
 			ayl(VERTEX, NORMAL, TANGENT, 0.88, 0.80, w.y * son * 0.55);
-			ayl(VERTEX, NORMAL, TANGENT, 1.2, 0.83, w.x * son * 0.85);
+			ayl(VERTEX, NORMAL, TANGENT, 1.2, 0.83, w.x * son * yig * 0.85);
 		}
 	} else if (q == 5) {
 		ayl(VERTEX, NORMAL, TANGENT, 1.2, -0.42, w.x * (0.22 * t - sin(f + 0.8) * 0.13 * t + sin(TIME * 0.7 + xos * 40.0) * 0.06 * (1.0 - t)));
@@ -143,15 +146,15 @@ void vertex() {
 		if (q == 7) ayl(VERTEX, NORMAL, TANGENT, 1.88 - el.x, 0.23 - el.y, w.y * a * -0.7 * step(k.z, 0.6));
 		ayl(VERTEX, NORMAL, TANGENT, 2.13 - el.x, 0.25 - el.y, w.x * a * 1.1);
 	} else if (q == 9) {
-		float p = clamp((2.12 - VERTEX.y) / 0.8, 0.0, 1.0), b = TIME * (2.5 + 5.0 * t) + VERTEX.y * 5.0 + VERTEX.x * 3.0;
+		float p = clamp((2.12 - el.x - VERTEX.y) / 0.8, 0.0, 1.0), b = TIME * (2.5 + 5.0 * t) + VERTEX.y * 5.0 + VERTEX.x * 3.0;
 		VERTEX.z += p * p * t * 0.42 + sin(b) * 0.06 * p * (0.3 + t);
 		VERTEX.y += p * p * t * 0.24;
 		NORMAL = normalize(NORMAL + vec3(0.0, 0.4 * t, 0.35 * cos(b) * p * (0.3 + t)));
 	}
 	if (ot < 0.5 && temur < 0.5 && hayvon.x == 0.0 && q < 10) VERTEX.x *= 0.95 + 0.11 * ts(7.3); // ozg'in yoki to'la
 	float sak = 1.0 - 0.75 * max(piyoda, sign(hayvon.x));
-	VERTEX.y += (sin(f + 0.6) * 0.07 + 0.02) * t * sak;
-	ayl(VERTEX, NORMAL, TANGENT, 1.0, 0.2, cos(f + 0.6) * 0.055 * t * sak);
+	VERTEX.y += (mix(-cos(2.0 * f - 1.5) * (0.018 + 0.035 * yort), sin(f + 0.6) * 0.07, cho) + 0.02) * t * sak;
+	ayl(VERTEX, NORMAL, TANGENT, 1.0, 0.2, cos(f + 0.6) * 0.055 * cho * sak);
 	// egasiz ot: chavandoz yig'ib qo'yiladi
 	if (k.w < 0.0 && ot < 0.5) VERTEX = vec3(0.0, 1.0, 0.0);
 	if (k.w > 0.0) {

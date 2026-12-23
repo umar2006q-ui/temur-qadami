@@ -3,6 +3,7 @@ shader_type spatial;
 #include "bulut.gdshaderinc"
 uniform sampler2D rasm : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D nor : hint_normal, filter_linear_mipmap;
+uniform vec4 fasl = vec4(0.0); // bahor, kuz, qish, tun
 uniform vec3 rang = vec3(0.82, 0.8, 0.77);
 varying vec3 w;
 varying float ly;
@@ -21,6 +22,7 @@ void fragment() {
 	c *= 0.80 + 0.40 * d.b; // mayda don
 	float past = tik * smoothstep(2.6, 0.0, ly + (a.b - 0.5) * 3.0 + (d.g - 0.5) * 1.2);
 	c = mix(c, c * vec3(0.52, 0.47, 0.40), past * 0.85);
+	c = mix(c, vec3(0.70, 0.74, 0.80), fasl.z * smoothstep(3500.0, -300.0, w.z) * smoothstep(0.55, 0.2, tik + (d.r - 0.5) * 0.6) * 0.9); // tomda qor
 	ALBEDO = c * bulut(w.xz);
 	NORMAL_MAP = texture(nor, UV).rgb;
 	NORMAL_MAP_DEPTH = 1.35;

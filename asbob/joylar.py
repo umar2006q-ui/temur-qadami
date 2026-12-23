@@ -1,5 +1,5 @@
 """1360-yillar joylari -> malumot/joylar.json. Ishga tushirish: python3 asbob/joylar.py
-Manba: Iranica va Vikipediya maqolalari (Sufid, Kart, Sarbadar, Muzaffarid, Jalayirid, White Horde, Moghulistan, Mamluk, Eretna, Karaman, Ottoman, Aq/Qara Qoyunlu, Georgia, Trebizond), koordinatalar haqiqiy.
+Manba: Iranica va Vikipediya maqolalari (Sufid, Kart, Sarbadar, Muzaffarid, Jalayirid, White Horde, Moghulistan, Mamluk, Eretna, Karaman, Ottoman, Aq/Qara Qoyunlu, Georgia, Trebizond, Yuan, Köke Temür, Ming Yuzhen, Zhang Shicheng, Phagmodrupa, Guge), koordinatalar haqiqiy.
 Askar soni va boj o'yin uchun tanlangan, tarixiy raqam emas. tur: shahar, qala, orda (o'tovlar), xaroba"""
 import json
 # kalit: nom, uzunlik, kenglik, davlat, tur, askar, boj, izoh
@@ -112,6 +112,45 @@ majar|Majar|44.1|44.8|oltin|shahar|80|6|Kavkaz shimolidagi dasht shahri.
 oqkirmon|Oqkirmon|30.4|46.2|oltin|qala|60|6|Dnestr quyilishidagi qal'a, O'rdaning g'arbiy chekkasi.
 qaroqchi|Qaroqchilar uyasi|65.55|39.25|qaroqchi|orda|0|0|
 soliqchi|Mo'g'ul soliqchilari|68.75|39.95|mogul|orda|0|0|
+emil|Emil|83.0|46.6|mogul|orda|70|4|Tarbag'atoy etagidagi yaylov: Chig'atoyxon yurti.
+kucha|Kucha|82.96|41.72|duglat|qala|60|5|Ipak yo'lidagi qadimiy voha, qizil qoyalar ostida.
+charchan|Charchan|85.53|38.13|duglat|xaroba|25|2|Taklamakon janubidagi qum bosgan shaharcha.
+beshbaliq|Beshbaliq|89.2|43.95|mogul|qala|85|6|Uyg'ur idiqutlarining yozgi poytaxti.
+turfon|Turfon|89.18|42.95|turfon|shahar|95|7|Olovli tog'lar ostidagi uzumzor voha. Yer osti ariqlari mashhur.
+lop|Lop|88.17|39.02|turfon|qala|35|3|Marko Polo cho'lga kirishdan oldin shu yerda dam olgan.
+qumul|Qumul|93.51|42.82|qumul|qala|70|5|Cho'l o'rtasidagi voha, qovuni bilan mashhur.
+oyrot|Oyrot o'rdasi|95.4|47.1|oyrot|orda|150|6|O'rmon va dasht mo'g'ullari, xonga har doim ham bo'ysunmaydi.
+qoraqurum|Qoraqurum|102.83|47.2|yuan|shahar|190|12|Chingizxon avlodlarining eski poytaxti.
+kerulen|Kerulen o'rdasi|109.16|47.1|yuan|orda|130|6|Chingizxonning tug'ilgan yurti.
+xaraxoto|Qoraxoto|101.15|41.77|yuan|qala|60|4|Etzin daryosi bo'yidagi qora shahar: cho'l ichidagi so'nggi suv.
+ongut|Ongut|110.7|41.7|yuan|qala|75|5|Buyuk dasht chegarasidagi savdo shahri.
+shangdu|Shangdu|116.18|42.36|yuan|shahar|160|11|Yuan xonlarining yozgi saroyi. 1358-yilgi yong'indan keyin qayta tiklanmagan.
+xonbaliq|Xonbaliq|116.4|39.92|yuan|shahar|320|26|Dadu, hozirgi Pekin. Buyuk xon To'g'on Temur poytaxti.
+datun|Datun|113.3|40.08|kuku|qala|120|8|Shimoliy chegarani qo'riqlovchi qal'a.
+tayyuan|Tayyuan|112.55|37.87|kuku|shahar|180|11|Ko'ko Temur qo'shinining tayanchi.
+loyan|Loyan|112.45|34.65|kuku|shahar|170|12|Qadimiy to'qqiz sulola poytaxti.
+bianlyan|Bianlyan|114.31|34.8|kuku|shahar|180|13|Hozirgi Kayfen. Eski Sun poytaxti.
+tszinan|Tszinan|117.0|36.65|yuan|shahar|140|10|Buloqlar shahri.
+chanan|Chan'an|108.94|34.27|shensi|shahar|210|15|Hozirgi Sian. Ipak yo'li shu yerdan boshlanadi.
+ninsya|Ninsya|106.27|38.47|shensi|qala|90|6|Sariq daryo bo'yidagi eski Tangut poytaxti.
+lanchjou|Lanchjou|103.83|36.06|shensi|qala|80|6|Sariq daryo kechuvidagi qal'a.
+lyanchjou|Lyanchjou|102.63|37.93|gansu|qala|85|6|Gansu yo'lagidagi ot bozori.
+ganchjou|Ganchjou|100.45|38.93|gansu|shahar|110|8|Yotgan Budda ibodatxonasi shahri.
+dunxuan|Dunxuan|94.66|40.14|gansu|shahar|80|7|Ming g'or ibodatxonalari, ikki cho'l yo'li shu yerda qo'shiladi.
+sinin|Sinin|101.78|36.62|gansu|qala|65|5|Tibet tog'lariga chiqish darvozasi.
+lxasa|Lxasa|91.12|29.65|tibet|shahar|100|8|Tibetning muqaddas shahri.
+nedon|Nedon|91.77|29.23|tibet|qala|120|7|Pagmodru hukmdorlari qarorgohi.
+sakya|Sakya|88.02|28.9|sakya|qala|75|6|Bir vaqtlar butun Tibetni boshqargan ibodatxona.
+guge|Guge|79.67|31.48|guge|qala|60|4|Qoya ustidagi g'or saroylar podsholigi.
+nagchu|Nagchu|92.06|31.48|tibet|orda|55|3|Baland yaylov: qo'tos boquvchilar qarorgohi.
+chamdo|Chamdo|97.17|31.14|tibet|qala|60|4|Chuqur daryolar orasidagi sharqiy Tibet qal'asi.
+chendu|Chendu|104.07|30.66|sya|shahar|170|14|Sichuan vodiysi: ipak va choy yurti.
+chunsin|Chunsin|106.55|29.56|sya|shahar|180|12|Ikki daryo quyilgan joydagi tog' shahri, Sya poytaxti.
+syanyan|Syanyan|112.14|32.02|min|qala|200|10|Mo'g'ullar olti yil qamal qilgan mashhur qal'a.
+uchan|Uchan|114.3|30.55|min|shahar|180|13|Yanszi bo'yidagi katta bandargoh.
+intyan|Intyan|118.78|32.05|min|shahar|300|24|Hozirgi Nankin. Chju Yuanchjan bu yerda yangi sulola tuzyapti.
+xanchjou|Xanchjou|120.1|30.25|chjan|shahar|190|18|Marko Polo dunyodagi eng go'zal shahar degan.
+suchjou|Suchjou|120.4|31.3|chjan|shahar|200|17|Kanallar va ipak shahri, Chjan Shichen poytaxti.
 ilyos|Ilyosxo'ja qo'shini|69.05|40.88|mogul|orda|0|0|'''
 # davlat: nom, hukmdor, xarita rangi, boshlang'ich munosabat (-100..100), xulq (0 tinch .. 1 bosqinchi)
 D='''temur|Temur|Siz|2f6fb0|100|0
@@ -159,10 +198,23 @@ oydin|Oydin|Iso bek|5f9fa0|0|0.4
 ritsar|Rodos ritsarlari|Buyuk magistr|b04a4a|-20|0.4
 jandar|Jandar|Boyazid Kotrum|7f8f4f|0|0.4
 genuya|Genuya|Kafa konsuli|c07a8a|10|0.1
+yuan|Yuan imperiyasi|Buyuk xon To'g'on Temur|c8a03c|-10|0.5
+kuku|Ko'ko Temur|Ko'ko Temur|8f6b3f|-10|0.7
+shensi|Shensi|Li Sitsi|7d7a55|0|0.4
+gansu|Gansu|Yuan noibi|b39a6b|0|0.3
+turfon|Turfon|Uyg'ur idiquti|c06f4f|0|0.2
+qumul|Qumul|Chig'atoy shahzodasi|8aa06f|0|0.3
+oyrot|Oyrotlar|Oyrot no'yonlari|6f7f9a|-20|0.8
+tibet|Tibet|Pagmodru hukmdori|a0524a|0|0.2
+sakya|Sakya|Sakya lamalari|8a8f98|0|0.1
+guge|Guge|Guge podshosi|b08f6a|0|0.1
+sya|Sya|Min Yuychjen|6a9a6a|0|0.4
+min|Min|Chju Yuanchjan|b8423a|0|0.9
+chjan|Chjan Shichen|Chjan Shichen|6f6fa8|0|0.4
 qaroqchi|Qaroqchilar|Boshliqsiz|5a4a3a|-100|1.0'''
 j={}
 for q in J.split('\n'):
     k,n,x,y,d,t,a,b,i=q.split('|'); j[k]=dict(nom=n,joy=[float(x),float(y)],davlat=d,tur=t,asos=int(a),boj=int(b),izoh=i)
 d={q.split('|')[0]:dict(zip(('nom','hukmdor','rang','munosabat','xulq'),(lambda p:[p[1],p[2],p[3],int(p[4]),float(p[5])])(q.split('|')))) for q in D.split('\n')}
-assert all(v['davlat'] in d for v in j.values()); assert all(26<v['joy'][0]<82 and 28<v['joy'][1]<48 for v in j.values())
+assert all(v['davlat'] in d for v in j.values()); assert all(26<v['joy'][0]<120.8 and 28<v['joy'][1]<48 for v in j.values())
 json.dump({'joy':j,'davlat':d},open('malumot/joylar.json','w'),ensure_ascii=False,indent=0); print(len(j),'joy',len(d),'davlat')

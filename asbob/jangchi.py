@@ -429,7 +429,7 @@ if __name__=='__main__':
             if key not in SH: v=BO['yuz']; q=yuz_ol(v,v[4]%32==BOSH); q=soddala((q[0]*5,)+tuple(q[1:]),B_['yuz'][u]); SH[key]=[q[0]/5,*q[1:4],np.full(len(q[0]),float(BOSH)),q[5]]
             x=[y.copy() for y in SH[key]]; x[0]=x[0]+b; D.append(x)
     def yuz_ol(v,ok): f=ok[v[3]].all(1); k,i=np.unique(v[3][f],return_inverse=True); return [v[0][k],v[1][k],v[2][k],i.reshape(-1,3),v[4][k],v[5][k]]
-    for nom,tur,otli in(('temur','temur',1),('otliq','otliq',1),('kamonchi','kamonchi',1),('piyoda','otliq',0),('piyodak','kamonchi',0)):
+    for nom,tur,otli in(('temur','temur',1),('temurp','temur',0),('otliq','otliq',1),('kamonchi','kamonchi',1),('piyoda','otliq',0),('piyodak','kamonchi',0)):
         P=odam_bolak(tur,EGAR if otli else np.zeros(3)); P={**(OT if otli else {}),**P}
         for u in range(1 if tur=='temur' else 4):
             D=[]

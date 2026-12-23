@@ -1,5 +1,5 @@
 """Shahar, qal'a, o'rda, xaroba va daraxtlar: CC-BY modellar + hisoblangan paxsa devorlar. python3 asbob/qala.py <vaqtinchalik papka>
-Chiqadi: model/{shahar,qala,orda,xaroba}{,_uzoq}.glb, rasm/qala{,_n}.jpg, model/daraxt{0,1,2}{,_uzoq}.glb, rasm/daraxt.png. Darvoza +z tomonda"""
+Chiqadi: model/{shahar,qala,orda,xaroba,xitoy}{,_uzoq}.glb, rasm/qala{,_n}.jpg, model/daraxt{0,1,2}{,_uzoq}.glb, rasm/daraxt.png. Darvoza +z tomonda"""
 import sys,numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter as gf
@@ -20,7 +20,7 @@ q=(Y%128)/128; chok=np.exp(-(np.minimum(q,1-q)*128/3.5)**2); yor=np.exp(-(fbm(3,
 h=fbm(2,1.5)*.5+fbm(24,.8)*.35-chok*1.6-yor*1.8; c=np.array([176,146,108])*(1+.055*fbm(2,1.5)+.05*fbm(30,.7)+.05*iz-.22*chok-.25*yor)[...,None]; quy(0,c.clip(0,255),nor(gf(h,.8),.55))
 # 1 g'isht
 bh,bw=16,42.667; row=Y//bh; xx=(X+(row%2)*bw/2)%512; gx=np.minimum(xx%bw,bw-xx%bw); gy=np.minimum(Y%bh,bh-Y%bh); ch=np.exp(-(np.minimum(gx,gy)/1.6)**2); idd=((xx//bw).astype(int)*131+row*977)%997/997
-c=np.array([186,142,98])*(1+.16*(idd-.5)+.05*fbm(20,.7)+.05*fbm(2,1.4)-.28*ch)[...,None]; quy(1,c.clip(0,255),nor(gf(-ch*1.4+fbm(30,.7)*.25,.7),.7))
+ch0=ch; c=np.array([186,142,98])*(1+.16*(idd-.5)+.05*fbm(20,.7)+.05*fbm(2,1.4)-.28*ch)[...,None]; quy(1,c.clip(0,255),nor(gf(-ch*1.4+fbm(30,.7)*.25,.7),.7))
 # 2 firuza koshin: girih naqshi
 t=64; u,v=(X%t)/t-.5,(Y%t)/t-.5; a=np.arctan2(v,u); R=np.hypot(u,v); yul=np.abs(np.cos(a*4))*.16+.22; k1=R<yul; k2=np.abs(R-yul)<.035; k3=np.maximum(abs(u),abs(v))>.46
 c=np.where(k1[...,None],[36,72,142],[42,142,150]); c=np.where((k2|k3)[...,None],[226,214,184],c)*(1+.07*fbm(12,.9)+.05*fbm(2,1.4))[...,None]; quy(2,c.clip(0,255),nor(gf((k2|k3)*.8+fbm(40,.6)*.15,.8),.5))
@@ -62,7 +62,7 @@ class Q: # quruvchi
         if uv is None:
             e=np.linalg.norm(P[:,1]-P[:,0],axis=1); b=np.linalg.norm(P[:,3]-P[:,0],axis=1); sx=r.random(len(P))*np.maximum(0,1-e/m); E=np.minimum(e/m,1); H=np.minimum(b/m,1); y0=P[:,0,1]/m%1; y0=np.where(y0+H>1,1-H,y0)
             uv=np.stack([np.c_[sx,1-y0],np.c_[sx+E,1-y0],np.c_[sx+E,1-y0-H],np.c_[sx,1-y0-H]],1)
-        uv=np.asarray(uv).clip(.004,.996); U=np.stack([(i%4+uv[...,0])/4,(i//4+uv[...,1])/4],-1); a=np.arange(len(P))[:,None]*4; s.L.append((P.reshape(-1,3),np.repeat(N,4,0),U.reshape(-1,2),np.r_[a+[0,1,2],a+[0,2,3]]))
+        uv=np.asarray(uv).clip(.004,.996); U=np.stack([(i%4+uv[...,0])/4,(i//4+uv[...,1])/4],-1) if i<16 else np.stack([(3+(i%2+uv[...,0])/2)/4,(3+(i//2-8+uv[...,1])/2)/4],-1); a=np.arange(len(P))[:,None]*4; s.L.append((P.reshape(-1,3),np.repeat(N,4,0),U.reshape(-1,2),np.r_[a+[0,1,2],a+[0,2,3]]))
     def quti(s,x,z,w,d,h,y=0.,a=0.,i=0,tom=3,m=6.,kes=0.):
         c,q=np.cos(a),np.sin(a); f=lambda u,v,t:(x+c*u+q*v,t,z-q*u+c*v); b=[(-w/2,d/2),(w/2,d/2),(w/2,-d/2),(-w/2,-d/2)]
         for k in range(4):
@@ -120,8 +120,46 @@ def darvoza(s,m,uz,katta):
     for q in(-1,1): s.quti(x+q*5.6*b,z+2.75*b,1.5*b,.2,H*.62,1.,i=2,tom=2)
     s.quti(x,z-1.6*b,7.9*b,.4,9.4*b,i=5,tom=None)
     if not uz: s.qoy(rav,x,z+1.3*b,b=b)
+# 15 Xitoy: to'rtga bo'lingan: 16 sopol tom, 17 kulrang g'isht, 18 qizil ustun va panjara, 19 qizil devor
+_r=r; r=np.random.default_rng(6); y4=np.zeros((512,512,3)); n4=np.zeros((512,512,3),'u1')
+def chorak(i,c,m): a,b=(i//2)*256,(i%2)*256; y4[a:a+256,b:b+256]=np.asarray(Image.fromarray(np.uint8(c.clip(0,255))).resize((256,256),Image.LANCZOS)); n4[a:a+256,b:b+256]=np.asarray(Image.fromarray(m).resize((256,256),Image.LANCZOS))
+to=np.abs(np.sin(X/512*np.pi*16)); qa=np.exp(-((Y%43)/4.)**2); chorak(0,np.array([84,94,92])*(.55+.6*to-.3*qa+.06*fbm(4,1.))[...,None],nor(gf(to*3.-qa,1.),1.))
+chorak(1,np.array([128,126,120])*(1+.16*(idd-.5)+.06*fbm(20,.7)+.06*fbm(2,1.4)-.3*ch0)[...,None],nor(gf(-ch0*1.4+fbm(30,.7)*.25,.7),.7))
+us=(np.abs(X%128-64)>50); pa=(np.minimum(X%16,16-X%16)<2)|(np.minimum(Y%16,16-Y%16)<2); de=(Y>150)&(Y<400); ko=Y<60
+c=np.where(us[...,None],[142,34,24],np.where(de[...,None],np.where(pa[...,None],[104,40,26],[58,42,32]),[116,34,24])); c=np.where((ko&~us)[...,None],np.where((X//32+Y//30)[...,None]%2==0,[40,96,92],[44,70,120]),c); chorak(2,c*(1+.05*fbm(6,.9))[...,None],nor(gf(us*1.5+(pa&de)*.6,1.2),1.))
+chorak(3,np.array([138,46,34])*(1+.07*fbm(2,1.4)+.05*fbm(24,.7))[...,None],nor(fbm(24,.8)*.3,.5)); quy(15,y4,Image.fromarray(n4)); r=_r
+def tomx(s,x,z,w,d,h,y,uz,a=0.,ov=1.5): # egma sopol tom: burchaklari yuqoriga qayrilgan
+    c,q=np.cos(a),np.sin(a); hw,hd=w/2+ov,d/2+ov; rx=max(hw-hd,.12*w); T=(0,.18,.45,1.) if not uz else (0,.4,1.); k=6 if not uz else 2
+    def f(t,j,u):
+        A,B=hw+(rx-hw)*t,hd*(1-t)+.12*t; X_,Z_=[(u*A,B),(A,-u*B),(-u*A,-B),(-A,u*B)][j]; return (x+c*X_+q*Z_,y+h*(.35*t+.65*t**2)+(.09*w**.5+.35)*abs(u)**3*(1-t)**2,z-q*X_+c*Z_)
+    u=np.linspace(-1,1,k+1); s.p([[f(t0,j,u[i]),f(t0,j,u[i+1]),f(t1,j,u[i+1]),f(t1,j,u[i])] for j in range(4) for t0,t1 in zip(T,T[1:]) for i in range(k)],16,5.)
+    s.p([[f(0,0,1),f(0,0,-1),f(0,2,1),f(0,2,-1)]],18,9.)
+    if not uz: s.quti(x,z,2*rx+.5,.45,.55,y+h-.12,a,16,16); [s.quti(x+c*rx*e,z-q*rx*e,.5,.5,1.15,y+h-.12,a,16,16) for e in(-1,1)]
+def saroy(s,x,z,w,d,h,qav,uz,a=0.,y=0.,i=18): # qavat-qavat bino
+    for k in range(qav):
+        s.quti(x,z,w,d,h,y,a,i,None,h); y+=h; b=k==qav-1; tomx(s,x,z,w,d,min(w,d)*(.42 if b else .16),y-.15,uz,a); y+=0 if b else min(w,d)*.10; w*=.82; d*=.82
+def xitoy(uz): # to'rtburchak g'isht devor, darvoza minorasi, saroy, pagoda, hovlilar
+    s=Q(); R=60.; m=devor(s,R,4,8.5,uz,0.,4.); s.L=[(v,N,np.c_[(3+.5+(u[:,0]*4%1)*.5)/4,(3+(u[:,1]*4%1)*.5)/4],f) if u[:,1].max()<=.25 and u[:,0].max()<=.25 else (v,N,u,f) for v,N,u,f in s.L]; x,z=m; Rz=z
+    for q in(-1,1): s.quti(q*8.2,z,7.6,9.,9.6,i=17,tom=17,kes=.08)
+    s.quti(0,z,9.,8.6,3.2,6.4,i=17,tom=17); s.quti(0,z-1.2,8.8,.4,6.6,i=5,tom=None); saroy(s,0,z,19.,6.6,4.2,2,uz,0.,9.6)
+    for a_,b_ in((-1,-1),(1,-1),(-1,1),(1,1)): saroy(s,a_*Rz,b_*Rz,6.4,6.4,3.4,2,uz,0.,10.6)
+    for k in range(3): s.quti(0,-17,30-3*k,19-2.4*k,.9,.9*k,0.,17,17)
+    saroy(s,0,-17,22,12,5.4,2,uz,0.,2.7)
+    for q in(-1,1): saroy(s,q*17,2,6,15,3.6,1,uz)
+    y=0.; rr=4.6 # pagoda
+    for k in range(7): s.dum(-27,-27,[(rr,y),(rr*.97,y+2.9)],18,8,3.); s.dum(-27,-27,[(rr*1.42,y+2.75),(rr*1.12,y+3.1),(rr*.9,y+3.7)],16,8,3.); s.dum(-27,-27,[(rr*.9,y+2.9),(rr*1.42,y+2.75)],18,8,3.); y+=3.55; rr*=.9
+    s.dum(-27,-27,[(rr,y),(rr*.5,y+1.6),(.28,y+2.2),(.24,y+5.),(.01,y+5.6)],16,8)
+    for gx in np.arange(-34,35,9.5):
+        for gz in np.arange(-34,33,8.5):
+            if abs(gx)<6 and gz>-5 or (abs(gx)<23 and -31<gz<14) or np.hypot(gx+27,gz+27)<10 or r.random()<.12: continue
+            w,d,h=r.uniform(6,7.6),r.uniform(4.6,5.6),r.uniform(2.7,3.4); saroy(s,gx,gz,w,d,h,2 if r.random()<.14 else 1,uz,(0 if r.random()<.7 else np.pi/2),0.,r.choice([17,18,19],p=[.45,.35,.2]))
+    for q in(-1,1): # darvoza oldi: rasta va ustunli ravoq
+        s.quti(q*5.4,z+15,.6,.6,6.6,i=19,tom=19); s.quti(q*5.4,z+15,1.3,1.6,.8,i=17,tom=17); [saroy(s,q*(15+r.uniform(0,2)),z+8.5+7*k,6,4.6,2.9,1,uz,-q*np.pi/2,0.,18) for k in range(2)]
+    s.quti(0,z+15,12.4,.45,.8,5.,i=18,tom=18); tomx(s,0,z+15,11.5,.8,1.5,6.5,uz,0.,.8); return s
 def shahar(tur,uz):
-    global r; r=np.random.default_rng({'shahar':11,'qala':12,'xaroba':13,'orda':14}[tur]); s=Q()
+    if tur=='xitoy':
+        global r; r=np.random.default_rng(15); return xitoy(uz)
+    r=np.random.default_rng({'shahar':11,'qala':12,'xaroba':13,'orda':14}[tur]); s=Q()
     if tur=='orda':
         for i in range(26):
             q=i*2.399; R=9+5.6*np.sqrt(i)*1.25; x,z=np.sin(q)*R,np.cos(q)*R
@@ -152,7 +190,7 @@ def shahar(tur,uz):
         for i in range(9 if tur=='shahar' else 5):
             q=(-1 if i%2 else 1)*(.32+.17*(i//2)); R1=R+13+(i%3)*2; s.qoy(uy[i%3],np.sin(q)*R1,np.cos(q)*R1,-q+r.uniform(-.3,.3)+np.pi*(i%2))
     return s
-for t in('shahar','qala','xaroba','orda'):
+for t in('xitoy','shahar','qala','xaroba','orda'):
     for uz in(0,1): shahar(t,uz).yoz(t+('_uzoq' if uz else ''))
 A.save('rasm/qala.jpg',quality=90); B.save('rasm/qala_n.jpg',quality=90)
 # ---- daraxtlar: atlas 2048x1024: barg 512x1024, tana 512, buta 512, uzoqdagi suratlar 3x512

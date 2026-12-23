@@ -14,22 +14,31 @@ func _joylar() -> Dictionary:
 	var w := size.x
 	var h := size.y
 	var r := {"chop": [Vector2(w - 118, h - 118), 70.0], "xarita": [Vector2(w - 60, 60), 40.0], "uy": [Vector2(w - 158, 60), 40.0]}
-	if j.yol_ch.size(): r["avto"] = [Vector2(w - 262, h - 52), 40.0]
+	r["ot"] = [Vector2(w - 262, h - 160), 44.0]
+	if j.piyoda: r["olov"] = [Vector2(w - 262, h - 272), 40.0]
+	if j.yol_ch.size() and not j.piyoda: r["avto"] = [Vector2(w - 262, h - 52), 40.0]
 	if not j.yaqin_toda.is_empty() or not j.yaqin_odam.is_empty() or j.yaqin != "": r["ish"] = [Vector2(w - 118, h - 300), 58.0]
 	return r
 
-func _kalit() -> Array: return [_tugma.keys(), bosilgan.values(), j.chop, j.avto, size, j.yaqin_toda.is_empty(), j.yaqin_odam.is_empty()]
+func _kalit() -> Array: return [_tugma.keys(), bosilgan.values(), j.chop, j.avto, size, j.yaqin_toda.is_empty(), j.yaqin_odam.is_empty(), j.piyoda, j.charchadi, _olovda(), j.piyoda and j.tp.distance_to(j.otp) < 4.5]
+func _olovda() -> bool: return j.olov != null and j.piyoda and j.tp.distance_to(Vector2(j.olov.position.x, j.olov.position.z)) < 6.0
 
 func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 	match n:
 		"chop":
 			if j.chop: c.draw_circle(m, r - 4.0, Color(0.5, 0.36, 0.1, 0.8))
 			for x: float in [-0.35, 0.0, 0.35]: _chiziq(c, m, r, [Vector2(x - 0.18, -0.35), Vector2(x + 0.14, 0), Vector2(x - 0.18, 0.35)], Ui.QOGOZ, 6.0)
-			_yoz(c, m + Vector2(0, r + 20), "Chopish", 18, Ui.QOGOZ)
+			_yoz(c, m + Vector2(0, r + 20), "Yugurish" if j.piyoda else "Yeldirish", 18, Color(1, 0.5, 0.4) if j.charchadi and not j.piyoda else Ui.QOGOZ)
 		"avto":
 			if j.avto: c.draw_circle(m, r - 3.0, Color(0.5, 0.36, 0.1, 0.8))
 			_chiziq(c, m, r, [Vector2(-0.3, 0.5), Vector2(-0.05, 0.1), Vector2(0.3, -0.1), Vector2(0.05, -0.5)], Ui.OLTIN, 5.0)
 			_yoz(c, m + Vector2(-r - 46, 6), "Yo'ldan", 18, Ui.QOGOZ)
+		"ot": # ot boshi
+			_chiziq(c, m, r, [Vector2(-0.42, 0.5), Vector2(-0.3, -0.05), Vector2(-0.02, -0.4), Vector2(0.06, -0.62), Vector2(0.16, -0.4), Vector2(0.52, 0.02), Vector2(0.4, 0.2), Vector2(0.08, 0.06), Vector2(0.2, 0.5)], Ui.QOGOZ if not j.piyoda else Ui.OLTIN, 4.0)
+			_yoz(c, m + Vector2(0, r + 18), "Tushish" if not j.piyoda else ("Minish" if j.tp.distance_to(j.otp) < 4.5 else "Otni chaqir"), 17, Ui.QOGOZ)
+		"olov":
+			_chiziq(c, m, r, [Vector2(-0.28, 0.42), Vector2(-0.36, 0.05), Vector2(-0.12, -0.18), Vector2(-0.02, -0.55), Vector2(0.18, -0.2), Vector2(0.36, 0.08), Vector2(0.26, 0.42), Vector2(-0.28, 0.42)], Color(1.0, 0.62, 0.2), 4.0)
+			_yoz(c, m + Vector2(0, r + 18), "Dam olish" if _olovda() else "Gulxan", 17, Ui.QOGOZ)
 		"xarita":
 			_chiziq(c, m, r, [Vector2(-0.5, -0.32), Vector2(-0.17, -0.45), Vector2(0.17, -0.32), Vector2(0.5, -0.45), Vector2(0.5, 0.32), Vector2(0.17, 0.45), Vector2(-0.17, 0.32), Vector2(-0.5, 0.45), Vector2(-0.5, -0.32)])
 			_yoz(c, m + Vector2(0, r + 20), "Xarita", 18, Ui.QOGOZ)
@@ -47,7 +56,9 @@ func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 func _draw() -> void:
 	_joystik()
 	var w := size.x
-	_yoz(self, Vector2(w / 2, 34), "%d-kun    Askar %d    Oltin %d" % [H.s.kun, H.jami(), H.s.oltin], 22, Ui.QOGOZ)
+	_yoz(self, Vector2(w / 2, 34), "%d-kun, %s    %02d:%02d    Askar %d    Oltin %d" % [H.s.kun, H.fasl_nomi(), int(H.s.soat), int(fmod(H.s.soat, 1.0) * 6.0) * 10, H.jami(), H.s.oltin], 22, Ui.QOGOZ)
+	if H.s.kuch_ot < 99.0 or j.chop: # otning kuchi
+		_shkala(Rect2(w - 188, size.y - 22, 140, 9), H.s.kuch_ot / 100.0, Color(0.8, 0.25, 0.15) if j.charchadi else Color(0.85, 0.66, 0.25))
 	if "ish" in _tugma:
 		var t: Vector2 = _tugma.ish[0]
 		_yoz(self, t + Vector2(0, 84), (j.ODAM[j.yaqin_odam.tur][2] if not j.yaqin_odam.is_empty() else Olam.J.joy[j.yaqin].nom) if j.yaqin_toda.is_empty() else "%s: %d" % [Olam.J.davlat[j.yaqin_toda.davlat].nom, j.yaqin_toda.n], 20, Ui.OLTIN)
