@@ -1,0 +1,280 @@
+extends Node3D
+# Qamal: devor, darvoza, manjaniq, narvon va qulagan bo'laklar fizikasi. Jang qoidalari kod/jang.gd da.
+const O = preload("res://kod/ovoz.gd")
+const Yer = preload("res://kod/yer.gd")
+const Dunyo = preload("res://kod/dunyo.gd")
+const H = preload("res://kod/holat.gd")
+const ZD := -42.0 # devor o'qi
+const HD := 7.5 # devor usti
+const T := 2.6 # devorning yarim qalinligi (odam bilan)
+const EN := 14.0 # bo'lak eni
+const DAR := 8 # darvoza bo'lagi
+const TESHIK := 2.8 # yoriq va darvozaning yarim eni
+const NARX := {"manjaniq": 90, "narvon": 25}
+const KOP := {"manjaniq": 3, "narvon": 6}
+const OGIR := 9.8
+const JISM := 110
+var j: Node3D # jang.gd
+var yer: Node3D
+var jon := PackedFloat32Array()
+var hol := PackedInt32Array() # 0 butun, 1 shikastlangan, 2 yo'l ochilgan
+var mi: Array[MeshInstance3D] = []
+var eshik: Array[Node3D] = []
+var och_t := 0.0 # ichkaridan darvozani ochish
+var nishon := DAR + 1
+var mashina: Array = [] # [tugun, yelka, vaqt, otildimi]
+var narvon := 0 # hali qo'yilmagan narvonlar
+var narvonlar: Array = [] # [x, navbat]
+var tosh: Array = [] # uchayotgan: [bosh, tezlik, t, davom, bo'lak yoki -1]
+var jism: Array = [] # [joy, tezlik, burilish, aylanish, kattalik, uxlaganmi]
+var jism_i := 0
+var mm: MultiMesh
+var yogoch: StandardMaterial3D
+var tosh_mm: MultiMesh
+
+static func x_ol(i: int) -> float: return (i - DAR) * EN
+static func bolak(x: float) -> int: return clampi(roundi(x / EN) + DAR, 0, DAR * 2)
+static func tomon(p: Vector2) -> int: return 1 if p.y > ZD else -1
+
+func _model(n: String, o: Node3D, p := Vector3.ZERO, uz := "") -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = Yer.mesh_ol(load("res://model/qamal_%s.glb" % n))
+	m.material_override = Dunyo._shahar_mat()
+	if n in ["eshik", "manjaniq", "yelka", "narvon"]: # yog'och soyada qorayib ketmasin
+		if not yogoch:
+			yogoch = Dunyo._shahar_mat().duplicate()
+			yogoch.albedo_color = Color(2.1, 1.95, 1.75)
+		m.material_override = yogoch
+	m.position = p
+	if uz: # uzoq modeli bilan
+		var q := _model(uz, o, p)
+		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		q.visibility_range_begin = 130.0
+		m.visibility_range_end = 130.0
+	o.add_child(m)
+	return m
+
+func qur() -> void:
+	for i in DAR * 2 + 1:
+		jon.append(260.0 if i == DAR else 100.0)
+		hol.append(0)
+		mi.append(_model("darvoza" if i == DAR else "devor0", self, Vector3(x_ol(i), 0, ZD)))
+		if i % 2 and i != DAR: _model("burj", self, Vector3(x_ol(i) + (EN / 2 if i > DAR else -EN / 2), 0, ZD))
+	for q: float in [-1.0, 1.0]:
+		var e := Node3D.new()
+		e.position = Vector3(q * 3.24, 0, ZD - 0.6)
+		_model("eshik", e).rotation.y = 0.0 if q < 0 else PI
+		add_child(e)
+		eshik.append(e)
+		var z := _model("zina", self, Vector3(q * 9.5, 0, ZD - 3.1))
+		z.rotation.y = 0.0 if q > 0 else PI
+	_model("shahar", self, Vector3.ZERO, "shahar_uzoq")
+	mm = _toshlar(JISM)
+	tosh_mm = _toshlar(6)
+
+func _toshlar(n: int) -> MultiMesh:
+	var m := MultiMesh.new()
+	m.transform_format = MultiMesh.TRANSFORM_3D
+	m.mesh = Yer.mesh_ol(preload("res://model/tosh1.glb"))
+	m.instance_count = n
+	m.visible_instance_count = 0
+	var mt := StandardMaterial3D.new()
+	mt.albedo_texture = preload("res://rasm/tosh1.jpg")
+	mt.albedo_color = Color(0.86, 0.72, 0.54)
+	mt.roughness = 0.95
+	var i := MultiMeshInstance3D.new()
+	i.multimesh = m
+	i.material_override = mt
+	i.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 120, 400))
+	add_child(i)
+	return m
+
+func jihoz(manjaniq: int, narvon_: int) -> void:
+	narvon = narvon_
+	for i in manjaniq:
+		var n := Node3D.new()
+		var x: float = [0.0, -13.0, 13.0][i]
+		n.position = Vector3(x, yer.bal(x, 47.0) + 0.1, 47.0)
+		add_child(n)
+		_model("manjaniq", n)
+		var y := _model("yelka", n, Vector3(0, 5.2, 0))
+		y.rotation.x = 0.78
+		mashina.append([n, y, 1.5 + i * 2.3, false])
+
+# ---------- Yo'l va to'siq ----------
+func ochiq(i: int) -> bool: return hol[i] == 2
+func yol_bor() -> bool: return 2 in hol
+func teshik(p: Vector2, en := TESHIK) -> bool:
+	var i := bolak(p.x)
+	return hol[i] == 2 and absf(p.x - x_ol(i)) <= en
+func tepa(p: Vector2) -> float: # yoriqdagi uyum balandligi
+	if absf(p.y - ZD) > 9.0: return 0.0
+	var i := bolak(p.x)
+	return 0.85 * exp(-pow((p.y - ZD) / 4.0, 2.0)) if hol[i] == 2 and i != DAR else 0.0
+func ustida(x: float) -> bool: return absf(x) >= 9.2 and absf(x) < 112.0 and hol[bolak(x)] != 2
+
+func tosiq(a: Vector2, b: Vector2) -> Vector2: # a dan b ga harakat devor va uylarga uriladi
+	if absf(b.y - ZD) < T or tomon(a) != tomon(b):
+		var i := bolak(a.x)
+		if teshik(a, TESHIK + 0.1): b.x = clampf(b.x, x_ol(i) - TESHIK, x_ol(i) + TESHIK)
+		elif not teshik(b) or absf(a.y - ZD) < T: b.y = ZD + tomon(a) * T
+	if b.y < ZD: # shahar ichida ko'cha va maydon
+		b.y = maxf(b.y, -99.0)
+		if absf(b.x) > 47.0 and b.y < -60.0:
+			if a.y >= -60.0: b.y = -60.0
+			else: b.x = clampf(b.x, -47.0, 47.0)
+	return b
+
+func yol(a: Vector2, b: Vector2) -> Vector2: # b ga borish uchun hozir qayerga yurish kerak
+	var s := tomon(a)
+	var ich := absf(a.y - ZD) <= T
+	if s == tomon(b) and not ich: return b
+	var eng := 1e9
+	var c := INF
+	for i in hol.size():
+		if hol[i] != 2: continue
+		var d := absf(a.x - x_ol(i)) + absf(b.x - x_ol(i))
+		if d < eng:
+			eng = d
+			c = x_ol(i)
+	if c == INF: return Vector2(b.x, ZD + s * 5.5)
+	if ich: return Vector2(x_ol(bolak(a.x)) if teshik(a) else c, ZD + tomon(b) * 7.0) if teshik(a) else Vector2(c, ZD + s * 5.5)
+	if absf(a.x - c) < 1.8 + (absf(a.y - ZD) - T) * 0.8: return Vector2(c + clampf(a.x - c, -2.0, 2.0), ZD - s * 7.0)
+	return Vector2(c, ZD + s * 5.5)
+
+# ---------- Buzilish ----------
+func zarar(i: int, k: float) -> void:
+	if hol[i] == 2: return
+	jon[i] -= k
+	if i == DAR:
+		if jon[i] <= 0.0:
+			darvoza_och(true)
+		return
+	if jon[i] <= 0.0:
+		hol[i] = 2
+		mi[i].mesh = Yer.mesh_ol(preload("res://model/qamal_devor2.glb"))
+		for n in 26: _bol(Vector3(x_ol(i) + randf_range(-4, 4), yer.bal(x_ol(i), ZD) + randf_range(1, HD), ZD + randf_range(-1, 1.5)), Vector3(randf_range(-4, 4), randf_range(0, 6), randf_range(-5, 9)), randf_range(0.3, 1.0))
+		j._tutun(Vector2(x_ol(i), ZD), 3.0)
+		O.chal("momaqaldiroq", 1.0, 1.5)
+		j.yorildi(i)
+	elif hol[i] == 0 and jon[i] < 55.0:
+		hol[i] = 1
+		mi[i].mesh = Yer.mesh_ol(preload("res://model/qamal_devor1.glb"))
+
+func darvoza_och(sindi: bool) -> void:
+	if hol[DAR] == 2: return
+	hol[DAR] = 2
+	for k in 2:
+		var q := -1.0 if k == 0 else 1.0
+		var t := create_tween()
+		if sindi: # eshik ichkariga qulaydi va sakrab to'xtaydi
+			t.tween_property(eshik[k], "rotation:x", -PI / 2 + 0.03, 0.9 + k * 0.2).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		else: t.tween_property(eshik[k], "rotation:y", q * -1.75, 2.2).set_trans(Tween.TRANS_SINE)
+	if sindi:
+		j._tutun(Vector2(0, ZD), 2.0)
+		O.chal("zarba", 1.0, 0.4)
+	j.yorildi(DAR)
+
+func ichkari(n: int, dt: float) -> void: # narvondan tushganlar darvozani ichkaridan ochadi
+	och_t = och_t + dt if n >= 2 else maxf(0.0, och_t - dt)
+	if och_t > 3.0: darvoza_och(false)
+
+func narvon_qoy(x: float) -> int:
+	var m := _model("narvon", self, Vector3(x, yer.bal(x, ZD + 4.4), ZD + 4.4))
+	m.rotation.x = -0.31
+	narvonlar.append([x, 0.0])
+	return narvonlar.size() - 1
+
+# ---------- Fizika: og'irlik, sakrash, ishqalanish ----------
+func _bol(p: Vector3, v: Vector3, r: float) -> void:
+	var q := [p, v, Basis(Vector3(randf() + 0.01, randf(), randf()).normalized(), randf() * TAU), Vector3(randf_range(-6, 6), randf_range(-3, 3), randf_range(-6, 6)), r, false]
+	if jism.size() < JISM: jism.append(q)
+	else: jism[jism_i] = q # eng eskisi o'rniga
+	jism_i = (jism_i + 1) % JISM
+
+func _otish(m: Array) -> void:
+	var t: Vector2
+	var i := nishon
+	if randf() < 0.85: t = Vector2(x_ol(i) + randf_range(-3.5, 3.5), ZD + 1.8)
+	else: # xato: devor oldiga yoki ustidan oshib shaharga
+		t = Vector2(x_ol(i) + randf_range(-6, 6), ZD + (8.0 if randf() < 0.5 else -13.0))
+		i = -1
+	var a: Vector3 = m[0].position + Vector3(0, 11.5, -2.0)
+	var b := Vector3(t.x, yer.bal(t.x, t.y) + (randf_range(2.0, 6.5) if i >= 0 else 0.4), t.y)
+	var d := a.distance_to(b) / 27.0
+	tosh.append([a, (b - a) / d + Vector3.UP * OGIR * d / 2.0, 0.0, d, i])
+	O.chal("siltash", 0.9, 0.5)
+
+func _tushdi(q: Array) -> void:
+	var p: Vector3 = q[0] + q[1] * q[3] + Vector3.DOWN * OGIR * q[3] * q[3] / 2.0
+	var v: Vector3 = q[1] + Vector3.DOWN * OGIR * q[3]
+	var yaqin := clampf(1.3 - p.distance_to(j.kam.position) / 110.0, 0.15, 1.0)
+	O.chal("zarba", yaqin, 0.35)
+	j.ktitra = minf(1.0, j.ktitra + yaqin * 0.5)
+	j._tutun(Vector2(p.x, p.z), 1.6, p.y)
+	if q[4] >= 0:
+		for n in 7: _bol(p + Vector3(randf_range(-1, 1), randf_range(-1, 1), 0.6), Vector3(randf_range(-4, 4), randf_range(0, 5), randf_range(2, 9)), randf_range(0.2, 0.5))
+		_bol(p + Vector3(0, 0, 0.9), Vector3(v.x * 0.2, 1.0, absf(v.z) * 0.22), 0.75)
+		zarar(q[4], randf_range(17.0, 26.0))
+	else: _bol(p, Vector3(v.x * 0.6, absf(v.y) * 0.35, v.z * 0.6), 0.75)
+	j.portla(Vector2(p.x, p.z), 3.0 if q[4] < 0 else 2.4, p.y - yer.bal(p.x, p.z))
+
+func _physics(dt: float) -> void:
+	for k in jism.size():
+		var q: Array = jism[k]
+		if q[5]: continue
+		var p: Vector3 = q[0]
+		var v: Vector3 = q[1]
+		var z0 := p.z
+		v.y -= OGIR * dt
+		p += v * dt
+		var r: float = q[4] * 0.42
+		if (z0 - ZD) * (p.z - ZD) < 0.0 and p.y < HD and hol[bolak(p.x)] != 2: # devordan qaytadi
+			p.z = z0
+			v.z *= -0.35
+		var y: float = yer.bal(p.x, p.z) + tepa(Vector2(p.x, p.z)) + r
+		if p.y < y:
+			p.y = y
+			var n := Vector3(yer.bal(p.x - 0.7, p.z) - yer.bal(p.x + 0.7, p.z), 1.4, yer.bal(p.x, p.z - 0.7) - yer.bal(p.x, p.z + 0.7)).normalized()
+			var u := v.dot(n)
+			if u < 0.0:
+				var s := v - n * u
+				v = s * maxf(0.0, 1.0 - (1.6 if u > -1.0 else 9.0) * dt - (0.22 if u < -1.0 else 0.0)) - n * (u * 0.32 if u < -1.0 else 0.0)
+				q[3] = n.cross(s) / maxf(r, 0.1) # dumalash
+			if v.length() < 0.35: q[5] = true
+			elif q[4] > 0.6 and v.length() > 5.0: j.portla(Vector2(p.x, p.z), 1.3, 0.0)
+		q[0] = p
+		q[1] = v
+		var w: Vector3 = q[3]
+		if w.length() > 0.05: q[2] = Basis(w.normalized(), minf(w.length(), 14.0) * dt) * q[2]
+		mm.set_instance_transform(k, Transform3D((q[2] as Basis).orthonormalized().scaled(Vector3.ONE * q[4]), p))
+	mm.visible_instance_count = jism.size()
+
+func yur(dt: float, jangda: bool) -> void:
+	for n: Array in narvonlar: n[1] -= dt
+	for m: Array in mashina:
+		var y: Node3D = m[1]
+		m[2] -= dt
+		if jangda and hol[nishon] != 2 and m[2] < 0.55 and y.rotation.x > -1.75:
+			y.rotation.x = maxf(-1.76, y.rotation.x - dt * (1.2 + (0.78 - y.rotation.x) * 5.0))
+			if y.rotation.x < -1.35 and not m[3]:
+				m[3] = true
+				_otish(m)
+				m[2] = 8.0
+		elif m[3]: # yelka qayta tortiladi
+			y.rotation.x = minf(0.78, y.rotation.x + dt * 0.45)
+			if y.rotation.x > 0.775: m[3] = false
+	var i := tosh.size() - 1
+	while i >= 0:
+		tosh[i][2] += dt
+		if tosh[i][2] >= tosh[i][3]:
+			var q: Array = tosh[i]
+			tosh.remove_at(i)
+			_tushdi(q)
+		i -= 1
+	for k in tosh.size():
+		var q: Array = tosh[k]
+		var t: float = q[2]
+		tosh_mm.set_instance_transform(k, Transform3D(Basis(Vector3(1, 0.3, 0).normalized(), t * 5.0).scaled(Vector3.ONE * 0.85), q[0] + q[1] * t + Vector3.DOWN * OGIR * t * t / 2.0))
+	tosh_mm.visible_instance_count = tosh.size()
+	_physics(dt)

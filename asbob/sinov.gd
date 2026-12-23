@@ -19,15 +19,19 @@ func _yur() -> void:
 	var son := int(tak[2])
 	H.s.merge({"otliq": int(son * 0.75), "kamonchi": son - int(son * 0.75), "obro": 60 if son > 20 else 10}, true)
 	if tak[0].ends_with("husayn"): H.s.merge({"ittifoq": true, "husayn": 80}, true)
+	if tak[0].begins_with("qamal"): H.s.oltin = 600
 	A.och("jang", {"joy": joy})
 	var j = A.joriy
 	await process_frame
 	for g in j.guruh: # reja
 		if g.tomon == 1 or g.husayn: continue
+		if tak[0].begins_with("qamal") and tak[0].contains("narvon"): g.yol = PackedVector2Array([g.langar, Vector2(g.langar.x if absf(g.langar.x) > 20 else 26.0, -30)])
+		elif tak[0].begins_with("qamal_darvoza"): g.yol = PackedVector2Array([g.langar, Vector2(0, -34)])
 		if tak[0].begins_with("togri"): g.yol = PackedVector2Array([g.langar, Vector2(g.langar.x * 0.3, 0), Vector2(0, -58)])
 		elif tak[0].begins_with("tepalik"): # tepalikda saf tortib, botqoq ortida kutish
 			for t: Vector4 in j.yer.tepalar.slice(0, 1): if g.tur == "kamonchi": g.langar = Vector2(t.x, t.y)
 			for i in g.a.size(): g.a[i].p = g.langar + j._orin(g, i, g.a.size())
+	if tak.size() > 4: j.jihoz = {"manjaniq": int(tak[3]), "narvon": int(tak[4])}
 	j.boshla()
 	var n := 0
 	while j.bosqich == "jang" and n < 20 * 400:
@@ -45,11 +49,15 @@ func _yur() -> void:
 				j.hud.joy = Vector2(0, -1) if d > 3.0 else Vector2(0, -0.3)
 				if d < 4.0: j.zarba_ber()
 				elif d < 40.0: j.kamon_ot()
-		if tak[0].contains("hujum") and n == 700: j._buyruq("hujum")
+		if tak[0].contains("hujum") and n % 700 == 0: j._buyruq("hujum")
 		await process_frame
 	var biz := 0
 	for g in j.guruh: if g.tomon == 0 and not g.husayn: biz += g.tirik
 	print("%-22s %s %3d ga %3d: %s, omon %d, %d soniya, Temur jon %d" % [tak[0], joy, son, j.dushman_jami, "GALABA" if j.kuch(1) <= 0.0 else ("yutqazdi" if j.bosqich == "tamom" else "TUGAMADI!"), biz, n / 20, j.tjon])
+	if j.qm:
+		var t := {}
+		for a in j.hamma: if a.olim < 0.0 and a.g.hol != "qoch": t["%d:%d %s" % [a.g.tomon, a.tom, a.g.hol]] = t.get("%d:%d %s" % [a.g.tomon, a.tom, a.g.hol], 0) + 1
+		print("   qamal ga  ochilgan %s, darvoza %d, chiqqan %s, bo'lak %d, ichkarida %d, qolgan %s" % [j.qm.hol, j.qm.jon[8], j.guruh.filter(func(g): return g.has_meta("chiqdi")).size(), j.qm.jism.size(), j.ichkarida, t])
 	if j.bosqich == "jang": quit(1)
 	else: quit()
 func _qoida(H) -> void:

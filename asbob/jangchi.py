@@ -95,11 +95,11 @@ def oz(a,b):
     return Rot.from_rotvec(c/max(s,1e-9)*np.arctan2(s,a@b)).as_matrix()
 def J(s): return {k:np.array([s*a,b,c]) for k,(a,b,c) in dict(son=(.1,.93,.02),tiz=(.135,.52,.02),top=(.16,.1,.05),yel=(.2,1.5,.03),tir=(.33,1.2,.03),bil=(.42,.97,-.02),pan=(.44,.86,-.05)).items()}
 def kaps(p,a,b): d=b-a; t=cl(((p-a)@d)/(d@d)); return np.linalg.norm(p-a-t[:,None]*d,axis=1)
-def otqaz(P,kamonchi):
+def otqaz(P,piyoda):
     V=[];suyak=[('tana',None,None,np.eye(3),np.zeros(3))]
     def zanjir(s):
         j=J(s); r=[]
-        yo=oz(j['tiz']-j['son'],[s*.40,-.52,-.72]); bo=oz(j['top']-j['tiz'],[s*.10,-.97,.10]); k=j['son']+yo@(j['tiz']-j['son'])
+        yo=np.eye(3) if piyoda else oz(j['tiz']-j['son'],[s*.40,-.52,-.72]); bo=np.eye(3) if piyoda else oz(j['top']-j['tiz'],[s*.10,-.97,.10]); k=j['son']+yo@(j['tiz']-j['son'])
         r+=[('son',s,(j['son'],j['tiz'],.1),yo,j['son']-yo@j['son']),('boldir',s,(j['tiz'],j['top']+[0,-.05,0],.075),bo,k-bo@j['tiz'])]
         o=np.array([.34,-.86,-.2]) if s>0 else np.array([-.24,-.86,-.36]); i=np.array([-.02,.12,-1.]) if s>0 else np.array([.42,-.12,-.86])
         u=oz(j['tir']-j['yel'],o); f=oz(j['bil']-j['tir'],i); e=j['yel']+u@(j['tir']-j['yel'])
@@ -117,6 +117,7 @@ def otqaz(P,kamonchi):
         nn/=np.linalg.norm(nn,axis=1,keepdims=True).clip(1e-9)
         part=np.zeros(len(v)); w=np.zeros((len(v),4))
         for s,q,i in((1,RARM,3),(-1,LARM,7)): a=W[i]+W[i+1]; k=a>.03; part[k]=q; w[k,0]=a[k]; w[k,1]=W[i+1][k]
+        for s,q,i in ((1,FR,1),(-1,FL,5)) if piyoda else (): a=W[i]+W[i+1]; k=(a>.03)&(part==0); part[k]=q; w[k,0]=a[k]; w[k,1]=W[i+1][k]
         out.append([nv,nn,uv,F,part,w])
     H=np.vstack([v for v,*_ in P]); kaft=lambda s:(lambda h:(h.min(0)+h.max(0))/2)(H[(H[:,0]*s>.36)&(H[:,1]<.93)&(H[:,1]>.7)]) # qo'lqopning o'rtasi
     pan={s:next(Rm@kaft(s)+t for n,q,_,Rm,t in Z if n=='bilak' and q==s) for s in(1,-1)}; print('kaft',pan)
@@ -137,10 +138,11 @@ def plash(nx=16,ny=18):
     m=trimesh.Trimesh(V,F,process=False); N=m.vertex_normals; N=N if N[:,2].mean()>0 else -N; return np.array(V),np.array(N),np.array(U),np.array(F)
 def quvur(a,b,r,uv,n=8):
     a,b=np.array(a,float),np.array(b,float); m=trimesh.creation.capsule(np.linalg.norm(b-a),r,count=[n,n]); Q=oz([0,0,1],b-a); return m.vertices@Q.T+a,m.vertex_normals@Q.T,np.tile(uv,(len(m.vertices),1)),np.asarray(m.faces)
-def odam(tur):
+EGAR=np.array([0,1.60-.93*.95,.22])
+def odam(tur,b=EGAR): # b: egar ustidagi joyi, piyodada nol
     P=joylangan([p for p in jn if p[4].name=='Torso'],M['Torso'])+joylangan([p for p in jn if p[4].name=='material'],M['material'])
     if tur!='temur': P+=joylangan([p for p in jn if p[4].name=='Helmet'],M['Helmet'])
-    P=[[v+[0,1,0],N,uv,F] for v,N,uv,F in P]; o,pan=otqaz(P,tur=='kamonchi')
+    P=[[v+[0,1,0],N,uv,F] for v,N,uv,F in P]; o,pan=otqaz(P,not b.any())
     def q(v,N,uv,F,p=0,w=0,w2=0): W=np.zeros((len(v),4)); W[:,0]=w; W[:,1]=w2; o.append([v,N,uv,F,np.full(len(v),float(p)),W])
     if tur=='temur':
         lo=np.min([d[0].min(0) for d in db],0); hi=np.max([d[0].max(0) for d in db],0); k=.47/(hi-lo)[1]; mk=(lo+hi)/2
@@ -153,10 +155,10 @@ def odam(tur):
     else:
         v,N,uv,F,_=ql[0]; v=np.c_[v[:,2],v[:,1]-13,-v[:,0]]*.0088; N=np.c_[N[:,2],N[:,1],-N[:,0]]; Q=oz([0,1,0],[.12,.93,-.2]); q(v@Q.T+pan[1],N@Q.T,M['q'](uv),F,RARM,1,1)
         v,N,uv,F=disk(); q(v+pan[-1]+[-.17,.02,.14],N,M['s'](uv),F,LARM,1,1)
-    b=np.array([0,1.60-.93*.95,.22]); return [[v*.95+b,*x] for v,*x in o]
+    return [[v*.95+b,*x] for v,*x in o]
 BOSH=10 # shader shu qismga har askar uchun boshqa teri tusi beradi
-def bosh(tur,n):
-    v,N,uv,F,_=yz[0]; r=np.random.default_rng(5); b=np.array([0,1.60-.93*.95,.22]); joy=lambda p:(np.asarray(p)*[-1,1,-1]*1.04+[0,1.73,-.005])*.95+b
+def bosh(tur,n,b=EGAR):
+    v,N,uv,F,_=yz[0]; r=np.random.default_rng(5); joy=lambda p:(np.asarray(p)*[-1,1,-1]*1.04+[0,1.73,-.005])*.95+b
     D=yigish([[v,N,M['teri'](uv),F,np.zeros(len(v)),np.zeros((len(v),4))]]); D=soddala((D[0]*5,)+D[1:],n) # yuz mayda: aniqlik uchun kattalashtirib soddalashtiriladi
     o=[[joy(D[0]/5),D[1]*[-1,1,-1],D[2],D[3],np.full(len(D[0]),float(BOSH)),D[5]]]
     if n<1000: return o
@@ -235,3 +237,7 @@ if __name__=='__main__':
         D=yigish(OT+odam(n[1]))
         for s,q in zip(('','_orta','_uzoq'),t):
             d=soddala(D,q[0]); yoz(n[0]+s,yigish([[*d[:6]]]+bosh(n[1],q[1])))
+    for n,t in(('piyoda','otliq'),('piyodak','kamonchi')): # qamalda devordagi va otdan tushgan jangchilar
+        D=yigish(odam(t,np.zeros(3)))
+        for s,q in zip(('','_orta','_uzoq'),((6500,1500),(1800,220),(460,40))):
+            d=soddala(D,q[0]); yoz(n+s,yigish([[*d[:6]]]+bosh(t,q[1],np.zeros(3))))

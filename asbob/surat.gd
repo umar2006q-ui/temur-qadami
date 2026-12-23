@@ -77,6 +77,31 @@ func _yur() -> void:
 		await _kut(40)
 		await _ol(faqat[0])
 		return quit()
+	if faqat.size() and faqat[0].begins_with("q_"): # q_joy_soniya_x_z_burchak_usul: qamalning shu lahzasi
+		var q: PackedStringArray = faqat[0].split("_")
+		H.s.merge({"otliq": 80, "kamonchi": 30, "obro": 60, "oltin": 900, "organdi": true}, true)
+		A.och("jang", {"joy": q[1]})
+		var j: Node = A.joriy
+		await _kut(3)
+		j.jihoz = {"manjaniq": 3, "narvon": 6}
+		for g in j.guruh:
+			if g.tomon == 0 and g.tur == "otliq" and q[6] != "tosh": g.yol = PackedVector2Array([g.langar, Vector2((24.0 if g.langar.x >= 0 else -24.0) if q[6] == "narvon" else 0.0, -34)])
+			j._tasma(g)
+		await _kut(3)
+		if q[2] == "0":
+			await _ol(faqat[0])
+			return quit()
+		j.boshla()
+		RenderingServer.render_loop_enabled = false
+		for n in int(q[2]) * 24:
+			j.tp = Vector2(float(q[3]), float(q[4]))
+			j.tjon = 100.0
+			j.kyon = deg_to_rad(float(q[5]))
+			j.tyon = j.kyon
+			j.kqol = 1.0
+			if j.bosqich == "jang": await process_frame
+		await _ol(faqat[0])
+		return quit()
 	if "kunduz" in faqat or "shom" in faqat:
 		H.s.merge({"otliq": 24, "kamonchi": 8, "obro": 40}, true)
 		A.och("jang", {"joy": "samarqand" if "kunduz" in faqat else "soliqchi"})

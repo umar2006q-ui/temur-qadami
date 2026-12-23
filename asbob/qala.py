@@ -174,3 +174,68 @@ for j,(v,N,u,f,en,X0,Y0) in D.items():
     dyoz(f'daraxt{j}',v,N,u,f); q=[]
     for a_ in(0,np.pi/2): c,s=np.cos(a_)*en/2,np.sin(a_)*en/2; q.append((np.array([[-c,0,-s],[c,0,s],[c,1,s],[-c,1,-s]]),np.tile([-np.sin(a_),0,np.cos(a_)],(4,1)),np.array([[X0+2,Y0+510],[X0+510,Y0+510],[X0+510,Y0+2],[X0+2,Y0+2]])/[2048,1024],np.array([[0,1,2],[0,2,3]])))
     dyoz(f'daraxt{j}_uzoq',*birlash(q))
+# ---- qamal qismlari: devor bo'lagi 14 m (0 butun, 1 shikastlangan, 2 yorilgan), burj, darvoza, eshik, zina, manjaniq, narvon, shahar ichi
+r=np.random.default_rng(21); HD=7.5
+def yog(s,a,b,w,i=5): # ikki nuqta orasidagi yog'och
+    a,b=np.array(a,float),np.array(b,float); d=(b-a)/np.linalg.norm(b-a); u=np.cross(d,[0,1,0] if abs(d[1])<.9 else [1,0,0]); u*=w/2/np.linalg.norm(u); v=np.cross(d,u); c=[u+v,v-u,-u-v,u-v]
+    Pq=np.array([[a+c[k],a+c[(k+1)%4],b+c[(k+1)%4],b+c[k]] for k in range(4)]+[[b+x for x in c],[a+x for x in c]]); m=(a+b)/2; N=np.cross(Pq[:,1]-Pq[:,0],Pq[:,3]-Pq[:,0]); t=(N*(Pq.mean(1)-m)).sum(1)<0; Pq[t]=Pq[t][:,::-1]; s.p(Pq,i,3.)
+def bolak(hol):
+    s=Q(); x=np.linspace(-7,7,15); h=np.full(15,HD)
+    if hol==1: h[3:12]-=[.5,1.3,.9,2.1,1.5,2.4,1.1,.6,.3]
+    if hol==2: h[2:13]=[6.4,4.2,1.9,.7,.2,.1,.2,.5,1.6,3.9,5.8]
+    W=lambda y,q:(2.3-.6*y/HD)*q
+    for k in range(14):
+        x0,x1,h0,h1=x[k],x[k+1],h[k],h[k+1]; ny=3
+        for e in range(ny):
+            a,b=e/ny,(e+1)/ny
+            s.p([[(x0,h0*a,W(h0*a,1)),(x1,h1*a,W(h1*a,1)),(x1,h1*b,W(h1*b,1)),(x0,h0*b,W(h0*b,1))],[(x1,h1*a,W(h1*a,-1)),(x0,h0*a,W(h0*a,-1)),(x0,h0*b,W(h0*b,-1)),(x1,h1*b,W(h1*b,-1))]],0,6.)
+        s.p([[(x0,h0,W(h0,1)),(x1,h1,W(h1,1)),(x1,h1,W(h1,-1)),(x0,h0,W(h0,-1))]],3 if h0==h1==HD else 0,4.)
+        if h0==h1==HD: s.quti((x0+x1)/2,1.45,1. if k%2 else .98,.5,.7 if k%2 else 1.55,HD,i=0)
+    if hol==2: # uyum: devor bo'laklari ikki tomonga to'kilgan
+        for k in range(46):
+            g=abs(r.normal())*2.6; b=r.uniform(.35,1.25)*(1.25-min(g,5)*.12); s.quti(r.normal()*2.9,(1 if r.random()<.55 else -1)*(1.2+g),b*1.4,b,b*.75,max(0,.75-g*.2)-.25,r.random()*6,0,0,6.,.15)
+    s.quti(0,0,14,4.7,1.2,-1.2,i=0,tom=None); return s
+for k in range(3): bolak(k).yoz(f'qamal_devor{k}')
+s=Q(); s.dum(0,1.6,[(3.7,-1.),(3.15,HD*.6),(2.9,HD)],0,16); s.dum(0,1.6,[(2.9,HD),(.01,HD+.01)],3,16)
+for a in np.linspace(-1.45,1.45,8): s.quti(np.sin(a)*2.65,1.6+np.cos(a)*2.65,.92,.5,1.5,HD,a,0)
+s.yoz('qamal_burj')
+s=Q(); darvoza(s,(0,0),0,False); s.L=s.L[:-2] # taxta eshik alohida modelda, tor ravoq otliqqa xalaqit beradi
+s.yoz('qamal_darvoza')
+s=Q(); s.quti(1.62,0,3.24,.28,7.7,i=5,tom=5,m=3.) # o'qi x=0 da
+for y in(1.2,3.8,6.4): s.quti(1.62,.17,3.1,.1,.34,y,i=5,tom=5)
+s.yoz('qamal_eshik')
+s=Q()
+for k in range(20): s.quti(.25+k*.5,0,.5,1.9,HD*(1-k/20),i=0,tom=3)
+s.yoz('qamal_zina')
+s=Q() # manjaniq: rom
+for q in(-1,1):
+    yog(s,(q*1.5,.25,-3.2),(q*1.5,.25,3.6),.42); yog(s,(q*1.5,.3,-2.4),(q*1.2,5.2,0),.34); yog(s,(q*1.5,.3,2.4),(q*1.2,5.2,0),.34); yog(s,(q*1.35,2.5,-1.3),(q*1.35,2.5,1.3),.24); yog(s,(q*2.6,.2,0),(q*1.25,4.4,0),.22)
+for z in(-3.,0,3.2): yog(s,(-2.7 if z==0 else -1.7,.2,z),(2.7 if z==0 else 1.7,.2,z),.36)
+yog(s,(-1.6,5.2,0),(1.6,5.2,0),.3); s.yoz('qamal_manjaniq')
+s=Q(); yog(s,(0,0,-1.9),(0,0,3.),.36); yog(s,(0,0,3.),(0,0,7.),.24); s.quti(0,-1.9,1.9,1.5,1.6,-2.,i=5,tom=0,m=3.) # yelka: yuk -z da, palaxmon +z da
+for q in(-1,1): yog(s,(q*.7,-.5,-1.9),(0,.1,-1.9),.14)
+s.yoz('qamal_yelka')
+s=Q()
+for q in(-1,1): yog(s,(q*.32,0,0),(q*.32,8.6,0),.11)
+for y in np.arange(.4,8.5,.42): yog(s,(-.36,y,0),(.36,y,0),.07)
+s.yoz('qamal_narvon')
+for uz in(0,1): # shahar ichi: maydon va ko'cha ochiq, uylar atrofida
+    r=np.random.default_rng(31); s=Q(); f=min
+    for x in np.arange(-124,125,10.5):
+        for z in np.arange(-66,-139,-10.):
+            if abs(x)<50 and z>-104: continue
+            if abs(x)<5: continue
+            if abs(x+30)<18 and -140<z<-104: continue
+            w,d,hh=r.uniform(6.5,9.5),r.uniform(6,8.5),r.choice([3.4,3.8,4.6,6.4]); a=r.uniform(-.1,.1); X,Z=x+r.uniform(-1,1),z+r.uniform(-1,1)
+            s.quti(X,Z,w,d,hh,a=a,i=r.choice([0,0,1]),tom=None); s.quti(X,Z,w-.5,d-.5,.01,hh-.45,a=a,i=3,tom=3)
+            if not uz:
+                s.quti(X+np.sin(a)*(d/2+.02),Z+np.cos(a)*(d/2+.02),1.2,.12,2.1,a=a,i=5,tom=None)
+                if r.random()<.3: s.quti(X+r.uniform(-1,1),Z+r.uniform(-1,1),w*.5,d*.5,2.4,hh-.45,a=a,i=0,tom=3)
+                if r.random()<.2: s.qoy(gum,X,Z,a,.36,hh-.5)
+    x,z=-30,-122; s.quti(x,z,24,16,8,i=1,tom=3); s.quti(x,z+8.6,11,3,14,i=1,tom=3); s.quti(x,z+10.15,10.4,.2,2.2,11.4,i=2,tom=2); s.quti(x,z+10.15,5.6,.24,8.6,.2,i=5,tom=None)
+    for q in(-1,1): s.quti(x+q*4.1,z+10.15,1.4,.2,10.6,.6,i=2,tom=2)
+    k=24 if not uz else 9; s.dum(x,z-1,[(5.6,8),(5.6,11.6),(5.9,11.7)],2,k); s.dum(x,z-1,[(5.9,11.7),(6.2,13.4),(5.7,15.6),(4.2,18.),(2.2,19.6),(.4,20.5),(.12,21.7),(.01,22.5)],4,k)
+    s.dum(x+17,z+7,[(2.2,0),(1.7,13),(1.4,23),(2.,23.6),(2.,24.2),(1.2,24.3),(1.1,26.8),(1.6,27.),(.01,29.4)],1,14 if not uz else 6)
+    if not uz:
+        for i in range(8): q=1 if i%2 else -1; s.qoy(uy[i%3],q*(54+r.uniform(0,3)),-62-10*(i//2),-q*np.pi/2+r.uniform(-.1,.1))
+    s.yoz('qamal_shahar'+('_uzoq' if uz else ''))

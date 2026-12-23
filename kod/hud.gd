@@ -28,8 +28,10 @@ func xabar(m: String, yaxshi: bool) -> void:
 func _joylar() -> Dictionary: # nom -> [markaz, radius]
 	var w := size.x
 	var h := size.y
-	return {"qilich": [Vector2(w - 128, h - 122), 82.0], "kamon": [Vector2(w - 292, h - 88), 58.0], "qalqon": [Vector2(w - 262, h - 226), 58.0],
+	var r := {"qilich": [Vector2(w - 128, h - 122), 82.0], "kamon": [Vector2(w - 292, h - 88), 58.0], "qalqon": [Vector2(w - 262, h - 226), 58.0],
 		"hujum": [Vector2(w - 392, 58), 36.0], "ergash": [Vector2(w - 302, 58), 36.0], "chekin": [Vector2(w - 212, 58), 36.0], "pauza": [Vector2(44, 44), 30.0]}
+	if j.get("qm") and j.qm.mashina.size(): r["nishon"] = [Vector2(w - 482, 58), 36.0]
+	return r
 
 func _input(e: InputEvent) -> void:
 	if not is_visible_in_tree(): return
@@ -46,6 +48,7 @@ func _input(e: InputEvent) -> void:
 						"pauza":
 							bosilgan.erase(e.index)
 							j.orqaga()
+						"nishon": j.nishon_qoy()
 						_: j._buyruq(n)
 					return
 			if p.x < size.x * 0.45 and joy_b < 0:
@@ -114,6 +117,10 @@ func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 		"qalqon":
 			c.draw_arc(m, r * 0.52, 0, TAU, 24, Ui.QOGOZ, 5.0, true)
 			c.draw_circle(m, r * 0.17, Ui.OLTIN)
+		"nishon":
+			c.draw_arc(m, r * 0.5, 0, TAU, 24, Ui.QOGOZ, 3.0, true)
+			for v: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]: c.draw_line(m + v * r * 0.25, m + v * r * 0.72, Ui.OLTIN, 3.0)
+			_yoz(c, m + Vector2(0, r + 20), "Nishon", 18, Ui.QOGOZ)
 		"pauza":
 			for x: float in [-7.0, 7.0]: c.draw_line(m + Vector2(x, -10), m + Vector2(x, 10), Ui.QOGOZ, 5.0)
 		_:
@@ -143,6 +150,10 @@ func _draw() -> void:
 	var xm := Vector2(w - 92, 88)
 	draw_circle(xm, 72, Color(0.12, 0.13, 0.08, 0.72))
 	for b: Vector4 in j.yer.botqoqlar: draw_circle(xm + Vector2(b.x, b.y) * 0.62, minf(b.z, b.w) * 0.72, Color(0.3, 0.2, 0.1, 0.9))
+	if j.qm: # devor: oq butun, ochiq joyi bo'sh
+		for i in range(1, 16):
+			var x: float = j.qm.x_ol(i) * 0.62
+			if j.qm.hol[i] != 2 and absf(x) < 64: draw_line(xm + Vector2(x - 4, -26), xm + Vector2(x + 4, -26), Ui.OLTIN if i == 8 else Ui.QOGOZ, 4.0)
 	for g in j.guruh:
 		if g.tirik > 0: draw_circle(xm + (g.mar * 0.62).limit_length(68), 3.0 + sqrt(g.tirik) * 0.7, [Color(0.35, 0.6, 1.0), Color(0.95, 0.25, 0.18), Color(0.3, 0.8, 0.4)][g.rang] * (Color(1, 1, 1, 0.4) if g.hol == "qoch" else Color.WHITE))
 	var f := Vector2(-sin(j.tyon), -cos(j.tyon))
@@ -153,13 +164,21 @@ func _draw() -> void:
 	var k: Camera3D = j.kam
 	for a in j.hamma:
 		if a.olim >= 0.0 or not (a.sarkarda or a == j.mol): continue
-		var p := Vector3(a.p.x, j.yer.bal(a.p.x, a.p.y) + (3.4 if a.sarkarda else 1.7), a.p.y)
+		var p := Vector3(a.p.x, j.yer.bal(a.p.x, a.p.y) + a.h + (3.4 if a.sarkarda else 1.7), a.p.y)
 		if k.is_position_behind(p): continue
 		var e: Vector2 = get_global_transform_with_canvas().affine_inverse() * k.unproject_position(p)
 		if a.sarkarda:
 			draw_colored_polygon(PackedVector2Array([e, e + Vector2(-9, -16), e + Vector2(9, -16)]), Color(1, 0.3, 0.2))
 			_shkala(Rect2(e.x - 28, e.y - 26, 56, 6), a.jon / a.toliq, Color(0.9, 0.2, 0.15))
 		else: draw_arc(e, 13, 0, TAU, 24, Color(1, 0.85, 0.4, 0.9), 2.5, true)
+	if j.qm: # nishondagi devor va buzilayotgan darvoza holati
+		for i: int in ({8: 1, j.qm.nishon: 1} if j.qm.mashina.size() else {8: 1}):
+			if j.qm.hol[i] == 2 or (i == 8 and j.qm.jon[8] >= 260.0 and j.qm.nishon != 8): continue
+			var p := Vector3(j.qm.x_ol(i), 10.5 if i != 8 else 13.0, j.qm.ZD)
+			if k.is_position_behind(p): continue
+			var e: Vector2 = get_global_transform_with_canvas().affine_inverse() * k.unproject_position(p)
+			_shkala(Rect2(e.x - 40, e.y, 80, 7), j.qm.jon[i] / (260.0 if i == 8 else 100.0), Color(0.85, 0.7, 0.45))
+			if i == j.qm.nishon and j.qm.mashina.size(): draw_arc(e - Vector2(0, 16), 9, 0, TAU, 20, Color(1, 0.35, 0.2), 3.0, true)
 	# ekrandan tashqaridagi eng yaqin dushman tomoni
 	var yq = j._eng_yaqin(60.0)
 	if yq:

@@ -16,6 +16,7 @@ var ot_mat: Array[ShaderMaterial] = [] # [uzoq tuplar, yaqin barglar]
 var tus := Vector3.ONE
 var ot_k: Array = [] # yaqin o't kataklari: [markazi, yaqin mesh, uzoq mesh]
 var quruqlik := 0.5
+var devor := INF # qamalda devor o'qi (z): atrofi tekis, orqasi shahar ko'chasi
 var burilish := 0.0 # quyosh va osmonni burish, daraja (ochiq dunyoda quyosh janubda)
 var olam := {} # ochiq dunyoda o't shaderiga qo'shimcha parametrlar (kod/dunyo.gd)
 const H = preload("res://kod/holat.gd")
@@ -65,6 +66,10 @@ func qur(urug: int, ob: String) -> void:
 				l = maxf(l, 1.0 - smoothstep(0.75, 1.1, d))
 			var chet := maxf(absf(x), absf(z)) # chetda qirlar
 			h += pow(maxf(0.0, chet - 105.0) / 35.0, 2.0) * 7.0
+			if devor < INF: # shahar ichi tekis
+				var k := smoothstep(devor + 34.0, devor + 12.0, z)
+				h = lerpf(h, 0.0, k)
+				l *= 1.0 - k
 			bal_m[j * N + i] = lerpf(h, minf(h, -0.5) * 0.35 - 0.5, l * 0.9)
 			loy_m[j * N + i] = l
 	_mesh()
@@ -73,6 +78,8 @@ func qur(urug: int, ob: String) -> void:
 	_daraxt(urug)
 	_osmon(ob)
 	if ob == "yomgir": _yomgir()
+
+func _yalang(z: float) -> float: return smoothstep(devor + 9.0, devor + 2.0, z) if devor < INF else 0.0 # o't o'smaydigan ko'cha
 
 func _mat() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
@@ -93,7 +100,7 @@ func _mesh() -> void:
 		for i in N:
 			var o := j * N + i
 			v.append(Vector3(i * K - YARIM, bal_m[o], j * K - YARIM))
-			c.append(Color(loy_m[o], 0, 0))
+			c.append(Color(loy_m[o], _yalang(j * K - YARIM), 0))
 			var l := bal_m[o - 1 if i > 0 else o]
 			var r := bal_m[o + 1 if i < N - 1 else o]
 			var u := bal_m[o - N if j > 0 else o]
@@ -131,7 +138,7 @@ func _qosh(v: PackedVector3Array, n: PackedVector3Array, c: PackedColorArray, ix
 func _ot(urug: int) -> void:
 	var bl := Image.create_empty(N, N, false, Image.FORMAT_RGH) # o't yerga aniq o'tirishi uchun balandlik xaritasi
 	for j in (N if olam.is_empty() else 0):
-		for i in N: bl.set_pixel(i, j, Color(bal_m[j * N + i], loy_m[j * N + i], 0))
+		for i in N: bl.set_pixel(i, j, Color(bal_m[j * N + i], maxf(loy_m[j * N + i], _yalang(j * K - YARIM)), 0))
 	var g := RandomNumberGenerator.new()
 	g.seed = urug
 	var bt := ImageTexture.create_from_image(bl)
@@ -175,6 +182,7 @@ func _ot(urug: int) -> void:
 			var x := g.randf_range(-125, 125)
 			var z := g.randf_range(-125, 125)
 			var b := Basis(Vector3(g.randf(), 1, g.randf()).normalized(), g.randf() * TAU).scaled(Vector3(1, 0.7, 1) * (g.randf_range(0.25, 0.7) if k % 6 else g.randf_range(1.0, 2.2)))
+			if devor < INF and z < devor + 7.0: continue
 			tt.append(Transform3D(b, Vector3(x, bal(x, z) - 0.1, z)))
 		var tm := StandardMaterial3D.new()
 		tm.albedo_texture = [preload("res://rasm/tosh0.jpg"), preload("res://rasm/tosh1.jpg"), preload("res://rasm/tosh2.jpg")][i]
@@ -195,7 +203,7 @@ func _daraxt(urug: int) -> void: # maydon chetidagi daraxtlar: yaqini to'liq, uz
 		var ts: Array[Transform3D] = []
 		for k in 40 if u > 1 else 7:
 			var p := Vector2.from_angle(g.randf() * TAU) * (g.randf_range(84, 112) if u < 2 else g.randf_range(112, 138))
-			if loy(p.x, p.y) > 0.05 or absf(p.x) < 22.0: continue # o'rtadan yo'l va shahar ko'rinib turadi
+			if loy(p.x, p.y) > 0.05 or absf(p.x) < 22.0 or (devor < INF and p.y < devor + 8.0): continue # o'rtadan yo'l va shahar ko'rinib turadi
 			var b := g.randf_range(5.5, 10.0)
 			ts.append(Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3(b, b, b)), Vector3(p.x, bal(p.x, p.y) - 0.15, p.y)))
 		var mi := _mm(mesh_ol([preload("res://model/daraxt0.glb"), preload("res://model/daraxt1.glb"), preload("res://model/daraxt0_uzoq.glb"), preload("res://model/daraxt1_uzoq.glb")][u]), daraxt_mat(), ts, 0.0)

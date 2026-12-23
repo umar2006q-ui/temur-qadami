@@ -3,6 +3,8 @@ extends Node3D
 const M := {
 	"otliq": [preload("res://model/otliq.glb"), preload("res://model/otliq_orta.glb"), preload("res://model/otliq_uzoq.glb")],
 	"kamonchi": [preload("res://model/kamonchi.glb"), preload("res://model/kamonchi_orta.glb"), preload("res://model/kamonchi_uzoq.glb")],
+	"piyoda": [preload("res://model/piyoda.glb"), preload("res://model/piyoda_orta.glb"), preload("res://model/piyoda_uzoq.glb")],
+	"piyodak": [preload("res://model/piyodak.glb"), preload("res://model/piyodak_orta.glb"), preload("res://model/piyodak_uzoq.glb")],
 	"temur": [preload("res://model/temur.glb")],
 }
 const RANG := {0: Color(0.07, 0.16, 0.42), 1: Color(0.46, 0.07, 0.05), 2: Color(0.08, 0.3, 0.16)}
@@ -32,7 +34,8 @@ func qosh(tur: String, rang: int, sigim: int, namlik: float) -> void:
 		mat.set_shader_parameter("temur", 1.0 if tur == "temur" else 0.0)
 		mat.set_shader_parameter("jamoa", RANG[rang])
 		mat.set_shader_parameter("namlik", namlik)
-		mat.set_shader_parameter("kamonchi", 1.0 if tur == "kamonchi" else 0.0)
+		mat.set_shader_parameter("kamonchi", 1.0 if tur in ["kamonchi", "piyodak"] else 0.0)
+		mat.set_shader_parameter("piyoda", 1.0 if tur.begins_with("piyoda") else 0.0)
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.material_override = mat

@@ -15,6 +15,7 @@ void fragment() {
 	vec3 m = mix(texture(maysa, w.xz * 0.38).rgb, texture(maysa, w.zx * 0.071).rgb, 0.35 + 0.5 * uz);
 	vec3 q = mix(texture(quruq, w.xz * 0.31).rgb, texture(quruq, w.zx * 0.057).rgb, 0.35 + 0.5 * uz);
 	float qt = smoothstep(-0.18, 0.18, a.r * 0.6 + b.g * 0.4 - 1.0 + quruqlik + (m.g - 0.35) * -0.5);
+	qt = max(qt, COLOR.g);
 	vec3 o = mix(m, q, qt) * tus * (0.72 + 0.56 * b.r);
 	vec3 l = mix(texture(loy_r, w.xz * 0.27).rgb, texture(loy_r, w.zx * 0.06).rgb, 0.3 + 0.4 * uz) * vec3(0.82, 0.7, 0.58);
 	float loy = clamp(smoothstep(0.38, 0.62, COLOR.r + (b.r - 0.5) * 0.6 + (l.g - 0.2) * 0.5) + smoothstep(0.60, 0.72, a.g * 0.5 + b.g * 0.5) * (0.25 + 0.6 * namlik), 0.0, 1.0);
