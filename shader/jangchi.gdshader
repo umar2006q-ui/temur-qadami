@@ -12,6 +12,7 @@ uniform float temur = 0.0;
 varying vec3 joy;
 varying float ot;
 varying float xos;
+varying float teri;
 void ayl(inout vec3 v, inout vec3 n, inout vec3 t, float y, float z, float a) {
 	float c = cos(a), s = sin(a);
 	v.yz = vec2((v.y - y) * c - (v.z - z) * s + y, (v.y - y) * s + (v.z - z) * c + z);
@@ -22,6 +23,7 @@ void vertex() {
 	int q = int(UV2.x + 0.5);
 	ot = q >= 16 ? 1.0 : 0.0;
 	if (q >= 16) q -= 16;
+	teri = q == 10 ? 1.0 : 0.0;
 	joy = VERTEX;
 	xos = COLOR.a;
 	vec3 w = COLOR.rgb;
@@ -78,6 +80,7 @@ void fragment() {
 	}
 	c = mix(c, c * 0.35 + jamoa * dot(c, vec3(0.333)) * 1.5, o.r) * (0.85 + 0.25 * fract(xos * 11.3));
 	if (temur > 0.5) c = mix(c, c * vec3(1.5, 1.12, 0.6), smoothstep(0.3, 0.6, o.b) * 0.8);
+	if (teri > 0.5) c = pow(c, vec3(0.92)) * mix(vec3(1.0), mix(vec3(0.78, 0.7, 0.64), vec3(1.18, 1.12, 1.05), fract(xos * 23.1)), 1.0 - temur);
 	float loy = smoothstep(0.8, 0.1, joy.y + sin(joy.z * 31.0) * 0.06 + sin(joy.x * 47.0) * 0.05) * (0.25 + 0.6 * namlik);
 	c = mix(c, vec3(0.06, 0.043, 0.03), loy);
 	ALBEDO = c * (1.0 - 0.25 * namlik);

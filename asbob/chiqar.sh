@@ -17,4 +17,5 @@ import json,hashlib
 v=json.load(open('versiya.json')); b=open('yangilanish/oyin.pck','rb').read()
 v.update(sha256=hashlib.sha256(b).hexdigest(),hajm=len(b)); json.dump(v,open('yangilanish/versiya.json','w'),ensure_ascii=False)
 P
+[ "$(stat -c%s yangilanish/temur-qadami.apk)" -lt 104857600 ] || { echo 'APK 100 MiB dan katta: GitHub qabul qilmaydi' >&2; exit 1; }
 ls -lh yangilanish

@@ -12,13 +12,13 @@ var yomgir: MultiMeshInstance3D
 var quyosh: DirectionalLight3D
 var muhit: Environment
 var chaqmoq := 0.0
-var ot_mat: ShaderMaterial
+var ot_mat: Array[ShaderMaterial] = [] # [uzoq tuplar, yaqin barglar]
 var tus := Vector3.ONE
 var quruqlik := 0.5
 const H = preload("res://kod/holat.gd")
 const OSMON := {"yomgir": preload("res://rasm/osmon_yomgir.exr"), "kunduz": preload("res://rasm/osmon_kunduz.exr"), "shom": preload("res://rasm/osmon_shom.exr")}
 const YER_R := {"maysa": preload("res://rasm/yer_maysa.jpg"), "maysa_n": preload("res://rasm/yer_maysa_n.jpg"), "quruq": preload("res://rasm/yer_quruq.jpg"),
-	"loy_r": preload("res://rasm/yer_loy.jpg"), "loy_n": preload("res://rasm/yer_loy_n.jpg"), "qoya": preload("res://rasm/yer_qoya.jpg")}
+	"loy_r": preload("res://rasm/yer_loy.jpg"), "loy_n": preload("res://rasm/yer_loy_n.jpg")}
 const SHOVQIN = preload("res://rasm/shovqin.png")
 
 func _namuna(a: PackedFloat32Array, x: float, z: float) -> float:
@@ -41,7 +41,7 @@ func loy_yol(a: Vector2, b: Vector2) -> float: # yo'lning qancha qismi botqoqda
 func qur(urug: int, ob: String) -> void:
 	namlik = 1.0 if ob == "yomgir" else 0.0
 	quruqlik = {"yomgir": 0.42, "kunduz": 0.62, "shom": 0.7}[ob]
-	tus = {"yomgir": Vector3(0.5, 0.52, 0.42), "kunduz": Vector3(0.72, 0.74, 0.56), "shom": Vector3(0.62, 0.62, 0.52)}[ob]
+	tus = {"yomgir": Vector3(0.5, 0.52, 0.42), "kunduz": Vector3(0.6, 0.63, 0.47), "shom": Vector3(0.62, 0.62, 0.52)}[ob]
 	var f := FastNoiseLite.new()
 	f.seed = urug
 	f.frequency = 0.011
@@ -64,7 +64,7 @@ func qur(urug: int, ob: String) -> void:
 			bal_m[j * N + i] = lerpf(h, minf(h, -0.5) * 0.35 - 0.5, l * 0.9)
 			loy_m[j * N + i] = l
 	_mesh()
-	_tog(f)
+	_tog(urug)
 	_ot(urug)
 	_osmon(ob)
 	if ob == "yomgir": _yomgir()
@@ -97,31 +97,16 @@ func _mesh() -> void:
 			if i < N - 1 and j < N - 1: ix.append_array([o, o + 1, o + N, o + 1, o + N + 1, o + N])
 	_qosh(v, n, c, ix)
 
-func _tog(f: FastNoiseLite) -> void: # uzoq tog'lar halqasi
-	var v := PackedVector3Array()
-	var n := PackedVector3Array()
-	var c := PackedColorArray()
-	var ix := PackedInt32Array()
-	var S := 420
-	for r in 26:
-		for i in S + 1:
-			var a := TAU * i / S
-			var R := 126.0 + r * 8.5 + r * r * 0.12 # ichki halqa maydon tagiga kiradi
-			var p := Vector2(cos(a), sin(a)) * R
-			var h := 0.0 if r == 0 else (3.0 + r * 2.7) * maxf(0.12, 0.45 + 0.8 * f.get_noise_2d(p.x * 0.6, p.y * 0.6) + 0.8 * (0.42 - absf(f.get_noise_2d(p.x * 1.1, p.y * 1.1))) + 0.22 * (0.3 - absf(f.get_noise_2d(p.x * 3.2, p.y * 3.2))) + 0.03 * f.get_noise_2d(p.x * 14.0, p.y * 14.0))
-			v.append(Vector3(p.x, h, p.y))
-			c.append(Color(0, smoothstep(1.0, 9.0, r), 0))
-			if r < 25 and i < S:
-				var o := r * (S + 1) + i
-				ix.append_array([o, o + S + 1, o + 1, o + 1, o + S + 1, o + S + 2])
-	n.resize(v.size())
-	n.fill(Vector3.ZERO)
-	for t in range(0, ix.size(), 3):
-		var q := (v[ix[t + 2]] - v[ix[t]]).cross(v[ix[t + 1]] - v[ix[t]])
-		if q.y < 0.0: q = -q
-		for k in 3: n[ix[t + k]] += q
-	for i in n.size(): n[i] = n[i].normalized()
-	_qosh(v, n, c, ix)
+func _tog(urug: int) -> void: # uzoq tog'lar: har jangda boshqa tomoni ko'rinadi
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shader/tog.gdshader")
+	for k: Array in [["sh", SHOVQIN], ["maysa", YER_R.maysa], ["quruq", YER_R.quruq], ["qoya", preload("res://rasm/yer_qoya.jpg")], ["tog_n", preload("res://rasm/tog_n.png")], ["tus", tus], ["quruqlik", quruqlik], ["namlik", namlik]]: m.set_shader_parameter(k[0], k[1])
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh_ol(preload("res://model/tog.glb"))
+	mi.material_override = m
+	mi.rotation.y = (urug % 4) * PI / 2.0
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
 
 func _qosh(v: PackedVector3Array, n: PackedVector3Array, c: PackedColorArray, ix: PackedInt32Array) -> void:
 	var a := []
@@ -142,26 +127,39 @@ func _ot(urug: int) -> void:
 	var bl := Image.create_empty(N, N, false, Image.FORMAT_RGH) # o't yerga aniq o'tirishi uchun balandlik xaritasi
 	for j in N:
 		for i in N: bl.set_pixel(i, j, Color(bal_m[j * N + i], loy_m[j * N + i], 0))
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 3:
-		var a := i * PI / 3.0
-		var x := Vector3(cos(a), 0, sin(a)) * 0.62
-		var q := Vector3(-sin(a), 0, cos(a)) * 0.16
-		var n := [[-x, Vector2(0, 1)], [x, Vector2(1, 1)], [x + q + Vector3.UP * 0.62, Vector2(1, 0)], [-x + q + Vector3.UP * 0.62, Vector2(0, 0)]]
-		for k: int in [0, 1, 2, 0, 2, 3]:
-			st.set_uv(n[k][1])
-			st.set_normal(Vector3.UP)
-			st.add_vertex(n[k][0])
-	ot_mat = ShaderMaterial.new()
-	ot_mat.shader = preload("res://shader/ot.gdshader")
-	for k: Array in [["rasm", preload("res://rasm/ot.png")], ["bal", ImageTexture.create_from_image(bl)], ["sh", SHOVQIN], ["tus", tus], ["quruqlik", quruqlik]]: ot_mat.set_shader_parameter(k[0], k[1])
 	var g := RandomNumberGenerator.new()
 	g.seed = urug
-	var ts: Array[Transform3D] = []
-	for k in [2600, 6000, 9500][H.s.grafika]:
-		ts.append(Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3.ONE * g.randf_range(0.4, 0.95)), Vector3(g.randf() * 70.0, 0, g.randf() * 70.0)))
-	_mm(st.commit(), ot_mat, ts, 0.0).custom_aabb = AABB(Vector3(-500, -100, -500), Vector3(1000, 300, 1000))
+	var bt := ImageTexture.create_from_image(bl)
+	for tur in 2:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i: int in ([3, 12][tur]):
+			var a: float = i * PI / 3.0 if tur == 0 else g.randf() * TAU
+			var yon := Vector3(cos(a), 0, sin(a))
+			var q := Vector3(-sin(a), 0, cos(a))
+			var n: Array # [nuqta, uv]
+			if tur == 0: n = [[-yon * 0.62, Vector2(0, 1)], [yon * 0.62, Vector2(1, 1)], [yon * 0.62 + q * 0.16 + Vector3.UP * 0.62, Vector2(1, 0)], [-yon * 0.62 + q * 0.16 + Vector3.UP * 0.62, Vector2(0, 0)]]
+			else: # bitta barg: pastda keng, uchi egilgan
+				var t := q.rotated(Vector3.UP, g.randf() * TAU) * sqrt(g.randf()) * 0.34
+				var h := g.randf_range(0.22, 0.52)
+				var e := g.randf_range(0.05, 0.3)
+				var x := g.randf()
+				yon *= g.randf_range(0.007, 0.012)
+				n = [[t - yon, Vector2(x, 0)], [t + yon, Vector2(x, 0)], [t + yon * 0.8 + q * e * 0.3 + Vector3.UP * h * 0.6, Vector2(x, 0.6)], [t - yon * 0.8 + q * e * 0.3 + Vector3.UP * h * 0.6, Vector2(x, 0.6)], [t + q * e + Vector3.UP * h, Vector2(x, 1)]]
+			for k: int in ([0, 1, 2, 0, 2, 3] if tur == 0 else [0, 1, 2, 0, 2, 3, 3, 2, 4]):
+				st.set_uv(n[k][1])
+				st.set_normal(q)
+				st.add_vertex(n[k][0])
+		st.index()
+		var om := ShaderMaterial.new()
+		om.shader = [preload("res://shader/ot.gdshader"), preload("res://shader/ot_tig.gdshader")][tur]
+		var may: float = [70.0, 30.0][tur]
+		for k: Array in [["rasm", preload("res://rasm/ot.png")], ["bal", bt], ["sh", SHOVQIN], ["maysa", YER_R.maysa], ["quruq", YER_R.quruq], ["tus", tus], ["quruqlik", quruqlik], ["maydon", may]]: om.set_shader_parameter(k[0], k[1])
+		ot_mat.append(om)
+		var ts: Array[Transform3D] = []
+		for k in [[2400, 5000, 8000], [1500, 3400, 8000]][tur][H.s.grafika]:
+			ts.append(Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3.ONE * (g.randf_range(0.3, 0.75) if tur == 0 else g.randf_range(0.7, 1.3))), Vector3(g.randf() * may, 0, g.randf() * may)))
+		_mm(st.commit(), om, ts, 0.0).custom_aabb = AABB(Vector3(-500, -100, -500), Vector3(1000, 300, 1000))
 	for i in 3:
 		var tt: Array[Transform3D] = []
 		for k in 34:
@@ -265,7 +263,7 @@ func _yomgir() -> void:
 
 func _process(dt: float) -> void:
 	var k := get_viewport().get_camera_3d()
-	if k and ot_mat: ot_mat.set_shader_parameter("kam", k.global_position - k.global_basis.z * Vector3(26, 0, 26))
+	for i in (ot_mat.size() if k else 0): ot_mat[i].set_shader_parameter("kam", k.global_position - k.global_basis.z * Vector3(1, 0, 1) * [26.0, 12.5][i])
 	if not yomgir: return
 	if k: yomgir.material_override.set_shader_parameter("kam", k.global_position)
 	chaqmoq = maxf(0.0, chaqmoq - dt * 2.5)

@@ -98,4 +98,21 @@ func _yaqin(n: String) -> void: # yon tomondan yaqin kadr: model va qadamni teks
 		j.kam.look_at(q)
 		await _ol("8%s%d" % [n, i])
 		j.set_process(true)
+	j.set_process(false)
+	var bk := Vector3(j.tp.x, j.yer.bal(j.tp.x, j.tp.y) + 2.4, j.tp.y) + Vector3(-sin(j.tyon), 0, -cos(j.tyon)) * 0.0
+	for i in 2:
+		var o := Vector3(-sin(j.tyon + [0.5, -1.1][i]), 0.08, -cos(j.tyon + [0.5, -1.1][i])) * 1.25
+		j.kam.fov = 45
+		j.kam.position = bk + o
+		j.kam.look_at(bk)
+		await _ol("9%s%d" % [n, i])
+	for a in j.hamma: # eng yaqin askarning yuzi
+		if a.g.tomon == 0 and a.olim < 0.0:
+			var q := Vector3(a.p.x, j.yer.bal(a.p.x, a.p.y) + 2.35, a.p.y)
+			j.kam.position = q + Vector3(-sin(a.yon + 0.5), 0.1, -cos(a.yon + 0.5)) * 1.7
+			j.kam.look_at(q)
+			j.tp = a.p + Vector2(4, 4)
+			j._askarlar(0.0)
+			await _ol("9%saskar" % n)
+			break
 	quit()

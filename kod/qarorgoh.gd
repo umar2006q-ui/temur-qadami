@@ -30,7 +30,7 @@ func _ready() -> void:
 	for i in 3 + mini(5, int(H.jami() / 12.0)): _otov(Vector2(-15 + i * 9.5, -17 - 5.0 * (i % 2)))
 	kam = Camera3D.new()
 	kam.fov = 48.0
-	kam.far = 420.0
+	kam.far = 820.0
 	add_child(kam)
 	ui = Ui.ildiz(self)
 	O.fonlar({"kuy": 1.0})

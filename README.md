@@ -12,7 +12,7 @@ Keyingi versiyalar ilova ichidan yangilanadi: Bosh menyu → Yangilanish.
 ## Ishlab chiqish
 Godot 4.8, Compatibility renderer.
 - `asbob/sinov.sh`: qoidalar va turli taktikalar bilan avtomatik janglar
-- `asbob/jangchi.py`, `manzara.py`: ochiq litsenziyali modellarni birlashtirib, o'yinga moslaydi; `ovoz.py`, `tekstura.py`: ovoz va teksturalar
+- `asbob/jangchi.py`, `manzara.py`, `tog.py`: ochiq litsenziyali modellarni birlashtirib, o'yinga moslaydi; `ovoz.py`, `tekstura.py`: ovoz va teksturalar
 - `asbob/chiqar.sh`: `versiya.json` dagi raqam oshirilgandan keyin APK va yangilanish paketini chiqaradi
 
 3D modellar mualliflari (CC BY 4.0) va boshqa manbalar: [litsenziya.txt](litsenziya.txt).

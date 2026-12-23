@@ -118,7 +118,7 @@ func _ready() -> void:
 		if n: jch.qosh(x[0], x[1], n, yer.namlik)
 	jch.qosh("temur", 0, 1, yer.namlik)
 	kam = Camera3D.new()
-	kam.far = 520.0
+	kam.far = 820.0
 	kam.near = 0.2
 	add_child(kam)
 	_oq_tayyorla()

@@ -7,13 +7,15 @@ def ol(url,o):
     if not os.path.exists(o): subprocess.run(['curl','-sfL','-o',o,'https://huggingface.co/datasets/'+url],check=True)
 T='hanshuo123i/polyhaven-textures-1k/resolve/main/'
 for k,n in dict(maysa='leafy_grass',quruq='withered_grass',loy='brown_mud_03',qoya='aerial_rocks_02').items():
-    ol(f'{T}{n}/{n}_diff_1k.jpg',f'rasm/yer_{k}.jpg'); ol(f'{T}{n}/{n}_nor_gl_1k.jpg',f'rasm/yer_{k}_n.jpg')
+    ol(f'{T}{n}/{n}_diff_1k.jpg',f'rasm/yer_{k}.jpg')
+    if k in('maysa','loy'): ol(f'{T}{n}/{n}_nor_gl_1k.jpg',f'rasm/yer_{k}_n.jpg')
 for k,n in dict(yomgir='overcast_soil',kunduz='table_mountain_1',shom='belfast_sunset').items():
     ol(f'leodriesch/open-hdri-1k/resolve/main/data/polyhaven/{n}_puresky/{n}_puresky_1k.exr',f'rasm/osmon_{k}.exr')
 # quyosh atrofi ekranni oqartirib yubormasin: juda yorqin joylar siqiladi
 import OpenEXR
 for k in('yomgir','kunduz','shom'):
     f=f'rasm/osmon_{k}.exr'; e=OpenEXR.File(f); c=next(iter(e.channels().values())).pixels[...,:3].astype('f4')
+    OpenEXR.File({'type':OpenEXR.scanlineimage},{'RGB':c.astype('f2')}).write(f) # yarim aniqlik: xotirada ikki barobar kichik
     if c.max()>8: l=c.max(-1,keepdims=True); m=np.median(l[:256]); OpenEXR.File({'type':OpenEXR.scanlineimage},{'RGB':(c/m*.45/(1+np.maximum(l/m*.45-.55,0)/1.6)).astype('f2')}).write(f)
 # o't: 4 ustun = 3 xil yashil tup + qurigan tup (ildizi pastda)
 A=Image.new('RGBA',(2048,512))
