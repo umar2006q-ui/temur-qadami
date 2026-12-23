@@ -17,7 +17,7 @@ func _yur() -> void:
 	H.s = H.YANGI.duplicate(true)
 	var joy: String = tak[1]
 	var son := int(tak[2])
-	H.s.merge({"otliq": int(son * 0.75), "kamonchi": son - int(son * 0.75), "obro": 60 if son > 20 else 10}, true)
+	H.s.merge({"otliq": int(son * 0.75), "kamonchi": son - int(son * 0.75)}, true)
 	if tak[0].ends_with("husayn"): H.s.merge({"ittifoq": true, "husayn": 80}, true)
 	if tak[0].begins_with("qamal"): H.s.oltin = 600
 	A.och("jang", {"joy": joy})
@@ -33,6 +33,7 @@ func _yur() -> void:
 			for i in g.a.size(): g.a[i].p = g.langar + j._orin(g, i, g.a.size())
 	if tak.size() > 4: j.jihoz = {"manjaniq": int(tak[3]), "narvon": int(tak[4])}
 	j.boshla()
+	if tak[0].contains("avto"): j.avto_qoy(true)
 	var n := 0
 	while j.bosqich == "jang" and n < 20 * 400:
 		n += 1
@@ -50,6 +51,10 @@ func _yur() -> void:
 				if d < 4.0: j.zarba_ber()
 				elif d < 40.0: j.kamon_ot()
 		if tak[0].contains("hujum") and n % 700 == 0: j._buyruq("hujum")
+		if tak[0].contains("tepa"): _tepa(j, n)
+		for a in j.hamma: if a.olim < 0.0 and (absf(a.p.x) > 110.01 or absf(a.p.y) > 100.01) and not (j.qm and a.p.y < -59.0):
+			print("XATO: askar maydondan chiqdi ", a.p, a.g.hol, " ", a.g.nom, " havo ", a.havo, " yiq ", a.yiq, " tom ", a.tom, " kadr ", n, " ", j.bosqich)
+			return quit(1)
 		await process_frame
 	var biz := 0
 	for g in j.guruh: if g.tomon == 0 and not g.husayn: biz += g.tirik
@@ -58,8 +63,72 @@ func _yur() -> void:
 		var t := {}
 		for a in j.hamma: if a.olim < 0.0 and a.g.hol != "qoch": t["%d:%d %s" % [a.g.tomon, a.tom, a.g.hol]] = t.get("%d:%d %s" % [a.g.tomon, a.tom, a.g.hol], 0) + 1
 		print("   qamal ga  ochilgan %s, darvoza %d, chiqqan %s, bo'lak %d, ichkarida %d, qolgan %s" % [j.qm.hol, j.qm.jon[8], j.guruh.filter(func(g): return g.has_meta("chiqdi")).size(), j.qm.jism.size(), j.ichkarida, t])
-	if j.bosqich == "jang": quit(1)
+	if j.bosqich == "jang":
+		for g in j.guruh: if g.tirik: print("   qamal ga  ", g.nom, " ", g.hol, " ", g.tirik, " joy ", g.mar.round(), " langar ", g.langar.round(), " ruh ", int(g.ruh), " raqib ", g.nish.nom if g.nish else "-")
+		quit(1)
 	else: quit()
+func _tepa(j, n: int) -> void: # tepadan ko'rinishda yo'l chizish, nishon berish va vaqtni to'xtatish
+	if n == 40:
+		j.tepadan(true)
+		var g = j.guruh[0]
+		j._tepa_bos(g.mar)
+		g.yol.append(g.mar + Vector2(-20, -30))
+		j._tepa_qoy()
+		if g.hol != "yol" or not j.tepa: print("XATO: tepadan yo'l")
+		j.sur = 0.0
+	elif n == 45: j.set_meta("v", j.vaqt)
+	elif n == 60:
+		if j.vaqt != j.get_meta("v"): print("XATO: vaqt to'xtamadi")
+		j.sur = 1.0
+		var d = j.guruh.filter(func(g): return g.tomon == 1)[0]
+		j._tepa_bos(d.mar)
+		if j.guruh[0].nishon != d or j.guruh[0].hol != "hujum": print("XATO: tepadan nishon")
+		j.tepadan(false)
+		if j.tepa or j.kam.projection != Camera3D.PROJECTION_PERSPECTIVE: print("XATO: tepadan qaytish")
+		j.avto_qoy(true)
+
+func _odamlar(H, j) -> void: # yo'ldagi odamlarning qarorlari: xavfda qochish, panoh, salom, talon; har birining oynasi
+	j.toxta = 1e9
+	j.tv = Vector2.ZERO
+	j.odamlar.clear()
+	for i in 400: if j.odamlar.size() < 8: j._odam_qosh(30.0, 500.0)
+	if j.odamlar.size() < 5: print("XATO: yo'lda odam yo'q ", j.odamlar.size())
+	var t: Dictionary = j.todalar.filter(func(q): return q.davlat == "qaroqchi")[0]
+	var o: Dictionary = j.odamlar[0]
+	o.merge({"tur": "karvon", "son": 4, "shahar": "kesh", "manzil": "samarqand", "davlat": "mogul"}, true)
+	j.odamlar = [o]
+	var bosh: Vector2 = j.tp
+	t.n = 30
+	o.p = bosh + Vector2(200, 0)
+	t.p = o.p + Vector2(30, 0)
+	j._odam_oyla(o)
+	if o.hol != "qoch" or not t.get("ov"): print("XATO: karvon qochmadi ", o.hol)
+	for n in 600:
+		if t.get("talon", false): break
+		await process_frame
+	if not t.get("talon", false): print("XATO: qaroqchi karvonga yetmadi")
+	t.erase("ov")
+	o.merge({"tur": "karvon", "son": 4, "p": j.tp + Vector2(40, 0)}, true)
+	t.p = o.p + Vector2(40, 0)
+	j._odam_oyla(o)
+	if o.hol != "panoh": print("XATO: panoh so'ramadi ", o.hol)
+	t.p = Vector2(1e5, 0)
+	o.p = j.tp + Vector2(8, 0)
+	j._odam_oyla(o)
+	if o.hol != "salom": print("XATO: salom bermadi ", o.hol)
+	for tur: String in ["karvon", "yolovchi", "chopon", "soqchi"]:
+		o.tur = tur
+		j._odam_oyna(o)
+		await process_frame
+		_bos(j.ui.get_child(j.ui.get_child_count() - 1), "Yaxshi boring")
+		await process_frame
+	o.merge({"tur": "yolovchi", "urug": 0.0}, true)
+	H.s.merge({"oltin": 50, "otliq": 20, "kamonchi": 0}, true)
+	j._odam_oyna(o)
+	_bos(j.ui.get_child(j.ui.get_child_count() - 1), "Safimga")
+	if H.s.otliq != 21 or H.s.oltin != 38: print("XATO: safga qo'shish ", H.s.otliq)
+	await process_frame
+
 func _qoida(H) -> void:
 	var t := func(b: bool, m: String):
 		if not b:
@@ -74,7 +143,7 @@ func _qoida(H) -> void:
 	t.call(H.soni("qaroqchi") == 12, "yengilgan raqib kuchayadi")
 	H.s.oltin = 0
 	H.yakunla("soliqchi", {"galaba": false, "otliq": 0, "kamonchi": 0, "yaralandi": true})
-	t.call(H.jami() == 3 and H.s.obro >= 0, "hammasidan ayrilsa ham 3 sodiq askar qoladi")
+	t.call(H.jami() == 3 and H.sigim() == 40, "hammasidan ayrilsa ham 3 sodiq askar qoladi")
 	H.s.ittifoq = true
 	H.yakunla("husayn", {"galaba": true, "otliq": 3, "kamonchi": 0, "yaralandi": false})
 	t.call(not H.s.ittifoq and not H.husayn_tirik(), "yengilgan Husayn ittifoqchi bo'lolmaydi")
@@ -98,7 +167,7 @@ func _qoida(H) -> void:
 	t.call(H.s.oltin == olt + 24, "ikki kunlik boj")
 	H.munosabat_ozgar("kart", -200)
 	t.call(H.munosabat("kart") == -100 and H.dushmanmi("kart"), "munosabat chegarasi")
-	H.s.merge({"otliq": 100, "obro": 60}, true)
+	H.s.merge({"otliq": 100}, true)
 	t.call(H.taslim("sarahs") and not H.taslim("hirot"), "kuchsiz shahar taslim bo'ladi, kuchlisi yo'q")
 	for b: String in W.J.joy: t.call(b == "kesh" or W.yol_top("kesh", b).size() > 1, "yo'l bor: " + b)
 	H.toda = {"id": "t1", "nom": "x", "davlat": "qaroqchi", "n": 9}
@@ -166,7 +235,7 @@ func _bos(n: Node, matn: String) -> bool: # matni shunday boshlanadigan tugmani 
 
 func _uchrashuv(H) -> void: # yo'ldagi hujum -> to'lov, qochish, jang -> dunyoga qaytish; shahar oynasi
 	H.s = H.YANGI.duplicate(true)
-	H.s.merge({"dunyo_organdi": true, "oltin": 200, "obro": 80, "otliq": 20}, true)
+	H.s.merge({"dunyo_organdi": true, "oltin": 200, "otliq": 20}, true)
 	var A = load("res://asosiy.tscn").instantiate()
 	root.add_child(A)
 	A.set_process(false)
@@ -192,7 +261,7 @@ func _uchrashuv(H) -> void: # yo'ldagi hujum -> to'lov, qochish, jang -> dunyoga
 	var g = A.joriy
 	await process_frame
 	if g.get("bosqich") == null or g.param.joy != "toda" or g.dushman_jami != 60: print("XATO: jang ochilmadi")
-	g._natija(false, {"yaralandi": false}, {"yoqotish": 2, "oltin": 0, "obro": -4, "asir": 0, "ketdi": 0, "olindi": false, "qoldi": 0})
+	g._natija(false, {"yaralandi": false}, {"yoqotish": 2, "oltin": 0, "asir": 0, "ketdi": 0, "olindi": false, "qoldi": 0})
 	await process_frame
 	_bos(g.ui, "Yo'lda davom")
 	await process_frame
@@ -212,6 +281,7 @@ func _uchrashuv(H) -> void: # yo'ldagi hujum -> to'lov, qochish, jang -> dunyoga
 	_bos(j.ui, "Hukmdorga")
 	if H.munosabat("kart") != -10: print("XATO: sovg'a ", H.munosabat("kart"))
 	await process_frame
+	await _odamlar(H, j)
 	A.och("xarita")
 	for k: String in H.Olam.J.joy: A.joriy._tanla(k)
 	await process_frame

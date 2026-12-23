@@ -123,6 +123,10 @@ void vertex() {
 	} else if (q == 10 || q == 11) { // yuz suyagi: jag', burun, iyak, qosh, yonoq har kimda boshqacha
 		vec3 m = vec3(0.0, 2.36 - el.x, 0.215 - el.y), d = VERTEX - m;
 		float a = ts(13.7) - 0.5, b = ts(41.3) - 0.5, c = ts(89.9) - 0.4, e = ts(77.7) - 0.5, old = smoothstep(0.02, -0.07, d.z), p = 1.0 - temur;
+		if (q == 10 && temur < 0.5) { // bosh suyagi dubulg'a ichida qoladi
+			vec3 bm = vec3(0.0, 0.05, 0.07);
+			d = bm + (d - bm) * (1.0 - (kamonchi > 0.5 ? 0.33 : 0.19) * smoothstep(-0.03, 0.05, max(d.z, d.y - 0.03)) * smoothstep(-0.1, -0.03, d.y));
+		}
 		if (q == 11) d.y -= UV2.y * UV2.y * (temur > 0.5 ? 0.05 : ts(17.9) * ts(17.9) * 0.085 - 0.012); // soqol uzunligi
 		d.x *= 1.0 + p * (a * 0.09 + b * 0.2 * smoothstep(-0.01, -0.08, d.y));
 		d.x += sign(d.x) * p * c * 0.009 * exp(-pow((d.y + 0.02) / 0.022, 2.0)) * old;

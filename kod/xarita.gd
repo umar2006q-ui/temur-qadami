@@ -43,7 +43,7 @@ func _ready() -> void:
 	tb.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
 	tb.offset_bottom = 52
 	ui.add_child(tb)
-	var s := Ui.yozuv("%d-kun     Askar: %d     Oltin: %d     Obro': %d     Shaharlaringiz: %d" % [H.s.kun, H.jami(), H.s.oltin, H.s.obro, H.s.egalik.size()], 22)
+	var s := Ui.yozuv("%d-kun     Askar: %d     Oltin: %d     Shaharlaringiz: %d" % [H.s.kun, H.jami(), H.s.oltin, H.shaharlar()], 22)
 	s.position = Vector2(30, 14)
 	ui.add_child(s)
 	var q := Ui.qator()

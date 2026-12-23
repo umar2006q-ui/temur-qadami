@@ -29,12 +29,13 @@ func _joylar() -> Dictionary: # nom -> [markaz, radius]
 	var w := size.x
 	var h := size.y
 	var r := {"qilich": [Vector2(w - 128, h - 122), 82.0], "kamon": [Vector2(w - 292, h - 88), 58.0], "qalqon": [Vector2(w - 262, h - 226), 58.0],
-		"hujum": [Vector2(w - 392, 58), 36.0], "ergash": [Vector2(w - 302, 58), 36.0], "chekin": [Vector2(w - 212, 58), 36.0], "pauza": [Vector2(44, 44), 30.0]}
+		"hujum": [Vector2(w - 392, 58), 36.0], "ergash": [Vector2(w - 302, 58), 36.0], "chekin": [Vector2(w - 212, 58), 36.0], "pauza": [Vector2(44, 44), 30.0],
+		"tepa": [Vector2(w - 212, 164), 36.0], "avto": [Vector2(w - 302, 164), 36.0]}
 	if j.get("qm") and j.qm.mashina.size(): r["nishon"] = [Vector2(w - 482, 58), 36.0]
 	return r
 
 func _input(e: InputEvent) -> void:
-	if not is_visible_in_tree(): return
+	if not is_visible_in_tree() or j.get("tepa"): return
 	if e is InputEventScreenTouch:
 		var p: Vector2 = get_global_transform_with_canvas().affine_inverse() * e.position
 		if e.pressed and not e.canceled:
@@ -49,6 +50,10 @@ func _input(e: InputEvent) -> void:
 							bosilgan.erase(e.index)
 							j.orqaga()
 						"nishon": j.nishon_qoy()
+						"avto" when j.get("bosqich"): j.avto_qoy(not j.avto)
+						"tepa":
+							bosilgan.erase(e.index)
+							j.tepadan(true)
 						_: j._buyruq(n)
 					return
 			if p.x < size.x * 0.45 and joy_b < 0:
@@ -81,7 +86,13 @@ func _process(dt: float) -> void:
 	xab = xab.filter(func(x): return x[1] > 0.0)
 	queue_redraw()
 
-func _kalit() -> Array: return [bosilgan.values(), j.toq, j.tkamon_kut > 0.0, size]
+func _kalit() -> Array: return [bosilgan.values(), j.toq, j.tkamon_kut > 0.0, size, j.avto]
+
+func toxtat() -> void:
+	joy = Vector2.ZERO
+	joy_b = -1
+	kam_b = -1
+	bosilgan.clear()
 
 func _yoz(c: CanvasItem, p: Vector2, m: String, o: int, r: Color, f: Font = Ui.MATN) -> void:
 	var e := f.get_string_size(m, HORIZONTAL_ALIGNMENT_LEFT, -1, o).x
@@ -121,6 +132,14 @@ func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 			c.draw_arc(m, r * 0.5, 0, TAU, 24, Ui.QOGOZ, 3.0, true)
 			for v: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]: c.draw_line(m + v * r * 0.25, m + v * r * 0.72, Ui.OLTIN, 3.0)
 			_yoz(c, m + Vector2(0, r + 20), "Nishon", 18, Ui.QOGOZ)
+		"tepa": # ustdan qaralgan maydon
+			_chiziq(c, m, r, [Vector2(-0.5, -0.38), Vector2(0.5, -0.38), Vector2(0.5, 0.38), Vector2(-0.5, 0.38), Vector2(-0.5, -0.38)], Ui.QOGOZ, 3.0)
+			_chiziq(c, m, r, [Vector2(-0.28, 0.2), Vector2(0.0, 0.05), Vector2(0.25, -0.18)], Ui.OLTIN, 3.0)
+			_yoz(c, m + Vector2(0, r + 20), "Tepadan", 18, Ui.QOGOZ)
+		"avto":
+			if j.avto: c.draw_circle(m, r - 3.0, Color(0.5, 0.36, 0.1, 0.9))
+			_yoz(c, m + Vector2(0, 8), "A", 26, Ui.OLTIN if not j.avto else Ui.QOGOZ, Ui.SARLAVHA)
+			_yoz(c, m + Vector2(0, r + 20), "Avto", 18, Ui.QOGOZ)
 		"pauza":
 			for x: float in [-7.0, 7.0]: c.draw_line(m + Vector2(x, -10), m + Vector2(x, 10), Ui.QOGOZ, 5.0)
 		_:
@@ -137,6 +156,8 @@ func _joystik() -> void:
 	draw_circle(jm + joy * 60.0, 32, Color(Ui.OLTIN, 0.7))
 
 func _draw() -> void:
+	qatlam.visible = not j.tepa
+	if j.tepa: return _xabarlar()
 	var w := size.x
 	_joystik()
 	if j.tkamon_kut > 0.0: draw_arc(_tugma.kamon[0], 53.0, -PI / 2, -PI / 2 + TAU * j.tkamon_kut / 0.9, 24, Color(1, 1, 1, 0.5), 6.0)

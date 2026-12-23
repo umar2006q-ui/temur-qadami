@@ -22,14 +22,14 @@ func _yur() -> void:
 	await _kut(14)
 	if faqat.is_empty() or "ui" in faqat:
 		await _ol("1menyu")
-		H.s.merge({"otliq": 22, "kamonchi": 9, "obro": 40, "oltin": 300}, true)
+		H.s.merge({"otliq": 22, "kamonchi": 9, "oltin": 300}, true)
 		A.och("qarorgoh")
 		await _kut(20)
 		await _ol("2qarorgoh")
 		A.och("xarita")
 		await _kut(4)
 		await _ol("3xarita")
-		A.joriy._joy("husayn")
+		A.joriy._tanla("hirot")
 		await _kut(3)
 		await _ol("3b")
 		A.och("qarorgoh")
@@ -66,7 +66,7 @@ func _yur() -> void:
 		return quit()
 	if faqat.size() and faqat[0].begins_with("d_"): # d_joy_masofa_burchak[_kun] : ochiq dunyoda shu joy oldida
 		var q: PackedStringArray = faqat[0].split("_")
-		H.s.merge({"otliq": 14, "kamonchi": 6, "obro": 40, "dunyo_organdi": true, "nishon": "hirot"}, true)
+		H.s.merge({"otliq": 14, "kamonchi": 6, "dunyo_organdi": true, "nishon": "hirot"}, true)
 		var W = load("res://kod/dunyo.gd")
 		W.Olam.yer_yukla()
 		if q.size() > 4: H.s.kun = int(q[4])
@@ -81,9 +81,27 @@ func _yur() -> void:
 		await _kut(40)
 		await _ol(faqat[0])
 		return quit()
+	if faqat.size() and faqat[0].begins_with("o_"): # o_tur : yo'ldagi odamlar Temurning oldida
+		H.s.merge({"otliq": 14, "kamonchi": 6, "dunyo_organdi": true}, true)
+		A.och("dunyo")
+		var j: Node = A.joriy
+		for i in 3000: if j.odamlar.size() < 1 or j.odamlar[-1].tur != faqat[0].get_slice("_", 1): j._odam_qosh(30.0, 9000.0)
+		var o: Dictionary = j.odamlar[-1]
+		j.odamlar = [o]
+		j.toxta = 1e9
+		var f := Vector2(-sin(j.tyon), -cos(j.tyon))
+		o.p = j.tp + f * 15.0 - f.orthogonal() * 3.0
+		o.hol = "yol"
+		o.uy = o.p
+		o.yon = j.tyon + 1.9
+		o.oy = 0.2
+		await _kut(16)
+		print("odam: ", o.tur, " ", o.hol, " ", o.son)
+		await _ol(faqat[0])
+		return quit()
 	if faqat.size() and faqat[0].begins_with("q_"): # q_joy_soniya_x_z_burchak_usul: qamalning shu lahzasi
 		var q: PackedStringArray = faqat[0].split("_")
-		H.s.merge({"otliq": 80, "kamonchi": 30, "obro": 60, "oltin": 900, "organdi": true}, true)
+		H.s.merge({"otliq": 80, "kamonchi": 30, "oltin": 900, "organdi": true}, true)
 		A.och("jang", {"joy": q[1]})
 		var j: Node = A.joriy
 		await _kut(3)
@@ -106,8 +124,25 @@ func _yur() -> void:
 			if j.bosqich == "jang": await process_frame
 		await _ol(faqat[0])
 		return quit()
+	if faqat.size() and faqat[0].begins_with("t_"): # t_joy_soniya : tepadan ko'rinish
+		var q: PackedStringArray = faqat[0].split("_")
+		H.s.merge({"otliq": 66, "kamonchi": 24, "oltin": 900, "organdi": true}, true)
+		A.och("jang", {"joy": q[1]})
+		var j: Node = A.joriy
+		await _kut(3)
+		j.boshla()
+		await _kut(int(q[2]) * 24)
+		await _ol(faqat[0] + "a")
+		j.tepadan(true)
+		j._tepa_bos(j.guruh[0].mar)
+		for i in 5: j.guruh[0].yol.append(j.guruh[0].mar + Vector2(-6 * i, -11 * i - 6))
+		j._tepa_qoy()
+		j._tasma(j.guruh[0])
+		await _kut(3)
+		await _ol(faqat[0])
+		return quit()
 	if "kunduz" in faqat or "shom" in faqat:
-		H.s.merge({"otliq": 24, "kamonchi": 8, "obro": 40}, true)
+		H.s.merge({"otliq": 24, "kamonchi": 8}, true)
 		A.och("jang", {"joy": "samarqand" if "kunduz" in faqat else "soliqchi"})
 		await _kut(3)
 		A.joriy.boshla()
@@ -115,7 +150,7 @@ func _yur() -> void:
 		await _kut(110)
 		await _yaqin(faqat[0])
 		return
-	H.s.merge({"otliq": 66, "kamonchi": 24, "obro": 60, "ittifoq": true, "husayn": 70}, true)
+	H.s.merge({"otliq": 66, "kamonchi": 24, "ittifoq": true, "husayn": 70}, true)
 	A.och("jang", {"joy": "ilyos"})
 	var j: Node = A.joriy
 	await _kut(4)
@@ -125,7 +160,7 @@ func _yur() -> void:
 	await _kut(4)
 	await _ol("4reja")
 	if "reja" in faqat:
-		j._natija(true, {"yaralandi": true}, {"yoqotish": 12, "oltin": 450, "obro": 40, "asir": 26, "ketdi": 0})
+		j._natija(true, {"yaralandi": true}, {"yoqotish": 12, "oltin": 450, "asir": 26, "ketdi": 0})
 		await _kut(3)
 		await _ol("4b")
 		return quit()

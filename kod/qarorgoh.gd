@@ -226,7 +226,7 @@ func _asosiy() -> void:
 	_holat()
 
 func _holat() -> void:
-	holat.text = "%d-kun\nOtliq: %d    Kamonchi: %d\nOltin: %d    Obro': %d\nErgashadigan odam: %d gacha" % [H.s.kun, H.s.otliq, H.s.kamonchi, H.s.oltin, H.s.obro, H.sigim()]
+	holat.text = "%d-kun\nOtliq: %d    Kamonchi: %d\nOltin: %d\nAskar sig'imi: %d (har shahar +12)" % [H.s.kun, H.s.otliq, H.s.kamonchi, H.s.oltin, H.sigim()]
 	if H.s.ittifoq: holat.text += "\nHusayn bilan ittifoqdasiz (ishonch: %d)" % H.s.husayn
 
 func _yollash() -> void:
@@ -243,7 +243,7 @@ func _yollash() -> void:
 			q.add_child(Ui.tugma("+%d\n%d oltin" % [n, n * H.NARX[x[0]]], func():
 				for i in n:
 					if not H.yolla(x[0]):
-						l.text = "Oltin yetmaydi" if H.s.oltin < H.NARX[x[0]] else "Ko'proq odam ergashishi uchun obro' kerak"
+						l.text = "Oltin yetmaydi" if H.s.oltin < H.NARX[x[0]] else "Joy to'ldi: har olingan shahar yana 12 askar boqadi"
 						_askarlar()
 						_holat()
 						return

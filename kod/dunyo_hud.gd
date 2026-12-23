@@ -10,21 +10,15 @@ func _ready() -> void:
 		xabar("Chap barmoq: ot. O'ng barmoq: qarash. Xaritadan manzil tanlang, sariq belgi yo'l ko'rsatadi", true)
 		H.s.dunyo_organdi = true
 
-func toxtat() -> void:
-	joy = Vector2.ZERO
-	joy_b = -1
-	kam_b = -1
-	bosilgan.clear()
-
 func _joylar() -> Dictionary:
 	var w := size.x
 	var h := size.y
 	var r := {"chop": [Vector2(w - 118, h - 118), 70.0], "xarita": [Vector2(w - 60, 60), 40.0], "uy": [Vector2(w - 158, 60), 40.0]}
 	if j.yol_ch.size(): r["avto"] = [Vector2(w - 262, h - 52), 40.0]
-	if not j.yaqin_toda.is_empty() or j.yaqin != "": r["ish"] = [Vector2(w - 118, h - 300), 58.0]
+	if not j.yaqin_toda.is_empty() or not j.yaqin_odam.is_empty() or j.yaqin != "": r["ish"] = [Vector2(w - 118, h - 300), 58.0]
 	return r
 
-func _kalit() -> Array: return [_tugma.keys(), bosilgan.values(), j.chop, j.avto, size, j.yaqin_toda.is_empty()]
+func _kalit() -> Array: return [_tugma.keys(), bosilgan.values(), j.chop, j.avto, size, j.yaqin_toda.is_empty(), j.yaqin_odam.is_empty()]
 
 func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 	match n:
@@ -43,7 +37,9 @@ func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 			_chiziq(c, m, r, [Vector2(-0.5, 0.4), Vector2(-0.42, -0.05), Vector2(0, -0.45), Vector2(0.42, -0.05), Vector2(0.5, 0.4), Vector2(-0.5, 0.4)])
 			_yoz(c, m + Vector2(0, r + 20), "Qarorgoh", 18, Ui.QOGOZ)
 		"ish":
-			if j.yaqin_toda.is_empty(): _chiziq(c, m, r, [Vector2(-0.4, 0.4), Vector2(-0.4, -0.15), Vector2(-0.25, -0.38), Vector2(0, -0.5), Vector2(0.25, -0.38), Vector2(0.4, -0.15), Vector2(0.4, 0.4)], Ui.OLTIN, 6.0)
+			if j.yaqin_toda.is_empty() and not j.yaqin_odam.is_empty(): # suhbat
+				_chiziq(c, m, r, [Vector2(-0.5, -0.38), Vector2(0.5, -0.38), Vector2(0.5, 0.18), Vector2(0.0, 0.18), Vector2(-0.24, 0.45), Vector2(-0.24, 0.18), Vector2(-0.5, 0.18), Vector2(-0.5, -0.38)], Ui.OLTIN, 5.0)
+			elif j.yaqin_toda.is_empty(): _chiziq(c, m, r, [Vector2(-0.4, 0.4), Vector2(-0.4, -0.15), Vector2(-0.25, -0.38), Vector2(0, -0.5), Vector2(0.25, -0.38), Vector2(0.4, -0.15), Vector2(0.4, 0.4)], Ui.OLTIN, 6.0)
 			else:
 				_chiziq(c, m, r, [Vector2(-0.4, 0.42), Vector2(0.4, -0.45)], Ui.QOGOZ, 7.0)
 				_chiziq(c, m, r, [Vector2(0.4, 0.42), Vector2(-0.4, -0.45)], Ui.QOGOZ, 7.0)
@@ -51,10 +47,10 @@ func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 func _draw() -> void:
 	_joystik()
 	var w := size.x
-	_yoz(self, Vector2(w / 2, 34), "%d-kun    Askar %d    Oltin %d    Obro' %d" % [H.s.kun, H.jami(), H.s.oltin, H.s.obro], 22, Ui.QOGOZ)
+	_yoz(self, Vector2(w / 2, 34), "%d-kun    Askar %d    Oltin %d" % [H.s.kun, H.jami(), H.s.oltin], 22, Ui.QOGOZ)
 	if "ish" in _tugma:
 		var t: Vector2 = _tugma.ish[0]
-		_yoz(self, t + Vector2(0, 84), Olam.J.joy[j.yaqin].nom if j.yaqin_toda.is_empty() else "%s: %d" % [Olam.J.davlat[j.yaqin_toda.davlat].nom, j.yaqin_toda.n], 20, Ui.OLTIN)
+		_yoz(self, t + Vector2(0, 84), (j.ODAM[j.yaqin_odam.tur][2] if not j.yaqin_odam.is_empty() else Olam.J.joy[j.yaqin].nom) if j.yaqin_toda.is_empty() else "%s: %d" % [Olam.J.davlat[j.yaqin_toda.davlat].nom, j.yaqin_toda.n], 20, Ui.OLTIN)
 	# kompas: tomonlar, yaqin joylar va manzil
 	var y := 62.0
 	var x0 := w * 0.5 - 250.0
@@ -91,6 +87,11 @@ func _draw() -> void:
 		var c := Color(1, 0.42, 0.32) if yov else Color(0.6, 0.9, 0.65)
 		c.a = clampf(1.7 - uz / 200.0, 0.2, 1.0)
 		_yoz(self, e, "%s %d%s" % [Olam.J.davlat[t.davlat].nom, t.n, "  !" if t.hol == "quv" else ""], 18, c)
+	for o: Dictionary in j.odamlar: # boshi ustidagi gapi
+		var uz: float = o.p.distance_to(j.tp)
+		if o.gap_t <= 0.0 or uz > 90.0: continue
+		var p := Vector3(o.p.x, Olam.bal(o.p.x, o.p.y) + (4.2 if o.tur != "yolovchi" and o.tur != "chopon" else 2.7), o.p.y)
+		if not k.is_position_behind(p): _yoz(self, get_global_transform_with_canvas().affine_inverse() * k.unproject_position(p), o.gap, 20, Color(Ui.QOGOZ, clampf(o.gap_t, 0.0, 1.0)))
 	_xabarlar()
 
 func _kompas(a: float) -> float: return wrapf(j.kyon - a, -PI, PI) * 230.0
