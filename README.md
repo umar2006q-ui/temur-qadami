@@ -12,7 +12,9 @@ Keyingi versiyalar ilova ichidan yangilanadi: Bosh menyu → Yangilanish.
 ## Ishlab chiqish
 Godot 4.8, Compatibility renderer.
 - `asbob/sinov.sh`: qoidalar va turli taktikalar bilan avtomatik janglar
-- `asbob/model.py`, `ovoz.py`, `tekstura.py`: modellar, ovozlar va teksturani yasaydi
+- `asbob/jangchi.py`, `manzara.py`: ochiq litsenziyali modellarni birlashtirib, o'yinga moslaydi; `ovoz.py`, `tekstura.py`: ovoz va teksturalar
 - `asbob/chiqar.sh`: `versiya.json` dagi raqam oshirilgandan keyin APK va yangilanish paketini chiqaradi
+
+3D modellar mualliflari (CC BY 4.0) va boshqa manbalar: [litsenziya.txt](litsenziya.txt).
 
 Shriftlar: Cinzel, Alegreya Sans (SIL OFL). Dunyo chegaralari: [historical-basemaps](https://github.com/aourednik/historical-basemaps) (GPL-3.0), 1360-yillarga taxminan moslangan.

@@ -59,29 +59,16 @@ func _mesh(m: Mesh, p: Vector3, rang: Color) -> MeshInstance3D:
 	return i
 
 func _otov(p: Vector2) -> void:
-	var y: float = yer.bal(p.x, p.y)
-	var d := CylinderMesh.new()
-	d.top_radius = 3.0
-	d.bottom_radius = 3.1
-	d.height = 2.3
-	d.radial_segments = 20
-	_mesh(d, Vector3(p.x, y + 1.0, p.y), Color(0.5, 0.45, 0.36))
-	var k := CylinderMesh.new()
-	k.top_radius = 0.55
-	k.bottom_radius = 3.3
-	k.height = 1.5
-	k.radial_segments = 20
-	_mesh(k, Vector3(p.x, y + 2.85, p.y), Color(0.38, 0.33, 0.26))
-	for h: Array in [[2.05, Color(0.42, 0.1, 0.07)], [0.75, Color(0.5, 0.36, 0.13)]]:
-		var b := CylinderMesh.new()
-		b.top_radius = 3.09
-		b.bottom_radius = 3.13
-		b.height = 0.16
-		b.radial_segments = 20
-		_mesh(b, Vector3(p.x, y + h[0], p.y), h[1])
-	var e := BoxMesh.new()
-	e.size = Vector3(1.2, 1.8, 0.2)
-	_mesh(e, Vector3(p.x, y + 0.9, p.y + 3.02), Color(0.16, 0.07, 0.04))
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = preload("res://rasm/otov.jpg")
+	m.roughness = 0.95
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var i := MeshInstance3D.new()
+	i.mesh = Yer.mesh_ol(preload("res://model/otov.glb"))
+	i.material_override = m
+	i.position = Vector3(p.x, yer.bal(p.x, p.y) - 0.15, p.y)
+	i.rotation.y = 0.4 + p.x * 0.05
+	add_child(i)
 
 func _gulxan() -> void:
 	var y: float = yer.bal(0, -2)
@@ -135,8 +122,8 @@ func _process(dt: float) -> void:
 	for j: Array in joylar:
 		var p: Vector2 = j[0]
 		var d := Vector2(0, -2) - p
-		jch.chiz(j[1], p.length() > 19.0, p.x, yer.bal(p.x, p.y), p.y, atan2(-d.x, -d.y), 1.0, 0.0, 0.0, j[2], j[3], 0.0, 0.0, 0.0)
-	jch.chiz("temur0", false, 3.6, yer.bal(3.6, 3.4), 3.4, 0.95, 1.0, 0.0, 0.0, 1.0, 0.2, 0.0, 0.0, 0.0)
+		jch.chiz(j[1], Jangchilar.daraja(p.distance_to(Vector2(1.5, 11))), p.x, yer.bal(p.x, p.y), p.y, atan2(-d.x, -d.y), 1.0, 0.0, 0.0, j[2], j[3], 0.0, 0.0, 0.0)
+	jch.chiz("temur0", 0, 3.6, yer.bal(3.6, 3.4), 3.4, 0.95, 1.0, 0.0, 0.0, 1.0, 0.2, 0.0, 0.0, 0.0)
 	jch.tugat()
 	var a := sin(t * 0.11) * 0.12
 	kam.position = Vector3(1.5 + sin(a) * 13.0, yer.bal(0, 11) + 3.0, cos(a) * 11.5)
@@ -186,13 +173,14 @@ func _hikoya() -> void:
 func _sozlama() -> void:
 	var o := Ui.oyna(ui, "Sozlamalar")
 	var v: VBoxContainer = o[1]
-	for x: Array in [["Musiqa", "musiqa"], ["Tovush", "ovoz"]]:
+	for x: Array in [["Musiqa", "musiqa"], ["Tovush", "ovoz"], ["Qarash tezligi", "sezgir"]]:
 		var q := Ui.qator()
 		var l := Ui.yozuv(x[0])
 		l.custom_minimum_size.x = 170
 		q.add_child(l)
 		var s := HSlider.new()
-		s.max_value = 1.0
+		s.min_value = 0.3 if x[1] == "sezgir" else 0.0
+		s.max_value = 2.0 if x[1] == "sezgir" else 1.0
 		s.step = 0.05
 		s.value = H.s[x[1]]
 		s.custom_minimum_size = Vector2(380, 56)
@@ -218,6 +206,10 @@ func _sozlama() -> void:
 	c.custom_minimum_size.y = 56
 	c.toggled.connect(func(k): H.s.titra = k)
 	v.add_child(c)
+	v.add_child(Ui.tugma("Mualliflar", func():
+		var m := Ui.oyna(ui, "Mualliflar")
+		m[1].add_child(Ui.matn(FileAccess.get_file_as_string("res://litsenziya.txt"), 860, 15))
+		m[1].add_child(Ui.tugma("Yopish", func(): m[0].queue_free(), 860)), 560))
 	v.add_child(Ui.tugma("Saqlash", func():
 		H.saqla()
 		o[0].queue_free(), 560))

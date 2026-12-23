@@ -4,9 +4,11 @@ var d: String
 var A: Node
 func _initialize() -> void: _yur.call_deferred()
 func _kut(n: int) -> void:
+	RenderingServer.render_loop_enabled = false # oraliq kadrlar chizilmaydi: ancha tez
 	for i in n: await process_frame
 func _ol(n: String) -> void:
-	await RenderingServer.frame_post_draw
+	RenderingServer.render_loop_enabled = true
+	for i in 2: await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_jpg(d + "/" + n + ".jpg", 0.88)
 	print("rasm ", n)
 func _yur() -> void:
@@ -36,6 +38,15 @@ func _yur() -> void:
 		await _kut(3)
 		await _ol("3c")
 	if "ui" in faqat: return quit()
+	if "kunduz" in faqat or "shom" in faqat:
+		H.s.merge({"otliq": 24, "kamonchi": 8, "obro": 40}, true)
+		A.och("jang", {"joy": "qaroqchi" if "kunduz" in faqat else "soliqchi"})
+		await _kut(3)
+		A.joriy.boshla()
+		A.joriy.hud.joy = Vector2(0.3, -1)
+		await _kut(110)
+		await _yaqin(faqat[0])
+		return
 	H.s.merge({"otliq": 66, "kamonchi": 24, "obro": 60, "ittifoq": true, "husayn": 70}, true)
 	A.och("jang", {"joy": "ilyos"})
 	var j: Node = A.joriy
@@ -56,7 +67,14 @@ func _yur() -> void:
 	j.hud.joy = Vector2(0.0, -1)
 	await _kut(60)
 	await _ol("6yugurish")
+	j.kyon += 1.35
+	RenderingServer.render_loop_enabled = false
+	for q in 12:
+		j.kqol = 1.0
+		await process_frame
+	await _ol("6yon")
 	for i in 5:
+		RenderingServer.render_loop_enabled = false
 		for k in 45:
 			if j.mol: # eng yaqin dushmanga burilamiz
 				var m: Vector2 = j.mol.p - j.tp
@@ -66,4 +84,18 @@ func _yur() -> void:
 				elif k == 20: j.kamon_ot()
 			await process_frame
 		await _ol("7jang%d" % i)
+	quit()
+
+func _yaqin(n: String) -> void: # yon tomondan yaqin kadr: model va qadamni tekshirish uchun
+	await _ol("8" + n)
+	var j: Node = A.joriy
+	j.hud.hide()
+	for i in 4:
+		await _kut(4)
+		j.set_process(false)
+		var q := Vector3(j.tp.x, j.yer.bal(j.tp.x, j.tp.y) + 1.3, j.tp.y)
+		j.kam.position = q + Vector3([4.2, -3.6, 3.0, 0.4][i], 0.9, [0.6, -2.4, 3.0, -4.6][i])
+		j.kam.look_at(q)
+		await _ol("8%s%d" % [n, i])
+		j.set_process(true)
 	quit()

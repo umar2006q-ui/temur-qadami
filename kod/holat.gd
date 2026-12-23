@@ -2,7 +2,7 @@ extends RefCounted
 # O'yinchining holati va qoidalari. Ssenariy yo'q: hamma narsa shu sonlardan kelib chiqadi.
 const FAYL := "user://saqlov.json"
 const YANGI := {"kun": 1, "otliq": 6, "kamonchi": 2, "oltin": 60, "obro": 10, "husayn": 50, "ittifoq": false,
-	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "titra": true, "boshlangan": false, "organdi": false}
+	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "titra": true, "sezgir": 1.0, "boshlangan": false, "organdi": false}
 const NARX := {"otliq": 12, "kamonchi": 9}
 # Joylar: [uzunlik, kenglik] haqiqiy koordinata
 const JOY := {
@@ -36,7 +36,7 @@ static func saqla() -> void:
 static func yangi_oyin() -> void:
 	var eski := s
 	s = YANGI.duplicate(true)
-	for k in ["ovoz", "musiqa", "grafika", "titra", "organdi"]: s[k] = eski[k]
+	for k in ["ovoz", "musiqa", "grafika", "titra", "sezgir", "organdi"]: s[k] = eski[k]
 	s.boshlangan = true
 	saqla()
 

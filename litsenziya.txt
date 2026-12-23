@@ -1,0 +1,17 @@
+3D modellar (CC BY 4.0, o'yin uchun o'zgartirilgan: birlashtirildi, soddalashtirildi, harakat qo'shildi)
+Armored Horse: naminoff, sketchfab.com/3d-models/98c3f1c40a6b422dba76bf5403e0a3d8
+Viking lamellar armor: nordwar, sketchfab.com/3d-models/297c2536534c4045aa0be028d10d39d4
+Ottoman Helmet: mustafaduyar, sketchfab.com/3d-models/cb7f69c469cf44e099b75d9ef179c3ce
+Turkic-Mongol Saber or Chinese Willow Leaf Saber: royzhang, sketchfab.com/3d-models/ca2dff9c2eae4a0bad40791f104b73ea
+Mongolian bow: rakorian, sketchfab.com/3d-models/0c583d234e66433f8985a79fc5043c9b
+Animated Rigged Horse With Saddle: ayanahmadbutt, sketchfab.com/3d-models/b08743c2c4734fb98a4e0a2f5767c318
+Ancient yurt: xeofox, sketchfab.com/3d-models/30b1f49ace1c4cab886e7971dcf0a403
+Lowpoly Rocks - Free Download: norgeotloic, sketchfab.com/3d-models/c5da5675001f4bec9ecfbc8343453417
+Realtime Grass: mfhscoobydoo, sketchfab.com/3d-models/07d38555cae844f7abdeace9d19c4777
+Grass patches: bumstrum, sketchfab.com/3d-models/6952780b80594a31aab2dedf7249a47a
+creativecommons.org/licenses/by/4.0
+
+Yer va osmon suratlari: Poly Haven (CC0)
+Shriftlar: Cinzel, Alegreya Sans (SIL OFL)
+Chegaralar: historical-basemaps, aourednik (GPL-3.0)
+Dvijok: Godot Engine (MIT), godotengine.org/license

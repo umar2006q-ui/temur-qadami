@@ -1,29 +1,31 @@
 extends Node3D
-# Ko'p jangchini MultiMesh bilan chizadi: yaqindagilar batafsil, uzoqdagilar soddaroq modelda
+# Ko'p jangchini MultiMesh bilan chizadi: 0 yaqin, 1 o'rta, 2 uzoq model
 const M := {
-	"otliq": [preload("res://model/otliq.glb"), preload("res://model/otliq_uzoq.glb")],
-	"kamonchi": [preload("res://model/kamonchi.glb"), preload("res://model/kamonchi_uzoq.glb")],
-	"temur": [preload("res://model/temur.glb"), null],
+	"otliq": [preload("res://model/otliq.glb"), preload("res://model/otliq_orta.glb"), preload("res://model/otliq_uzoq.glb")],
+	"kamonchi": [preload("res://model/kamonchi.glb"), preload("res://model/kamonchi_orta.glb"), preload("res://model/kamonchi_uzoq.glb")],
+	"temur": [preload("res://model/temur.glb")],
 }
 const RANG := {0: Color(0.07, 0.16, 0.42), 1: Color(0.46, 0.07, 0.05), 2: Color(0.08, 0.3, 0.16)}
-const YAQIN := 38.0
+const CHEGARA := [[7.0, 30.0], [11.0, 42.0], [16.0, 55.0]] # grafika sozlamasi bo'yicha model almashadigan masofalar
+const Yer = preload("res://kod/yer.gd")
+const H = preload("res://kod/holat.gd")
 var qat := {} # kalit -> [MultiMesh, bufer, soni]
 
 func qosh(tur: String, rang: int, sigim: int, namlik: float) -> void:
-	for u in 2:
-		if not M[tur][u]: continue
-		var sah: Node = M[tur][u].instantiate()
-		var mesh: Mesh = sah.find_children("*", "MeshInstance3D", true, false)[0].mesh
-		sah.free()
+	for u in M[tur].size():
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
 		mm.use_custom_data = true
-		mm.mesh = mesh
+		mm.mesh = Yer.mesh_ol(M[tur][u])
 		mm.instance_count = sigim
 		mm.visible_instance_count = 0
 		var mat := ShaderMaterial.new()
 		mat.shader = preload("res://shader/jangchi.gdshader")
+		mat.set_shader_parameter("rasm", preload("res://rasm/jangchi.png"))
+		mat.set_shader_parameter("qiya", preload("res://rasm/jangchi_n.png"))
+		mat.set_shader_parameter("orm", preload("res://rasm/jangchi_o.png"))
+		mat.set_shader_parameter("temur", 1.0 if tur == "temur" else 0.0)
 		mat.set_shader_parameter("jamoa", RANG[rang])
 		mat.set_shader_parameter("namlik", namlik)
 		mat.set_shader_parameter("kamonchi", 1.0 if tur == "kamonchi" else 0.0)
@@ -31,18 +33,22 @@ func qosh(tur: String, rang: int, sigim: int, namlik: float) -> void:
 		mi.multimesh = mm
 		mi.material_override = mat
 		mi.custom_aabb = AABB(Vector3(-160, -20, -160), Vector3(320, 80, 320))
-		if u == 1: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if u == 2 or (u == 1 and H.s.grafika == 0): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
 		var b := PackedFloat32Array()
 		b.resize(sigim * 20)
 		qat["%s%d%d" % [tur, rang, u]] = [mm, b, 0]
 
+static func daraja(uz: float) -> int:
+	var c: Array = CHEGARA[H.s.grafika]
+	return 0 if uz < c[0] else (1 if uz < c[1] else 2)
+
 func boshla() -> void:
 	for q: Array in qat.values(): q[2] = 0
 
-func chiz(kalit: String, uzoq: bool, x: float, y: float, z: float, yon: float, olcham: float, qx: float, qz: float,
+func chiz(kalit: String, daraja_: int, x: float, y: float, z: float, yon: float, olcham: float, qx: float, qz: float,
 		rang: float, faza: float, tez: float, zarba: float, olim: float) -> void:
-	var q: Array = qat[kalit + ("1" if uzoq else "0")]
+	var q: Array = qat[kalit + str(daraja_)]
 	var o: int = q[2] * 20
 	var b: PackedFloat32Array = q[1]
 	if o >= b.size(): return
@@ -59,10 +65,10 @@ func chiz(kalit: String, uzoq: bool, x: float, y: float, z: float, yon: float, o
 	b[o + 8] = -s
 	b[o + 10] = c
 	b[o + 11] = z
-	b[o + 12] = rang
-	b[o + 13] = rang
-	b[o + 14] = rang
-	b[o + 15] = 1.0
+	b[o + 12] = 1.0
+	b[o + 13] = 1.0
+	b[o + 14] = 1.0
+	b[o + 15] = rang # har askarga xos son: ot tusi shundan
 	b[o + 16] = faza
 	b[o + 17] = tez
 	b[o + 18] = zarba

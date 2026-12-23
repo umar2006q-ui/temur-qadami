@@ -78,11 +78,14 @@ var tzarba_kut := 0.0
 var tkamon_kut := 0.0
 var toq := 24
 var tolim := -1.0
+var nishon: Askar # qilich nishoni: Temur unga o'zi buriladi
 var turgan := false # zarba berilganmi
 var qalqon := false
 var kyon := 0.0
-var ksurish := 0.0
+var ksurish := Vector2.ZERO
 var ktitra := 0.0
+var kqiya := 0.0 # kamera yuqori-pastga
+var kqol := 0.0 # qo'lda burilgandan keyin kutish
 var mol: Askar # kamon nishoni
 var tuyoq := 0.0
 var joylash := false
@@ -115,7 +118,7 @@ func _ready() -> void:
 		if n: jch.qosh(x[0], x[1], n, yer.namlik)
 	jch.qosh("temur", 0, 1, yer.namlik)
 	kam = Camera3D.new()
-	kam.far = 420.0
+	kam.far = 520.0
 	kam.near = 0.2
 	add_child(kam)
 	_oq_tayyorla()
@@ -239,9 +242,11 @@ func _reja_ui() -> void:
 	ui.add_child(s)
 	var i := Ui.yozuv("Guruhdan barmoq bilan yo'l chizing. Yo'l chizilmagan guruh joyida turib himoyalanadi.", 21)
 	i.position = Vector2(28, 58)
+	i.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ui.add_child(i)
+	i.size = Vector2(440, 60)
 	var kuch := Ui.yozuv("Siz: %d     Dushman: %d" % [H.jami(), dushman_jami], 24)
-	kuch.position = Vector2(28, 88)
+	kuch.position = Vector2(28, 148)
 	ui.add_child(kuch)
 	var q := Ui.qator()
 	q.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 20)
@@ -577,18 +582,18 @@ func _askarlar(dt: float) -> void:
 				if a.zarba >= 1.0: a.zarba = 0.0
 			var f := a.p - kp
 			var uz := f.length()
-			if bosqich != "reja" and uz > 9.0 and f.dot(kf) < 0.0: continue # kamera orqasida
+			if bosqich != "reja" and (uz < 3.6 or (uz > 9.0 and f.dot(kf) < 0.0)): continue # kamera orqasida yoki uni to'sib turibdi
 			var y: float = yer.bal(a.p.x, a.p.y)
 			var qx := 0.0
 			var qz := 0.0
-			var yaqin := uz < Jangchilar.YAQIN
-			if yaqin:
+			var dr := Jangchilar.daraja(uz)
+			if dr < 2:
 				qx = yer.bal(a.p.x + 1.0, a.p.y) - y
 				qz = yer.bal(a.p.x, a.p.y + 1.0) - y
-			jch.chiz(kal, not yaqin, a.p.x, y - 0.12 * yer.loy(a.p.x, a.p.y), a.p.y, a.yon, a.olcham, qx, qz, a.rang, a.faza, minf(1.0, tz / 7.5), a.zarba, maxf(0.0, a.olim))
+			jch.chiz(kal, dr, a.p.x, y - 0.12 * yer.loy(a.p.x, a.p.y), a.p.y, a.yon, a.olcham, qx, qz, a.rang, a.faza, minf(1.0, tz / 7.5), a.zarba, maxf(0.0, a.olim))
 		g.bayroq.position = Vector3(g.mar.x, yer.bal(g.mar.x, g.mar.y), g.mar.y)
 	var ty: float = yer.bal(tp.x, tp.y)
-	jch.chiz("temur0", false, tp.x, ty - 0.12 * yer.loy(tp.x, tp.y), tp.y, tyon, 1.03, yer.bal(tp.x + 1.0, tp.y) - ty, yer.bal(tp.x, tp.y + 1.0) - ty, 1.0, tfaza, minf(1.0, tv.length() / 8.0), tzarba, maxf(0.0, tolim))
+	jch.chiz("temur0", 0, tp.x, ty - 0.12 * yer.loy(tp.x, tp.y), tp.y, tyon, 1.03, yer.bal(tp.x + 1.0, tp.y) - ty, yer.bal(tp.x, tp.y + 1.0) - ty, 1.0, tfaza, minf(1.0, tv.length() / 8.0), tzarba, maxf(0.0, tolim))
 	jch.tugat()
 
 func _urush(a: Askar, _dt: float) -> void:
@@ -692,7 +697,8 @@ func _temur_zarar(z: float, dan: Vector2) -> void:
 func zarba_ber() -> void:
 	if tzarba_kut > 0.0 or tolim >= 0.0: return
 	tzarba = 0.01
-	tzarba_kut = 0.62
+	tzarba_kut = 0.55
+	nishon = _eng_yaqin(9.0)
 	turgan = false
 	O.chal("siltash", 0.6)
 
@@ -707,6 +713,14 @@ func kamon_ot() -> void:
 		_oq(tp, mol.p + mol.v * t, t, 55.0, 0, true)
 	else: _oq(tp, tp + f * 38.0, 0.8, 55.0, 0, true)
 
+func _eng_yaqin(masofa: float) -> Askar:
+	var r: Askar
+	for a in hamma:
+		if a.g.tomon == 1 and a.olim < 0.0 and a.p.distance_to(tp) < masofa:
+			masofa = a.p.distance_to(tp)
+			r = a
+	return r
+
 func _temur(dt: float) -> void:
 	tzarba_kut -= dt
 	tkamon_kut -= dt
@@ -719,7 +733,7 @@ func _temur(dt: float) -> void:
 			for a in hamma:
 				if a.g.tomon == 1 and a.olim < 0.0 and n < 3:
 					var m := a.p - tp
-					if m.length() < 3.9 and f.dot(m.normalized()) > -0.1:
+					if m.length() < 4.5 and f.dot(m.normalized()) > -0.25:
 						n += 1
 						_zarar(a, 42.0 + tv.length() * 3.0, tp)
 						_sochil(a.p)
@@ -734,9 +748,14 @@ func _temur(dt: float) -> void:
 		var j: Vector2 = hud.joy
 		var ist := Vector2.ZERO
 		if j.length() > 0.12:
-			ist = j.rotated(-kyon) * 10.8 * (1.0 - 0.6 * yer.loy(tp.x, tp.y)) * (0.6 if qalqon else 1.0)
-		tv = tv.move_toward(ist, (11.0 if ist.length() > tv.length() else 16.0) * dt)
-		if tv.length() > 0.5: tyon = lerp_angle(tyon, atan2(-tv.x, -tv.y), minf(1.0, 5.5 * dt))
+			ist = j.rotated(-kyon) * 11.5 * (1.0 - 0.6 * yer.loy(tp.x, tp.y)) * (0.6 if qalqon else 1.0)
+		tv = tv.move_toward(ist, (15.0 if ist.length() > tv.length() else 24.0) * dt)
+		if nishon and (tzarba <= 0.0 or nishon.olim >= 0.0): nishon = null
+		if nishon:
+			var m := nishon.p - tp
+			tyon = lerp_angle(tyon, atan2(-m.x, -m.y), minf(1.0, 9.0 * dt))
+			if m.length() > 3.0: tv = tv.move_toward(m.normalized() * 9.0, 34.0 * dt) # nishonga otiladi
+		elif tv.length() > 0.5: tyon = lerp_angle(tyon, atan2(-tv.x, -tv.y), minf(1.0, 7.5 * dt))
 		for a in hamma: # otlar bir-birining ichidan o'tmasin
 			if a.olim < 0.0 and absf(a.p.x - tp.x) < 1.7 and absf(a.p.y - tp.y) < 1.7:
 				var m := tp - a.p
@@ -757,32 +776,44 @@ func _temur(dt: float) -> void:
 			if a.g.tomon == 1 and a.olim < 0.0:
 				var m := a.p - tp
 				var d := m.length() * (0.8 if a.sarkarda else 1.0)
-				if d < eng and f.dot(m.normalized()) > 0.8:
+				if d < eng and f.dot(m.normalized()) > 0.6:
 					eng = d
 					mol = a
 
 func _chang_tayyorla() -> void:
+	var rm := Gradient.new() # paydo bo'lib, erib ketadi
+	rm.colors = PackedColorArray([Color(1, 1, 1, 0.9), Color(1, 1, 1, 0)])
+	var dog := GradientTexture2D.new()
+	dog.fill = GradientTexture2D.FILL_RADIAL
+	dog.fill_from = Vector2(0.5, 0.5)
+	dog.fill_to = Vector2(1.0, 0.5)
+	dog.width = 64
+	dog.height = 64
+	dog.gradient = Gradient.new()
+	dog.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
 	for i in 8:
 		var c := CPUParticles3D.new()
 		c.one_shot = true
 		c.emitting = false
 		c.explosiveness = 0.95
-		c.amount = 9
-		c.lifetime = 0.7
+		c.amount = 8
+		c.lifetime = 0.8
 		c.direction = Vector3.UP
-		c.spread = 55.0
-		c.initial_velocity_min = 1.5
-		c.initial_velocity_max = 4.2
-		c.gravity = Vector3(0, -9.0, 0)
-		c.scale_amount_min = 0.5
-		c.scale_amount_max = 1.4
-		var s := SphereMesh.new()
-		s.radius = 0.05
-		s.height = 0.1
-		s.radial_segments = 5
-		s.rings = 2
+		c.spread = 60.0
+		c.initial_velocity_min = 0.6
+		c.initial_velocity_max = 2.6
+		c.gravity = Vector3(0, -1.2, 0)
+		c.scale_amount_min = 0.6
+		c.scale_amount_max = 1.5
+		c.color_ramp = rm
+		var s := QuadMesh.new()
+		s.size = Vector2.ONE * (0.32 if yer.namlik > 0.5 else 0.7)
 		var m := StandardMaterial3D.new()
-		m.albedo_color = Color(0.13, 0.09, 0.055) if yer.namlik > 0.5 else Color(0.42, 0.34, 0.22)
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.vertex_color_use_as_albedo = true
+		m.albedo_texture = dog
+		m.albedo_color = Color(0.24, 0.2, 0.15, 0.4) if yer.namlik > 0.5 else Color(0.62, 0.54, 0.41, 0.28)
 		s.material = m
 		c.mesh = s
 		add_child(c)
@@ -795,25 +826,32 @@ func _sochil(p: Vector2, past := false) -> void:
 	c.restart()
 
 func _kamera(dt: float) -> void:
-	kyon -= ksurish * 0.0052
-	if absf(ksurish) < 0.1 and tv.length() > 2.0:
-		# joystik orqaga tortilganda kamera aylanib ketmasin
-		var fr := wrapf(tyon - kyon, -PI, PI)
-		if absf(fr) < 2.2: kyon += fr * minf(1.0, 1.3 * dt)
-	ksurish = 0.0
+	var sez: float = 0.004 * H.s.sezgir
+	kyon -= ksurish.x * sez
+	kqiya = clampf(kqiya + ksurish.y * sez * 0.6, -0.25, 0.55)
+	kqol = 1.2 if ksurish.length() > 0.5 else kqol - dt
+	if kqol < 0.0:
+		kqiya = lerpf(kqiya, 0.0, minf(1.0, 1.5 * dt))
+		var eng := _eng_yaqin(14.0)
+		if eng and tolim < 0.0: # jang ichida kamera dushmanni ko'rsatib turadi
+			kyon = lerp_angle(kyon, atan2(tp.x - eng.p.x, tp.y - eng.p.y), minf(1.0, 1.6 * dt))
+		elif tv.length() > 2.0:
+			var fr := wrapf(tyon - kyon, -PI, PI)
+			# joystik orqaga tortilganda kamera aylanib ketmasin
+			if absf(fr) < 2.2: kyon += fr * minf(1.0, 1.8 * dt)
+	ksurish = Vector2.ZERO
 	var f := Vector2(-sin(kyon), -cos(kyon))
-	var k := tp - f * 6.2 + f.orthogonal() * -0.9
-	var y: float = maxf(yer.bal(tp.x, tp.y) + 3.5, yer.bal(k.x, k.y) + 1.6)
-	var ist := Vector3(k.x, y, k.y)
-	var ay := minf(1.0, dt * (2.2 if vaqt < 2.2 else 14.0))
-	kam.position = kam.position.lerp(ist, ay)
-	kam.fov = lerpf(kam.fov, 62.0 + tv.length() * 0.7, minf(1.0, 3.0 * dt))
-	var q := tp + f * 7.0
-	var t := Transform3D(Basis(), kam.position).looking_at(Vector3(q.x, yer.bal(tp.x, tp.y) + 1.7, q.y))
+	var k := tp - f * 4.9 * cos(kqiya) + f.orthogonal() * -0.85
+	var y: float = maxf(yer.bal(tp.x, tp.y) + 2.95 + 4.5 * sin(kqiya), yer.bal(k.x, k.y) + 0.9)
+	var ay := minf(1.0, dt * (2.2 if vaqt < 2.2 else 15.0))
+	kam.position = kam.position.lerp(Vector3(k.x, y, k.y), ay)
+	kam.fov = lerpf(kam.fov, 58.0 + tv.length() * 0.9, minf(1.0, 3.0 * dt))
+	var q := tp + f * 8.0 + f.orthogonal() * -0.5
+	var t := Transform3D(Basis(), kam.position).looking_at(Vector3(q.x, yer.bal(tp.x, tp.y) + 1.75 - 3.0 * kqiya, q.y))
 	kam.basis = Basis(kam.basis.get_rotation_quaternion().slerp(t.basis.get_rotation_quaternion(), ay))
 	ktitra = maxf(0.0, ktitra - dt * 2.5)
 	kam.h_offset = randf_range(-1, 1) * ktitra * 0.12
-	kam.v_offset = randf_range(-1, 1) * ktitra * 0.12
+	kam.v_offset = randf_range(-1, 1) * ktitra * 0.12 + sin(tfaza * TAU) * 0.02 * minf(1.0, tv.length() / 8.0)
 
 # ---------- Asosiy sikl ----------
 func _process(dt: float) -> void:

@@ -2,3 +2,4 @@
 *.keystore
 parol.txt
 *.idsig
+__pycache__/

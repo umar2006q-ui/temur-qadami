@@ -12,6 +12,13 @@ var yomgir: MultiMeshInstance3D
 var quyosh: DirectionalLight3D
 var muhit: Environment
 var chaqmoq := 0.0
+var ot_mat: ShaderMaterial
+var tus := Vector3.ONE
+var quruqlik := 0.5
+const H = preload("res://kod/holat.gd")
+const OSMON := {"yomgir": preload("res://rasm/osmon_yomgir.exr"), "kunduz": preload("res://rasm/osmon_kunduz.exr"), "shom": preload("res://rasm/osmon_shom.exr")}
+const YER_R := {"maysa": preload("res://rasm/yer_maysa.jpg"), "maysa_n": preload("res://rasm/yer_maysa_n.jpg"), "quruq": preload("res://rasm/yer_quruq.jpg"),
+	"loy_r": preload("res://rasm/yer_loy.jpg"), "loy_n": preload("res://rasm/yer_loy_n.jpg"), "qoya": preload("res://rasm/yer_qoya.jpg")}
 const SHOVQIN = preload("res://rasm/shovqin.png")
 
 func _namuna(a: PackedFloat32Array, x: float, z: float) -> float:
@@ -33,6 +40,8 @@ func loy_yol(a: Vector2, b: Vector2) -> float: # yo'lning qancha qismi botqoqda
 
 func qur(urug: int, ob: String) -> void:
 	namlik = 1.0 if ob == "yomgir" else 0.0
+	quruqlik = {"yomgir": 0.42, "kunduz": 0.62, "shom": 0.7}[ob]
+	tus = {"yomgir": Vector3(0.5, 0.52, 0.42), "kunduz": Vector3(0.72, 0.74, 0.56), "shom": Vector3(0.62, 0.62, 0.52)}[ob]
 	var f := FastNoiseLite.new()
 	f.seed = urug
 	f.frequency = 0.011
@@ -64,6 +73,9 @@ func _mat() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shader/yer.gdshader")
 	m.set_shader_parameter("sh", SHOVQIN)
+	for k in YER_R: m.set_shader_parameter(k, YER_R[k])
+	m.set_shader_parameter("tus", tus)
+	m.set_shader_parameter("quruqlik", quruqlik)
 	m.set_shader_parameter("namlik", namlik)
 	return m
 
@@ -90,16 +102,16 @@ func _tog(f: FastNoiseLite) -> void: # uzoq tog'lar halqasi
 	var n := PackedVector3Array()
 	var c := PackedColorArray()
 	var ix := PackedInt32Array()
-	var S := 240
-	for r in 9:
+	var S := 420
+	for r in 26:
 		for i in S + 1:
 			var a := TAU * i / S
-			var R := 126.0 + r * 25.0 # ichki halqa maydon tagiga kiradi
+			var R := 126.0 + r * 8.5 + r * r * 0.12 # ichki halqa maydon tagiga kiradi
 			var p := Vector2(cos(a), sin(a)) * R
-			var h := 0.0 if r == 0 else (5.0 + r * 6.5) * (0.7 + 0.9 * f.get_noise_2d(p.x * 0.7, p.y * 0.7) + 0.55 * (0.5 - absf(f.get_noise_2d(p.x * 2.2, p.y * 2.2))) + 0.18 * f.get_noise_2d(p.x * 7.0, p.y * 7.0))
+			var h := 0.0 if r == 0 else (3.0 + r * 2.7) * maxf(0.12, 0.45 + 0.8 * f.get_noise_2d(p.x * 0.6, p.y * 0.6) + 0.8 * (0.42 - absf(f.get_noise_2d(p.x * 1.1, p.y * 1.1))) + 0.22 * (0.3 - absf(f.get_noise_2d(p.x * 3.2, p.y * 3.2))) + 0.03 * f.get_noise_2d(p.x * 14.0, p.y * 14.0))
 			v.append(Vector3(p.x, h, p.y))
-			c.append(Color(0, 0, 0))
-			if r < 8 and i < S:
+			c.append(Color(0, smoothstep(1.0, 9.0, r), 0))
+			if r < 25 and i < S:
 				var o := r * (S + 1) + i
 				ix.append_array([o, o + S + 1, o + 1, o + 1, o + S + 1, o + S + 2])
 	n.resize(v.size())
@@ -126,102 +138,109 @@ func _qosh(v: PackedVector3Array, n: PackedVector3Array, c: PackedColorArray, ix
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 
-func _ot(urug: int) -> void: # 4x4 bo'lakka bo'lingan: ko'rinmaydigani chizilmaydi
+func _ot(urug: int) -> void:
+	var bl := Image.create_empty(N, N, false, Image.FORMAT_RGH) # o't yerga aniq o'tirishi uchun balandlik xaritasi
+	for j in N:
+		for i in N: bl.set_pixel(i, j, Color(bal_m[j * N + i], loy_m[j * N + i], 0))
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 11:
-		var a := i * 2.4
-		var o := Vector3(cos(a), 0, sin(a)) * 0.13 * (i % 4)
-		var y := Vector3(cos(a * 1.7), 0, sin(a * 1.7)) * 0.014
-		var u := o + Vector3(cos(a) * 0.1, 0.2 + 0.07 * (i % 3), sin(a) * 0.1)
-		for p: Array in [[o - y, 0.0], [o + y, 0.0], [u, 1.0]]:
-			st.set_uv(Vector2(0, p[1]))
+	for i in 3:
+		var a := i * PI / 3.0
+		var x := Vector3(cos(a), 0, sin(a)) * 0.62
+		var q := Vector3(-sin(a), 0, cos(a)) * 0.16
+		var n := [[-x, Vector2(0, 1)], [x, Vector2(1, 1)], [x + q + Vector3.UP * 0.62, Vector2(1, 0)], [-x + q + Vector3.UP * 0.62, Vector2(0, 0)]]
+		for k: int in [0, 1, 2, 0, 2, 3]:
+			st.set_uv(n[k][1])
 			st.set_normal(Vector3.UP)
-			st.add_vertex(p[0])
-	var mesh := st.commit()
-	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://shader/ot.gdshader")
-	var tosh := SphereMesh.new()
-	tosh.radius = 0.5
-	tosh.height = 0.7
-	tosh.radial_segments = 7
-	tosh.rings = 3
-	var tm := StandardMaterial3D.new()
-	tm.albedo_color = Color(0.36, 0.34, 0.31)
-	tm.roughness = 0.9 - 0.4 * namlik
+			st.add_vertex(n[k][0])
+	ot_mat = ShaderMaterial.new()
+	ot_mat.shader = preload("res://shader/ot.gdshader")
+	for k: Array in [["rasm", preload("res://rasm/ot.png")], ["bal", ImageTexture.create_from_image(bl)], ["sh", SHOVQIN], ["tus", tus], ["quruqlik", quruqlik]]: ot_mat.set_shader_parameter(k[0], k[1])
 	var g := RandomNumberGenerator.new()
 	g.seed = urug
-	for q in 16:
-		var ox := (q % 4) * 60.0 - 120.0
-		var oz := int(q / 4.0) * 60.0 - 120.0
-		var ts: Array[Transform3D] = []
+	var ts: Array[Transform3D] = []
+	for k in [2600, 6000, 9500][H.s.grafika]:
+		ts.append(Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3.ONE * g.randf_range(0.4, 0.95)), Vector3(g.randf() * 70.0, 0, g.randf() * 70.0)))
+	_mm(st.commit(), ot_mat, ts, 0.0).custom_aabb = AABB(Vector3(-500, -100, -500), Vector3(1000, 300, 1000))
+	for i in 3:
 		var tt: Array[Transform3D] = []
-		for k in 900:
-			var x := ox + g.randf() * 60.0
-			var z := oz + g.randf() * 60.0
-			if loy(x, z) > 0.25: continue
-			var t := Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3.ONE * g.randf_range(0.7, 1.7)), Vector3(x, bal(x, z) - 0.02, z))
-			if k % 150 == 0: tt.append(Transform3D(t.basis * Basis.from_scale(Vector3(g.randf_range(0.4, 1.3), 0.6, 1.0)), t.origin))
-			else: ts.append(t)
-		_mm(mesh, mat, ts, 45.0)
-		_mm(tosh, tm, tt, 140.0)
+		for k in 34:
+			var x := g.randf_range(-125, 125)
+			var z := g.randf_range(-125, 125)
+			var b := Basis(Vector3(g.randf(), 1, g.randf()).normalized(), g.randf() * TAU).scaled(Vector3(1, 0.7, 1) * (g.randf_range(0.25, 0.7) if k % 6 else g.randf_range(1.0, 2.2)))
+			tt.append(Transform3D(b, Vector3(x, bal(x, z) - 0.1, z)))
+		var tm := StandardMaterial3D.new()
+		tm.albedo_texture = [preload("res://rasm/tosh0.jpg"), preload("res://rasm/tosh1.jpg"), preload("res://rasm/tosh2.jpg")][i]
+		tm.albedo_color = Color(0.62, 0.59, 0.54) * (0.7 if namlik > 0.5 else 1.0)
+		tm.roughness = 0.9 - 0.45 * namlik
+		_mm(mesh_ol([preload("res://model/tosh0.glb"), preload("res://model/tosh1.glb"), preload("res://model/tosh2.glb")][i]), tm, tt, 0.0)
 
-func _mm(mesh: Mesh, mat: Material, ts: Array[Transform3D], uzoq: float) -> void:
-	if ts.is_empty(): return
+static func mesh_ol(s: PackedScene) -> Mesh:
+	var n := s.instantiate()
+	var m: Mesh = n.find_children("*", "MeshInstance3D", true, false)[0].mesh
+	n.free()
+	return m
+
+func _mm(mesh: Mesh, mat: Material, ts: Array[Transform3D], uzoq: float) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
 	mm.mesh = mesh
 	mm.instance_count = ts.size()
-	for i in ts.size():
-		mm.set_instance_transform(i, ts[i])
-		var s := 0.75 + 0.5 * fposmod(ts[i].origin.x * 1.7, 1.0)
-		mm.set_instance_color(i, Color(s, s, s))
+	for i in ts.size(): mm.set_instance_transform(i, ts[i])
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
 	mi.material_override = mat
-	mi.visibility_range_end = uzoq + 42.0
+	mi.visibility_range_end = uzoq
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
+	return mi
 
 func _osmon(ob: String) -> void:
-	# [tepa, ufq, quyosh rangi, quyosh kuchi, burchak, tuman zichligi, muhit kuchi]
+	# [quyosh rangi, quyosh kuchi, burchak, yon, tuman rangi, tuman zichligi, muhit kuchi, osmon burilishi, osmon yorug'ligi]
 	var r: Array = {
-		"yomgir": [Color(0.17, 0.2, 0.25), Color(0.42, 0.46, 0.5), Color(0.75, 0.82, 0.95), 0.8, -48.0, 0.0062, 0.9],
-		"kunduz": [Color(0.2, 0.4, 0.7), Color(0.76, 0.76, 0.68), Color(1.0, 0.93, 0.78), 1.35, -42.0, 0.0028, 0.75],
-		"shom": [Color(0.07, 0.1, 0.24), Color(0.62, 0.36, 0.27), Color(1.0, 0.66, 0.42), 0.85, -17.0, 0.0032, 0.8],
+		"yomgir": [Color(0.85, 0.9, 0.95), 0.75, -50.0, 145.0, Color(0.36, 0.385, 0.41), 0.0058, 0.95, 0.0, 0.8],
+		"kunduz": [Color(1.0, 0.92, 0.78), 1.5, -38.0, 145.0, Color(0.5, 0.56, 0.63), 0.0021, 1.0, 2.2, 1.0],
+		"shom": [Color(1.0, 0.66, 0.42), 1.25, -13.0, 150.0, Color(0.5, 0.37, 0.33), 0.0030, 1.0, 2.6, 1.7],
 	}[ob]
-	var sm := ProceduralSkyMaterial.new()
-	sm.sky_top_color = r[0]
-	sm.sky_horizon_color = r[1]
-	sm.ground_horizon_color = r[1]
-	sm.ground_bottom_color = r[1].darkened(0.5)
-	sm.sky_curve = 0.12
+	var sm := PanoramaSkyMaterial.new()
+	sm.panorama = OSMON[ob]
+	sm.energy_multiplier = r[8]
 	var sky := Sky.new()
 	sky.sky_material = sm
 	sky.radiance_size = Sky.RADIANCE_SIZE_128
 	muhit = Environment.new()
 	muhit.background_mode = Environment.BG_SKY
 	muhit.sky = sky
+	muhit.sky_rotation.y = r[7]
 	muhit.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	muhit.ambient_light_energy = r[6]
-	muhit.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	muhit.tonemap_exposure = 1.15
+	muhit.tonemap_mode = Environment.TONE_MAPPER_ACES
+	muhit.tonemap_exposure = 1.0
+	muhit.tonemap_white = 5.0
 	muhit.fog_enabled = true
-	muhit.fog_light_color = r[1]
+	muhit.fog_light_color = r[4]
 	muhit.fog_density = r[5]
-	muhit.fog_sky_affect = 0.25
+	muhit.fog_sky_affect = 0.12
+	muhit.fog_aerial_perspective = 0.35
+	muhit.glow_enabled = H.s.grafika > 0
+	muhit.glow_intensity = 0.5
+	muhit.glow_bloom = 0.04
+	muhit.glow_hdr_threshold = 1.1
+	muhit.adjustment_enabled = true
+	muhit.adjustment_contrast = 1.06
+	muhit.adjustment_saturation = 0.85
 	var we := WorldEnvironment.new()
 	we.environment = muhit
 	add_child(we)
 	quyosh = DirectionalLight3D.new()
-	quyosh.light_color = r[2]
-	quyosh.light_energy = r[3]
-	quyosh.rotation_degrees = Vector3(r[4], 145, 0)
+	quyosh.light_color = r[0]
+	quyosh.light_energy = r[1]
+	quyosh.rotation_degrees = Vector3(r[2], r[3], 0)
 	quyosh.shadow_enabled = true
 	quyosh.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	quyosh.directional_shadow_max_distance = 48.0
-	quyosh.shadow_opacity = 0.65 if ob == "yomgir" else 0.9
+	quyosh.directional_shadow_max_distance = 42.0
+	quyosh.shadow_opacity = 0.7 if ob == "yomgir" else 0.95
+	quyosh.shadow_blur = 1.6 if ob == "yomgir" else 0.8
 	add_child(quyosh)
 
 func _yomgir() -> void:
@@ -245,8 +264,9 @@ func _yomgir() -> void:
 	add_child(yomgir)
 
 func _process(dt: float) -> void:
-	if not yomgir: return
 	var k := get_viewport().get_camera_3d()
+	if k and ot_mat: ot_mat.set_shader_parameter("kam", k.global_position - k.global_basis.z * Vector3(26, 0, 26))
+	if not yomgir: return
 	if k: yomgir.material_override.set_shader_parameter("kam", k.global_position)
 	chaqmoq = maxf(0.0, chaqmoq - dt * 2.5)
 	muhit.background_energy_multiplier = 1.0 + chaqmoq * (1.5 + sin(chaqmoq * 40.0))
