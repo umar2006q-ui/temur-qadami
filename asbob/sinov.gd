@@ -5,6 +5,12 @@ func _yur() -> void:
 	var tak := OS.get_cmdline_user_args()
 	var H = load("res://kod/holat.gd")
 	if tak[0] == "qoida": return _qoida(H)
+	if tak[0] == "uchrashuv":
+		await _uchrashuv(H)
+		return
+	if tak[0] == "yol":
+		await _yol(H, tak[1], tak[2])
+		return
 	var A = load("res://asosiy.tscn").instantiate()
 	root.add_child(A)
 	A.set_process(false)
@@ -69,6 +75,29 @@ func _qoida(H) -> void:
 	H.s = H.YANGI.duplicate(true)
 	H.yukla()
 	t.call(H.s.kun == k.kun and H.s.otliq == k.otliq and H.s.yengilgan.size() == 2, "saqlash va yuklash")
+	H.s = H.YANGI.duplicate(true)
+	var W = load("res://kod/olam.gd")
+	W.yer_yukla()
+	t.call(H.meniki("kesh") and not H.meniki("samarqand") and H.dushmanmi("mogul") and not H.dushmanmi("kart"), "boshlang'ich egalik va munosabat")
+	t.call(H.soni("samarqand") == 150, "bir jangga 150 kishi")
+	H.s.merge({"otliq": 60}, true)
+	r = H.yakunla("samarqand", {"galaba": false, "otliq": 40, "kamonchi": 0, "yaralandi": false, "dushman": 100})
+	t.call(H.garnizon("samarqand") == 100 and not H.meniki("samarqand") and not r.olindi, "yutqazilgan qamalda ham garnizon kamayadi")
+	r = H.yakunla("samarqand", {"galaba": true, "otliq": 30, "kamonchi": 0, "yaralandi": false, "dushman": 0})
+	t.call(r.olindi and H.meniki("samarqand") and H.boj() == 12, "shahar olindi va boj beradi")
+	var olt: int = H.s.oltin
+	H.kunlar(2)
+	t.call(H.s.oltin == olt + 24, "ikki kunlik boj")
+	H.munosabat_ozgar("kart", -200)
+	t.call(H.munosabat("kart") == -100 and H.dushmanmi("kart"), "munosabat chegarasi")
+	H.s.merge({"otliq": 100, "obro": 60}, true)
+	t.call(H.taslim("sarahs") and not H.taslim("hirot"), "kuchsiz shahar taslim bo'ladi, kuchlisi yo'q")
+	for b: String in W.J.joy: t.call(b == "kesh" or W.yol_top("kesh", b).size() > 1, "yo'l bor: " + b)
+	H.toda = {"id": "t1", "nom": "x", "davlat": "qaroqchi", "n": 9}
+	r = H.yakunla("toda", {"galaba": true, "otliq": 90, "kamonchi": 0, "yaralandi": false})
+	t.call(r.oltin == 46 and H.s.todalar.has("t1"), "yo'ldagi to'da")
+	H.kunlar(9)
+	t.call(not H.s.todalar.has("t1"), "to'da qayta yig'iladi")
 	var f := FileAccess.open(H.FAYL, FileAccess.WRITE)
 	f.store_string("{buzuq")
 	f.close()
@@ -76,4 +105,107 @@ func _qoida(H) -> void:
 	var Y = load("res://kod/yangilash.gd")
 	t.call(not Y.yaroqli({"versiya": 9}) and not Y.yaroqli(null), "chala yangilanish rad etiladi")
 	print("Qoidalar: tamom")
+	quit()
+
+func _yol(H, a: String, b: String) -> void: # ot yo'ldan o'zi yurib manzilga yetadimi; bir kadr necha mikrosoniya
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"nishon": b, "otliq": 30, "dunyo_organdi": true}, true)
+	var W = load("res://kod/dunyo.gd")
+	W.Olam.yukla()
+	var p: Vector2 = W.eshik(a)
+	H.s.joyim = [p.x, p.y]
+	var A = load("res://asosiy.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	var t0 := Time.get_ticks_msec()
+	A.och("dunyo")
+	var j = A.joriy
+	var och := Time.get_ticks_msec() - t0
+	j.toxta = 1e9 # hujumsiz
+	j.avto = true
+	j.chop = true
+	var uz := 0.0
+	var o: Vector2 = j.tp
+	for q in j.yol_ch:
+		uz += q.distance_to(o)
+		o = q
+	var n := 0
+	var eng := 0
+	var jam := 0
+	var tosh := 0
+	while j.avto and n < uz / 23.0 * 20.0 * 2.6 + 400:
+		var u0: Vector2 = j.tp
+		var t := Time.get_ticks_usec()
+		await process_frame
+		t = Time.get_ticks_usec() - t
+		if n > 5:
+			jam += t
+			eng = maxi(eng, t)
+		if u0.distance_to(j.tp) < 0.1 and n > 20: tosh += 1
+		n += 1
+	var yetdi: bool = j.tp.distance_to(j.nishon) < 95.0
+	print("Yo'l %s ga %s: %s, %d m, %d soniya, to'xtab qolish %d kadr, kadr o'rtacha %.2f ms, eng uzuni %.1f ms, ochilish %d ms, kun %d" % [a, b, "YETDI" if yetdi else "YETMADI (%s, %s)" % [j.tp, j.yol_ch.slice(0, 2)], uz, n / 20, tosh, jam / 1000.0 / maxi(1, n - 6), eng / 1000.0, och, H.s.kun])
+	quit(0 if yetdi else 1)
+
+func _bos(n: Node, matn: String) -> bool: # matni shunday boshlanadigan tugmani bosadi
+	for b: Button in n.find_children("*", "Button", true, false):
+		if b.text.begins_with(matn) and not b.disabled:
+			b.pressed.emit()
+			return true
+	print("XATO: tugma yo'q: ", matn)
+	quit(1)
+	return false
+
+func _uchrashuv(H) -> void: # yo'ldagi hujum -> to'lov, qochish, jang -> dunyoga qaytish; shahar oynasi
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"dunyo_organdi": true, "oltin": 200, "obro": 80, "otliq": 20}, true)
+	var A = load("res://asosiy.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	for usul: String in ["To'lov", "Otni", "Jang"]:
+		A.och("dunyo")
+		var j = A.joriy
+		j.toxta = 0.0
+		var t: Dictionary = j.todalar.filter(func(q): return q.davlat == "qaroqchi")[0]
+		t.n = 60
+		j.tp = t.p + Vector2(60, 0)
+		var n := 0
+		while not paused and n < 400:
+			n += 1
+			await process_frame
+		if not paused: print("XATO: qaroqchi quvib yetmadi")
+		var oltin: int = H.s.oltin
+		var askar: int = H.jami()
+		if not _bos(j.ui, usul): return
+		await process_frame
+		if paused: print("XATO: oyna yopilmadi")
+		if usul == "To'lov" and H.s.oltin >= oltin: print("XATO: to'lov olinmadi")
+		if usul == "Otni" and H.jami() >= askar: print("XATO: qochishda yo'qotish yo'q")
+	var g = A.joriy
+	await process_frame
+	if g.get("bosqich") == null or g.param.joy != "toda" or g.dushman_jami != 60: print("XATO: jang ochilmadi")
+	g._natija(false, {"yaralandi": false}, {"yoqotish": 2, "oltin": 0, "obro": -4, "asir": 0, "ketdi": 0, "olindi": false, "qoldi": 0})
+	await process_frame
+	_bos(g.ui, "Yo'lda davom")
+	await process_frame
+	if not A.joriy.get("todalar"): print("XATO: dunyoga qaytmadi")
+	var j = A.joriy
+	for k: String in H.Olam.J.joy: # har joyning oynasi ochiladi va yopiladi
+		j._joy_oyna(k)
+		await process_frame
+		_bos(j.ui.get_child(j.ui.get_child_count() - 1), "Yo'lda davom")
+		await process_frame
+	H.s.merge({"otliq": 100, "oltin": 100}, true)
+	j._joy_oyna("sarahs")
+	_bos(j.ui, "Taslim")
+	if not H.meniki("sarahs"): print("XATO: taslim")
+	await process_frame
+	j._joy_oyna("hirot")
+	_bos(j.ui, "Hukmdorga")
+	if H.munosabat("kart") != -10: print("XATO: sovg'a ", H.munosabat("kart"))
+	await process_frame
+	A.och("xarita")
+	for k: String in H.Olam.J.joy: A.joriy._tanla(k)
+	await process_frame
+	print("Qoidalar: uchrashuvlar tamom")
 	quit()

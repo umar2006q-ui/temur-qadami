@@ -1,0 +1,107 @@
+extends RefCounted
+# Dunyo ma'lumoti: balandlik, suv, yo'llar, joylar va davlatlar. asbob/dunyo.py tayyorlaydi
+const K := 5.0
+static var J: Dictionary # json: joy, davlat, yol, h0
+static var W: int
+static var B: int
+static var bal_i: Image
+static var _b: PackedByteArray
+static var _t: PackedByteArray # rgb: suv, yo'l, ko'kat (yarim aniqlikda)
+static var _tw: int
+static var graf := {} # joy -> [[qo'shni, uzunlik, yo'l raqami]]
+
+static func yukla() -> void: # faqat joylar: xarita va qoidalar uchun yetarli
+	if not J.is_empty(): return
+	J = JSON.parse_string(FileAccess.get_file_as_string("res://malumot/joylar.json"))
+	W = int(J.olcham[0])
+	B = int(J.olcham[1])
+	for i in J.yol.size():
+		var y: Array = J.yol[i]
+		var u := 0.0
+		for k in range(3, y.size()): u += Vector2(y[k][0], y[k][1]).distance_to(Vector2(y[k - 1][0], y[k - 1][1]))
+		for q: Array in [[y[0], y[1]], [y[1], y[0]]]:
+			if not graf.has(q[0]): graf[q[0]] = []
+			graf[q[0]].append([q[1], u, i])
+
+static func yer_yukla() -> void:
+	yukla()
+	if bal_i: return
+	bal_i = Image.new()
+	bal_i.load_png_from_buffer(FileAccess.get_file_as_bytes("res://malumot/bal.bin"))
+	_b = bal_i.get_data()
+	var t := Image.new()
+	t.load_png_from_buffer(FileAccess.get_file_as_bytes("res://malumot/tur.bin"))
+	_t = t.get_data()
+	_tw = t.get_width()
+
+static func joy(k: String) -> Vector2:
+	var a: Array = J.joy[k].xz
+	return Vector2(a[0], a[1])
+
+static func bal(x: float, z: float) -> float: # shader bilan bir xil: silliq B-splayn (dunyo_bal.gdshaderinc)
+	var u := clampf(x / K + W * 0.5 - 0.5, 1.0, W - 2.51)
+	var v := clampf(z / K + B * 0.5 - 0.5, 1.0, B - 2.51)
+	var i := int(u + 0.5)
+	var j := int(v + 0.5)
+	u -= i
+	v -= j
+	var a := 0.5 * (0.5 - u) * (0.5 - u)
+	var c := 0.5 * (0.5 + u) * (0.5 + u)
+	var b := 1.0 - a - c
+	var o := ((j - 1) * W + i - 1) * 2
+	var q := W * 2
+	var r := 0.5 * (0.5 - v) * (0.5 - v) * (a * _b.decode_u16(o) + b * _b.decode_u16(o + 2) + c * _b.decode_u16(o + 4))
+	o += q
+	r += (0.75 - v * v) * (a * _b.decode_u16(o) + b * _b.decode_u16(o + 2) + c * _b.decode_u16(o + 4))
+	o += q
+	r += 0.5 * (0.5 + v) * (0.5 + v) * (a * _b.decode_u16(o) + b * _b.decode_u16(o + 2) + c * _b.decode_u16(o + 4))
+	return r * 0.02 + float(J.h0)
+
+static func tur(x: float, z: float) -> Vector3: # suv (1 dengiz, ~0.6 daryo), yo'l, ko'kat
+	var i := clampi(int((x / K + W * 0.5) * 0.5), 0, _tw - 1)
+	var j := clampi(int((z / K + B * 0.5) * 0.5), 0, int(B / 2.0) - 1)
+	var o := (j * _tw + i) * 3
+	return Vector3(_t[o], _t[o + 1], _t[o + 2]) / 255.0
+
+static func yol_top(a: String, b: String) -> Array: # Deykstra: joylar ro'yxati [a, ..., b]
+	var uz := {a: 0.0}
+	var ota := {}
+	var och := {a: true}
+	while not och.is_empty():
+		var k := ""
+		for x: String in och: if k == "" or uz[x] < uz[k]: k = x
+		if k == b: break
+		och.erase(k)
+		for q: Array in graf.get(k, []):
+			var u: float = uz[k] + q[1]
+			if u < uz.get(q[0], 1e18):
+				uz[q[0]] = u
+				ota[q[0]] = k
+				och[q[0]] = true
+	if not uz.has(b): return []
+	var r := [b]
+	while r[0] != a: r.push_front(ota[r[0]])
+	return r
+
+static func yol_chiziq(yl: Array) -> PackedVector2Array: # joylar ketma-ketligi -> yo'l nuqtalari
+	var r := PackedVector2Array()
+	for i in yl.size() - 1:
+		for q: Array in graf[yl[i]]:
+			if q[0] != yl[i + 1]: continue
+			var y: Array = J.yol[q[2]]
+			var p := PackedVector2Array()
+			for k in range(2, y.size()): p.append(Vector2(y[k][0], y[k][1]))
+			if y[0] != yl[i]: p.reverse()
+			r.append_array(p)
+			break
+	return r
+
+static func yaqin_joy(p: Vector2) -> String:
+	var r := ""
+	var d := 1e18
+	for k: String in J.joy:
+		var u := joy(k).distance_squared_to(p)
+		if u < d:
+			d = u
+			r = k
+	return r

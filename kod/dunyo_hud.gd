@@ -1,0 +1,98 @@
+extends "res://kod/hud.gd"
+# Ochiq dunyo boshqaruvi: ot, qarash, chopish, xarita va yonidagi joy
+const Olam = preload("res://kod/olam.gd")
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(qatlam)
+	if not H.s.dunyo_organdi:
+		xabar("Chap barmoq: ot. O'ng barmoq: qarash. Xaritadan manzil tanlang, sariq belgi yo'l ko'rsatadi", true)
+		H.s.dunyo_organdi = true
+
+func toxtat() -> void:
+	joy = Vector2.ZERO
+	joy_b = -1
+	kam_b = -1
+	bosilgan.clear()
+
+func _joylar() -> Dictionary:
+	var w := size.x
+	var h := size.y
+	var r := {"chop": [Vector2(w - 118, h - 118), 70.0], "xarita": [Vector2(w - 60, 60), 40.0], "uy": [Vector2(w - 158, 60), 40.0]}
+	if j.yol_ch.size(): r["avto"] = [Vector2(w - 262, h - 52), 40.0]
+	if not j.yaqin_toda.is_empty() or j.yaqin != "": r["ish"] = [Vector2(w - 118, h - 300), 58.0]
+	return r
+
+func _kalit() -> Array: return [_tugma.keys(), bosilgan.values(), j.chop, j.avto, size, j.yaqin_toda.is_empty()]
+
+func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
+	match n:
+		"chop":
+			if j.chop: c.draw_circle(m, r - 4.0, Color(0.5, 0.36, 0.1, 0.8))
+			for x: float in [-0.35, 0.0, 0.35]: _chiziq(c, m, r, [Vector2(x - 0.18, -0.35), Vector2(x + 0.14, 0), Vector2(x - 0.18, 0.35)], Ui.QOGOZ, 6.0)
+			_yoz(c, m + Vector2(0, r + 20), "Chopish", 18, Ui.QOGOZ)
+		"avto":
+			if j.avto: c.draw_circle(m, r - 3.0, Color(0.5, 0.36, 0.1, 0.8))
+			_chiziq(c, m, r, [Vector2(-0.3, 0.5), Vector2(-0.05, 0.1), Vector2(0.3, -0.1), Vector2(0.05, -0.5)], Ui.OLTIN, 5.0)
+			_yoz(c, m + Vector2(-r - 46, 6), "Yo'ldan", 18, Ui.QOGOZ)
+		"xarita":
+			_chiziq(c, m, r, [Vector2(-0.5, -0.32), Vector2(-0.17, -0.45), Vector2(0.17, -0.32), Vector2(0.5, -0.45), Vector2(0.5, 0.32), Vector2(0.17, 0.45), Vector2(-0.17, 0.32), Vector2(-0.5, 0.45), Vector2(-0.5, -0.32)])
+			_yoz(c, m + Vector2(0, r + 20), "Xarita", 18, Ui.QOGOZ)
+		"uy":
+			_chiziq(c, m, r, [Vector2(-0.5, 0.4), Vector2(-0.42, -0.05), Vector2(0, -0.45), Vector2(0.42, -0.05), Vector2(0.5, 0.4), Vector2(-0.5, 0.4)])
+			_yoz(c, m + Vector2(0, r + 20), "Qarorgoh", 18, Ui.QOGOZ)
+		"ish":
+			if j.yaqin_toda.is_empty(): _chiziq(c, m, r, [Vector2(-0.4, 0.4), Vector2(-0.4, -0.15), Vector2(-0.25, -0.38), Vector2(0, -0.5), Vector2(0.25, -0.38), Vector2(0.4, -0.15), Vector2(0.4, 0.4)], Ui.OLTIN, 6.0)
+			else:
+				_chiziq(c, m, r, [Vector2(-0.4, 0.42), Vector2(0.4, -0.45)], Ui.QOGOZ, 7.0)
+				_chiziq(c, m, r, [Vector2(0.4, 0.42), Vector2(-0.4, -0.45)], Ui.QOGOZ, 7.0)
+
+func _draw() -> void:
+	_joystik()
+	var w := size.x
+	_yoz(self, Vector2(w / 2, 34), "%d-kun    Askar %d    Oltin %d    Obro' %d" % [H.s.kun, H.jami(), H.s.oltin, H.s.obro], 22, Ui.QOGOZ)
+	if "ish" in _tugma:
+		var t: Vector2 = _tugma.ish[0]
+		_yoz(self, t + Vector2(0, 84), Olam.J.joy[j.yaqin].nom if j.yaqin_toda.is_empty() else "%s: %d" % [Olam.J.davlat[j.yaqin_toda.davlat].nom, j.yaqin_toda.n], 20, Ui.OLTIN)
+	# kompas: tomonlar, yaqin joylar va manzil
+	var y := 62.0
+	var x0 := w * 0.5 - 250.0
+	draw_rect(Rect2(x0, y, 500, 26), Color(0.04, 0.08, 0.18, 0.5))
+	for i in 8:
+		var o := _kompas(PI - i * PI / 4.0 + PI)
+		if absf(o) < 250.0: _yoz(self, Vector2(w * 0.5 + o, y + 20), ["Sh", "·", "Shq", "·", "J", "·", "G'", "·"][i], 18, Color(Ui.QOGOZ, 0.8))
+	draw_line(Vector2(w * 0.5, y), Vector2(w * 0.5, y + 26), Ui.OLTIN, 2.0)
+	var k: Camera3D = j.kam
+	var band: Array[float] = []
+	var yaqinlar: Array = j.shaharlar.keys()
+	yaqinlar.sort_custom(func(a, b): return Olam.joy(a).distance_squared_to(j.tp) < Olam.joy(b).distance_squared_to(j.tp))
+	for n: String in yaqinlar:
+		var p: Vector2 = Olam.joy(n)
+		var uz: float = p.distance_to(j.tp)
+		if uz > 1500.0 or n == H.s.nishon: continue
+		var o := _yonalish(p)
+		if absf(o) > 240.0 or uz < 100.0 or band.any(func(q): return absf(q - o) < 95.0): continue
+		band.append(o)
+		_yoz(self, Vector2(w * 0.5 + o, y + 46), Olam.J.joy[n].nom, 16, Color(_rang(n), clampf(1.6 - uz / 1100.0, 0.25, 1.0)))
+	if j.nishon != Vector2.INF and j.tp.distance_to(j.nishon) > 90.0:
+		var q: Vector2 = j.yol_ch[mini(1, j.yol_ch.size() - 1)] if j.yol_ch.size() else j.nishon
+		var o := clampf(_yonalish(q), -240.0, 240.0)
+		draw_colored_polygon(PackedVector2Array([Vector2(w * 0.5 + o, y - 2), Vector2(w * 0.5 + o - 11, y - 18), Vector2(w * 0.5 + o + 11, y - 18)]), Color(1.0, 0.82, 0.25))
+		_yoz(self, Vector2(w * 0.5, y + 70), "%s: %d chaqirim" % [Olam.J.joy[H.s.nishon].nom, maxi(1, int(j.tp.distance_to(j.nishon) * 0.24))], 19, Color(1.0, 0.86, 0.4))
+	# yaqindagi to'dalar ustida belgi
+	for t: Dictionary in j.todalar:
+		var uz: float = t.p.distance_to(j.tp)
+		if uz > 320.0: continue
+		var p := Vector3(t.p.x, Olam.bal(t.p.x, t.p.y) + 4.6, t.p.y)
+		if k.is_position_behind(p): continue
+		var e: Vector2 = get_global_transform_with_canvas().affine_inverse() * k.unproject_position(p)
+		var yov: bool = t.davlat == "qaroqchi" or H.dushmanmi(t.davlat)
+		var c := Color(1, 0.42, 0.32) if yov else Color(0.6, 0.9, 0.65)
+		c.a = clampf(1.7 - uz / 200.0, 0.2, 1.0)
+		_yoz(self, e, "%s %d%s" % [Olam.J.davlat[t.davlat].nom, t.n, "  !" if t.hol == "quv" else ""], 18, c)
+	_xabarlar()
+
+func _kompas(a: float) -> float: return wrapf(j.kyon - a, -PI, PI) * 230.0
+func _yonalish(p: Vector2) -> float: return _kompas(atan2(-(p.x - j.tp.x), -(p.y - j.tp.y)))
+func _rang(n: String) -> Color: return Color(0.5, 0.75, 1.0) if H.meniki(n) else (Color(1, 0.55, 0.45) if H.dushmanmi(H.egasi(n)) else Ui.QOGOZ)

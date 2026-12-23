@@ -6,6 +6,7 @@ const Ui = preload("res://kod/ui.gd")
 const Yer = preload("res://kod/yer.gd")
 const Jangchilar = preload("res://kod/jangchilar.gd")
 const Hud = preload("res://kod/hud.gd")
+const Dunyo = preload("res://kod/dunyo.gd")
 const TEZ := {"otliq": 8.5, "kamonchi": 8.0}
 const ZARBA := {"otliq": 24.0, "kamonchi": 11.0}
 const KATAK := 8.0
@@ -94,7 +95,8 @@ var chizma := PackedVector2Array()
 var momaq := 6.0
 
 func _ready() -> void:
-	joy = H.JOY[param.joy]
+	H.Olam.yukla()
+	joy = H.joy(param.joy)
 	seed(hash([param.joy, H.s.kun, H.jami()]))
 	yer = Yer.new()
 	add_child(yer)
@@ -108,6 +110,12 @@ func _ready() -> void:
 		yer.botqoqlar = [Vector4(g.randf_range(-45, 45), g.randf_range(-8, 14), g.randf_range(16, 28), g.randf_range(9, 14))]
 		yer.tepalar = [Vector4(g.randf_range(-60, 60), g.randf_range(25, 48), 24, 7.0), Vector4(g.randf_range(-60, 60), g.randf_range(-50, -20), 24, 6.0)]
 	yer.qur(urug, joy.ob)
+	var sh: String = "balx" if param.joy == "husayn" else param.joy
+	if sh != "toda" and not sh in ["qaroqchi", "soliqchi", "ilyos"]: # qamal: maydon ortida shaharning o'zi
+		var tur: String = H.Olam.J.joy[sh].tur
+		var n := Dunyo.shahar_yasa(tur)
+		n.position = Vector3(0, yer.bal(0, -128) - 0.4, -178 if tur != "qala" else -164)
+		add_child(n)
 	_qoshinlar()
 	jch = Jangchilar.new()
 	add_child(jch)
@@ -908,8 +916,9 @@ func tamom(galaba: bool) -> void:
 	hud.hide()
 	O.chal("karnay", 0.9, 1.2 if galaba else 0.7)
 	O.fonlar({"yomgir": 0.4 if joy.ob == "yomgir" else 0.0, "kuy": 0.8})
-	var n := {"galaba": galaba, "otliq": 0, "kamonchi": 0, "yaralandi": tolim >= 0.0}
+	var n := {"galaba": galaba, "otliq": 0, "kamonchi": 0, "yaralandi": tolim >= 0.0, "dushman": 0}
 	for g in guruh:
+		if g.tomon == 1: n.dushman += g.tirik
 		if g.tomon == 0 and not g.husayn: n[g.tur] += g.tirik if g.hol != "qoch" else int(g.tirik * 0.6)
 		if galaba and g.tomon == 1 and g.hol != "yoq": g.hol = "qoch"
 	var r: Dictionary = H.yakunla(param.joy, n)
@@ -922,10 +931,13 @@ func _natija(galaba: bool, n: Dictionary, r: Dictionary) -> void:
 	var t := "Yo'qotish: %d askar\n" % r.yoqotish
 	if galaba: t += "O'lja: %d oltin%s\nObro': +%d" % [r.oltin, " (yarmi Husaynga ketdi)" if H.s.ittifoq else "", r.obro] if r.obro >= 0 else "O'lja: %d oltin\nObro': %d (ittifoqchini urish yaxshi ko'rinmadi)" % [r.oltin, r.obro]
 	else: t += "Obro': %d\nLekin bu oxiri emas. Kuch yig'ib, qaytib kelasiz." % r.obro
+	if r.olindi: t += "\n%s endi sizniki! Har kuni %d oltin boj keladi." % [joy.nom, int(H.Olam.J.joy[param.joy].boj)]
+	elif r.qoldi: t += "\nQal'ada yana %d himoyachi qoldi. Yana hujum qilish kerak." % r.qoldi
 	if n.yaralandi: t += "\nYaralandingiz: tuzalishga 3 kun ketdi."
 	if r.ketdi: t += "\nMaosh yetmadi: %d askar tashlab ketdi." % r.ketdi
 	v.add_child(Ui.matn(t, 640, 25))
-	var ket := func(): H.asosiy.och("qarorgoh")
+	var dn: bool = param.get("dunyo", false)
+	var ket := func(): H.asosiy.och("dunyo" if dn else "qarorgoh")
 	if r.asir > 0:
 		v.add_child(Ui.yozuv("%d asir tushdi. Nima qilasiz?" % r.asir, 26, Ui.OLTIN))
 		var q := Ui.qator()
@@ -934,4 +946,4 @@ func _natija(galaba: bool, n: Dictionary, r: Dictionary) -> void:
 			q.add_child(Ui.tugma(x[0], func():
 				H.asirlar(x[1], r.asir)
 				ket.call(), 215))
-	else: v.add_child(Ui.tugma("Qarorgohga", ket, 640))
+	else: v.add_child(Ui.tugma("Yo'lda davom etish" if dn else "Qarorgohga", ket, 640))

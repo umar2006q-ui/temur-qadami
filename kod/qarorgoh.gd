@@ -219,6 +219,7 @@ func _asosiy() -> void:
 	v.add_child(Ui.yozuv("QARORGOH", 40, Ui.OLTIN, true))
 	holat = Ui.yozuv("", 24)
 	v.add_child(holat)
+	v.add_child(Ui.tugma("Yo'lga chiqish", func(): H.asosiy.och("dunyo"), 320))
 	v.add_child(Ui.tugma("Xarita", func(): H.asosiy.och("xarita"), 320))
 	v.add_child(Ui.tugma("Askar yollash", _yollash, 320))
 	v.add_child(Ui.tugma("Bosh menyu", orqaga, 320))

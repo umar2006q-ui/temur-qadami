@@ -3,24 +3,37 @@
 uniform sampler2D rasm : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D bal : filter_linear, repeat_disable; // r balandlik, g botqoq
 uniform vec3 kam;
+#ifdef DUNYO
+uniform sampler2D rang_d : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D tur_d : filter_linear_mipmap, repeat_disable;
+#endif
 uniform float maydon = 70.0;
 uniform float yarim = 140.0;
+uniform vec2 markaz = vec2(0.0); // balandlik xaritasi markazi (ochiq dunyoda Temur bilan yuradi)
 varying vec3 yr; // yer rangi
 varying vec3 uch;
 varying float bh;
 void vertex() {
 	vec2 o = MODEL_MATRIX[3].xz;
 	vec2 p = mod(o - kam.xz + maydon * 0.5, maydon) - maydon * 0.5 + kam.xz;
-	vec4 y = textureLod(bal, (p + yarim) / (2.0 * yarim), 0.0);
+	vec4 y = textureLod(bal, (p - markaz + yarim) / (2.0 * yarim), 0.0);
 	float n = textureLod(sh, p * 0.043, 0.0).g, u = distance(p, kam.xz) / (maydon * 0.5);
-	float ich = step(max(abs(p.x), abs(p.y)), yarim - 4.0) * smoothstep(0.45, 0.2, y.g) * smoothstep(1.0, 0.72, u);
+	float ich = step(max(abs(p.x - markaz.x), abs(p.y - markaz.y)), yarim - 4.0) * smoothstep(0.45, 0.2, y.g) * smoothstep(1.0, 0.72, u);
 	float qq = quruq_ulush(textureLod(sh, p * 0.008, 0.0).r, n);
 	yr = yer_ortacha(p);
+#ifdef DUNYO
+	vec2 du = p * 0.2 / vec2(2560.0, 1708.0) + 0.5;
+	vec3 C = textureLod(rang_d, du, 0.0).rgb;
+	float kk = textureLod(tur_d, du, 0.0).b;
+	qq = clamp(1.0 - kk * 1.15 + (textureLod(sh, p * 0.008, 0.0).r - 0.5) * 0.9, 0.0, 1.0);
+	yr = mix(textureLod(maysa, p * 0.071, 5.0).rgb, textureLod(quruq, p * 0.057, 5.0).rgb, qq) * tus;
+	yr = mix(yr, C * (0.24 + dot(yr, vec3(0.3, 0.55, 0.15)) * 2.5) * mix(vec3(0.98, 0.97, 0.9), vec3(0.70, 0.88, 0.50), kk), 0.62) * (0.72 + 0.56 * textureLod(sh, p * 0.043, 0.0).r);
+#endif
 #ifdef TIG
 	float bor = ich * (0.35 + 0.65 * smoothstep(0.2, 0.6, n));
 	bh = UV.y;
 	float xil = fract(UV.x * 7.3 + o.x * 3.7);
-	uch = mix(yr * vec3(1.25, 1.4, 0.95), mix(vec3(0.42, 0.36, 0.17), vec3(0.52, 0.45, 0.27), xil) * (0.35 + tus.g), clamp(qq * 0.75 + (xil - 0.5) * 0.7, 0.0, 1.0));
+	uch = COLOR.rgb * 2.0 * mix(yr * vec3(1.25, 1.4, 0.95), mix(vec3(0.42, 0.36, 0.17), vec3(0.52, 0.45, 0.27), xil) * (0.35 + tus.g), clamp(qq * 0.75 + (xil - 0.5) * 0.7, 0.0, 1.0));
 #else
 	float bor = ich * smoothstep(0.25, 0.5, n);
 	float q = step(1.0 - qq * 0.8, fract(o.x * 7.31 + o.y * 3.17)); // qurigan tuplar
@@ -36,7 +49,7 @@ void vertex() {
 }
 void fragment() {
 #ifdef TIG
-	vec3 c = mix(yr * 0.62, uch, smoothstep(0.0, 0.9, bh));
+	vec3 c = mix(yr * 0.8, uch, smoothstep(0.0, 0.9, bh));
 #else
 	vec4 t = texture(rasm, UV);
 	ALPHA = t.a;

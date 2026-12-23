@@ -14,11 +14,15 @@ var muhit: Environment
 var chaqmoq := 0.0
 var ot_mat: Array[ShaderMaterial] = [] # [uzoq tuplar, yaqin barglar]
 var tus := Vector3.ONE
+var ot_k: Array = [] # yaqin o't kataklari: [markazi, yaqin mesh, uzoq mesh]
 var quruqlik := 0.5
+var burilish := 0.0 # quyosh va osmonni burish, daraja (ochiq dunyoda quyosh janubda)
+var olam := {} # ochiq dunyoda o't shaderiga qo'shimcha parametrlar (kod/dunyo.gd)
 const H = preload("res://kod/holat.gd")
 const OSMON := {"yomgir": preload("res://rasm/osmon_yomgir.exr"), "kunduz": preload("res://rasm/osmon_kunduz.exr"), "shom": preload("res://rasm/osmon_shom.exr")}
 const YER_R := {"maysa": preload("res://rasm/yer_maysa.jpg"), "maysa_n": preload("res://rasm/yer_maysa_n.jpg"), "quruq": preload("res://rasm/yer_quruq.jpg"),
 	"loy_r": preload("res://rasm/yer_loy.jpg"), "loy_n": preload("res://rasm/yer_loy_n.jpg")}
+const CHEKSIZ := AABB(Vector3(-9000, -100, -9000), Vector3(18000, 400, 18000))
 const SHOVQIN = preload("res://rasm/shovqin.png")
 
 func _namuna(a: PackedFloat32Array, x: float, z: float) -> float:
@@ -40,7 +44,7 @@ func loy_yol(a: Vector2, b: Vector2) -> float: # yo'lning qancha qismi botqoqda
 
 func qur(urug: int, ob: String) -> void:
 	namlik = 1.0 if ob == "yomgir" else 0.0
-	quruqlik = {"yomgir": 0.42, "kunduz": 0.62, "shom": 0.7}[ob]
+	quruqlik = {"yomgir": 0.42, "kunduz": 0.4, "shom": 0.68}[ob]
 	tus = {"yomgir": Vector3(0.5, 0.52, 0.42), "kunduz": Vector3(0.6, 0.63, 0.47), "shom": Vector3(0.62, 0.62, 0.52)}[ob]
 	var f := FastNoiseLite.new()
 	f.seed = urug
@@ -66,6 +70,7 @@ func qur(urug: int, ob: String) -> void:
 	_mesh()
 	_tog(urug)
 	_ot(urug)
+	_daraxt(urug)
 	_osmon(ob)
 	if ob == "yomgir": _yomgir()
 
@@ -125,7 +130,7 @@ func _qosh(v: PackedVector3Array, n: PackedVector3Array, c: PackedColorArray, ix
 
 func _ot(urug: int) -> void:
 	var bl := Image.create_empty(N, N, false, Image.FORMAT_RGH) # o't yerga aniq o'tirishi uchun balandlik xaritasi
-	for j in N:
+	for j in (N if olam.is_empty() else 0):
 		for i in N: bl.set_pixel(i, j, Color(bal_m[j * N + i], loy_m[j * N + i], 0))
 	var g := RandomNumberGenerator.new()
 	g.seed = urug
@@ -133,34 +138,38 @@ func _ot(urug: int) -> void:
 	for tur in 2:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for i: int in ([3, 12][tur]):
-			var a: float = i * PI / 3.0 if tur == 0 else g.randf() * TAU
+		for i in (3 if tur == 0 else 0):
+			var a := i * PI / 3.0
 			var yon := Vector3(cos(a), 0, sin(a))
 			var q := Vector3(-sin(a), 0, cos(a))
-			var n: Array # [nuqta, uv]
-			if tur == 0: n = [[-yon * 0.62, Vector2(0, 1)], [yon * 0.62, Vector2(1, 1)], [yon * 0.62 + q * 0.16 + Vector3.UP * 0.62, Vector2(1, 0)], [-yon * 0.62 + q * 0.16 + Vector3.UP * 0.62, Vector2(0, 0)]]
-			else: # bitta barg: pastda keng, uchi egilgan
-				var t := q.rotated(Vector3.UP, g.randf() * TAU) * sqrt(g.randf()) * 0.34
-				var h := g.randf_range(0.22, 0.52)
-				var e := g.randf_range(0.05, 0.3)
-				var x := g.randf()
-				yon *= g.randf_range(0.007, 0.012)
-				n = [[t - yon, Vector2(x, 0)], [t + yon, Vector2(x, 0)], [t + yon * 0.8 + q * e * 0.3 + Vector3.UP * h * 0.6, Vector2(x, 0.6)], [t - yon * 0.8 + q * e * 0.3 + Vector3.UP * h * 0.6, Vector2(x, 0.6)], [t + q * e + Vector3.UP * h, Vector2(x, 1)]]
-			for k: int in ([0, 1, 2, 0, 2, 3] if tur == 0 else [0, 1, 2, 0, 2, 3, 3, 2, 4]):
+			var n := [[-yon * 0.62, Vector2(0, 1)], [yon * 0.62, Vector2(1, 1)], [yon * 0.62 + q * 0.16 + Vector3.UP * 0.62, Vector2(1, 0)], [-yon * 0.62 + q * 0.16 + Vector3.UP * 0.62, Vector2(0, 0)]]
+			for k: int in [0, 1, 2, 0, 2, 3]:
 				st.set_uv(n[k][1])
 				st.set_normal(q)
 				st.add_vertex(n[k][0])
 		st.index()
 		var om := ShaderMaterial.new()
-		om.shader = [preload("res://shader/ot.gdshader"), preload("res://shader/ot_tig.gdshader")][tur]
+		om.shader = ([preload("res://shader/ot.gdshader"), preload("res://shader/ot_tig.gdshader")] if olam.is_empty() else [preload("res://shader/ot_d.gdshader"), preload("res://shader/ot_tig_d.gdshader")])[tur]
 		var may: float = [70.0, 30.0][tur]
 		for k: Array in [["rasm", preload("res://rasm/ot.png")], ["bal", bt], ["sh", SHOVQIN], ["maysa", YER_R.maysa], ["quruq", YER_R.quruq], ["tus", tus], ["quruqlik", quruqlik], ["maydon", may]]: om.set_shader_parameter(k[0], k[1])
+		for k: String in olam: om.set_shader_parameter(k, olam[k])
 		ot_mat.append(om)
 		var ts: Array[Transform3D] = []
-		for k in [[2400, 5000, 8000], [1500, 3400, 8000]][tur][H.s.grafika]:
+		for k in [[2400, 5000, 8000], [1500, 3400, 7200]][tur][H.s.grafika]:
 			ts.append(Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3.ONE * (g.randf_range(0.3, 0.75) if tur == 0 else g.randf_range(0.7, 1.3))), Vector3(g.randf() * may, 0, g.randf() * may)))
-		_mm(st.commit(), om, ts, 0.0).custom_aabb = AABB(Vector3(-500, -100, -500), Vector3(1000, 300, 1000))
-	for i in 3:
+		if tur == 0:
+			_mm(st.commit(), om, ts, 0.0).custom_aabb = CHEKSIZ
+			continue
+		var kt := {} # 5 m li kataklar: ekrandan tashqaridagisi chizilmaydi, uzog'i yengil model
+		for t in ts: kt.get_or_add(Vector2i(int(t.origin.x / 5.0), int(t.origin.z / 5.0)), [] as Array[Transform3D]).append(t)
+		for k: Vector2i in kt:
+			var q := [Vector2(k) * 5.0 + Vector2(2.5, 2.5)]
+			for m: PackedScene in [preload("res://model/ot.glb"), preload("res://model/ot_uzoq.glb")]:
+				var mi := _mm(mesh_ol(m), om, kt[k], 0.0)
+				mi.custom_aabb = CHEKSIZ
+				q.append(mi)
+			ot_k.append(q)
+	for i in (3 if olam.is_empty() else 0):
 		var tt: Array[Transform3D] = []
 		for k in 34:
 			var x := g.randf_range(-125, 125)
@@ -172,6 +181,25 @@ func _ot(urug: int) -> void:
 		tm.albedo_color = Color(0.62, 0.59, 0.54) * (0.7 if namlik > 0.5 else 1.0)
 		tm.roughness = 0.9 - 0.45 * namlik
 		_mm(mesh_ol([preload("res://model/tosh0.glb"), preload("res://model/tosh1.glb"), preload("res://model/tosh2.glb")][i]), tm, tt, 0.0)
+
+static func daraxt_mat() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shader/daraxt.gdshader")
+	m.set_shader_parameter("rasm", preload("res://rasm/daraxt.png"))
+	return m
+
+func _daraxt(urug: int) -> void: # maydon chetidagi daraxtlar: yaqini to'liq, uzog'i yassi surat
+	var g := RandomNumberGenerator.new()
+	g.seed = urug + 3
+	for u in 4:
+		var ts: Array[Transform3D] = []
+		for k in 40 if u > 1 else 7:
+			var p := Vector2.from_angle(g.randf() * TAU) * (g.randf_range(84, 112) if u < 2 else g.randf_range(112, 138))
+			if loy(p.x, p.y) > 0.05 or absf(p.x) < 22.0: continue # o'rtadan yo'l va shahar ko'rinib turadi
+			var b := g.randf_range(5.5, 10.0)
+			ts.append(Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3(b, b, b)), Vector3(p.x, bal(p.x, p.y) - 0.15, p.y)))
+		var mi := _mm(mesh_ol([preload("res://model/daraxt0.glb"), preload("res://model/daraxt1.glb"), preload("res://model/daraxt0_uzoq.glb"), preload("res://model/daraxt1_uzoq.glb")][u]), daraxt_mat(), ts, 0.0)
+		if u < 2: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 static func mesh_ol(s: PackedScene) -> Mesh:
 	var n := s.instantiate()
@@ -209,7 +237,7 @@ func _osmon(ob: String) -> void:
 	muhit = Environment.new()
 	muhit.background_mode = Environment.BG_SKY
 	muhit.sky = sky
-	muhit.sky_rotation.y = r[7]
+	muhit.sky_rotation.y = r[7] + deg_to_rad(burilish)
 	muhit.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	muhit.ambient_light_energy = r[6]
 	muhit.tonemap_mode = Environment.TONE_MAPPER_ACES
@@ -233,7 +261,7 @@ func _osmon(ob: String) -> void:
 	quyosh = DirectionalLight3D.new()
 	quyosh.light_color = r[0]
 	quyosh.light_energy = r[1]
-	quyosh.rotation_degrees = Vector3(r[2], r[3], 0)
+	quyosh.rotation_degrees = Vector3(r[2], r[3] + burilish, 0)
 	quyosh.shadow_enabled = true
 	quyosh.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	quyosh.directional_shadow_max_distance = 42.0
@@ -264,6 +292,18 @@ func _yomgir() -> void:
 func _process(dt: float) -> void:
 	var k := get_viewport().get_camera_3d()
 	for i in (ot_mat.size() if k else 0): ot_mat[i].set_shader_parameter("kam", k.global_position - k.global_basis.z * Vector3(1, 0, 1) * [26.0, 12.5][i])
+	if k:
+		var f := Vector2(-k.global_basis.z.x, -k.global_basis.z.z).normalized()
+		var kp := Vector2(k.global_position.x, k.global_position.z)
+		var mk := kp + Vector2(-k.global_basis.z.x, -k.global_basis.z.z) * 12.5 # shaderdagi maydon markazi
+		for q: Array in ot_k:
+			var c: Vector2 = q[0] - mk
+			c = Vector2(fposmod(c.x + 15.0, 30.0) - 15.0, fposmod(c.y + 15.0, 30.0) - 15.0)
+			var d := c + mk - kp
+			var uz := d.length()
+			var bor := c.length() < 18.6 and d.dot(f) > uz * 0.42 - 3.8
+			q[1].visible = bor and uz < 11.0
+			q[2].visible = bor and uz >= 11.0
 	if not yomgir: return
 	if k: yomgir.material_override.set_shader_parameter("kam", k.global_position)
 	chaqmoq = maxf(0.0, chaqmoq - dt * 2.5)

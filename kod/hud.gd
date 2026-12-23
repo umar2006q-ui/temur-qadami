@@ -10,10 +10,13 @@ var kam_b := -1
 var bosilgan := {} # barmoq -> tugma
 var xab: Array = [] # [matn, vaqt, yaxshimi]
 var _tugma := {}
+var qatlam := Control.new() # tugmalar alohida qatlamda: faqat o'zgarganda qayta chiziladi
+var _eski: Array = []
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(qatlam)
 	if not H.s.organdi:
 		xabar("Chap barmoq: ot. O'ng barmoq: qarash. Qilichni bosib turing: Temur o'zi nishonga oladi", true)
 		H.s.organdi = true
@@ -64,60 +67,75 @@ func _input(e: InputEvent) -> void:
 		elif e.index == kam_b or bosilgan.get(e.index) == "qilich": j.ksurish += e.relative # zarba berayotib ham qarash mumkin
 
 func _process(dt: float) -> void:
+	if not qatlam.draw.is_connected(_tugmalar): qatlam.draw.connect(_tugmalar)
 	_tugma = _joylar()
+	var k := _kalit()
+	if k != _eski:
+		_eski = k
+		qatlam.queue_redraw()
 	if "qilich" in bosilgan.values(): j.zarba_ber() # bosib turilsa, ketma-ket uradi
 	for x: Array in xab: x[1] -= dt
 	xab = xab.filter(func(x): return x[1] > 0.0)
 	queue_redraw()
 
-func _yoz(p: Vector2, m: String, o: int, r: Color, f: Font = Ui.MATN) -> void:
+func _kalit() -> Array: return [bosilgan.values(), j.toq, j.tkamon_kut > 0.0, size]
+
+func _yoz(c: CanvasItem, p: Vector2, m: String, o: int, r: Color, f: Font = Ui.MATN) -> void:
 	var e := f.get_string_size(m, HORIZONTAL_ALIGNMENT_LEFT, -1, o).x
 	p.x -= e / 2.0
-	draw_string_outline(f, p, m, HORIZONTAL_ALIGNMENT_LEFT, -1, o, 6, Color(0, 0, 0, 0.7 * r.a))
-	draw_string(f, p, m, HORIZONTAL_ALIGNMENT_LEFT, -1, o, r)
+	c.draw_string_outline(f, p, m, HORIZONTAL_ALIGNMENT_LEFT, -1, o, 6, Color(0, 0, 0, 0.7 * r.a))
+	c.draw_string(f, p, m, HORIZONTAL_ALIGNMENT_LEFT, -1, o, r)
 
-func _chiziq(m: Vector2, s: float, n: Array, r := Ui.QOGOZ, q := 4.0) -> void:
+func _chiziq(c: CanvasItem, m: Vector2, s: float, n: Array, r := Ui.QOGOZ, q := 4.0) -> void:
 	var a := PackedVector2Array()
 	for x: Vector2 in n: a.append(m + x * s)
-	draw_polyline(a, r, q, true)
+	c.draw_polyline(a, r, q, true)
 
-func _draw() -> void:
-	var w := size.x
+func _tugmalar() -> void:
+	var c: CanvasItem = qatlam
 	for n: String in _tugma:
 		var m: Vector2 = _tugma[n][0]
 		var r: float = _tugma[n][1]
 		var bos: bool = n in bosilgan.values()
-		draw_circle(m, r, Color(0.5, 0.36, 0.1, 0.8) if bos else Color(0.04, 0.08, 0.18, 0.62))
-		draw_arc(m, r, 0, TAU, 40, Ui.OLTIN, 3.0, true)
-		match n:
-			"qilich":
-				_chiziq(m, r, [Vector2(-0.42, 0.45), Vector2(-0.05, 0.12), Vector2(0.28, -0.22), Vector2(0.42, -0.55)], Ui.QOGOZ, 8.0)
-				_chiziq(m, r, [Vector2(-0.4, 0.1), Vector2(-0.08, 0.42)], Ui.OLTIN, 6.0)
-			"kamon":
-				draw_arc(m - Vector2(r * 0.25, 0), r * 0.6, -1.25, 1.25, 20, Ui.QOGOZ, 5.0, true)
-				_chiziq(m, r, [Vector2(-0.06, -0.57), Vector2(-0.4, 0), Vector2(-0.06, 0.57)], Ui.QOGOZ, 2.0)
-				_chiziq(m, r, [Vector2(-0.4, 0), Vector2(0.62, 0)], Ui.OLTIN, 3.0)
-				_yoz(m + Vector2(0, r + 20), str(j.toq), 20, Ui.QOGOZ)
-				if j.tkamon_kut > 0.0: draw_arc(m, r - 5, -PI / 2, -PI / 2 + TAU * j.tkamon_kut / 0.9, 24, Color(1, 1, 1, 0.5), 6.0)
-			"qalqon":
-				draw_arc(m, r * 0.52, 0, TAU, 24, Ui.QOGOZ, 5.0, true)
-				draw_circle(m, r * 0.17, Ui.OLTIN)
-			"pauza":
-				for x: float in [-7.0, 7.0]: draw_line(m + Vector2(x, -10), m + Vector2(x, 10), Ui.QOGOZ, 5.0)
-			_:
-				var t: Array = {"hujum": [Vector2(0, 0.45), Vector2(0, -0.45), Vector2(-0.32, -0.1), Vector2(0, -0.45), Vector2(0.32, -0.1)],
-					"chekin": [Vector2(0, -0.45), Vector2(0, 0.45), Vector2(-0.32, 0.1), Vector2(0, 0.45), Vector2(0.32, 0.1)],
-					"ergash": [Vector2(-0.35, 0.35), Vector2(0, -0.05), Vector2(0.35, 0.35), Vector2(0, -0.05), Vector2(0, -0.45)]}[n]
-				_chiziq(m, r, t)
-				_yoz(m + Vector2(0, r + 20), {"hujum": "Hujum", "chekin": "Chekin", "ergash": "Ergash"}[n], 18, Ui.QOGOZ)
-	# joystik
+		c.draw_circle(m, r, Color(0.5, 0.36, 0.1, 0.8) if bos else Color(0.04, 0.08, 0.18, 0.62))
+		c.draw_arc(m, r, 0, TAU, 40, Ui.OLTIN, 3.0, true)
+		_belgi(c, n, m, r)
+
+func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
+	match n:
+		"qilich":
+			_chiziq(c, m, r, [Vector2(-0.42, 0.45), Vector2(-0.05, 0.12), Vector2(0.28, -0.22), Vector2(0.42, -0.55)], Ui.QOGOZ, 8.0)
+			_chiziq(c, m, r, [Vector2(-0.4, 0.1), Vector2(-0.08, 0.42)], Ui.OLTIN, 6.0)
+		"kamon":
+			c.draw_arc(m - Vector2(r * 0.25, 0), r * 0.6, -1.25, 1.25, 20, Ui.QOGOZ, 5.0, true)
+			_chiziq(c, m, r, [Vector2(-0.06, -0.57), Vector2(-0.4, 0), Vector2(-0.06, 0.57)], Ui.QOGOZ, 2.0)
+			_chiziq(c, m, r, [Vector2(-0.4, 0), Vector2(0.62, 0)], Ui.OLTIN, 3.0)
+			_yoz(c, m + Vector2(0, r + 20), str(j.toq), 20, Ui.QOGOZ)
+		"qalqon":
+			c.draw_arc(m, r * 0.52, 0, TAU, 24, Ui.QOGOZ, 5.0, true)
+			c.draw_circle(m, r * 0.17, Ui.OLTIN)
+		"pauza":
+			for x: float in [-7.0, 7.0]: c.draw_line(m + Vector2(x, -10), m + Vector2(x, 10), Ui.QOGOZ, 5.0)
+		_:
+			var t: Array = {"hujum": [Vector2(0, 0.45), Vector2(0, -0.45), Vector2(-0.32, -0.1), Vector2(0, -0.45), Vector2(0.32, -0.1)],
+				"chekin": [Vector2(0, -0.45), Vector2(0, 0.45), Vector2(-0.32, 0.1), Vector2(0, 0.45), Vector2(0.32, 0.1)],
+				"ergash": [Vector2(-0.35, 0.35), Vector2(0, -0.05), Vector2(0.35, 0.35), Vector2(0, -0.05), Vector2(0, -0.45)]}[n]
+			_chiziq(c, m, r, t)
+			_yoz(c, m + Vector2(0, r + 20), {"hujum": "Hujum", "chekin": "Chekin", "ergash": "Ergash"}[n], 18, Ui.QOGOZ)
+
+func _joystik() -> void:
 	var jm := joy_m if joy_b >= 0 else Vector2(150, size.y - 140)
 	draw_circle(jm, 78, Color(0.04, 0.08, 0.18, 0.35))
 	draw_arc(jm, 78, 0, TAU, 48, Color(Ui.OLTIN, 0.6), 2.0, true)
 	draw_circle(jm + joy * 60.0, 32, Color(Ui.OLTIN, 0.7))
+
+func _draw() -> void:
+	var w := size.x
+	_joystik()
+	if j.tkamon_kut > 0.0: draw_arc(_tugma.kamon[0], 53.0, -PI / 2, -PI / 2 + TAU * j.tkamon_kut / 0.9, 24, Color(1, 1, 1, 0.5), 6.0)
 	# jon
 	_shkala(Rect2(88, 26, 250, 16), j.tjon / 100.0, Color(0.7, 0.13, 0.09))
-	_yoz(Vector2(213, 66), "Temur", 20, Ui.QOGOZ)
+	_yoz(self, Vector2(213, 66), "Temur", 20, Ui.QOGOZ)
 	# ikki tomon kuchi
 	_shkala(Rect2(w / 2 - 256, 24, 150, 14), j.kuch(0), Color(0.2, 0.42, 0.85), true)
 	_shkala(Rect2(w / 2 - 86, 24, 150, 14), j.kuch(1), Color(0.75, 0.16, 0.12))
@@ -150,7 +168,7 @@ func _draw() -> void:
 			var o := m.normalized()
 			var e := size / 2.0 + o * Vector2(size.x * 0.27, size.y * 0.3)
 			draw_colored_polygon(PackedVector2Array([e + o * 22, e + o.orthogonal() * 13, e - o.orthogonal() * 13]), Color(1, 0.3, 0.2, 0.8))
-	for i in xab.size(): _yoz(Vector2(w / 2, 142 + i * 34), xab[i][0], 27, Color(Ui.OLTIN if xab[i][2] else Color(1, 0.5, 0.4), minf(1.0, xab[i][1])))
+	_xabarlar()
 	if j.tjon < 30.0: draw_rect(Rect2(Vector2.ZERO, size), Color(0.6, 0, 0, 0.16 * (1.0 - j.tjon / 30.0)))
 
 func _shkala(r: Rect2, q: float, c: Color, teskari := false) -> void:
@@ -158,3 +176,6 @@ func _shkala(r: Rect2, q: float, c: Color, teskari := false) -> void:
 	var e := r.size.x * clampf(q, 0, 1)
 	draw_rect(Rect2(r.position + Vector2(r.size.x - e if teskari else 0.0, 0), Vector2(e, r.size.y)), c)
 	draw_rect(r.grow(2), Ui.OLTIN, false, 1.5)
+
+func _xabarlar() -> void:
+	for i in xab.size(): _yoz(self, Vector2(size.x / 2, 172 + i * 34), xab[i][0], 26, Color(Ui.OLTIN if xab[i][2] else Color(1, 0.5, 0.4), minf(1.0, xab[i][1])))

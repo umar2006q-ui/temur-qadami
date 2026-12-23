@@ -1,0 +1,106 @@
+"""1360-yillar joylari -> malumot/joylar.json. Ishga tushirish: python3 asbob/joylar.py
+Manba: Iranica va Vikipediya maqolalari (Sufid, Kart, Sarbadar, Muzaffarid, Jalayirid, White Horde, Moghulistan), koordinatalar haqiqiy.
+Askar soni va boj o'yin uchun tanlangan, tarixiy raqam emas. tur: shahar, qala, orda (o'tovlar), xaroba"""
+import json
+# kalit: nom, uzunlik, kenglik, davlat, tur, askar, boj, izoh
+J='''kesh|Kesh|66.83|39.06|temur|shahar|0|4|Barloslar yurti, uyingiz. Qarorgohingiz shu yerda.
+samarqand|Samarqand|66.97|39.65|mogul|shahar|150|12|Movarounnahrning yuragi. Hozir mo'g'ul noiblari qo'lida.
+buxoro|Buxoro|64.42|39.77|buxoro|shahar|90|9|Shaharni sadrlar va ulamolar boshqaradi.
+termiz|Termiz|67.28|37.25|termiz|qala|45|5|Sayyidlar shahri, Amudaryo kechuvi shu yerda.
+hisor|Hisor|68.55|38.52|hisor|qala|50|4|Tog' og'zidagi mustahkam qal'a.
+xuttalon|Xuttalon|69.6|37.75|xuttalon|qala|65|5|Amir Kayxusrav yurti, otlari mashhur.
+badaxshon|Badaxshon|70.58|37.12|badaxshon|qala|70|6|Tog' shohlari o'zini Iskandar avlodi deydi. La'l konlari bor.
+xojand|Xo'jand|69.62|40.28|jaloyir|qala|80|7|Sirdaryo bo'yidagi qal'a, jaloyir amirlari qo'lida.
+toshkent|Toshkent|69.24|41.3|mogul|shahar|85|7|Dashtga ochilgan darvoza. Mo'g'ullar shu yerdan o'tadi.
+andijon|Andijon|72.34|40.78|mogul|qala|70|6|Farg'ona vodiysining sharqiy qal'asi.
+balx|Balx|66.9|36.76|husayn|qala|0|8|Amir Husayn tiklayotgan qadimiy qal'a.
+andxud|Andxud|65.12|36.95|apardi|qala|35|3|Cho'l chetidagi savdo shaharchasi.
+shibirgon|Shibirg'on|65.75|36.67|apardi|qala|55|4|Apardi amirlari qal'asi.
+kobul|Kobul|69.17|34.53|husayn2|qala|75|7|Hindiston yo'lidagi tog' shahri, Husayn odamlari qo'lida.
+gazna|G'azna|68.42|33.55|husayn2|qala|45|3|Bir vaqtlar poytaxt edi, hozir kichik qal'a.
+qandahor|Qandahor|65.7|31.61|kart|qala|70|6|Hirot bilan Hind orasidagi darvoza.
+hirot|Hirot|62.2|34.35|kart|shahar|170|13|Kartlar poytaxti. Malik Muizziddin Husayn devorlarini baland qilgan.
+sarahs|Saraxs|61.15|36.53|kart|qala|40|3|Cho'l yo'lidagi to'xtash joyi.
+marv|Marv|62.17|37.66|jovun|xaroba|25|2|1221-yilda mo'g'ullar vayron qilgan ulug' shahar. Xarobalarida qaroqchilar ham yashirinadi.
+tus|Tus|59.5|36.48|jovun|qala|75|6|Jovun-i Qurbon mo'g'ullari markazi.
+kalot|Kalot|59.75|37.0|jovun|qala|60|3|Tabiiy qoya qal'a. Tarixda olish eng qiyin joylardan biri.
+nishopur|Nishopur|58.8|36.21|sarbador|shahar|80|7|Feruza konlari shahri.
+sabzavor|Sabzavor|57.68|36.21|sarbador|qala|110|7|Sarbadorlar poytaxti. Shoh yo'q, xalq qurollangan.
+astrobod|Astrobod|54.43|36.84|vali|qala|80|6|Amir Vali poytaxti, Kaspiy bo'yida.
+domgon|Domg'on|54.35|36.17|vali|qala|40|3|Amir Vali sarbadorlardan tortib olgan.
+sari|Sari|53.06|36.57|mozandaron|qala|60|5|Mozandaron o'rmonlari orasida.
+ray|Ray|51.45|35.59|jaloiriy|qala|50|4|Mo'g'uldan keyin kichrayib qolgan qadimiy shahar.
+sultoniya|Sultoniya|48.8|36.43|jaloiriy|shahar|90|8|Elxoniylar qurgan ulkan gumbazli shahar.
+hamadon|Hamadon|48.52|34.8|jaloiriy|qala|60|5|Eron tog'laridagi savdo shahri.
+tabriz|Tabriz|46.3|38.07|jaloiriy|shahar|180|15|Shayx Uvays Jaloyiriy poytaxti, eng boy bozorlardan biri.
+bagdod|Bag'dod|44.6|33.31|jaloiriy|shahar|160|14|Dajla bo'yidagi qadimiy xalifalar shahri.
+shamaxi|Shamaxi|48.64|40.63|shirvon|shahar|90|8|Shirvonshoh Kovus poytaxti, ipagi mashhur.
+boku|Boku|49.84|40.37|shirvon|qala|55|5|Dengiz bo'yidagi qal'a.
+darband|Darband|48.29|42.06|shirvon|qala|70|5|Temir darvoza: Kavkaz bilan dengiz orasidagi devor.
+isfahon|Isfahon|51.67|32.65|muzaffar|shahar|150|13|Shoh Mahmud Muzaffariy shahri.
+yazd|Yazd|54.37|31.9|muzaffar|shahar|80|7|Cho'l o'rtasidagi to'quvchilar shahri.
+sheroz|Sheroz|52.53|29.6|muzaffar|shahar|160|13|Shoh Shujo poytaxti. Hofiz Sheroziy shu yerda yashaydi.
+kirmon|Kirmon|57.08|30.28|muzaffar|qala|90|7|Janubiy yo'llar qal'asi.
+zaranj|Zaranj|61.86|30.96|seyiston|qala|65|5|Seyiston maliklari. Temur yoshligida shu yerda yaralangan deyishadi.
+hurmuz|Hurmuz|56.6|28.6|hurmuz|qala|70|10|Hind dengizi savdosi darvozasi.
+urganch|Urganch|59.15|42.32|xorazm|shahar|170|13|Husayn So'fi poytaxti, dashtdagi eng boy shahar.
+kat|Kat|60.75|41.69|xorazm|qala|65|5|Xorazmning eski poytaxti.
+xeva|Xeva|60.36|41.38|xorazm|qala|50|4|Qizilqum chetidagi qal'a.
+signoq|Sig'noq|66.95|44.16|oqorda|shahar|140|9|Oq O'rda xonlari poytaxti.
+savron|Savron|67.77|43.52|oqorda|qala|60|4|Baland devorli dasht qal'asi.
+yassi|Yassi|68.27|43.3|oqorda|shahar|45|5|Xoja Ahmad Yassaviy qabri shu yerda.
+otror|O'tror|68.3|42.85|oqorda|qala|75|6|Mo'g'ul bosqini 1219-yilda shu yerdan boshlangan.
+sayram|Sayram|69.76|42.3|mogul|qala|50|4|Tog' etagidagi eski shahar.
+taroz|Taroz|71.37|42.9|mogul|xaroba|30|2|Talas bo'yidagi tashlandiq shahar.
+issiqkol|Issiqko'l|77.2|42.35|mogul|orda|80|4|Ko'l bo'yidagi yaylov va qal'acha.
+olmaliq|Olmaliq|80.4|44.1|mogul|orda|180|10|Mo'g'uliston xoni o'rdasi.
+qashqar|Qashqar|75.99|39.47|duglat|shahar|120|9|Dug'lot amirlari shahri.
+yorkand|Yorkand|77.24|38.42|duglat|qala|70|6|Taklamakon chetidagi voha.
+oqsu|Oqsu|80.26|41.17|duglat|qala|65|4|Tyanshan etagidagi qal'a.
+xotan|Xo'tan|79.93|37.11|duglat|shahar|75|7|Nefrit va ipak shahri.
+saroychiq|Saroychiq|51.7|47.45|oltin|shahar|110|8|Yoyiq daryosi bo'yida, xonlar dafn etiladigan joy.
+hojitarxon|Hojitarxon|48.0|46.45|oltin|shahar|130|10|Edil quyilishidagi savdo shahri.
+saroy|Saroy|47.4|47.3|oltin|shahar|180|14|Oltin O'rda poytaxti. Hozir taxt uchun kurash ketyapti.
+dasht|Ulug' tog' o'rdasi|67.0|47.4|oqorda|orda|90|4|Dashti Qipchoqning yozgi yaylovi.
+kashmir|Srinagar|74.8|34.12|kashmir|shahar|110|9|Kashmir sultoni Shihobiddin shahri.
+lohur|Lohur|74.32|31.55|dehli|shahar|130|10|Dehli sultonligining shimoliy darvozasi.
+multon|Mo'lton|71.47|30.2|dehli|shahar|140|11|Hind daryosi vodiysidagi katta shahar.
+dehli|Dehli|77.21|28.65|dehli|shahar|200|20|Feruzshoh Tug'luq poytaxti: boylik va fillar.
+qaroqchi|Qaroqchilar uyasi|65.55|39.25|qaroqchi|orda|0|0|
+soliqchi|Mo'g'ul soliqchilari|68.75|39.95|mogul|orda|0|0|
+ilyos|Ilyosxo'ja qo'shini|69.05|40.88|mogul|orda|0|0|'''
+# davlat: nom, hukmdor, xarita rangi, boshlang'ich munosabat (-100..100), xulq (0 tinch .. 1 bosqinchi)
+D='''temur|Temur|Siz|2f6fb0|100|0
+mogul|Mo'g'uliston|Tug'luq Temurxon|7fa58a|-60|0.9
+buxoro|Buxoro sadrlari|Sadrlar|c2a35e|10|0.1
+termiz|Termiz sayyidlari|Sayyidlar|d2bd8b|20|0.1
+hisor|Hisor amirlari|Hisor amiri|a89b74|0|0.3
+xuttalon|Xuttalon|Amir Kayxusrav|b98a4e|0|0.4
+badaxshon|Badaxshon|Badaxshon shohi|8c8f9a|0|0.2
+jaloyir|Jaloyirlar|Jaloyir amiri|b07f56|-10|0.5
+husayn|Balx|Amir Husayn|4f8a5b|20|0.3
+husayn2|Kobul yurti|Husayn noiblari|6f9a72|0|0.3
+apardi|Apardilar|Apardi amiri|a37a5c|-10|0.5
+kart|Kartlar|Malik Muizziddin Husayn|c08552|0|0.4
+jovun|Jovun-i Qurbon|Jovun-i Qurbon beklari|9a8a5a|-20|0.7
+sarbador|Sarbadorlar|Ali Muayyad|7d6a9c|0|0.4
+vali|Astrobod|Amir Vali|8a9a4c|-10|0.6
+mozandaron|Mozandaron|Mar'ashiy sayyidlar|5f8a6a|0|0.2
+jaloiriy|Jaloyiriylar|Shayx Uvays|5f8f9b|0|0.4
+shirvon|Shirvon|Shirvonshoh Kovus|a5707a|0|0.3
+muzaffar|Muzaffariylar|Shoh Shujo|b07a8a|0|0.4
+seyiston|Seyiston|Seyiston maligi|bf8f7a|0|0.5
+hurmuz|Hurmuz|Hurmuz amiri|6f86a8|10|0.1
+xorazm|Xorazm|Husayn So'fi|6f9aa6|0|0.4
+oqorda|Oq O'rda|Oq O'rda xoni|d0b060|-20|0.7
+duglat|Dug'lotlar|Dug'lot amiri|94a06a|-20|0.6
+oltin|Oltin O'rda|Saroy xonlari|c9a14a|-10|0.6
+kashmir|Kashmir|Sulton Shihobiddin|9bb0a5|0|0.2
+dehli|Dehli sultonligi|Feruzshoh Tug'luq|b5653f|0|0.3
+qaroqchi|Qaroqchilar|Boshliqsiz|5a4a3a|-100|1.0'''
+j={}
+for q in J.split('\n'):
+    k,n,x,y,d,t,a,b,i=q.split('|'); j[k]=dict(nom=n,joy=[float(x),float(y)],davlat=d,tur=t,asos=int(a),boj=int(b),izoh=i)
+d={q.split('|')[0]:dict(zip(('nom','hukmdor','rang','munosabat','xulq'),(lambda p:[p[1],p[2],p[3],int(p[4]),float(p[5])])(q.split('|')))) for q in D.split('\n')}
+assert all(v['davlat'] in d for v in j.values()); assert all(44<v['joy'][0]<82 and 28<v['joy'][1]<48 for v in j.values())
+json.dump({'joy':j,'davlat':d},open('malumot/joylar.json','w'),ensure_ascii=False,indent=0); print(len(j),'joy',len(d),'davlat')

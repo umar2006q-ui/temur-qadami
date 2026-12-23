@@ -5,6 +5,7 @@ const O = preload("res://kod/ovoz.gd")
 const EKRAN := {
 	"qarorgoh": preload("res://kod/qarorgoh.gd"),
 	"xarita": preload("res://kod/xarita.gd"),
+	"dunyo": preload("res://kod/dunyo.gd"),
 	"jang": preload("res://kod/jang.gd"),
 }
 var joriy: Node
@@ -16,7 +17,7 @@ func _ready() -> void:
 	H.asosiy = self
 	add_child(O.new())
 	och("qarorgoh", {"menyu": true})
-	await get_tree().create_timer(3.0).timeout # shu yergacha yetdi: yangilanish sog'lom
+	for i in 10: await get_tree().process_frame # menyu 10 kadr chizildi: yangilanish sog'lom (sekin telefonda ham tez o'chadi)
 	DirAccess.remove_absolute("user://sinov.belgi")
 
 func och(nom: String, param := {}) -> void:

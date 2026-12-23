@@ -10,7 +10,7 @@ func _ol(n: String) -> void:
 	RenderingServer.render_loop_enabled = true
 	for i in 2: await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_jpg(d + "/" + n + ".jpg", 0.88)
-	print("rasm ", n)
+	print("rasm ", n, "  uchburchak ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), "  chaqiriq ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), "  video xotira ", int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0), " MB")
 func _yur() -> void:
 	d = OS.get_cmdline_user_args()[0]
 	var faqat := OS.get_cmdline_user_args().slice(1)
@@ -38,9 +38,48 @@ func _yur() -> void:
 		await _kut(3)
 		await _ol("3c")
 	if "ui" in faqat: return quit()
+	if "xarita" in faqat:
+		H.s.merge({"egalik": {"samarqand": "temur", "buxoro": "temur"}, "nishon": "hirot", "otliq": 40}, true)
+		A.och("xarita")
+		await _kut(4)
+		A.joriy._tanla("hirot")
+		await _kut(4)
+		await _ol("x1")
+		A.joriy.k = A.joriy.kamk
+		A.joriy._joyla()
+		A.joriy._yop()
+		await _kut(2)
+		await _ol("x2")
+		A.och("dunyo")
+		await _kut(20)
+		A.joriy._joy_oyna("hirot")
+		await _kut(3)
+		await _ol("x3")
+		paused = false
+		A.joriy._toda_oyna(A.joriy.todalar[0], true)
+		await _kut(3)
+		await _ol("x4")
+		return quit()
+	if faqat.size() and faqat[0].begins_with("d_"): # d_joy_masofa_burchak[_kun] : ochiq dunyoda shu joy oldida
+		var q: PackedStringArray = faqat[0].split("_")
+		H.s.merge({"otliq": 14, "kamonchi": 6, "obro": 40, "dunyo_organdi": true, "nishon": "hirot"}, true)
+		var W = load("res://kod/dunyo.gd")
+		W.Olam.yer_yukla()
+		if q.size() > 4: H.s.kun = int(q[4])
+		var a: float = W.darvoza(q[1]) + deg_to_rad(float(q[3]))
+		var p: Vector2 = W.Olam.joy(q[1]) + Vector2(sin(a), cos(a)) * float(q[2])
+		H.s.joyim = [p.x, p.y]
+		A.och("dunyo")
+		var j: Node = A.joriy
+		j.tyon = a
+		j.kyon = a
+		j.hud.joy = Vector2(0, -1)
+		await _kut(40)
+		await _ol(faqat[0])
+		return quit()
 	if "kunduz" in faqat or "shom" in faqat:
 		H.s.merge({"otliq": 24, "kamonchi": 8, "obro": 40}, true)
-		A.och("jang", {"joy": "qaroqchi" if "kunduz" in faqat else "soliqchi"})
+		A.och("jang", {"joy": "samarqand" if "kunduz" in faqat else "soliqchi"})
 		await _kut(3)
 		A.joriy.boshla()
 		A.joriy.hud.joy = Vector2(0.3, -1)

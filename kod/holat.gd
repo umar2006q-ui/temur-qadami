@@ -1,8 +1,10 @@
 extends RefCounted
 # O'yinchining holati va qoidalari. Ssenariy yo'q: hamma narsa shu sonlardan kelib chiqadi.
+const Olam = preload("res://kod/olam.gd")
 const FAYL := "user://saqlov.json"
 const YANGI := {"kun": 1, "otliq": 6, "kamonchi": 2, "oltin": 60, "obro": 10, "husayn": 50, "ittifoq": false,
-	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "titra": true, "sezgir": 1.0, "boshlangan": false, "organdi": false}
+	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "titra": true, "sezgir": 1.0, "boshlangan": false, "organdi": false,
+	"egalik": {}, "kuch": {}, "munosabat": {}, "todalar": {}, "joyim": [], "nishon": "", "yol": 0.0, "dunyo_organdi": false}
 const NARX := {"otliq": 12, "kamonchi": 9}
 # Joylar: [uzunlik, kenglik] haqiqiy koordinata
 const JOY := {
@@ -17,6 +19,46 @@ const JOY := {
 }
 static var s: Dictionary = YANGI.duplicate(true)
 static var asosiy: Node
+static var toda := {} # hozir jang qilinayotgan yo'ldagi to'da: {id, nom, davlat, n}
+
+# ---------- Ochiq dunyo: joylar, davlatlar, munosabat ----------
+static func joy(k: String) -> Dictionary: # jang uchun joy ta'rifi: maxsus to'da, yo'ldagi to'da yoki shahar
+	if JOY.has(k): return JOY[k]
+	Olam.yukla()
+	var ob: String = ["kunduz", "kunduz", "shom"][int(s.kun) % 3]
+	if k == "toda": return {"nom": toda.nom, "ob": ob, "aql": toda.davlat != "qaroqchi", "oltin": 15 + int(toda.n * 3.5), "obro": 3 + int(toda.n / 8.0)}
+	var j: Dictionary = Olam.J.joy[k]
+	return {"nom": j.nom, "ob": ob, "aql": true, "oltin": 60 + int(j.boj) * 10, "obro": 6 + int(j.asos / 9.0)}
+
+static func egasi(k: String) -> String: return s.egalik.get(k, Olam.J.joy[k].davlat)
+static func meniki(k: String) -> bool: return egasi(k) == "temur"
+static func garnizon(k: String) -> int:
+	if k == "balx" and not meniki(k): return soni("husayn")
+	if JOY.has(k): return soni(k)
+	return 0 if meniki(k) else int(s.kuch.get(k, Olam.J.joy[k].asos))
+static func munosabat(d: String) -> int: return 100 if d == "temur" or (d == "husayn" and s.ittifoq) else int(s.munosabat.get(d, Olam.J.davlat[d].munosabat))
+static func munosabat_ozgar(d: String, n: int) -> void:
+	if d != "temur": s.munosabat[d] = clampi(munosabat(d) + n, -100, 100)
+static func dushmanmi(d: String) -> bool: return munosabat(d) < -30
+static func boj() -> int:
+	var n := 0
+	for k: String in s.egalik: if meniki(k): n += int(Olam.J.joy[k].boj)
+	return n
+# Kuchi ikki barobar bo'lgan mashhur sarkardaga shahar jangsiz ham taslim bo'lishi mumkin
+static func taslim(k: String) -> bool: return not JOY.has(k) and k != "balx" and jami() >= garnizon(k) * 2 and s.obro >= 25 + int(Olam.J.joy[k].asos / 3.0)
+static func egalla(k: String) -> void:
+	s.egalik[k] = "temur"
+	s.kuch.erase(k)
+
+static func kunlar(n: int) -> void: # vaqt o'tdi: boj yig'iladi, qamaldagi shaharlar kuch to'playdi
+	if n <= 0: return
+	Olam.yukla()
+	s.kun += n
+	s.oltin += boj() * n
+	for k: String in s.kuch.keys():
+		s.kuch[k] = int(s.kuch[k]) + n
+		if s.kuch[k] >= Olam.J.joy[k].asos: s.kuch.erase(k)
+	for k: String in s.todalar.keys(): if s.kun - int(s.todalar[k]) > 8: s.todalar.erase(k) # tarqalgan to'da o'rniga yangisi yig'iladi
 
 static func yukla() -> void:
 	if not FileAccess.file_exists(FAYL): return
@@ -42,9 +84,11 @@ static func yangi_oyin() -> void:
 
 static func jami() -> int: return s.otliq + s.kamonchi
 static func sigim() -> int: return mini(140, 10 + maxi(0, s.obro) * 2) # obro' oshsa, ortingizdan ko'proq odam ergashadi
-static func soni(joy: String) -> int:
-	var j: Dictionary = JOY[joy]
-	return mini(150, j.asos + j.osish * int(s.yengilgan.get(joy, 0)) + (int(s.kun / 2.0) if joy == "ilyos" else 0))
+static func soni(joy_: String) -> int:
+	if joy_ == "toda": return toda.n
+	if not JOY.has(joy_): return mini(150, garnizon(joy_)) # maydonga bir yo'la 150 kishi chiqadi, qolgani shaharda
+	var j: Dictionary = JOY[joy_]
+	return mini(150, j.asos + j.osish * int(s.yengilgan.get(joy_, 0)) + (int(s.kun / 2.0) if joy_ == "ilyos" else 0))
 static func husayn_tirik() -> bool: return int(s.yengilgan.get("husayn", 0)) == 0
 
 static func yolla(tur: String) -> bool:
@@ -55,26 +99,42 @@ static func yolla(tur: String) -> bool:
 	return true
 
 # Jang yakuni. n: {galaba, otliq, kamonchi (omon qolganlar), yaralandi, husayn_keldi}
-static func yakunla(joy: String, n: Dictionary) -> Dictionary:
-	var j: Dictionary = JOY[joy]
-	var r := {"oltin": 0, "obro": 0, "asir": 0, "yoqotish": jami() - n.otliq - n.kamonchi, "ketdi": 0}
+static func yakunla(joy_: String, n: Dictionary) -> Dictionary:
+	var j := joy(joy_)
+	var bor := soni(joy_)
+	var gar := 0 if joy_ == "toda" else garnizon(joy_) # kunlar o'tib garnizon to'lishidan oldin
+	var r := {"oltin": 0, "obro": 0, "asir": 0, "olindi": false, "qoldi": 0, "yoqotish": jami() - n.otliq - n.kamonchi, "ketdi": 0}
 	s.otliq = n.otliq
 	s.kamonchi = n.kamonchi
-	s.kun += 3 if n.yaralandi else 1
+	kunlar(3 if n.yaralandi else 1)
 	if n.galaba:
-		r.oltin = j.oltin + 15 * int(s.yengilgan.get(joy, 0))
-		if s.ittifoq and joy != "husayn":
+		r.oltin = j.oltin + 15 * int(s.yengilgan.get(joy_, 0))
+		if s.ittifoq and joy_ != "husayn":
 			r.oltin = int(r.oltin / 2.0) # o'ljaning yarmi Husaynga
 			s.husayn = mini(100, s.husayn + 12)
 		r.obro = j.obro
-		r.asir = int(soni(joy) * 0.25)
-		s.yengilgan[joy] = int(s.yengilgan.get(joy, 0)) + 1
+		r.asir = int(bor * 0.25)
+		if JOY.has(joy_): s.yengilgan[joy_] = int(s.yengilgan.get(joy_, 0)) + 1
 	else:
 		r.obro = -4
 		if s.ittifoq: s.husayn = maxi(0, s.husayn - 10)
-	if joy == "husayn":
+	if joy_ == "husayn":
 		s.ittifoq = false
 		if not n.galaba: s.husayn = 0
+		else: egalla("balx")
+	elif joy_ == "toda":
+		munosabat_ozgar(toda.davlat, -8)
+		if n.galaba: s.todalar[toda.id] = s.kun
+	elif not JOY.has(joy_):
+		munosabat_ozgar(egasi(joy_), -45)
+		var q := maxi(0, gar - (bor if n.galaba else bor - int(n.get("dushman", bor)))) # yiqilganlar garnizondan ayriladi
+		if q == 0 and n.galaba:
+			r.olindi = true
+			r.oltin += int(Olam.J.joy[joy_].boj) * 12
+			egalla(joy_)
+		else:
+			s.kuch[joy_] = maxi(1, q)
+			r.qoldi = maxi(1, q)
 	s.oltin += r.oltin
 	s.obro = maxi(0, s.obro + r.obro)
 	# maosh: oltin yetmasa, askar ketadi

@@ -9,7 +9,11 @@ const RANG := {0: Color(0.07, 0.16, 0.42), 1: Color(0.46, 0.07, 0.05), 2: Color(
 const CHEGARA := [[7.0, 30.0], [11.0, 42.0], [16.0, 55.0]] # grafika sozlamasi bo'yicha model almashadigan masofalar
 const Yer = preload("res://kod/yer.gd")
 const H = preload("res://kod/holat.gd")
-var qat := {} # kalit -> [MultiMesh, bufer, soni]
+var asl := Vector2.ZERO: # ochiq dunyoda sanoq boshi Temur bilan yuradi: soya aniq, uzoqda titramaydi
+	set(v):
+		asl = v
+		position = Vector3(v.x, 0, v.y)
+var qat := {} # kalit -> [MultiMesh, bufer, soni, soya MultiMesh]
 
 func qosh(tur: String, rang: int, sigim: int, namlik: float) -> void:
 	for u in M[tur].size():
@@ -32,12 +36,23 @@ func qosh(tur: String, rang: int, sigim: int, namlik: float) -> void:
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.material_override = mat
-		mi.custom_aabb = AABB(Vector3(-160, -20, -160), Vector3(320, 80, 320))
-		if u == 2 or (u == 1 and H.s.grafika == 0): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 260, 400))
 		add_child(mi)
+		var sy: MultiMesh = null # soyani bir pog'ona yengil model tashlaydi: ko'zga farqi yo'q, ish ancha kam
+		if M[tur].size() > 1:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if u < 2 and not (u == 1 and H.s.grafika == 0):
+				sy = mm.duplicate()
+				sy.mesh = Yer.mesh_ol(M[tur][u + 1])
+				var si := MultiMeshInstance3D.new()
+				si.multimesh = sy
+				si.material_override = mat
+				si.custom_aabb = mi.custom_aabb
+				si.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+				add_child(si)
 		var b := PackedFloat32Array()
 		b.resize(sigim * 20)
-		qat["%s%d%d" % [tur, rang, u]] = [mm, b, 0]
+		qat["%s%d%d" % [tur, rang, u]] = [mm, b, 0, sy]
 
 static func daraja(uz: float) -> int:
 	var c: Array = CHEGARA[H.s.grafika]
@@ -57,14 +72,14 @@ func chiz(kalit: String, daraja_: int, x: float, y: float, z: float, yon: float,
 	var s := sin(yon) * olcham
 	b[o] = c
 	b[o + 2] = s
-	b[o + 3] = x
+	b[o + 3] = x - asl.x
 	b[o + 4] = c * qx - s * qz # yer qiyaligi
 	b[o + 5] = olcham
 	b[o + 6] = s * qx + c * qz
 	b[o + 7] = y
 	b[o + 8] = -s
 	b[o + 10] = c
-	b[o + 11] = z
+	b[o + 11] = z - asl.y
 	b[o + 12] = 1.0
 	b[o + 13] = 1.0
 	b[o + 14] = 1.0
@@ -76,5 +91,8 @@ func chiz(kalit: String, daraja_: int, x: float, y: float, z: float, yon: float,
 
 func tugat() -> void:
 	for q: Array in qat.values():
-		q[0].buffer = q[1]
+		if q[2]: q[0].buffer = q[1] # bo'sh turlar videokartaga yuborilmaydi
 		q[0].visible_instance_count = q[2]
+		if not q[3]: continue
+		if q[2]: q[3].buffer = q[1]
+		q[3].visible_instance_count = q[2]
