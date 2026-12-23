@@ -21,6 +21,7 @@ var osmon_m: ShaderMaterial
 static var tun := 0.0 # 0 kunduz, 1 tun
 var tuman := 0.0021
 var atrof := 1.0
+static var zich := 1.0 # yaqin o't maydoni: telefon ulgurmasa torayadi
 var shamol := 0.4
 var fasl_mat: Array[ShaderMaterial] = [] # faslga qarab o'zgaradigan boshqa materiallar
 var qor: MultiMeshInstance3D
@@ -32,6 +33,8 @@ var iz_v := 0.0
 var _t := 0.0
 var olam := {} # ochiq dunyoda o't shaderiga qo'shimcha parametrlar (kod/dunyo.gd)
 const H = preload("res://kod/holat.gd")
+const Tosiq = preload("res://kod/tosiq.gd")
+var tos := Tosiq.new() # daraxt, tosh va qamal qismlari
 const YER_R := {"maysa": preload("res://rasm/yer_maysa.jpg"), "maysa_n": preload("res://rasm/yer_maysa_n.jpg"), "quruq": preload("res://rasm/yer_quruq.jpg"),
 	"loy_r": preload("res://rasm/yer_loy.jpg"), "loy_n": preload("res://rasm/yer_loy_n.jpg")}
 const CHEKSIZ := AABB(Vector3(-15000, -100, -9000), Vector3(38000, 500, 18000))
@@ -196,6 +199,7 @@ func _ot(urug: int) -> void:
 			var b := Basis(Vector3(g.randf(), 1, g.randf()).normalized(), g.randf() * TAU).scaled(Vector3(1, 0.7, 1) * (g.randf_range(0.25, 0.7) if k % 6 else g.randf_range(1.0, 2.2)))
 			if devor < INF and z < devor + 7.0: continue
 			tt.append(Transform3D(b, Vector3(x, bal(x, z) - 0.1, z)))
+			if b.y.length() > 0.5: tos.qosh(Vector2(x, z), b.x.length() * 0.42, 0.0, 0.0, bal(x, z) + b.y.length() * 0.7)
 		var tm := StandardMaterial3D.new()
 		tm.albedo_texture = [preload("res://rasm/tosh0.jpg"), preload("res://rasm/tosh1.jpg"), preload("res://rasm/tosh2.jpg")][i]
 		tm.albedo_color = Color(0.62, 0.59, 0.54) * (0.7 if namlik > 0.5 else 1.0)
@@ -221,6 +225,7 @@ func _daraxt(urug: int) -> void: # maydon chetidagi daraxtlar: yaqini to'liq, uz
 			if loy(p.x, p.y) > 0.05 or absf(p.x) < 22.0 or (devor < INF and p.y < devor + 8.0): continue # o'rtadan yo'l va shahar ko'rinib turadi
 			var b := g.randf_range(5.5, 10.0)
 			ts.append(Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3(b, b, b)), Vector3(p.x, bal(p.x, p.y) - 0.15, p.y)))
+			tos.qosh(p, 0.1 + b * 0.035, 0.0, 0.0, 99.0)
 		var mi := _mm(mesh_ol([preload("res://model/daraxt0.glb"), preload("res://model/daraxt1.glb"), preload("res://model/daraxt0_uzoq.glb"), preload("res://model/daraxt1_uzoq.glb")][u]), dm, ts, 0.0)
 		if u < 2: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
@@ -406,9 +411,9 @@ func _process(dt: float) -> void:
 			c = Vector2(fposmod(c.x + 15.0, 30.0) - 15.0, fposmod(c.y + 15.0, 30.0) - 15.0)
 			var d := c + mk - kp
 			var uz := d.length()
-			var bor := c.length() < 18.6 and d.dot(f) > uz * 0.42 - 3.8
-			q[1].visible = bor and uz < 11.0
-			q[2].visible = bor and uz >= 11.0
+			var bor := c.length() < 18.6 * zich and d.dot(f) > uz * 0.42 - 3.8
+			q[1].visible = bor and uz < 9.0
+			q[2].visible = bor and uz >= 9.0
 	if not yomgir: return
 	if k: yomgir.material_override.set_shader_parameter("kam", k.global_position)
 	chaqmoq = maxf(0.0, chaqmoq - dt * 2.5)

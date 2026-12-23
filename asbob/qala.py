@@ -56,7 +56,9 @@ ar=np.exp(-(np.minimum(X%128,128-X%128)/3.)**2)+np.exp(-(np.minimum(Y%170,170-Y%
 c=np.array([206,196,176])*(1+.05*fbm(2,1.5)+.05*fbm(14,.9))[...,None]; c=np.where(bel[...,None],[128,44,34],c); c=np.where(nq[...,None],[214,176,96],c)*(1-.38*ar.clip(0,1))[...,None]; quy(14,c.clip(0,255),nor(gf(ar*1.2+fbm(20,.8)*.3,1.),.6))
 def otov(s,x,z,b,a,seg): s.dum(x,z,[(3.*b,0),(3.05*b,1.75*b)],14,seg,2.1*b); s.dum(x,z,[(3.2*b,1.72*b),(2.3*b,2.65*b),(.75*b,3.35*b),(.7*b,3.5*b),(.01,3.55*b)],14,seg,9.*b); s.quti(x+np.sin(a)*3.02*b,z+np.cos(a)*3.02*b,1.1*b,.16,1.6*b,a=a,i=5,tom=None)
 class Q: # quruvchi
-    def __init__(s): s.L=[]
+    def __init__(s): s.L=[];s.K=[] # K: to'siqlar [x,z,yarim en,yarim bo'y (0 doira),burchak,balandlik]
+    def tos(s,x,z,w,d,a,y,h):
+        if y<1.2 and y+h>1. and min(w,d if d else w)>.12: s.K.append([round(float(v),2) for v in(x,z,w,d,a,y+h)])
     def p(s,P,i,m=6.,uv=None): # to'rtburchak(lar): P (k,4,3) soat miliga teskari; m metr = bitta katak
         P=np.asarray(P,float).reshape(-1,4,3); N=np.cross(P[:,1]-P[:,0],P[:,3]-P[:,0]); N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9
         if uv is None:
@@ -64,13 +66,13 @@ class Q: # quruvchi
             uv=np.stack([np.c_[sx,1-y0],np.c_[sx+E,1-y0],np.c_[sx+E,1-y0-H],np.c_[sx,1-y0-H]],1)
         uv=np.asarray(uv).clip(.004,.996); U=np.stack([(i%4+uv[...,0])/4,(i//4+uv[...,1])/4],-1) if i<16 else np.stack([(3+(i%2+uv[...,0])/2)/4,(3+(i//2-8+uv[...,1])/2)/4],-1); a=np.arange(len(P))[:,None]*4; s.L.append((P.reshape(-1,3),np.repeat(N,4,0),U.reshape(-1,2),np.r_[a+[0,1,2],a+[0,2,3]]))
     def quti(s,x,z,w,d,h,y=0.,a=0.,i=0,tom=3,m=6.,kes=0.):
-        c,q=np.cos(a),np.sin(a); f=lambda u,v,t:(x+c*u+q*v,t,z-q*u+c*v); b=[(-w/2,d/2),(w/2,d/2),(w/2,-d/2),(-w/2,-d/2)]
+        s.tos(x,z,w/2,d/2,a,y,h); c,q=np.cos(a),np.sin(a); f=lambda u,v,t:(x+c*u+q*v,t,z-q*u+c*v); b=[(-w/2,d/2),(w/2,d/2),(w/2,-d/2),(-w/2,-d/2)]
         for k in range(4):
             A_,B_=b[k],b[(k+1)%4]; L=np.hypot(A_[0]-B_[0],A_[1]-B_[1]); nx=max(1,int(np.ceil(L/m))); ny=max(1,int(np.ceil(h/m))); g=lambda t,e:f(*(np.array(A_)*(1-t)+np.array(B_)*t)*(1-kes*e),y+h*e)
             s.p([[g(j/nx,e/ny),g((j+1)/nx,e/ny),g((j+1)/nx,(e+1)/ny),g(j/nx,(e+1)/ny)] for j in range(nx) for e in range(ny)],i,m)
         if tom is not None: s.p([[f(*np.array(b[k])*(1-kes),y+h) for k in range(4)]],tom,max(w,d,m))
     def dum(s,x,z,prof,i,seg=12,m=6.,ur=None): # aylanma jism, prof [(r,y)...]
-        t=np.linspace(0,2*np.pi,seg+1); P=[];U=[];N=[];l=0
+        q=[k for k in prof if k[1]<2.]; q and s.tos(x,z,max(k[0] for k in q),0,0,0,max(k[1] for k in prof)); t=np.linspace(0,2*np.pi,seg+1); P=[];U=[];N=[];l=0
         for (r0,y0),(r1,y1) in zip(prof,prof[1:]):
             dl=np.hypot(r1-r0,y1-y0)
             for k in range(seg):
@@ -79,7 +81,7 @@ class Q: # quruvchi
             l+=dl/m
         s.p(P,i,m,U); v,_,u,f=s.L[-1]; s.L[-1]=(v,np.array(N),u,f)
     def qoy(s,D,x,z,a=0.,b=1.,y=0.):
-        v,N,u,f=D; c,q=np.cos(a),np.sin(a); M=np.array([[c,0,-q],[0,1,0],[q,0,c]]); s.L.append((v*b@M+[x,y,z],N@M,u,f))
+        v,N,u,f=D; c,q=np.cos(a),np.sin(a); k=v[(v[:,1]>.4)&(v[:,1]<2.6)]*b; len(k) and D is not rav and s.tos(x+c*(k[:,0].min()+k[:,0].max())/2+q*(k[:,2].min()+k[:,2].max())/2,z-q*(k[:,0].min()+k[:,0].max())/2+c*(k[:,2].min()+k[:,2].max())/2,np.ptp(k[:,0])/2,np.ptp(k[:,2])/2,a,y,v[:,1].max()*b); M=np.array([[c,0,-q],[0,1,0],[q,0,c]]); s.L.append((v*b@M+[x,y,z],N@M,u,f))
     def yoz(s,nom):
         v,N,u,f=birlash(s.L); soya=np.clip(.62+v[:,1]*.12,0,1)*(1-.1*(v[:,1]<.05)); print(end=''); yoz(nom,(v,N,u,f,np.zeros(len(v)),np.c_[soya,soya,soya,np.zeros(len(v))]))
 def devor(s,R,k,h,uz,xar=0.,burj=3.1):
@@ -99,7 +101,7 @@ def devor(s,R,k,h,uz,xar=0.,burj=3.1):
         for u0,u1 in kes:
             if xar and r.random()<.16: continue
             f=lambda u,y,w:(a+d*u+o*w)[[0]].tolist()+[y]+(a+d*u+o*w)[[1]].tolist()
-            h0,h1=hh(u0),hh(u1); q=[]
+            h0,h1=hh(u0),hh(u1); q=[]; c=a+d*(u0+u1)/2; s.tos(c[0],c[1],(u1-u0)/2,1.7,np.arctan2(-d[1],d[0]),0,min(h0,h1)+.8)
             for z0,z1 in ((0,.5),(.5,1.)) if not uz else ((0,1.),):
                 w=lambda z,yon:(1.7-.75*z)*yon
                 q.append([f(u0,h0*z0,w(z0,1)),f(u1,h1*z0,w(z0,1)),f(u1,h1*z1,w(z1,1)),f(u0,h0*z1,w(z1,1))]); q.append([f(u1,h1*z0,w(z0,-1)),f(u0,h0*z0,w(z0,-1)),f(u0,h0*z1,w(z1,-1)),f(u1,h1*z1,w(z1,-1))])
@@ -156,6 +158,21 @@ def xitoy(uz): # to'rtburchak g'isht devor, darvoza minorasi, saroy, pagoda, hov
     for q in(-1,1): # darvoza oldi: rasta va ustunli ravoq
         s.quti(q*5.4,z+15,.6,.6,6.6,i=19,tom=19); s.quti(q*5.4,z+15,1.3,1.6,.8,i=17,tom=17); [saroy(s,q*(15+r.uniform(0,2)),z+8.5+7*k,6,4.6,2.9,1,uz,-q*np.pi/2,0.,18) for k in range(2)]
     s.quti(0,z+15,12.4,.45,.8,5.,i=18,tom=18); tomx(s,0,z+15,11.5,.8,1.5,6.5,uz,0.,.8); return s
+def uycha(s,x,z,w,d,h,a,i,uz,y0=0.):
+    s.quti(x,z,w,d,h,y0,a,i,None); s.quti(x,z,w-.5,d-.5,.01,y0+h-.45,a,3,3)
+    if uz: return
+    c,q=np.cos(a),np.sin(a); f=lambda u,v:(x+c*u+q*v,z-q*u+c*v)
+    for t,W,D in((0,w,d),(np.pi,w,d),(np.pi/2,d,w),(-np.pi/2,d,w)):
+        g=lambda u,v:f(np.cos(t)*u+np.sin(t)*v,-np.sin(t)*u+np.cos(t)*v)
+        for u in np.arange(-W/2+.6,W/2-.3,1.15): X,Z=g(u,D/2+.16); s.quti(X,Z,.17,.5,.17,y0+h-.75,a+t,5,5,3.) # to'sin uchlari
+        if t in(np.pi/2,-np.pi/2) and r.random()<.5: continue
+        for u in np.arange(-W/2+1.5,W/2-1.,2.3):
+            if t==0 and abs(u)<1.1: continue
+            X,Z=g(u,D/2+.03); s.quti(X,Z,.95,.1,1.15,y0+(1.35 if h<5 else 3.6),a+t,5,5,2.); s.quti(X,Z,1.2,.22,.12,y0+(1.25 if h<5 else 3.5),a+t,5,5,3.)
+    X,Z=f(0,d/2+.04); s.quti(X,Z,1.25,.12,2.15,y0,a,5,None,2.4); s.quti(X,Z,1.7,.24,.2,y0+2.15,a,5,5,3.)
+    if r.random()<.45: # ayvon: ikki ustun va soyabon
+        for e in(-1,1): X,Z=f(e*w*.36,d/2+1.9); s.quti(X,Z,.18,.18,2.7,y0,a,5,5,3.)
+        X,Z=f(0,d/2+1.05); s.quti(X,Z,w*.84,2.1,.16,y0+2.7,a,5,3,3.)
 def shahar(tur,uz):
     if tur=='xitoy':
         global r; r=np.random.default_rng(15); return xitoy(uz)
@@ -177,7 +194,7 @@ def shahar(tur,uz):
             if tur=='xaroba' and r.random()<.5: continue
             w,d,hh=r.uniform(5,8),r.uniform(5,7.5),r.choice([3.2,3.6,4.4,6.2]); a=q+r.uniform(-.12,.12); N+=1
             if tur=='xaroba': s.quti(x,z,w,d,hh*r.uniform(.25,.8),a=a,i=0,tom=None); continue
-            s.quti(x,z,w,d,hh,a=a,i=r.choice([0,0,1]),tom=None); s.quti(x,z,w-.5,d-.5,.01,hh-.45,a=a,i=3,tom=3)
+            uycha(s,x,z,w,d,hh,a,r.choice([0,0,1]),1)
             if not uz and r.random()<.3: s.quti(x+r.uniform(-1,1),z+r.uniform(-1,1),w*.5,d*.5,2.4,hh-.45,a=a,i=0,tom=3)
             if not uz and r.random()<.22: s.qoy(gum,x,z,a,.36,hh-.5)
     if tur=='shahar': # jome masjid: peshtoq, firuza gumbaz, minora
@@ -188,10 +205,13 @@ def shahar(tur,uz):
     elif tur=='qala': s.quti(-8,-9,13,11,9,i=0,tom=3); s.quti(-8,-9,9,8,4,9,i=0,tom=3); s.qoy(gum,8,-6,.4,.85)
     if tur!='xaroba' and not uz: # darvoza oldidagi haqiqiy uylar
         for i in range(9 if tur=='shahar' else 5):
-            q=(-1 if i%2 else 1)*(.32+.17*(i//2)); R1=R+13+(i%3)*2; s.qoy(uy[i%3],np.sin(q)*R1,np.cos(q)*R1,-q+r.uniform(-.3,.3)+np.pi*(i%2))
+            q=(-1 if i%2 else 1)*(.32+.17*(i//2)); R1=R+13+(i%3)*2; s.qoy(uy[i%3],np.sin(q)*R1,np.cos(q)*R1,-q+r.uniform(-.3,.3)+np.pi*(i%2)) if i%3==2 else uycha(s,np.sin(q)*R1,np.cos(q)*R1,r.uniform(6,8),r.uniform(5,6.5),r.choice([3.4,3.8,5.8]),q+r.uniform(-.25,.25),r.choice([0,1]),0)
     return s
+TOS={}
 for t in('xitoy','shahar','qala','xaroba','orda'):
-    for uz in(0,1): shahar(t,uz).yoz(t+('_uzoq' if uz else ''))
+    for uz in(0,1):
+        s=shahar(t,uz); s.yoz(t+('_uzoq' if uz else ''))
+        if not uz: TOS[t]=[k for k in s.K if t in('orda','xaroba') or (max(abs(k[0]),abs(k[1])) if t=='xitoy' else np.hypot(k[0],k[1]))+max(k[2],k[3])>{'shahar':46,'qala':30,'xitoy':41}[t]]
 A.save('rasm/qala.jpg',quality=90); B.save('rasm/qala_n.jpg',quality=90)
 # ---- daraxtlar: atlas 2048x1024: barg 512x1024, tana 512, buta 512, uzoqdagi suratlar 3x512
 T=Image.new('RGBA',(2048,1024)); D={}
@@ -217,7 +237,7 @@ r=np.random.default_rng(21); HD=7.5
 def yog(s,a,b,w,i=5): # ikki nuqta orasidagi yog'och
     a,b=np.array(a,float),np.array(b,float); d=(b-a)/np.linalg.norm(b-a); u=np.cross(d,[0,1,0] if abs(d[1])<.9 else [1,0,0]); u*=w/2/np.linalg.norm(u); v=np.cross(d,u); c=[u+v,v-u,-u-v,u-v]
     Pq=np.array([[a+c[k],a+c[(k+1)%4],b+c[(k+1)%4],b+c[k]] for k in range(4)]+[[b+x for x in c],[a+x for x in c]]); m=(a+b)/2; N=np.cross(Pq[:,1]-Pq[:,0],Pq[:,3]-Pq[:,0]); t=(N*(Pq.mean(1)-m)).sum(1)<0; Pq[t]=Pq[t][:,::-1]; s.p(Pq,i,3.)
-def bolak(hol):
+def bolak(hol,G=0):
     s=Q(); x=np.linspace(-7,7,15); h=np.full(15,HD)
     if hol==1: h[3:12]-=[.5,1.3,.9,2.1,1.5,2.4,1.1,.6,.3]
     if hol==2: h[2:13]=[6.4,4.2,1.9,.7,.2,.1,.2,.5,1.6,3.9,5.8]
@@ -226,13 +246,13 @@ def bolak(hol):
         x0,x1,h0,h1=x[k],x[k+1],h[k],h[k+1]; ny=3
         for e in range(ny):
             a,b=e/ny,(e+1)/ny
-            s.p([[(x0,h0*a,W(h0*a,1)),(x1,h1*a,W(h1*a,1)),(x1,h1*b,W(h1*b,1)),(x0,h0*b,W(h0*b,1))],[(x1,h1*a,W(h1*a,-1)),(x0,h0*a,W(h0*a,-1)),(x0,h0*b,W(h0*b,-1)),(x1,h1*b,W(h1*b,-1))]],0,6.)
-        s.p([[(x0,h0,W(h0,1)),(x1,h1,W(h1,1)),(x1,h1,W(h1,-1)),(x0,h0,W(h0,-1))]],3 if h0==h1==HD else 0,4.)
-        if h0==h1==HD: s.quti((x0+x1)/2,1.45,1. if k%2 else .98,.5,.7 if k%2 else 1.55,HD,i=0)
+            s.p([[(x0,h0*a,W(h0*a,1)),(x1,h1*a,W(h1*a,1)),(x1,h1*b,W(h1*b,1)),(x0,h0*b,W(h0*b,1))],[(x1,h1*a,W(h1*a,-1)),(x0,h0*a,W(h0*a,-1)),(x0,h0*b,W(h0*b,-1)),(x1,h1*b,W(h1*b,-1))]],G,6. if not G else 4.)
+        s.p([[(x0,h0,W(h0,1)),(x1,h1,W(h1,1)),(x1,h1,W(h1,-1)),(x0,h0,W(h0,-1))]],(G or 3) if h0==h1==HD else G,4.)
+        if h0==h1==HD: s.quti((x0+x1)/2,1.45,1. if k%2 else .98,.5,.7 if k%2 else 1.55,HD,i=G,tom=G or 3)
     if hol==2: # uyum: devor bo'laklari ikki tomonga to'kilgan
         for k in range(46):
-            g=abs(r.normal())*2.6; b=r.uniform(.35,1.25)*(1.25-min(g,5)*.12); s.quti(r.normal()*2.9,(1 if r.random()<.55 else -1)*(1.2+g),b*1.4,b,b*.75,max(0,.75-g*.2)-.25,r.random()*6,0,0,6.,.15)
-    s.quti(0,0,14,4.7,1.2,-1.2,i=0,tom=None); return s
+            g=abs(r.normal())*2.6; b=r.uniform(.35,1.25)*(1.25-min(g,5)*.12); s.quti(r.normal()*2.9,(1 if r.random()<.55 else -1)*(1.2+g),b*1.4,b,b*.75,max(0,.75-g*.2)-.25,r.random()*6,G,G,6.,.15)
+    s.quti(0,0,14,4.7,1.2,-1.2,i=G,tom=None); return s
 for k in range(3): bolak(k).yoz(f'qamal_devor{k}')
 s=Q(); s.dum(0,1.6,[(3.7,-1.),(3.15,HD*.6),(2.9,HD)],0,16); s.dum(0,1.6,[(2.9,HD),(.01,HD+.01)],3,16)
 for a in np.linspace(-1.45,1.45,8): s.quti(np.sin(a)*2.65,1.6+np.cos(a)*2.65,.92,.5,1.5,HD,a,0)
@@ -265,9 +285,8 @@ for uz in(0,1): # shahar ichi: maydon va ko'cha ochiq, uylar atrofida
             if abs(x)<5: continue
             if abs(x+30)<18 and -140<z<-104: continue
             w,d,hh=r.uniform(6.5,9.5),r.uniform(6,8.5),r.choice([3.4,3.8,4.6,6.4]); a=r.uniform(-.1,.1); X,Z=x+r.uniform(-1,1),z+r.uniform(-1,1)
-            s.quti(X,Z,w,d,hh,a=a,i=r.choice([0,0,1]),tom=None); s.quti(X,Z,w-.5,d-.5,.01,hh-.45,a=a,i=3,tom=3)
+            uycha(s,X,Z,w,d,hh,a,r.choice([0,0,1]),uz or Z<-90)
             if not uz:
-                s.quti(X+np.sin(a)*(d/2+.02),Z+np.cos(a)*(d/2+.02),1.2,.12,2.1,a=a,i=5,tom=None)
                 if r.random()<.3: s.quti(X+r.uniform(-1,1),Z+r.uniform(-1,1),w*.5,d*.5,2.4,hh-.45,a=a,i=0,tom=3)
                 if r.random()<.2: s.qoy(gum,X,Z,a,.36,hh-.5)
     x,z=-30,-122; s.quti(x,z,24,16,8,i=1,tom=3); s.quti(x,z+8.6,11,3,14,i=1,tom=3); s.quti(x,z+10.15,10.4,.2,2.2,11.4,i=2,tom=2); s.quti(x,z+10.15,5.6,.24,8.6,.2,i=5,tom=None)
@@ -275,5 +294,43 @@ for uz in(0,1): # shahar ichi: maydon va ko'cha ochiq, uylar atrofida
     k=24 if not uz else 9; s.dum(x,z-1,[(5.6,8),(5.6,11.6),(5.9,11.7)],2,k); s.dum(x,z-1,[(5.9,11.7),(6.2,13.4),(5.7,15.6),(4.2,18.),(2.2,19.6),(.4,20.5),(.12,21.7),(.01,22.5)],4,k)
     s.dum(x+17,z+7,[(2.2,0),(1.7,13),(1.4,23),(2.,23.6),(2.,24.2),(1.2,24.3),(1.1,26.8),(1.6,27.),(.01,29.4)],1,14 if not uz else 6)
     if not uz:
-        for i in range(8): q=1 if i%2 else -1; s.qoy(uy[i%3],q*(54+r.uniform(0,3)),-62-10*(i//2),-q*np.pi/2+r.uniform(-.1,.1))
+        for i in range(8): q=1 if i%2 else -1; uycha(s,q*(55+r.uniform(0,3)),-61-10*(i//2),7.,6.,r.choice([3.6,4.,6.]),-q*np.pi/2+r.uniform(-.1,.1),r.choice([0,1]),0)
     s.yoz('qamal_shahar'+('_uzoq' if uz else ''))
+# ---- Xitoy qamali: g'isht devor, to'rtburchak burj, qavatli darvoza, qizil eshik, zina, shahar ichi
+r=np.random.default_rng(41)
+for k in range(3): bolak(k,17).yoz(f'qamalx_devor{k}')
+s=Q(); s.quti(0,1.6,6.2,6.2,HD+1.,-1.,i=17,tom=17,m=4.,kes=.07)
+for u in np.arange(-2.4,2.5,1.2): s.quti(u,4.2,.8,.45,1.3,HD,i=17,tom=17)
+for q in(-1,1):
+    for e in(3.2,2.): s.quti(q*2.65,e,.45,.8,1.3,HD,i=17,tom=17)
+    for e in(-.6,3.6): s.quti(q*2.3,e,.26,.26,3.3,HD,i=19,tom=None,m=3.)
+s.quti(0,1.5,5.2,4.8,.4,HD+3.1,i=18,tom=None); tomx(s,0,1.5,5.2,4.8,1.9,HD+3.4,0,0.,1.1); s.yoz('qamalx_burj')
+s=Q()
+for q in(-1,1): s.quti(q*5.9,0,5.3,4.9,9.4,-1.,i=17,tom=17,m=4.); s.quti(q*3.3,2.5,.5,.3,7.7,i=19,tom=19)
+s.quti(0,0,6.6,4.9,.8,7.62,i=17,tom=17,m=4.); s.quti(0,2.5,7.2,.3,.7,7.3,i=18,tom=18); s.quti(0,0,17.6,5.3,.35,8.4,i=17,tom=17)
+for u in np.arange(-8.2,8.3,1.5): s.quti(u,2.4,.85,.4,.95,8.75,i=17,tom=17)
+saroy(s,0,-.3,13.,3.6,3.3,2,0,0.,8.75); s.yoz('qamalx_darvoza')
+s=Q(); s.quti(1.62,0,3.24,.28,7.7,i=19,tom=19,m=3.)
+for y in np.arange(.7,7.4,.95):
+    for x in np.arange(.4,3.1,.55): s.quti(x,.17,.17,.12,.17,y,i=3,tom=3)
+s.quti(2.75,.22,.4,.14,.5,3.4,i=3,tom=3); s.yoz('qamalx_eshik')
+s=Q()
+for k in range(20): s.quti(.25+k*.5,0,.5,1.9,HD*(1-k/20),i=17,tom=17)
+s.yoz('qamalx_zina')
+for uz in(0,1):
+    r=np.random.default_rng(43); s=Q()
+    for x in np.arange(-124,125,11.):
+        for z in np.arange(-66,-139,-10.5):
+            if abs(x)<51 and z>-104 or abs(x)<6 or (abs(x+30)<21 and z<-104) or (abs(x-36)<9 and z<-104): continue
+            w,d,h=r.uniform(6.8,8.),r.uniform(5,6.4),r.uniform(2.9,3.7); saroy(s,x,z+r.uniform(-.6,.6),w,d,h,2 if r.random()<.2 else 1,uz,(np.pi/2 if abs(x)<62 and z>-100 else 0),0.,r.choice([17,18,19],p=[.35,.45,.2]))
+            if not uz and z>-90: s.quti(x+(-5.4 if x>0 else 5.4),z,.35,9.6,1.9,i=17,tom=16) # hovli devori
+    for k in range(3): s.quti(-30,-121,34-3*k,20-2.4*k,.9,.9*k,0.,17,17)
+    saroy(s,-30,-121,25,13,5.8,2,uz,0.,2.7)
+    y=0.; rr=5.4
+    for k in range(7): s.dum(36,-120,[(rr,y),(rr*.97,y+3.3)],18,8,3.); s.dum(36,-120,[(rr*1.42,y+3.1),(rr*1.12,y+3.5),(rr*.9,y+4.2)],16,8,3.); s.dum(36,-120,[(rr*.9,y+3.3),(rr*1.42,y+3.1)],18,8,3.); y+=4.05; rr*=.9
+    s.dum(36,-120,[(rr,y),(rr*.5,y+1.8),(.3,y+2.5),(.25,y+5.6),(.01,y+6.2)],16,8)
+    for q in(-1,1): # ko'cha boshidagi ustunli ravoq
+        s.quti(q*5.6,-100,.6,.6,6.8,i=19,tom=19); s.quti(q*5.6,-100,1.4,1.7,.8,i=17,tom=17)
+    s.quti(0,-100,12.8,.45,.8,5.2,i=18,tom=18); tomx(s,0,-100,11.8,.8,1.5,6.7,uz,0.,.8)
+    s.yoz('qamalx_shahar'+('_uzoq' if uz else ''))
+import json; json.dump(TOS,open('malumot/tosiq.json','w'),separators=(',',':')); print({k:len(v) for k,v in TOS.items()})

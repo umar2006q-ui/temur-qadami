@@ -18,6 +18,7 @@ class Askar:
 	var p: Vector2
 	var v := Vector2.ZERO
 	var d := Vector2.ZERO # istalgan tezlik
+	var su := Vector2.ZERO # boshqa jismlar ichidan surib chiqaradigan tezlik
 	var yon := 0.0
 	var faza := randf()
 	var zarba := 0.0
@@ -84,6 +85,7 @@ var bosqich := "reja" # reja, jang, tamom
 var panjara := {}
 var pan: Array[Dictionary] = [{}, {}] # tomonlar bo'yicha alohida kataklar
 var kadr := 0
+var oy := 6 # har askar shuncha kadrda bir o'ylaydi: soniyasiga 10 marta
 var vaqt := 0.0
 var oqlar: Array = [] # [bosh, oxir, t, davom, zarar, tomon, temurniki]
 var oq_mm: MultiMesh
@@ -805,6 +807,7 @@ func _oyla(a: Askar, i: int, dt: float) -> void:
 	var tez: float = (PIYODA_TEZ if a.piyoda else TEZ[g.tur]) * (1.0 - 0.62 * yer.loy(a.p.x, a.p.y)) * (0.93 if yer.namlik > 0.5 else 1.0)
 	var ist := Vector2.ZERO
 	var turt := Vector2.ZERO
+	var su := Vector2.ZERO
 	a.nish = null
 	var eng := 200.0
 	var kx := floori(a.p.x / KATAK)
@@ -821,6 +824,7 @@ func _oyla(a: Askar, i: int, dt: float) -> void:
 				var f := ap - b.p
 				var d := f.length_squared()
 				if d > 200.0 or (b.tom != tom and not _kor(b, tom, ap)): continue
+				if d < 5.8: su += _joy_ber(a, b, f)
 				if d < 5.5 and (otda or not b.piyoda or d < 1.7): turt += f / (d + 0.15) * 2.4
 				if b.g.hol == "betaraf": continue
 				if d < 5.0 and otda: _toqnash(a, b)
@@ -835,7 +839,10 @@ func _oyla(a: Askar, i: int, dt: float) -> void:
 			for b: Askar in l:
 				var f := ap - b.p
 				var d := f.length_squared()
-				if d < 5.5 and b != a and (otda or not b.piyoda or d < 1.7) and (b.tom == tom or _kor(b, tom, ap)): turt += f / (d + 0.15) * 2.4
+				if d > 5.8 or b == a or not (b.tom == tom or _kor(b, tom, ap)): continue
+				su += _joy_ber(a, b, f)
+				if d < 5.5 and (otda or not b.piyoda or d < 1.7): turt += f / (d + 0.15) * 2.4
+	a.su = (su * 5.0).limit_length(3.2)
 	if a.tom == 2 or a.tom == 3 or (g.hol == "devor" and a.tom == 1): return _devorchi(a, i, tez, eng, turt, dt)
 	if g.hol == "qoch":
 		ist = _yolga(a, Vector2(a.p.x * 1.2, 160.0 if g.tomon == 0 else -160.0)).normalized() * tez * 1.05
@@ -854,7 +861,8 @@ func _oyla(a: Askar, i: int, dt: float) -> void:
 			ist = f.normalized() * minf(tez, f.length() * 2.0)
 		elif g.nish:
 			if qm and g.tomon == 0 and not qm.yol_bor() and qm.tomon(g.nish.mar) != a.tom: # darvozaga
-				var f := Vector2((i % 7 - 3) * 1.1, Qamal.ZD + Qamal.T + 0.6 + int(i / 7.0) * 2.6) - a.p
+				var nv := i * 3 + guruh.find(g) % 3 # guruhlar bir joyni talashmasin
+				var f := Vector2((nv % 7 - 3) * 1.3, Qamal.ZD + Qamal.T + 0.6 + int(nv / 7.0) * 2.8) - a.p
 				ist = f.normalized() * minf(tez, f.length() * 1.6)
 			elif g.nish.ust: # faqat devordagilar qoldi: shaharni egallash
 				var f := _yolga(a, Vector2(clampf(a.p.x * 0.3 + i % 9 * 2.0 - 8.0, -30, 30), Qamal.ZD - 12.0 - i % 5 * 2.0))
@@ -1009,6 +1017,7 @@ func _zarar(a: Askar, z: float, dan: Vector2) -> void:
 			if g.tomon == 1: g.ruh -= 30.0
 
 func _askarlar(dt: float) -> void:
+	var tir := tolim < 0.0
 	var kp := Vector2(kam.position.x, kam.position.z)
 	var kf := -Vector2(kam.basis.z.x, kam.basis.z.z).normalized()
 	var yuqori := tepa or bosqich == "reja"
@@ -1027,12 +1036,12 @@ func _askarlar(dt: float) -> void:
 				if a.yiq > 0.0:
 					if not a.havo: a.v = a.v.move_toward(Vector2.ZERO, 9.0 * dt)
 				else:
-					if (i + kadr) % 6 == 0: _oyla(a, i, dt * 6.0)
+					if (i + kadr) % oy == 0: _oyla(a, i, dt * oy)
 					a.v = a.v.move_toward(a.d, 13.0 * dt)
 					a.kut -= dt
 					_urush(a, dt)
 			if a.havo or a.yiq > 0.0 or a.tom >= 2: _fizika(a, dt)
-			var yn := a.p + a.v * dt
+			var yn := a.p + (a.v + a.su if yur and a.olim < 0.0 and a.tom < 2 else a.v) * dt
 			if qm and yur and a.tom != 3:
 				if a.tom != 2:
 					if absf(yn.y - Qamal.ZD) < 20.0 or yn.y < -59.0:
@@ -1047,6 +1056,11 @@ func _askarlar(dt: float) -> void:
 					_sochil(yn, true)
 					continue
 				yn = yn.clamp(-CHET, CHET)
+			var kuz := yn.distance_squared_to(kp)
+			if yur and a.tom < 2 and a.olim < 0.0 and (kuz < 700.0 or (i + kadr) % 6 == 0):
+				var ichda := absf(yn.x) <= CHET.x and absf(yn.y) <= CHET.y
+				yn = _sig(a, yn, kuz < 700.0, tir)
+				if ichda: yn = yn.clamp(-CHET, CHET)
 			a.p = yn
 			tz = a.v.length()
 			if tz > 0.7: a.yon = lerp_angle(a.yon, atan2(-a.v.x, -a.v.y), minf(1.0, 6.0 * dt))
@@ -1087,6 +1101,25 @@ func _askarlar(dt: float) -> void:
 	jch.chiz("temur0", 0, tp.x, ty - 0.12 * yer.loy(tp.x, tp.y), tp.y, tyon, 1.03, yer.bal(tp.x + 1.0, tp.y) - ty, yer.bal(tp.x, tp.y + 1.0) - ty, 1.0, tfaza, minf(1.4, tv.length() / 7.5), tzarba, maxf(0.0, tolim))
 	jch.tugat()
 
+func _sig(a: Askar, p: Vector2, yaqin: bool, tir: bool) -> Vector2: # tosh, burj, zina, daraxt va boshqa jismlarning ichiga kirmaydi
+	p = yer.tos.tana(p, a.yon, 0.7, 0.6, 0.45) if not a.piyoda else yer.tos.itar(p, 0.4)
+	if not yaqin or a.havo: return p
+	if tir and a.tom == _ttom(): p = Yer.Tosiq.ajrat(p, tp, tyon, 1.7 if a.piyoda else 2.4, 0.85 if a.piyoda else 1.2)
+	return p
+
+func _joy_ber(a: Askar, b: Askar, f: Vector2) -> Vector2: # f = a.p - b.p: ot yonidan tor, oldi-orqasidan uzun
+	var u := 2.4
+	var e := 1.1
+	if a.piyoda:
+		u = 0.8 if b.piyoda else 1.6
+		e = 0.8
+	elif b.piyoda: return Vector2.ZERO # otliq piyodaga yo'l bermaydi
+	var c := -cos(b.yon)
+	var s := -sin(b.yon)
+	var n := Vector2((f.x * s + f.y * c) / u, (f.x * c - f.y * s) / e).length()
+	if n >= 1.0: return Vector2.ZERO
+	return f * (1.0 / n - 1.0) if n > 0.08 else Vector2.from_angle(a.rang * 40.0) * 0.5
+
 func _otlar(dt: float, kp: Vector2) -> void: # egasiz otlar chetga qochadi
 	var i := ozod.size() - 1
 	while i >= 0:
@@ -1096,6 +1129,7 @@ func _otlar(dt: float, kp: Vector2) -> void: # egasiz otlar chetga qochadi
 		var ist := Vector2(signf(p.x + 0.1) * 6.5, 4.0 if qm and qm.tomon(p) > 0 else -1.5) * clampf(o[5] / 3.0, 0.0, 1.0)
 		o[1] = (o[1] as Vector2).move_toward(ist, 7.0 * dt)
 		var yn: Vector2 = p + o[1] * dt
+		yn = yer.tos.tana(yn, o[4], 0.7, 0.6, 0.45)
 		if qm: yn = qm.tosiq(p, yn)
 		o[0] = yn
 		var tz: float = o[1].length()
@@ -1129,7 +1163,7 @@ func _urush(a: Askar, _dt: float) -> void:
 	if qm and g.tomon == 0 and a.tom == 1 and g.hol == "hujum" and g.tur == "otliq" and not a.nish and not qm.yol_bor() and absf(a.p.x) < 4.2 and a.p.y < Qamal.ZD + Qamal.T + 3.4:
 		a.kut = randf_range(1.1, 1.6) # darvozani bolta va gurzi bilan urish
 		a.zarba = 0.01
-		qm.zarar(Qamal.DAR, 1.0)
+		qm.zarar(Qamal.DAR, 1.7) # eshik oldiga 14 kishi sig'adi
 		if randf() < 0.4 and a.p.distance_to(tp) < 40.0: O.chal("zarba", 0.4, 0.6)
 	elif g.tomon == 1 and tolim < 0.0 and a.p.distance_squared_to(tp) < 7.3 and _kor(a, _ttom(), tp):
 		a.kut = randf_range(1.1, 1.6)
@@ -1310,6 +1344,7 @@ func _temur(dt: float) -> void:
 		tv = Vector2.ZERO
 		hud.toxtat()
 		_chekinish_oynasi("Jang maydonidan chiqyapsiz")
+	tp = yer.tos.tana(tp, tyon, 0.8, 0.7, 0.5)
 	if qm: tp = qm.tosiq(teski, tp)
 	var tf0 := tfaza
 	tfaza = fmod(tfaza + dt * Jangchilar.qadam(tv.length()), 64.0)
@@ -1582,6 +1617,7 @@ func _kamera(dt: float) -> void:
 	var f := Vector2(-sin(kyon), -cos(kyon))
 	var k := tp - f * 4.9 * cos(kqiya) + f.orthogonal() * -0.85
 	if qm: k = qm.tosiq(tp, k)
+	k = yer.tos.itar(k, 0.4)
 	var y: float = maxf(yer.bal(tp.x, tp.y) + 2.95 + 4.5 * sin(kqiya), yer.bal(k.x, k.y) + 0.9)
 	var ay := minf(1.0, dt * (2.2 if vaqt < 2.2 else 15.0))
 	kam.position = kam.position.lerp(Vector3(k.x, y, k.y), ay)
@@ -1597,13 +1633,14 @@ func _kamera(dt: float) -> void:
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.05)
 	kadr += 1
+	oy = 12 if Engine.max_fps > 90 else 6
 	if bosqich == "reja": return _askarlar(dt)
 	if tepa: dt *= sur
 	vaqt += dt
 	if tepa and sur == 0.0: return _askarlar(0.0) # vaqt to'xtagan: faqat chizamiz
-	if kadr % 5 == 0: _panjara()
+	if kadr % (oy - 1) == 0: _panjara()
 	_guruhlar(dt)
-	if kadr % 45 == 0:
+	if kadr % (oy * 15 / 2) == 0:
 		_aql(1)
 		_aql(0)
 	_temur(dt)

@@ -31,6 +31,8 @@ var jism_i := 0
 var mm: MultiMesh
 var yogoch: ShaderMaterial
 var tosh_mm: MultiMesh
+var uslub := "" # "x": Xitoy shahri
+var zina: Array[Node3D] = []
 
 static func x_ol(i: int) -> float: return (i - DAR) * EN
 static func bolak(x: float) -> int: return clampi(roundi(x / EN) + DAR, 0, DAR * 2)
@@ -38,9 +40,9 @@ static func tomon(p: Vector2) -> int: return 1 if p.y > ZD else -1
 
 func _model(n: String, o: Node3D, p := Vector3.ZERO, uz := "") -> MeshInstance3D:
 	var m := MeshInstance3D.new()
-	m.mesh = Yer.mesh_ol(load("res://model/qamal_%s.glb" % n))
+	m.mesh = Yer.mesh_ol(load("res://model/qamal%s_%s.glb" % ["" if n in ["manjaniq", "yelka", "narvon"] else uslub, n]))
 	m.material_override = Dunyo._shahar_mat()
-	if n in ["eshik", "manjaniq", "yelka", "narvon"]: # yog'och soyada qorayib ketmasin
+	if n in ["manjaniq", "yelka", "narvon"] or (n == "eshik" and uslub == ""): # yog'och soyada qorayib ketmasin
 		if not yogoch:
 			yogoch = Dunyo._shahar_mat().duplicate()
 			yogoch.set_shader_parameter("rang", Vector3(2.1, 1.95, 1.75))
@@ -55,11 +57,15 @@ func _model(n: String, o: Node3D, p := Vector3.ZERO, uz := "") -> MeshInstance3D
 	return m
 
 func qur() -> void:
+	if j.param.joy != "husayn" and Dunyo.qolip(j.param.joy) == "xitoy": uslub = "x"
 	for i in DAR * 2 + 1:
 		jon.append(260.0 if i == DAR else 100.0)
 		hol.append(0)
 		mi.append(_model("darvoza" if i == DAR else "devor0", self, Vector3(x_ol(i), 0, ZD)))
-		if i % 2 and i != DAR: _model("burj", self, Vector3(x_ol(i) + (EN / 2 if i > DAR else -EN / 2), 0, ZD))
+		if i % 2 and i != DAR:
+			var bx := x_ol(i) + (EN / 2 if i > DAR else -EN / 2)
+			_model("burj", self, Vector3(bx, 0, ZD))
+			yer.tos.qosh(Vector2(bx, ZD + 1.6), 3.4, 0.0, 0.0, HD + 1.0)
 	for q: float in [-1.0, 1.0]:
 		var e := Node3D.new()
 		e.position = Vector3(q * 3.24, 0, ZD - 0.6)
@@ -68,6 +74,8 @@ func qur() -> void:
 		eshik.append(e)
 		var z := _model("zina", self, Vector3(q * 9.5, 0, ZD - 3.1))
 		z.rotation.y = 0.0 if q > 0 else PI
+		zina.append(z)
+		yer.tos.qosh(Vector2(q * 14.5, ZD - 3.1), 5.0, 0.95, 0.0, HD * 0.5)
 	_model("shahar", self, Vector3.ZERO, "shahar_uzoq")
 	mm = _toshlar(JISM)
 	tosh_mm = _toshlar(6)
@@ -93,9 +101,10 @@ func jihoz(manjaniq: int, narvon_: int) -> void:
 	narvon = narvon_
 	for i in manjaniq:
 		var n := Node3D.new()
-		var x: float = [0.0, -13.0, 13.0][i]
-		n.position = Vector3(x, yer.bal(x, 47.0) + 0.1, 47.0)
+		var mx: float = [0.0, -13.0, 13.0][i]
+		n.position = Vector3(mx, yer.bal(mx, 47.0) + 0.1, 47.0)
 		add_child(n)
+		yer.tos.qosh(Vector2(mx, 47.0), 2.8, 0.0, 0.0, n.position.y + 5.0)
 		_model("manjaniq", n)
 		var y := _model("yelka", n, Vector3(0, 5.2, 0))
 		y.rotation.x = 0.78
@@ -152,14 +161,17 @@ func zarar(i: int, k: float) -> void:
 		return
 	if jon[i] <= 0.0:
 		hol[i] = 2
-		mi[i].mesh = Yer.mesh_ol(preload("res://model/qamal_devor2.glb"))
+		if absi(i - DAR) == 1: # zina shu devorga suyangan: birga qulaydi
+			zina[int(i > DAR)].hide()
+			yer.tos.ol(Vector2(signf(i - DAR) * 14.5, ZD - 3.1))
+		mi[i].mesh = Yer.mesh_ol(load("res://model/qamal%s_devor2.glb" % uslub))
 		for n in 26: _bol(Vector3(x_ol(i) + randf_range(-4, 4), yer.bal(x_ol(i), ZD) + randf_range(1, HD), ZD + randf_range(-1, 1.5)), Vector3(randf_range(-4, 4), randf_range(0, 6), randf_range(-5, 9)), randf_range(0.3, 1.0))
 		j._tutun(Vector2(x_ol(i), ZD), 3.0)
 		O.chal("momaqaldiroq", 1.0, 1.5)
 		j.yorildi(i)
 	elif hol[i] == 0 and jon[i] < 55.0:
 		hol[i] = 1
-		mi[i].mesh = Yer.mesh_ol(preload("res://model/qamal_devor1.glb"))
+		mi[i].mesh = Yer.mesh_ol(load("res://model/qamal%s_devor1.glb" % uslub))
 
 func darvoza_och(sindi: bool) -> void:
 	if hol[DAR] == 2: return

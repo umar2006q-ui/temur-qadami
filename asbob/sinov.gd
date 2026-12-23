@@ -5,6 +5,9 @@ func _yur() -> void:
 	var tak := OS.get_cmdline_user_args()
 	var H = load("res://kod/holat.gd")
 	if tak[0] == "qoida": return _qoida(H)
+	if tak[0] == "tosiq":
+		await _tosiq(H, tak[1])
+		return
 	if tak[0] == "jism":
 		await _jism(H)
 		return
@@ -244,6 +247,16 @@ func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosi
 	var A = load("res://asosiy.tscn").instantiate()
 	root.add_child(A)
 	A.set_process(false)
+	A._yarim = false # kadr boshqaruvi: 120 Hz da 120; ulgurmasa aniqlik tushadi, baribir ulgurmasa ravon 60
+	root.scaling_3d_scale = 1.0
+	if A.maqsad(120.0) != 120 or A.maqsad(90.0) != 90 or A.maqsad(-1.0) != 60 or A.maqsad(144.0) != 120: print("XATO: kadr maqsadi")
+	for i in 5: A._moslash(119.0, A.maqsad(120.0))
+	if A._yarim or root.scaling_3d_scale < 0.99: print("XATO: ulgurayotgan telefonda grafika pasaydi")
+	for i in 12: A._moslash(80.0, A.maqsad(120.0))
+	if A.maqsad(120.0) != 60: print("XATO: 120 ga ulgurmagan telefon 60 ga o'tmadi")
+	for i in 40: A._moslash(60.0, A.maqsad(120.0))
+	if root.scaling_3d_scale < 0.99 or Engine.max_fps != 60: print("XATO: 60 da aniqlik qaytmadi ", root.scaling_3d_scale)
+	A._yarim = false
 	A.och("dunyo")
 	var j = A.joriy
 	j.toxta = 1e9
@@ -396,4 +409,76 @@ func _uchrashuv(H) -> void: # yo'ldagi hujum -> to'lov, qochish, jang -> dunyoga
 	for k: String in H.Olam.J.joy: A.joriy._tanla(k)
 	await process_frame
 	print("Qoidalar: uchrashuvlar tamom")
+	quit()
+
+func _ichida(l: Array, p: Vector2, y: float) -> bool: # p birorta to'siqning ichidami (5 sm aniqlikda)
+	for t in l: if t and t.itar(p, -0.05).distance_to(p) > 0.02 and t.nur(Vector3(p.x, y, p.y), Vector3(p.x, y, p.y), -0.05) < 1.0: return true
+	return false
+
+func _tosiq(H, joy: String) -> void: # har tomondan shaharga ot choptirib: Temur, hamrohlar va kamera devor, uy, daraxt ichiga kirmasin
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"otliq": 20, "dunyo_organdi": true}, true)
+	var W = load("res://kod/dunyo.gd")
+	W.Olam.yer_yukla()
+	var c: Vector2 = W.Olam.joy(joy)
+	H.s.joyim = [c.x + 100.0, c.y]
+	var A = load("res://asosiy.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	A.och("dunyo")
+	var j = A.joriy
+	await process_frame
+	j.toxta = 1e9
+	j.todalar.clear()
+	var t0: Array = W.TOS[W.qolip(joy)][0] # sinovning o'zi ishlayaptimi: to'siq markazi "ichida" chiqishi shart
+	if not _ichida([j.tos], c + Vector2(t0[0], t0[1]).rotated(-W.darvoza(joy)), W.Olam.bal(c.x, c.y) + 0.5): print("XATO: to'siqlar yuklanmadi")
+	var xato := {"temur": 0, "hamroh": 0, "kamera": 0, "ustma-ust": 0}
+	var n := 0
+	for k in 12:
+		var a := k * TAU / 12.0 + 0.13
+		j.piyoda = k % 4 == 3
+		j.tp = c + Vector2(sin(a), cos(a)) * (30.0 if j.piyoda and W.DEVOR[W.qolip(joy)] <= 0.0 else 95.0)
+		j.otp = j.tp + Vector2(3, 0)
+		j.otyon = a
+		j.tyon = a
+		j.kyon = a
+		j.tez = 0.0
+		j.tv = Vector2.ZERO
+		for i in j.hamroh.size(): j.hamroh[i][0] = j.tp + j._saf(i)
+		for f in 150:
+			j.chop = true
+			H.s.kuch_ot = 100.0
+			j.hud.joy = Vector2(0, -1) if f < 90 else Vector2(1, 0) # taqaladi, keyin yon tomonga buriladi
+			await process_frame
+			if f < 12: continue
+			n += 1
+			var l := [j.tos, j.kat_t.get(Vector2i((j.tp / 64.0).floor()))]
+			var y: float = W.Olam.bal(j.tp.x, j.tp.y) + 0.5
+			var o := Vector2(-sin(j.tyon), -cos(j.tyon))
+			for s in ([1.0, 0.0, -0.9] if not j.piyoda else [0.0]): if _ichida(l, j.tp + o * s, y): xato.temur += 1
+			if _ichida([j.tos], Vector2(j.kam.position.x, j.kam.position.z), j.kam.position.y): xato.kamera += 1
+			for h in j.hamroh:
+				if _ichida([j.tos], h[0], y): xato.hamroh += 1
+				if h[0].distance_to(j.tp) < 0.8: xato["ustma-ust"] += 1
+	# karvon yo'lni to'sib tursa, o'zi yurayotgan ot aylanib o'tadi
+	j.piyoda = false
+	j.hud.joy = Vector2.ZERO
+	j.odamlar.clear()
+	for i in 400: if j.odamlar.is_empty(): j._odam_qosh(100.0, 500.0)
+	var o: Dictionary = j.odamlar[0]
+	o.merge({"tur": "karvon", "son": 4, "hol": "kut", "oy": 1e9, "v": Vector2.ZERO}, true)
+	j.odamlar = [o]
+	j.tp = o.p + Vector2(-sin(o.yon), -cos(o.yon)) * -40.0
+	j.tez = 0.0
+	j.yol_ch = PackedVector2Array([o.p + (o.p - j.tp) * 1.2])
+	var m: Vector2 = j.yol_ch[0]
+	j.avto = true
+	var f := 0
+	while f < 400 and j.tp.distance_to(m) > 17.0:
+		f += 1
+		o.hol = "salom"
+		await process_frame
+	if f >= 400: print("XATO: karvondan o'ta olmadi ", j.tp, m)
+	print("   to'siq ga ", joy, " ", n, " kadr, ichiga kirgan: ", xato)
+	for k in xato: if xato[k] > n * 0.01: print("XATO: ", k, " ichiga kiryapti")
 	quit()

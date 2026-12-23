@@ -24,7 +24,7 @@ void vertex() {
 	vec2 o = MODEL_MATRIX[3].xz;
 	vec2 p = mod(o - kam.xz + maydon * 0.5, maydon) - maydon * 0.5 + kam.xz;
 	vec4 y = textureLod(bal, (p - markaz + yarim) / (2.0 * yarim), 0.0);
-	float n = textureLod(sh, p * 0.043, 0.0).g, u = distance(p, kam.xz) / (maydon * 0.5);
+	float n = dog(p, 0.0).g, u = distance(p, kam.xz) / (maydon * 0.5);
 	float ich = step(max(abs(p.x - markaz.x), abs(p.y - markaz.y)), yarim - 4.0) * smoothstep(0.45, 0.2, y.g) * smoothstep(1.0, 0.72, u);
 	float qq = quruq_ulush(textureLod(sh, p * 0.008, 0.0).r, n);
 	yr = yer_ortacha(p);
@@ -37,7 +37,7 @@ void vertex() {
 	yr = mix(textureLod(maysa, p * 0.071, 5.0).rgb, textureLod(quruq, p * 0.057, 5.0).rgb, qq) * tus;
 	yr = mix(yr, C * (0.24 + dot(yr, vec3(0.3, 0.55, 0.15)) * 2.5) * mix(vec3(0.98, 0.97, 0.9), vec3(0.70, 0.78, 0.52), kk), 0.62) * (0.72 + 0.56 * textureLod(sh, p * 0.043, 0.0).r);
 	yr = mix(yr, yr * vec3(0.94, 1.05, 0.86), fasl.x * smoothstep(0.1, 0.5, kk));
-	yr = mix(yr, yr * vec3(1.12, 0.95, 0.72), fasl.y * smoothstep(0.1, 0.5, kk));
+	yr = tabiiy(mix(yr, yr * vec3(1.12, 0.95, 0.72), fasl.y * smoothstep(0.1, 0.5, kk)));
 #else
 	float kk = 0.55;
 #endif
@@ -51,7 +51,7 @@ void vertex() {
 	float bor = ich * (0.35 + 0.65 * smoothstep(0.2, 0.6, n)) * zich;
 	bh = UV.y;
 	float xil = fract(UV.x * 7.3 + o.x * 3.7);
-	uch = COLOR.rgb * 2.0 * mix(yr * vec3(1.25, 1.4, 0.95), mix(vec3(0.42, 0.36, 0.17), vec3(0.52, 0.45, 0.27), xil) * (0.35 + tus.g), clamp(qq * 0.75 + (xil - 0.5) * 0.7 + fasl.y * 0.35 - fasl.x * 0.25, 0.0, 1.0));
+	uch = COLOR.rgb * 2.0 * mix(yr * vec3(1.24, 1.32, 0.95), mix(vec3(0.42, 0.36, 0.17), vec3(0.52, 0.45, 0.27), xil) * (0.35 + tus.g), clamp(qq * 0.75 + (xil - 0.5) * 0.7 + fasl.y * 0.35 - fasl.x * 0.25, 0.0, 1.0));
 	gul = step(0.86, fract(xil * 13.7)) * step(0.80, fract(o.y * 5.37)) * smoothstep(0.50, 0.62, dg.b + serob * 0.12) * (1.0 + 2.99 * fract(dg.r * 9.0 + o.x * 0.7)) * step(fasl.y + fasl.z * 2.0, 0.4 + 0.6 * fasl.x);
 #else
 	float bor = ich * smoothstep(0.25, 0.5, n) * zich;

@@ -42,6 +42,7 @@ void fragment() {
 	o = mix(o, o * vec3(1.12, 0.95, 0.72), fasl.y * smoothstep(0.1, 0.5, m.b));
 	vec3 e = texture(sh, w.zx * 0.13).rgb; // butazor va siyrak joylar: yalang tekis ko'rinmaydi
 	o = mix(o, o * mix(vec3(0.52, 0.60, 0.50), vec3(1.30, 1.18, 1.02), smoothstep(0.34, 0.66, e.g * 0.55 + b.b * 0.45)), 0.35 + 0.45 * uz);
+	o = tabiiy(o);
 	o /= 1.0 + 0.9 * max(0.0, dot(o, vec3(0.33)) - 0.22); // cho'l qumi oqarib ketmasin
 	// yo'l: tuyoqlar yalang'ochlagan tuproq, ikki iz
 	o *= mix(1.0, smoothstep(0.02, 0.30, dot(g1, vec3(0.4))) * 0.55 + 0.62, 1.0 - olis); // o't orasidagi soya

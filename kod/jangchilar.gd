@@ -14,9 +14,10 @@ const M := {
 const FUQARO := {"savdogar": "otliq", "yolovchi": "piyoda"} # qurolsiz odamlar askar modelidan: shader chopon va salla kiygizadi
 const HAYVON := {"tuya": Vector3(1.22, 0.77, 0.12), "qoy": Vector3(0.36, 0.35, 0.12), "echki": Vector3(0.41, 0.38, 0.25)}
 const RANG := {0: Color(0.07, 0.16, 0.42), 1: Color(0.46, 0.07, 0.05), 2: Color(0.08, 0.3, 0.16)}
-const CHEGARA := [[6.0, 20.0, 50.0], [8.0, 26.0, 66.0], [10.0, 34.0, 85.0]] # grafika sozlamasi bo'yicha model almashadigan masofalar
+const CHEGARA := [[6.0, 20.0, 50.0], [8.0, 26.0, 66.0], [8.5, 27.0, 72.0]] # grafika sozlamasi bo'yicha model almashadigan masofalar
 const Yer = preload("res://kod/yer.gd")
 const H = preload("res://kod/holat.gd")
+static var lod := 1.0 # telefon ulgurmasa batafsil modellar yaqinroqda almashadi (kod/asosiy.gd)
 var asl := Vector2.ZERO: # ochiq dunyoda sanoq boshi Temur bilan yuradi: soya aniq, uzoqda titramaydi
 	set(v):
 		asl = v
@@ -72,6 +73,7 @@ static func qadam(v: float) -> float: # shu tezlikda soniyasiga necha to'liq qad
 
 static func daraja(uz: float) -> int:
 	var c: Array = CHEGARA[H.s.grafika]
+	uz /= lod
 	return 0 if uz < c[0] else (1 if uz < c[1] else (2 if uz < c[2] else 3))
 
 func boshla() -> void:
