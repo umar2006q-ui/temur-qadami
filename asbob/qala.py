@@ -1,9 +1,9 @@
-"""Shahar, qal'a, o'rda, xaroba va daraxtlar: CC-BY modellar + hisoblangan paxsa devorlar. python3 asbob/qala.py <vaqtinchalik papka>
-Chiqadi: model/{shahar,qala,orda,xaroba,xitoy}{,_uzoq}.glb, rasm/qala{,_n}.jpg, model/daraxt{0,1,2}{,_uzoq}.glb, rasm/daraxt.png. Darvoza +z tomonda"""
+"""Shahar, qal'a, o'rda, xaroba va daraxtlar: CC-BY modellar + hisoblangan paxsa devorlar. python3 asbob/qala.py <vaqtinchalik papka> <asbob/material.py chiqargan papka>
+Chiqadi: model/{shahar,qala,orda,xaroba,xitoy}{,_uzoq}.glb, rasm/qala{,_n}.jpg, rasm/mayda.png (yaqin bo'rtma), model/daraxt{0,1,2}{,_uzoq}.glb, rasm/daraxt.png. Darvoza +z tomonda"""
 import sys,numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter as gf
-sys.argv=[sys.argv[0],sys.argv[1]]; from jangchi import MANBA,yukla,yoz,soddala
+MM=sys.argv[2]; sys.argv=[sys.argv[0],sys.argv[1]]; from jangchi import MANBA,yukla,yoz,soddala
 MANBA.update(uylar='86153c62',gumbaz='542ce00e',ravoq='21b2aa70',dar1='736ac8cc',dar2='b2379f57',buta='7a0f2bf2',otov='30b1f49a')
 r=np.random.default_rng(5); n=512
 def fbm(lo,p,ax=1.,ay=1.):
@@ -15,20 +15,26 @@ def quy(i,c,m=None):
     for a,q in((A,c),(B,m)):
         if q is not None: a.paste((q if isinstance(q,Image.Image) else Image.fromarray(np.uint8(q))).convert('RGB').resize((512,512),Image.LANCZOS),(x,y))
 Y,X=np.mgrid[:n,:n]
+# Material Maker bo'rtmalari: 3 qavatli tekstura (loy, g'isht, yog'och), r va g qiyalik, b och-to'qlik
+def mm(k):
+    a=np.asarray(Image.open(f'{MM}/{k}_albedo.png').convert('L'),float); a=(a-a.mean())/a.std(); return np.asarray(Image.open(f'{MM}/{k}_normal.png').convert('RGB')),(a*.16+.5).clip(0,1)
+MK={k:mm(k) for k in('loy','gisht','yogoch')}; Image.fromarray(np.vstack([np.dstack([m[...,:2],np.uint8(a*255)]) for m,a in MK.values()])).save('rasm/mayda.png')
+def kich(k): return np.asarray(Image.fromarray(np.uint8(MK[k][1]*255)).resize((n,n),Image.LANCZOS),float)/255-.5
+Lo,Gi,Yo=map(kich,MK)
 # 0 paxsa: qatlam-qatlam urilgan loy, yomg'ir izlari, yoriqlar
 q=(Y%128)/128; chok=np.exp(-(np.minimum(q,1-q)*128/3.5)**2); yor=np.exp(-(fbm(3,1.1)/.05)**2)*(fbm(2,1.5)>.5); iz=fbm(3,1.1,1,6.)
-h=fbm(2,1.5)*.5+fbm(24,.8)*.35-chok*1.6-yor*1.8; c=np.array([176,146,108])*(1+.055*fbm(2,1.5)+.05*fbm(30,.7)+.05*iz-.22*chok-.25*yor)[...,None]; quy(0,c.clip(0,255),nor(gf(h,.8),.55))
+h=fbm(2,1.5)*.5+fbm(24,.8)*.35-chok*1.6-yor*1.8; c=np.array([176,146,108])*(1+.055*fbm(2,1.5)+.05*fbm(30,.7)+.05*iz+.1*Lo-.22*chok-.12*yor)[...,None]; quy(0,c.clip(0,255),nor(gf(h,.8),.55))
 # 1 g'isht
 bh,bw=16,42.667; row=Y//bh; xx=(X+(row%2)*bw/2)%512; gx=np.minimum(xx%bw,bw-xx%bw); gy=np.minimum(Y%bh,bh-Y%bh); ch=np.exp(-(np.minimum(gx,gy)/1.6)**2); idd=((xx//bw).astype(int)*131+row*977)%997/997
-ch0=ch; c=np.array([186,142,98])*(1+.16*(idd-.5)+.05*fbm(20,.7)+.05*fbm(2,1.4)-.28*ch)[...,None]; quy(1,c.clip(0,255),nor(gf(-ch*1.4+fbm(30,.7)*.25,.7),.7))
+c=np.array([186,142,98])*(1+.16*(idd-.5)+.05*fbm(20,.7)+.05*fbm(2,1.4)-.28*ch)[...,None]; fbm(30,.7); c=np.array([182,140,98])*(1+.62*Gi+.05*fbm(2,1.4))[...,None]; quy(1,c.clip(0,255),MK['gisht'][0])
 # 2 firuza koshin: girih naqshi
 t=64; u,v=(X%t)/t-.5,(Y%t)/t-.5; a=np.arctan2(v,u); R=np.hypot(u,v); yul=np.abs(np.cos(a*4))*.16+.22; k1=R<yul; k2=np.abs(R-yul)<.035; k3=np.maximum(abs(u),abs(v))>.46
 c=np.where(k1[...,None],[36,72,142],[42,142,150]); c=np.where((k2|k3)[...,None],[226,214,184],c)*(1+.07*fbm(12,.9)+.05*fbm(2,1.4))[...,None]; quy(2,c.clip(0,255),nor(gf((k2|k3)*.8+fbm(40,.6)*.15,.8),.5))
 # 3 tom: somonli loy; 4 firuza gumbaz qirralari
-c=np.array([158,132,98])*(1+.06*fbm(2,1.5)+.07*fbm(40,.5))[...,None]; quy(3,c.clip(0,255),nor(fbm(30,.7)*.4,.4))
+c=np.array([158,132,98])*(1+.06*fbm(2,1.5)+.07*fbm(40,.5)+.12*Lo)[...,None]; quy(3,c.clip(0,255),nor(fbm(30,.7)*.4,.4))
 ch=np.exp(-(np.minimum(Y%32,32-Y%32)/1.5)**2); c=np.array([44,138,148])*(1+.12*np.sin(X/512*np.pi*16)+.08*fbm(8,1.)-.3*ch+.05*fbm(40,.6))[...,None]; quy(4,c.clip(0,255),nor(gf(-ch+np.sin(X/512*np.pi*16)*1.5,.8),.5))
 # 5 yog'och eshik
-c=np.array([92,62,38])*(1+.12*fbm(3,1.,.2,3.)-.4*np.exp(-(np.minimum(X%64,64-X%64)/2.)**2))[...,None]; quy(5,c.clip(0,255))
+c=np.array([92,62,38])*(1+.12*fbm(3,1.,.2,3.)-.4*np.exp(-(np.minimum(X%64,64-X%64)/2.)**2)+.75*Yo)[...,None]; quy(5,c.clip(0,255),MK['yogoch'][0])
 def model(k,joy): # yuklangan model qismlari -> atlas kataklari
     o=[]
     for v,N,u,f,m in yukla(k):
@@ -126,7 +132,7 @@ def darvoza(s,m,uz,katta):
 _r=r; r=np.random.default_rng(6); y4=np.zeros((512,512,3)); n4=np.zeros((512,512,3),'u1')
 def chorak(i,c,m): a,b=(i//2)*256,(i%2)*256; y4[a:a+256,b:b+256]=np.asarray(Image.fromarray(np.uint8(c.clip(0,255))).resize((256,256),Image.LANCZOS)); n4[a:a+256,b:b+256]=np.asarray(Image.fromarray(m).resize((256,256),Image.LANCZOS))
 to=np.abs(np.sin(X/512*np.pi*16)); qa=np.exp(-((Y%43)/4.)**2); chorak(0,np.array([84,94,92])*(.55+.6*to-.3*qa+.06*fbm(4,1.))[...,None],nor(gf(to*3.-qa,1.),1.))
-chorak(1,np.array([128,126,120])*(1+.16*(idd-.5)+.06*fbm(20,.7)+.06*fbm(2,1.4)-.3*ch0)[...,None],nor(gf(-ch0*1.4+fbm(30,.7)*.25,.7),.7))
+chorak(1,np.array([126,125,120])*(1+.55*Gi+.06*fbm(2,1.4))[...,None],MK['gisht'][0]); fbm(20,.7); fbm(30,.7)
 us=(np.abs(X%128-64)>50); pa=(np.minimum(X%16,16-X%16)<2)|(np.minimum(Y%16,16-Y%16)<2); de=(Y>150)&(Y<400); ko=Y<60
 c=np.where(us[...,None],[142,34,24],np.where(de[...,None],np.where(pa[...,None],[104,40,26],[58,42,32]),[116,34,24])); c=np.where((ko&~us)[...,None],np.where((X//32+Y//30)[...,None]%2==0,[40,96,92],[44,70,120]),c); chorak(2,c*(1+.05*fbm(6,.9))[...,None],nor(gf(us*1.5+(pa&de)*.6,1.2),1.))
 chorak(3,np.array([138,46,34])*(1+.07*fbm(2,1.4)+.05*fbm(24,.7))[...,None],nor(fbm(24,.8)*.3,.5)); quy(15,y4,Image.fromarray(n4)); r=_r

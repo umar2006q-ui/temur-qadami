@@ -13,7 +13,8 @@ const TESHIK := 2.8 # yoriq va darvozaning yarim eni
 const NARX := {"manjaniq": 90, "narvon": 25}
 const KOP := {"manjaniq": 3, "narvon": 6}
 const OGIR := 9.8
-const JISM := 110
+const JISM := 130
+const OLCHAM := [0.24, 0.4, 0.62, 0.9]
 var j: Node3D # jang.gd
 var yer: Node3D
 var jon := PackedFloat32Array()
@@ -26,9 +27,6 @@ var mashina: Array = [] # [tugun, yelka, vaqt, otildimi]
 var narvon := 0 # hali qo'yilmagan narvonlar
 var narvonlar: Array = [] # [x, navbat]
 var tosh: Array = [] # uchayotgan: [bosh, tezlik, t, davom, bo'lak yoki -1]
-var jism: Array = [] # [joy, tezlik, burilish, aylanish, kattalik, uxlaganmi]
-var jism_i := 0
-var mm: MultiMesh
 var yogoch: ShaderMaterial
 var tosh_mm: MultiMesh
 var uslub := "" # "x": Xitoy shahri
@@ -77,7 +75,6 @@ func qur() -> void:
 		zina.append(z)
 		yer.tos.qosh(Vector2(q * 14.5, ZD - 3.1), 5.0, 0.95, 0.0, HD * 0.5)
 	_model("shahar", self, Vector3.ZERO, "shahar_uzoq")
-	mm = _toshlar(JISM)
 	tosh_mm = _toshlar(6)
 
 func _toshlar(n: int) -> MultiMesh:
@@ -165,6 +162,9 @@ func zarar(i: int, k: float) -> void:
 			zina[int(i > DAR)].hide()
 			yer.tos.ol(Vector2(signf(i - DAR) * 14.5, ZD - 3.1))
 		mi[i].mesh = Yer.mesh_ol(load("res://model/qamal%s_devor2.glb" % uslub))
+		j.jsm.ol("d%d" % i)
+		for q: float in [-1.0, 1.0]: j.jsm.quti("", Vector3(x_ol(i) + q * 5.2, HD / 2, ZD), Vector3(3.6, HD, 3.6))
+		j.jsm.quti("", Vector3(x_ol(i), 0.0, ZD), Vector3(6.8, 1.3, 5.0)) # uyum
 		for n in 26: _bol(Vector3(x_ol(i) + randf_range(-4, 4), yer.bal(x_ol(i), ZD) + randf_range(1, HD), ZD + randf_range(-1, 1.5)), Vector3(randf_range(-4, 4), randf_range(0, 6), randf_range(-5, 9)), randf_range(0.3, 1.0))
 		j._tutun(Vector2(x_ol(i), ZD), 3.0)
 		O.chal("momaqaldiroq", 1.0, 1.5)
@@ -176,12 +176,14 @@ func zarar(i: int, k: float) -> void:
 func darvoza_och(sindi: bool) -> void:
 	if hol[DAR] == 2: return
 	hol[DAR] = 2
+	j.jsm.ol("d%d" % DAR)
 	for k in 2:
-		var q := -1.0 if k == 0 else 1.0
-		var t := create_tween()
-		if sindi: # eshik ichkariga qulaydi va sakrab to'xtaydi
-			t.tween_property(eshik[k], "rotation:x", -PI / 2 + 0.03, 0.9 + k * 0.2).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-		else: t.tween_property(eshik[k], "rotation:y", q * -1.75, 2.2).set_trans(Tween.TRANS_SINE)
+		if sindi: eshik[k].hide()
+		else: create_tween().tween_property(eshik[k], "rotation:y", (-1.75 if k == 0 else 1.75), 2.2).set_trans(Tween.TRANS_SINE)
+	if sindi: # taxtalari ichkariga otilib, uyilib qoladi
+		for k in 20:
+			var tx := Transform3D(Basis(), Vector3((k % 10 - 4.5) * 0.65, 1.6 + 3.0 * int(k / 10.0), ZD - 0.6))
+			j.jsm.tashla("taxta", tx, Vector3(randf_range(-1.5, 1.5), randf_range(0, 2.5), randf_range(-7, -2)), Vector3(randf_range(-4, 1), randf_range(-1, 1), randf_range(-1.5, 1.5)))
 	if sindi:
 		j._tutun(Vector2(0, ZD), 2.0)
 		O.chal("zarba", 1.0, 0.4)
@@ -197,12 +199,37 @@ func narvon_qoy(x: float) -> int:
 	narvonlar.append([x, 0.0])
 	return narvonlar.size() - 1
 
-# ---------- Fizika: og'irlik, sakrash, ishqalanish ----------
+# ---------- Fizika: bo'laklar kod/jism.gd da haqiqiy jism ----------
+func jismlar() -> void:
+	var mt := StandardMaterial3D.new()
+	mt.albedo_texture = preload("res://rasm/tosh1.jpg")
+	mt.albedo_color = Color(0.62, 0.6, 0.57) if uslub else Color(0.86, 0.72, 0.54)
+	mt.roughness = 0.95
+	j.jsm.yangi("tosh", _markaz(Yer.mesh_ol(preload("res://model/tosh1.glb"))), mt, 480.0, JISM, OLCHAM)
+	var tx := BoxMesh.new()
+	tx.size = Vector3(0.62, 2.9, 0.13)
+	var ym := StandardMaterial3D.new()
+	ym.albedo_texture = preload("res://rasm/qala.jpg")
+	ym.normal_enabled = true
+	ym.normal_texture = preload("res://rasm/qala_n.jpg")
+	ym.uv1_scale = Vector3(0.24, 0.24, 1) # atlasdagi yog'och katagi
+	ym.uv1_offset = Vector3(0.255, 0.255, 0)
+	ym.albedo_color = Color(1.0, 0.42, 0.34) if uslub else Color(1.5, 1.4, 1.25)
+	j.jsm.yangi("taxta", tx, ym, 70.0, 20)
+	for i in DAR * 2 + 1:
+		if i != DAR: j.jsm.quti("d%d" % i, Vector3(x_ol(i), HD / 2, ZD), Vector3(EN, HD + 1.6, 3.6))
+	for q: float in [-1.0, 1.0]: j.jsm.quti("", Vector3(q * 5.2, HD / 2, ZD), Vector3(3.6, HD + 1.6, 4.4))
+	j.jsm.quti("d%d" % DAR, Vector3(0, HD / 2, ZD - 0.6), Vector3(6.8, HD + 1.6, 0.4))
+
+static func _markaz(m: Mesh) -> ArrayMesh: # og'irlik markazi o'rtada bo'lsin
+	var s := SurfaceTool.new()
+	s.append_from(m, 0, Transform3D(Basis(), -m.get_aabb().get_center()))
+	return s.commit()
+
 func _bol(p: Vector3, v: Vector3, r: float) -> void:
-	var q := [p, v, Basis(Vector3(randf() + 0.01, randf(), randf()).normalized(), randf() * TAU), Vector3(randf_range(-6, 6), randf_range(-3, 3), randf_range(-6, 6)), r, false]
-	if jism.size() < JISM: jism.append(q)
-	else: jism[jism_i] = q # eng eskisi o'rniga
-	jism_i = (jism_i + 1) % JISM
+	var o := 0
+	for k in OLCHAM.size(): if absf(OLCHAM[k] - r) < absf(OLCHAM[o] - r): o = k
+	j.jsm.tashla("tosh", Transform3D(Basis(Vector3(randf() + 0.01, randf(), randf()).normalized(), randf() * TAU), p), v, Vector3(randf_range(-6, 6), randf_range(-3, 3), randf_range(-6, 6)), o)
 
 func _otish(m: Array) -> void:
 	var t: Vector2
@@ -231,36 +258,13 @@ func _tushdi(q: Array) -> void:
 	else: _bol(p, Vector3(v.x * 0.6, absf(v.y) * 0.35, v.z * 0.6), 0.75)
 	j.portla(Vector2(p.x, p.z), 3.0 if q[4] < 0 else 2.4, p.y - yer.bal(p.x, p.z))
 
-func _physics(dt: float) -> void:
-	for k in jism.size():
-		var q: Array = jism[k]
-		if q[5]: continue
-		var p: Vector3 = q[0]
-		var v: Vector3 = q[1]
-		var z0 := p.z
-		v.y -= OGIR * dt
-		p += v * dt
-		var r: float = q[4] * 0.42
-		if (z0 - ZD) * (p.z - ZD) < 0.0 and p.y < HD and hol[bolak(p.x)] != 2: # devordan qaytadi
-			p.z = z0
-			v.z *= -0.35
-		var y: float = yer.bal(p.x, p.z) + tepa(Vector2(p.x, p.z)) + r
-		if p.y < y:
-			p.y = y
-			var n := Vector3(yer.bal(p.x - 0.7, p.z) - yer.bal(p.x + 0.7, p.z), 1.4, yer.bal(p.x, p.z - 0.7) - yer.bal(p.x, p.z + 0.7)).normalized()
-			var u := v.dot(n)
-			if u < 0.0:
-				var s := v - n * u
-				v = s * maxf(0.0, 1.0 - (1.6 if u > -1.0 else 9.0) * dt - (0.22 if u < -1.0 else 0.0)) - n * (u * 0.32 if u < -1.0 else 0.0)
-				q[3] = n.cross(s) / maxf(r, 0.1) # dumalash
-			if v.length() < 0.35: q[5] = true
-			elif q[4] > 0.6 and v.length() > 5.0: j.portla(Vector2(p.x, p.z), 1.3, 0.0)
-		q[0] = p
-		q[1] = v
-		var w: Vector3 = q[3]
-		if w.length() > 0.05: q[2] = Basis(w.normalized(), minf(w.length(), 14.0) * dt) * q[2]
-		mm.set_instance_transform(k, Transform3D((q[2] as Basis).orthonormalized().scaled(Vector3.ONE * q[4]), p))
-	mm.visible_instance_count = jism.size()
+func _dumalagan() -> void: # tez dumalayotgan katta tosh odamlarni urib yiqitadi
+	for b: RigidBody3D in j.jsm.tur.tosh[3]:
+		if b.sleeping or b.mass < 100.0 or b.linear_velocity.length() < 5.0 or j.vaqt < b.get_meta("urdi", 0.0): continue
+		var p := b.position
+		if p.y - yer.bal(p.x, p.z) > 1.2: continue
+		b.set_meta("urdi", j.vaqt + 0.5)
+		j.portla(Vector2(p.x, p.z), 1.3, 0.0)
 
 func yur(dt: float, jangda: bool) -> void:
 	for n: Array in narvonlar: n[1] -= dt
@@ -289,4 +293,4 @@ func yur(dt: float, jangda: bool) -> void:
 		var t: float = q[2]
 		tosh_mm.set_instance_transform(k, Transform3D(Basis(Vector3(1, 0.3, 0).normalized(), t * 5.0).scaled(Vector3.ONE * 0.85), q[0] + q[1] * t + Vector3.DOWN * OGIR * t * t / 2.0))
 	tosh_mm.visible_instance_count = tosh.size()
-	_physics(dt)
+	_dumalagan()

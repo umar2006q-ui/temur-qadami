@@ -370,45 +370,8 @@ def yoz(nom,D):
     F=F[:,::1]; r=F.astype('<u4').tobytes();ac.append({'bufferView':len(vw),'componentType':5125,'count':F.size,'type':'SCALAR'});vw.append({'buffer':0,'byteOffset':len(b),'byteLength':len(r)});b+=r
     j=json.dumps({'asset':{'version':'2.0'},'scene':0,'scenes':[{'nodes':[0]}],'nodes':[{'mesh':0,'name':nom}],'meshes':[{'name':nom,'primitives':[{'attributes':at,'indices':len(ac)-1}]}],'buffers':[{'byteLength':len(b)}],'bufferViews':vw,'accessors':ac}).encode(); j+=b' '*(-len(j)%4)
     open(f'model/{nom}.glb','wb').write(struct.pack('<4sIIII',b'glTF',2,28+len(j)+len(b),len(j),0x4E4F534A)+j+struct.pack('<II',len(b),0x004E4942)+b); print(nom,len(F),'uchburchak',len(V),'nuqta',V.min(0).round(2),V.max(0).round(2))
-# ---------- chopish: bo'g'im burchaklari -> Furye koeffitsiyentlari ----------
-def yurish():
-    f=f"{S}/glb/{MANBA['yurish']}.glb"; yukla('yurish'); b=open(f,'rb').read(); n=struct.unpack('<I',b[12:16])[0]; j=json.loads(b[20:20+n]); B=b[28+n:]
-    def acc(i): a=j['accessors'][i]; v=j['bufferViews'][a['bufferView']]; k={'SCALAR':1,'VEC3':3,'VEC4':4,'MAT4':16}[a['type']]; return np.frombuffer(B,'<f4',a['count']*k,v.get('byteOffset',0)+a.get('byteOffset',0)).reshape(-1,k)
-    Nd=j['nodes']; ota={c:i for i,x in enumerate(Nd) for c in x.get('children',[])}; an=j['animations'][0]
-    ch={(c['target']['node'],c['target']['path']):(acc(an['samplers'][c['sampler']]['input'])[:,0],acc(an['samplers'][c['sampler']]['output'])) for c in an['channels']}
-    def gl(i,t):
-        x=Nd[i]
-        if 'matrix' in x: L=np.array(x['matrix']).reshape(4,4).T
-        else:
-            g=lambda p,d:np.array([np.interp(t,ch[i,p][0],o) for o in ch[i,p][1].T]) if (i,p) in ch else np.array(x.get(p,d),float)
-            L=np.eye(4); L[:3,:3]=Rot.from_quat(g('rotation',[0,0,0,1])).as_matrix()*g('scale',[1]*3); L[:3,3]=g('translation',[0]*3)
-        return (gl(ota[i],t) if i in ota else np.eye(4))@L
-    ix={x.get('name','').rsplit('_',1)[0]:i for i,x in enumerate(Nd)}; T=np.linspace(0,1.0416667,27)[:-1]; n0=np.eye(4)
-    sk=j['skins'][0]; ib=acc(sk['inverseBindMatrices']).reshape(-1,4,4).transpose(0,2,1); bd={i:np.linalg.inv(m) for i,m in zip(sk['joints'],ib)}
-    out=[]
-    def burchak(a,b): return lambda P:np.unwrap(np.arctan2(P[b][:,0]-P[a][:,0],P[b][:,1]-P[a][:,1]))
-    for Z in (['upper_arm','forearm','hand','f_toe'],['thigh','shin','foot','r_toe']):
-        for s in('.L','.R'):
-            G=[[gl(ix[k+s],t) for t in T] for k in Z]; P=[np.array([m[:3,3] for m in g]) for g in G]
-            # tinch holat: oyoq tik; burchaklar shu harakatning o'rtachasiga emas, bind holatiga nisbatan
-            b0=[bd[ix[k+s]][:3,3] for k in Z]; al=[]
-            for q in range(3): al.append(np.unwrap(np.arctan2(P[q+1][:,0]-P[q][:,0],P[q+1][:,1]-P[q][:,1]))-np.arctan2(b0[q+1][0]-b0[q][0],b0[q+1][1]-b0[q][1]))
-            al=[(a-2*np.pi*np.round(a.mean()/2/np.pi)) for a in al]; out.append(np.array([al[0],al[1]-al[0],al[2]-al[1]]))
-    return out
 if __name__=='__main__':
     Image.fromarray((A*255).astype('uint8')).save('rasm/jangchi.png'); Image.fromarray((np.clip(Nm,0,1)*255).astype('uint8')).save('rasm/jangchi_n.png'); Image.fromarray((np.clip(O,0,1)*255).astype('uint8')).save('rasm/jangchi_o.png')
-    Y=yurish(); f0=np.arange(26)/26*2*np.pi
-    def fur(a): return [a.mean()]+[x for k in(1,2,3) for x in(2*(a*np.cos(k*f0)).mean(),2*(a*np.sin(k*f0)).mean())]
-    faza=[float(np.arctan2(fur(y[0])[2],fur(y[0])[1])) for y in Y]; print('faza OL OR HL HR',np.round(np.array(faza)/2/np.pi,3)); K=[]
-    for a,b in((0,1),(2,3)):
-        for q in range(3):
-            g=[]
-            for i in(a,b): u=np.interp((f0+faza[i])%(2*np.pi),np.r_[f0,2*np.pi],np.r_[Y[i][q],Y[i][q][0]]); g.append(u)
-            K.append(fur(np.mean(g,0))); print(['tirsak','tizza','topiq','son','tizza','tovon'][len(K)-1],'gradus',np.degrees(np.mean(g,0)).round(0).astype(int)[::3])
-    with open('shader/yurish.gdshaderinc','w') as h:
-        h.write("// asbob/jangchi.py yozadi: haqiqiy ot chopishidan olingan bo'g'im burchaklari (Furye)\n")
-        for n,k in zip(['O1','O2','O3','R1','R2','R3'],K): h.write(f"const vec4 {n}a = vec4({k[0]:.4f}, {k[1]:.4f}, {k[2]:.4f}, {k[3]:.4f});\nconst vec3 {n}b = vec3({k[4]:.4f}, {k[5]:.4f}, {k[6]:.4f});\n")
-        h.write("const vec4 FAZA = vec4(%s);\n"%', '.join('%.4f'%(f) for f in faza))
     # bo'lak -> har daraja uchun uchburchak soni (yaqin, o'rta, uzoq, juda uzoq)
     B_=dict(ot=(5200,1300,380,150),egar=(800,150,30,0),kigiz=(420,90,24,12),gilam=(420,80,20,0),jabduq=(900,200,0,0),zirh=(900,240,60,0),niqob=(130,30,0,0),xurjun=(300,80,24,0),
         oyoq=(1300,330,90,36),sovut=(3000,1000,170,56),chopon=(2000,520,120,46),panja=(700,100,0,0),sovut_d=(420,90,18,8),usmon=(700,110,20,8),kamon_d=(420,80,16,8),salla=(520,190,36,8),telpak=(380,90,20,8),doppi=(200,50,12,0),

@@ -5,6 +5,7 @@ const O = preload("res://kod/ovoz.gd")
 const Ui = preload("res://kod/ui.gd")
 const Yer = preload("res://kod/yer.gd")
 const Jangchilar = preload("res://kod/jangchilar.gd")
+const Jism = preload("res://kod/jism.gd")
 const Hud = preload("res://kod/hud.gd")
 const Dunyo = preload("res://kod/dunyo.gd")
 const Qamal = preload("res://kod/qamal.gd")
@@ -39,6 +40,7 @@ class Askar:
 	var h := 0.0 # yerdan balandligi
 	var vh := 0.0
 	var havo := false
+	var tash := 0.0 # 2: quroli va qalqoni yerga tushgan
 	var yiq := 0.0 # yiqilib yotgan vaqti
 	var orin := Vector2.ZERO # devor ustidagi posboni
 
@@ -120,6 +122,7 @@ var tanlangan: Guruh
 var chizyapti := false
 var chizma := PackedVector2Array()
 var momaq := 6.0
+var jsm: Node3D # qattiq jismlar
 var qm: Node3D # qamal (devorli shahar bo'lsa)
 var jihoz := {"manjaniq": 0, "narvon": 0}
 var ozod: Array = [] # egasiz otlar: [joy, tezlik, faza, kalit, yon, qolgan vaqt, rang]
@@ -177,6 +180,16 @@ func _ready() -> void:
 		if a.kal != y: soni[y] = soni.get(y, 0) + 1
 	for k: String in soni: jch.qosh(k.left(-1), int(k.right(1)), soni[k], yer.namlik)
 	jch.qosh("temur", 0, 1, yer.namlik)
+	jsm = Jism.new()
+	jsm.yer = yer
+	add_child(jsm)
+	if qm: qm.jismlar()
+	var pm := Yer.mesh_ol(Jangchilar.M.piyoda[1])
+	var rl := {}
+	for a in hamma: rl[a.g.rang] = true
+	for r: int in rl:
+		var mt := Jangchilar.material("piyoda", r, yer.namlik)
+		for x: Array in [["qalqon", 15, 5.0], ["qilich", 16, 1.5], ["gurzi", 17, 2.0]]: jsm.yangi(x[0] + str(r), Jism.buyum(pm, x[1]), mt, x[2], 30)
 	kam = Camera3D.new()
 	kam.far = 820.0
 	kam.near = 0.2
@@ -997,6 +1010,15 @@ func _fizika(a: Askar, dt: float) -> void:
 			a.tom = -1
 	if a.yiq > 0.0 and not a.havo: a.yiq -= dt
 
+func _qurol_tushdi(a: Askar) -> void: # yaqinda o'lsa, qalqoni va quroli qo'lidan otilib, yerda qoladi
+	if a.p.distance_to(tp) > 60.0 or a.kal.begins_with("kamonchi") or a.kal.begins_with("piyodak"): return
+	a.tash = 2.0
+	var b := Basis(Vector3.UP, a.yon)
+	var o := Vector3(a.p.x, yer.bal(a.p.x, a.p.y) + a.h + (0.0 if a.piyoda else 0.72), a.p.y)
+	var v := Vector3(a.v.x, 1.5, a.v.y)
+	jsm.tashla("qalqon%d" % a.g.rang, Transform3D(b, o + b * Vector3(-0.3, 1.19, -0.25)), v + Vector3(randf_range(-2, 2), randf(), randf_range(-2, 2)), Vector3(randf_range(-4, 4), randf_range(-4, 4), randf_range(-4, 4)))
+	jsm.tashla(("qilich%d" if fposmod(a.rang * 83.1, 1.0) < 0.76 else "gurzi%d") % a.g.rang, Transform3D(b, o + b * Vector3(0.35, 1.5, -0.4)), v + Vector3(randf_range(-2, 2), randf() * 2.0, randf_range(-2, 2)), Vector3(randf_range(-7, 7), randf_range(-3, 3), randf_range(-7, 7)))
+
 func _zarar(a: Askar, z: float, dan: Vector2) -> void:
 	if a.olim >= 0.0: return
 	# orqadan yoki yondan zarba kuchliroq; jips saf kam zarar oladi
@@ -1006,6 +1028,7 @@ func _zarar(a: Askar, z: float, dan: Vector2) -> void:
 	a.jon -= z
 	if a.jon > 0.0: return
 	a.olim = 0.0
+	_qurol_tushdi(a)
 	var it := (a.p - dan).normalized()
 	if a.piyoda: _yiqit(a, a.v + it * 2.2, maxf(a.vh, 1.4))
 	elif randf() < 0.6: _yiqit(a, a.v * 0.7 + it * 2.5, 2.6) # chavandoz otdan uchib tushadi, ot qochadi
@@ -1023,6 +1046,7 @@ func _askarlar(dt: float) -> void:
 	var yuqori := tepa or bosqich == "reja"
 	var yur := bosqich != "reja" and dt > 0.0
 	jch.boshla()
+	var surar := {} # yerda yotgan jismlarni oyog'i bilan suradiganlar
 	for g in guruh:
 		var n := g.a.size()
 		for i in n:
@@ -1080,6 +1104,7 @@ func _askarlar(dt: float) -> void:
 			var dr := 3
 			if not yuqori: dr = Jangchilar.daraja(uz)
 			elif yaq > 0.3: dr = Jangchilar.daraja(kam.position.distance_to(Vector3(a.p.x, y, a.p.y)) * 0.7) # tor burchakli kamera kattaroq ko'rsatadi
+			if uz < 16.0 and tz > 0.5 and a.h < 0.1 and a.olim < 0.0 and a.yiq <= 0.0 and surar.size() < 13: surar[a] = [Vector3(a.p.x, y, a.p.y), a.yon, a.piyoda]
 			if uz < 28.0 and tz > 1.0 and not tepa and a.h < 0.1: yer.iz_bos(a.p, a.v)
 			if dr < 2 and a.h < 0.1:
 				qx = yer.bal(a.p.x + 1.0, a.p.y) - y
@@ -1089,7 +1114,7 @@ func _askarlar(dt: float) -> void:
 			if a.tom == 3 and not a.havo: # narvonda oyoq-qo'l qimirlaydi
 				a.faza = fmod(a.faza + dt * 0.45, 64.0)
 				tz = 3.0
-			jch.chiz(a.kal, dr, a.p.x, y - 0.12 * yer.loy(a.p.x, a.p.y), a.p.y, a.yon, a.olcham * (lerpf(1.5, 1.0, minf(1.0, yaq * 2.0)) if tepa else 1.0), qx, qz, a.rang, a.faza, minf(1.0, tz / 4.4) if a.piyoda else minf(1.4, tz / 7.5), a.zarba, w)
+			jch.chiz(a.kal, dr, a.p.x, y - 0.12 * yer.loy(a.p.x, a.p.y), a.p.y, a.yon, a.olcham * (lerpf(1.5, 1.0, minf(1.0, yaq * 2.0)) if tepa else 1.0), qx, qz, a.rang, a.faza, minf(1.0, tz / 4.4) if a.piyoda else minf(1.4, tz / 7.5), a.zarba, w + a.tash)
 		g.bayroq.position = Vector3(g.mar.x if not g.ust else g.langar.x, yer.bal(g.mar.x, g.mar.y) + (Qamal.HD if g.ust else 0.0), g.mar.y)
 	_otlar(dt, kp)
 	if qm:
@@ -1098,6 +1123,8 @@ func _askarlar(dt: float) -> void:
 				var q := Vector2(m[0].position.x + [-2.6, 2.5, 1.1][k], m[0].position.z + [1.5, 2.6, 5.6][k])
 				jch.chiz("piyoda0", Jangchilar.daraja(q.distance_to(kp)), q.x, yer.bal(q.x, q.y), q.y, [-0.3, 0.4, 0.1][k], 1.0, 0.0, 0.0, 0.8 + k * 0.13, vaqt * 0.3, 0.25 if m[3] else 0.0, 0.0, 0.0)
 	var ty: float = yer.bal(tp.x, tp.y) + (qm.tepa(tp) if qm else 0.0)
+	if tolim < 0.0: surar[self] = [Vector3(tp.x, ty, tp.y), tyon, false]
+	jsm.sur(surar)
 	jch.chiz("temur0", 0, tp.x, ty - 0.12 * yer.loy(tp.x, tp.y), tp.y, tyon, 1.03, yer.bal(tp.x + 1.0, tp.y) - ty, yer.bal(tp.x, tp.y + 1.0) - ty, 1.0, tfaza, minf(1.4, tv.length() / 7.5), tzarba, maxf(0.0, tolim))
 	jch.tugat()
 
@@ -1637,6 +1664,7 @@ func _process(dt: float) -> void:
 	if bosqich == "reja": return _askarlar(dt)
 	if tepa: dt *= sur
 	vaqt += dt
+	PhysicsServer3D.space_set_active(get_world_3d().space, not tepa or sur > 0.0)
 	if tepa and sur == 0.0: return _askarlar(0.0) # vaqt to'xtagan: faqat chizamiz
 	if kadr % (oy - 1) == 0: _panjara()
 	_guruhlar(dt)

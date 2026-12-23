@@ -68,7 +68,7 @@ func _yur() -> void:
 	if j.qm:
 		var t := {}
 		for a in j.hamma: if a.olim < 0.0 and a.g.hol != "qoch": t["%d:%d %s" % [a.g.tomon, a.tom, a.g.hol]] = t.get("%d:%d %s" % [a.g.tomon, a.tom, a.g.hol], 0) + 1
-		print("   qamal ga  ochilgan %s, darvoza %d, chiqqan %s, bo'lak %d, ichkarida %d, qolgan %s" % [j.qm.hol, j.qm.jon[8], j.guruh.filter(func(g): return g.has_meta("chiqdi")).size(), j.qm.jism.size(), j.ichkarida, t])
+		print("   qamal ga  ochilgan %s, darvoza %d, chiqqan %s, bo'lak %d, ichkarida %d, qolgan %s" % [j.qm.hol, j.qm.jon[8], j.guruh.filter(func(g): return g.has_meta("chiqdi")).size(), j.jsm.tur.tosh[3].size(), j.ichkarida, t])
 	if j.bosqich == "jang":
 		for g in j.guruh: if g.tirik: print("   qamal ga  ", g.nom, " ", g.hol, " ", g.tirik, " joy ", g.mar.round(), " langar ", g.langar.round(), " ruh ", int(g.ruh), " raqib ", g.nish.nom if g.nish else "-")
 		quit(1)

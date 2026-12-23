@@ -24,6 +24,37 @@ var asl := Vector2.ZERO: # ochiq dunyoda sanoq boshi Temur bilan yuradi: soya an
 		position = Vector3(v.x, 0, v.y)
 var qat := {} # kalit -> [MultiMesh, bufer, soni, soya MultiMesh]
 
+static var _yur: ImageTexture
+static func _yurish() -> ImageTexture: # malumot/yurish.json (asbob/yurish.py): haqiqiy ot qadami, yo'rtishi va chopishi
+	if not _yur:
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://malumot/yurish.json"))
+		var im := Image.create_empty(32, 15, false, Image.FORMAT_RGBAH)
+		for i in 3:
+			for q in 5:
+				for f in 32:
+					var b: Array = d[["qadam", "yort", "chop"][i]][q][f]
+					im.set_pixel(f, i * 5 + q, Color(b[0], b[1], b[2], b[3]))
+		_yur = ImageTexture.create_from_image(im)
+	return _yur
+
+static func material(tur: String, rang: int, namlik: float) -> ShaderMaterial:
+	var asli: String = FUQARO.get(tur, tur)
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shader/jangchi.gdshader")
+	mat.set_shader_parameter("rasm", preload("res://rasm/jangchi.png"))
+	mat.set_shader_parameter("qiya", preload("res://rasm/jangchi_n.png"))
+	mat.set_shader_parameter("orm", preload("res://rasm/jangchi_o.png"))
+	mat.set_shader_parameter("yurish", _yurish())
+	mat.set_shader_parameter("temur", 1.0 if tur.begins_with("temur") else 0.0)
+	mat.set_shader_parameter("jamoa", RANG[rang])
+	mat.set_shader_parameter("namlik", namlik)
+	mat.set_shader_parameter("kamonchi", 1.0 if tur in ["kamonchi", "piyodak"] else 0.0)
+	mat.set_shader_parameter("piyoda", 1.0 if asli.begins_with("piyoda") or tur == "temurp" else 0.0)
+	mat.set_shader_parameter("fuqaro", 1.0 if tur != asli else 0.0)
+	mat.set_shader_parameter("sovutli", 0.62 if tur in ["otliq", "piyoda"] else 0.35)
+	mat.set_shader_parameter("hayvon", HAYVON.get(tur, Vector3.ZERO))
+	return mat
+
 func qosh(tur: String, rang: int, sigim: int, namlik: float) -> void:
 	var asli: String = FUQARO.get(tur, tur)
 	for u in M[asli].size():
@@ -34,19 +65,7 @@ func qosh(tur: String, rang: int, sigim: int, namlik: float) -> void:
 		mm.mesh = Yer.mesh_ol(M[asli][u])
 		mm.instance_count = sigim
 		mm.visible_instance_count = 0
-		var mat := ShaderMaterial.new()
-		mat.shader = preload("res://shader/jangchi.gdshader")
-		mat.set_shader_parameter("rasm", preload("res://rasm/jangchi.png"))
-		mat.set_shader_parameter("qiya", preload("res://rasm/jangchi_n.png"))
-		mat.set_shader_parameter("orm", preload("res://rasm/jangchi_o.png"))
-		mat.set_shader_parameter("temur", 1.0 if tur.begins_with("temur") else 0.0)
-		mat.set_shader_parameter("jamoa", RANG[rang])
-		mat.set_shader_parameter("namlik", namlik)
-		mat.set_shader_parameter("kamonchi", 1.0 if tur in ["kamonchi", "piyodak"] else 0.0)
-		mat.set_shader_parameter("piyoda", 1.0 if asli.begins_with("piyoda") or tur == "temurp" else 0.0)
-		mat.set_shader_parameter("fuqaro", 1.0 if tur != asli else 0.0)
-		mat.set_shader_parameter("sovutli", 0.62 if tur in ["otliq", "piyoda"] else 0.35)
-		mat.set_shader_parameter("hayvon", HAYVON.get(tur, Vector3.ZERO))
+		var mat := material(tur, rang, namlik)
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.material_override = mat
@@ -69,7 +88,7 @@ func qosh(tur: String, rang: int, sigim: int, namlik: float) -> void:
 		qat["%s%d%d" % [tur, rang, u]] = [mm, b, 0, sy]
 
 static func qadam(v: float) -> float: # shu tezlikda soniyasiga necha to'liq qadam: sekin yurganda qadam qisqa
-	return v / (1.1 + 0.30 * minf(v, 12.5) + 0.14 * maxf(0.0, v - 12.5))
+	return v / (0.95 + 0.33 * minf(v, 12.5) + 0.14 * maxf(0.0, v - 12.5))
 
 static func daraja(uz: float) -> int:
 	var c: Array = CHEGARA[H.s.grafika]

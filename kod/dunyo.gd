@@ -393,6 +393,7 @@ static func _shahar_mat() -> ShaderMaterial:
 		_sm.shader = preload("res://shader/bino.gdshader")
 		_sm.set_shader_parameter("rasm", preload("res://rasm/qala.jpg"))
 		_sm.set_shader_parameter("nor", preload("res://rasm/qala_n.jpg"))
+		_sm.set_shader_parameter("mayda", preload("res://rasm/mayda.png"))
 		_sm.set_shader_parameter("bsh", Yer.SHOVQIN)
 	return _sm
 

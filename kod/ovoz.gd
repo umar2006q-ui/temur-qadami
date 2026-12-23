@@ -12,7 +12,7 @@ const F := {
 }
 const DAVOMIY := ["yomgir", "olomon", "kuy1", "kuy2", "kuy_tun", "jang", "kunduz", "tun", "gulxan"]
 const MUSIQA := ["kuy1", "kuy2", "kuy_tun", "jang"]
-const ZARB := [[0.0, 0.25, 0.5, 0.75], [0.0, 0.5], [0.137, 0.253, 0.35, 0.80]] # tuyoq yerga tegadigan fazalar: qadam, yo'rtish, chopish (shader/jangchi.gdshader)
+const ZARB := [[0.0, 0.25, 0.5, 0.75], [0.0, 0.5], [0.0, 0.25, 0.375, 0.938]] # tuyoq yerga tegadigan fazalar: qadam, yo'rtish, chopish (shader/jangchi.gdshader)
 static var bu: Node
 var hovuz: Array[AudioStreamPlayer] = []
 var davomiy := {}
