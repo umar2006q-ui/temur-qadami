@@ -331,7 +331,7 @@ func _osmon(ob: String) -> void:
 	quyosh.shadow_enabled = true
 	quyosh.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	quyosh.directional_shadow_max_distance = 42.0
-	quyosh.shadow_opacity = 0.7 if ob == "yomgir" else 0.95
+	quyosh.shadow_opacity = 0.7 if ob == "yomgir" else 0.88
 	if ob == "yomgir": # og'ir bulut: yaqini aniq va to'q, uzog'i ko'kimtir pardada
 		muhit.tonemap_exposure = 1.12
 		muhit.tonemap_agx_contrast = 1.7
@@ -374,7 +374,7 @@ func vaqt_qoy(soat: float) -> void: # quyosh sharqdan chiqadi, tushda janubda, g
 	var kam_nur := 1.0 - smoothstep(0.0, 0.3, h) # shom va tunda osmon nuri yetmaydi: ko'kimtir yorug' qo'shiladi
 	muhit.ambient_light_color = Color(0.56, 0.48, 0.47).lerp(Color(0.24, 0.32, 0.50), tun)
 	muhit.ambient_light_sky_contribution = 1.0 - 0.75 * kam_nur
-	muhit.ambient_light_energy = atrof * (1.0 - 0.35 * kam_nur + (0.45 if olam.size() else 0.0) * shafaq)
+	muhit.ambient_light_energy = atrof * (1.0 - 0.35 * kam_nur * tun + 0.25 * (1.0 - tun) + (0.45 if olam.size() else 0.0) * shafaq)
 	muhit.tonemap_exposure = lerpf(lerpf(1.35, 1.5, shafaq) - 0.3 * fasl().z, 2.1, tun)
 
 func fasl_qoy() -> void:

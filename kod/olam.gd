@@ -70,6 +70,10 @@ static func bal(x: float, z: float) -> float: # shader bilan bir xil: silliq B-s
 	r += 0.5 * (0.5 + v) * (0.5 + v) * (a * _b.decode_u16(o) + b * _b.decode_u16(o + 2) + c * _b.decode_u16(o + 4))
 	return r * 0.04 + float(J.h0)
 
+static func qiya(p: Vector2) -> Vector2: # tepaga qaragan yo'nalish, uzunligi tiklik (1 = 45 daraja)
+	var y := bal(p.x, p.y)
+	return Vector2(bal(p.x + 1.0, p.y) - y, bal(p.x, p.y + 1.0) - y)
+
 static func bal_rasm() -> Texture2DArray: # shader uchun: 4096 dan keng rasmni ko'p telefon olmaydi, ikki qatlam
 	var t := Texture2DArray.new()
 	t.create_from_images([bal_i.get_region(Rect2i(0, 0, W / 2, B)), bal_i.get_region(Rect2i(W / 2, 0, W / 2, B))])

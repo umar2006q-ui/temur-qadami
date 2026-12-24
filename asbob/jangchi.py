@@ -424,14 +424,22 @@ def odam_bolak(tur,b=EGAR): # nom -> bo'lak
             V,N,U,F=quvur(pan[1]-[0,.84,0.02],pan[1]+[0,.62,0],.015,[.5,.5]); q('tayoq',V,N,M['y'](U),F,RARM,1,1)
         v,N,uv,F=disk(28); q('qalqon',v+pan[-1]+[-.17,.02,.14],N,M['s'](uv),F,LARM,1,1)
     return {k:yigish(v) for k,v in r.items()}
+def hajm(v,N,F,J_,L,f,k,n,soqolmi): # tolalar ostidagi yumshoq hajm: teri nusxasi tashqariga va pastga shishadi, chetida teriga singadi
+    m=np.zeros(len(v)); m[J_]=1; F=np.asarray(F); F=F[m[F].sum(1)>=2]; j,i=np.unique(F,return_inverse=True); F=i.reshape(-1,3); p=v[j]; nr=N[j]; t=m[j]
+    A_=trimesh.Trimesh(p,F,process=False).edges_unique
+    for _ in range(6): s=np.zeros(len(j)); c=np.zeros(len(j)); [np.add.at(s,A_[:,a],t[A_[:,1-a]]) or np.add.at(c,A_[:,a],1) for a in(0,1)]; t=np.minimum(m[j],.5*t+.5*s/c.clip(1))
+    y0,y1=p[:,1].min(),p[:,1].max(); q=1-(p[:,1]-y0)/(y1-y0); a=np.arctan2(p[:,0],p[:,2]+.02); jg=1+.13*np.sin(a*31+p[:,1]*60)+.09*np.sin(a*67-p[:,1]*90)
+    d=(L*t*jg*((.35+.9*q) if soqolmi else 1.))[:,None]; V=p+nr*(d*.55+.0004)+np.array([0,-1.,.12])*d*(.75 if soqolmi else .3); n_=np.asarray(trimesh.Trimesh(V,F,process=False).vertex_normals)*.7+nr*.3
+    w=np.zeros((len(V),4)); w[:,3]=(t*q*.8 if soqolmi else 0); r=yigish([[f(V),n_*[-1,1,-1]/np.linalg.norm(n_,axis=1,keepdims=True),M['soch'](np.c_[(a*.28+.5)%1*.96+.02,.95-.8*q]),F,np.full(len(V),float(SOCH))+32*TOP[k],w]])
+    r=soddala((r[0]*5,)+tuple(r[1:]),n); return [r[0]/5,*r[1:]]
 def bosh_bolak(nech,B,ayol=False): # nech: soqol tolasi soni; {yuz:bo'lak, soqol:bo'lak}
     out={}
     for i,(nm,((v,N,U,F,W),(my,cy,wz))) in enumerate(B.items()):
         rr=np.random.default_rng(5+i); f=lambda V:BOY(V)*.95; out[nm]=yigish([[f(v),N*[-1,1,-1],U,F,np.full(len(v),float(BOSH))+32*TOP[nm],W]])
         if ayol or nm=='yuz_b': out[nm+'_m']=None; continue
         x,y,z=v.T; soq=np.where((y>cy-.010)&(y<my-.018+np.clip((np.abs(x)-.03)*1.15,0,.055))&(z>.012)&(N[:,2]>-.35)&(N[:,1]>-.97)&(np.abs(x)<.082))[0]; moy=np.where((y>my+.007)&(y<my+.020)&(np.abs(x)<.034)&(z>wz-.03))[0]
-        for J_,k,m,L,e in((soq,'soqol'+nm[3:],nech,(.034,.030,.050,.040)[i],.0036),(moy,nm,max(6,nech//3),.018,.0025)):
-            o=[]
+        for J_,k,m,L,e in((soq,'soqol'+nm[3:],nech,(.034,.030,.050,.040)[i],.0019),(moy,nm,max(6,nech//3),.018,.0014)):
+            o=[hajm(v,N,F,J_,L*.55 if k!=nm else .0065,f,k,60 if nech<99 else 420 if k!=nm else 110,k!=nm)]
             for j in rr.choice(J_,m,replace=len(J_)<m):
                 p=v[j]-N[j]*.002; s_=np.sign(x[j])*min(1,abs(x[j])/.015); d=np.array([s_*.8,-1.,.12]) if k==nm else np.array([-x[j]*2.0,-1.,.22+rr.normal()*.08]); d=d+rr.normal(size=3)*.06; l=L*rr.uniform(.8,1.1)*(1 if k==nm else .55+.45*ss(.07,.0,np.array([abs(x[j])]))[0]); q=e*max(1,(170/m)**.5)
                 V_,N_,F_=tola([p,p+(N[j]*.45+d*.5)*l*.45,p+(N[j]*.25+d)*l],[q*1.25,q,.0004],3); N_=N_*.45+N[j]; t=np.repeat([0,.45,1],3); w=np.zeros((len(V_),4)); w[:,3]=t if k!=nm else 0

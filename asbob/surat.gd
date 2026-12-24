@@ -64,15 +64,16 @@ func _yur() -> void:
 		await _kut(3)
 		await _ol("x4")
 		return quit()
-	if faqat.size() and faqat[0].begins_with("d_"): # d_joy_masofa_burchak[_kun][_soat][_piyoda|qadam|iz|gulxan] : ochiq dunyoda shu joy oldida
+	if faqat.size() and faqat[0].begins_with("d_"): # d_joy_masofa_burchak[_kun][_soat][_piyoda|qadam|iz|gulxan] : ochiq dunyoda shu joy oldida; joy o'rnida x,z: aniq nuqta
 		var q: PackedStringArray = faqat[0].split("_")
 		H.s.merge({"otliq": 14, "kamonchi": 6, "dunyo_organdi": true, "nishon": "hirot"}, true)
 		var W = load("res://kod/dunyo.gd")
 		W.Olam.yer_yukla()
 		if q.size() > 4: H.s.kun = int(q[4])
 		if q.size() > 5: H.s.soat = float(q[5])
-		var a: float = W.darvoza(q[1]) + deg_to_rad(float(q[3]))
-		var p: Vector2 = W.Olam.joy(q[1]) + Vector2(sin(a), cos(a)) * float(q[2])
+		var nuqta := q[1].split_floats(",")
+		var a: float = (0.0 if nuqta.size() > 1 else W.darvoza(q[1])) + deg_to_rad(float(q[3]))
+		var p: Vector2 = Vector2(nuqta[0], nuqta[1]) if nuqta.size() > 1 else W.Olam.joy(q[1]) + Vector2(sin(a), cos(a)) * float(q[2])
 		H.s.joyim = [p.x, p.y]
 		A.och("dunyo")
 		var j: Node = A.joriy

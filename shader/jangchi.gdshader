@@ -308,6 +308,9 @@ void vertex() {
 	} else { // tana qadamga qarab ko'tariladi va engashadi; chavandoz beli bilan yumshatadi
 		float ch = ot < 0.5 ? smoothstep(1.35, 1.75, joy.y) : 0.0;
 		VERTEX.y += tn.x * (1.0 - 0.35 * ch);
+		vec2 qy = vec2(MODEL_MATRIX[0].y, MODEL_MATRIX[2].y) / MODEL_MATRIX[1].y; // qiyalik: gavda yerga qaraganda tikroq turadi, chavandoz deyarli tik
+		float ct = ot > 0.5 ? 0.0 : smoothstep(1.35, 1.9, VERTEX.y), yb = smoothstep(0.3, 1.2, VERTEX.y);
+		VERTEX.y -= qy.x * VERTEX.x * mix(0.55 * yb, 0.9, ct) + qy.y * (VERTEX.z - 0.2) * mix(0.3 * yb, 0.9, ct);
 		ayl(VERTEX, NORMAL, TANGENT, 1.0, 0.2, tn.y * (1.0 - 0.6 * ch) + ch * 0.13 * cho + sakra.x * sakra.y * (0.3 - 0.45 * ch));
 	}
 	if (temur > 0.5 && piyoda < 0.5) {

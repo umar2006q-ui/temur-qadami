@@ -75,9 +75,16 @@ void vertex() {
 	bor *= 1.0 + 0.55 * kk; // ko'kalamzorda tuplar quyuqroq
 	float xil = fract(UV.x * 7.3 + o.x * 3.7);
 	uch = (0.62 + 1.05 * COLOR.rgb) * mix(yr * vec3(1.24, 1.32, 0.95), mix(vec3(0.42, 0.36, 0.17), vec3(0.52, 0.45, 0.27), xil) * (0.35 + tus.g), clamp(qq * 0.75 + (xil - 0.5) * 0.7 + fasl.y * 0.35 - fasl.x * 0.25, 0.0, 1.0));
-	gul = step(0.86 - 0.20 * lola, fract(xil * 13.7)) * step(0.80 - 0.40 * lola, fract(o.y * 5.37)) * smoothstep(0.50, 0.62, dg.b + serob * 0.12) * (1.0 + 2.99 * fract(dg.r * 9.0 + o.x * 0.7)) * step(fasl.y + fasl.z * 2.0, 0.4 + 0.6 * fasl.x);
+	gul = step(0.80 - 0.45 * lola, fract(o.y * 5.37)) * smoothstep(0.50, 0.62, dg.b + serob * 0.12) * (1.0 + 2.99 * fract(dg.r * 9.0 + o.x * 0.7)) * step(fasl.y + fasl.z * 2.0, 0.4 + 0.6 * fasl.x);
+	if (gul > 0.5 && gul < 2.0 && fasl.x < 0.3) gul += 1.0; // lola faqat bahorda
+	if (UV.x < 1.5) gul = 0.0; // gul modeli alohida (asbob/ot.py): uv.x 2 poya, 3 gulbarg
+	else if (gul < 0.5) bor = 0.0;
+	else {
+		boy = clamp(boy, 0.6, 1.1);
+		if (UV.x < 2.5) gul = 0.0;
+	}
 #else
-	float bor = ich * smoothstep(0.25, 0.5, n) * zich;
+	float bor = ich * smoothstep(0.25, 0.5, n) * zich * smoothstep(6.0, 13.0, distance(p, CAMERA_POSITION_WORLD.xz)); // yaqinida haqiqiy barglar bor: yassi tup tepadan yulduzga o'xshaydi
 	float q = step(1.0 - qq * 0.8, fract(o.x * 7.31 + o.y * 3.17)); // qurigan tuplar
 	UV.x = (UV.x * 0.98 + 0.01 + (q > 0.5 ? 3.0 : floor(fract(o.x * 3.7) * 3.0))) / 4.0;
 	bh = 1.0 - UV.y;
@@ -125,7 +132,7 @@ void vertex() {
 void fragment() {
 #ifdef TIG
 	vec3 c = mix(yr * 0.8, uch, smoothstep(0.0, 0.9, bh));
-	if (gul > 0.5 && bh > 0.72) c = gul < 2.0 ? vec3(0.62, 0.035, 0.02) : gul < 3.0 ? vec3(0.66, 0.44, 0.03) : vec3(0.50, 0.42, 0.62); // lola, momaqaymoq, binafsha
+	if (gul > 0.5) c = (gul < 2.0 ? vec3(0.46, 0.035, 0.022) : gul < 3.0 ? vec3(0.50, 0.36, 0.05) : vec3(0.40, 0.35, 0.50)) * (7.0 * bh - 5.7); // lola, momaqaymoq, binafsha
 #else
 	vec4 t = texture(rasm, UV);
 	vec2 mq = fwidth(UV) * vec2(2048.0, 512.0);

@@ -17,6 +17,9 @@ func _yur() -> void:
 	if tak[0] == "tosiq":
 		await _tosiq(H, tak[1])
 		return
+	if tak[0] == "tik":
+		await _tik(H)
+		return quit()
 	if tak[0] == "jism":
 		await _jism(H)
 		return
@@ -272,6 +275,38 @@ func _yol(H, a: String, b: String) -> void: # ot yo'ldan o'zi yurib manzilga yet
 	var yetdi: bool = j.tp.distance_to(j.nishon) < 95.0
 	print("Yo'l %s ga %s: %s, %d m, %d soniya, to'xtab qolish %d kadr, kadr o'rtacha %.2f ms, eng uzuni %.1f ms, ochilish %d ms, kun %d" % [a, b, "YETDI" if yetdi else "YETMADI (%s, %s)" % [j.tp, j.yol_ch.slice(0, 2)], uz, n / 20, tosh, jam / 1000.0 / maxi(1, n - 6), eng / 1000.0, och, H.s.kun])
 	quit(0 if yetdi else 1)
+
+func _tik(H) -> void: # tik qoyaga ot chiqmaydi, askarlar unda osilib turmaydi, plash yelkadan uzilmaydi
+	var O = load("res://kod/olam.gd")
+	var Mato = load("res://kod/mato.gd")
+	O.yer_yukla()
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"dunyo_organdi": true, "otliq": 14, "joyim": [13667.0, 4150.0]}, true)
+	var A = load("res://oyin.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	A.och("dunyo")
+	var j = A.joriy
+	for i in 20: await process_frame
+	var tikka := 0
+	var osildi := 0
+	for k in 8:
+		var a := k * TAU / 8.0
+		j.tp = Vector2(13667.5, 4232.5) + Vector2(sin(a), cos(a)) * 70.0
+		j.tyon = a
+		j.kyon = a
+		j.tv = Vector2.ZERO
+		j.toxta = 1e9
+		j.hud.joy = Vector2(0, -1)
+		for i in 160:
+			var e: Vector2 = j.tp
+			await process_frame
+			if O.qiya(j.tp).length() > 0.95 and O.bal(j.tp.x, j.tp.y) > O.bal(e.x, e.y) + 0.05: tikka += 1
+			if i > 100: for h in j.hamroh: if O.qiya(h[0]).length() > 1.1: osildi += 1
+			var t: Transform3D = Mato.orin(j.temur_o[0], j.tyon, j.temur_o[1], j.temur_o[2])
+			if (t * j.plash.asl[3]).distance_to(j.plash.p[3]) > 0.05: return print("XATO: plash uzildi")
+	if tikka > 5 or osildi > 60: print("XATO: tik qoya ", tikka, " ", osildi)
+	print("Qoida: tik qoya ", tikka, " ", osildi)
 
 func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosilgan o't, ovoz fayllari
 	H.s = H.YANGI.duplicate(true)

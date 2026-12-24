@@ -67,6 +67,7 @@ var kadr := 0
 # Temur
 var tp := Vector2.ZERO
 var tv := Vector2.ZERO
+const TIK := 0.85 # shundan tik joyga ot chiqmaydi; yo'llar 0.7 dan yotiq
 var tez := 0.0 # otning boshi tomon tezligi
 var tb := 0.0 # tuyoq balandligi: do'ngdan sakraganda yerdan uziladi
 var tvy := 0.0
@@ -1072,6 +1073,7 @@ func _temur(dt: float) -> void:
 	for q: Array in katta: y = Yer.Tosiq.ajrat(y, q[0], q[1], q[2] - (0.8 if piyoda else 0.0), q[3] - (0.4 if piyoda else 0.0))
 	for n: Node3D in [olov, olov2]: if n: y = Yer.Tosiq.ajrat(y, Vector2(n.position.x, n.position.z), 0.0, 1.0 if piyoda else 1.6, 1.0 if piyoda else 1.6)
 	y = _sig(y, tyon, not piyoda, tb + 0.15 if tb > Olam.bal(tp.x, tp.y) + 0.3 else -INF)
+	y = _tik(teski, y)
 	var yurdi := teski.distance_to(y) / maxf(dt, 0.001)
 	if yurdi < tez * 0.6: # devorga taqaldi: joyida chopavermaydi
 		tez = move_toward(tez, yurdi, 40.0 * dt)
@@ -1238,6 +1240,9 @@ func _plash(dt: float) -> void: # sakrash, o'tlash va plash shaderga boradi
 	var h := Vector3(tp.x, tb - (0.5 if piyoda else 0.7) * smoothstep(0.3, 0.55, Olam.tur(tp.x, tp.y).x), tp.y)
 	var qx := 0.0 if piyoda else (Olam.bal(tp.x + 1.0, tp.y) - g) * (1.0 - sakr)
 	var qz := 0.0 if piyoda else (Olam.bal(tp.x, tp.y + 1.0) - g) * (1.0 - sakr)
+	var tk := minf(1.0, TIK / maxf(0.01, Vector2(qx, qz).length()))
+	qx *= tk
+	qz *= tk
 	temur_o = [h, qx, qz]
 	plash.yur(dt, Mato.orin(h, tyon, qx, qz), piyoda, m)
 
@@ -1333,6 +1338,20 @@ func _sig(p: Vector2, yon: float, otda := true, y := -INF) -> Vector2: # devor, 
 		if e.distance_squared_to(p) < 0.0004: break
 	return p
 
+func _tik(e: Vector2, y: Vector2) -> Vector2: # tik qoyaga chiqmaydi: yonbag'ir bo'ylab va pastga sirg'aladi
+	var q := Olam.qiya(y)
+	if q.length() < TIK: return y
+	var n := q.normalized()
+	y -= n * maxf(0.0, (y - e).dot(n))
+	var past := y - n * 4.0 * get_process_delta_time()
+	return past if Olam.tur(past.x, past.y).x < 0.9 else y
+
+func _yotiq(p: Vector2, q: Vector2) -> Vector2: # saf joyi tik qoyaga tushsa, q tomonga yaqinlashadi
+	for i in 5:
+		if Olam.qiya(p).length() < TIK: break
+		p = p.lerp(q, 0.35)
+	return p
+
 func _ichkari(p: Vector2) -> bool:
 	for t in [tos, kat_t.get(Vector2i((p / 64.0).floor()))]: if t and t.itar(p, 0.0) != p: return true
 	return false
@@ -1394,19 +1413,19 @@ func _chiz(dt: float) -> void:
 		jch.chiz("temur0", 0, tp.x, temur_o[0].y, tp.y, tyon, 1.03, temur_o[1], temur_o[2], 1.0, tfaza, minf(1.4, maxf(tez, absf(burt) * 0.7) / 7.5), 0.0, 0.0)
 	for i in hamroh.size():
 		var h: Array = hamroh[i]
-		var m: Vector2 = (otp if piyoda else tp) + _saf(i) - h[0]
+		var m: Vector2 = _yotiq((otp if piyoda else tp) + _saf(i), otp if piyoda else tp) - h[0]
 		var ist := m * 1.4 + tv * 0.55 if m.length() > 0.9 or tv.length() > 1.0 else Vector2.ZERO
 		h[1] = h[1].move_toward(ist.limit_length(27.0), 18.0 * dt)
 		var hp: Vector2 = Yer.Tosiq.ajrat(h[0] + h[1] * dt, tp, tyon, 1.7 if piyoda else 2.5, 0.9 if piyoda else 1.25)
 		if piyoda: hp = Yer.Tosiq.ajrat(hp, otp, otyon, 2.5, 1.25)
 		for j in i: if absf(hamroh[j][0].x - hp.x) < 2.4 and absf(hamroh[j][0].y - hp.y) < 2.4: hp += (Yer.Tosiq.ajrat(hp, hamroh[j][0], hamroh[j][2], 2.4, 1.15) - hp).limit_length(0.15)
-		hp = _sig(hp, h[2])
+		hp = _tik(h[0], _sig(hp, h[2]))
 		if _ichkari(hp): # tor burchakda qisilib qolsa: turgan joyida kutadi, ichida qolgan bo'lsa Temur tomon chiqadi
 			hp = h[0].move_toward(otp if piyoda else tp, 9.0 * dt) if _ichkari(h[0]) else h[0]
 			h[1] *= 0.5
 		if hp.distance_squared_to(tp) < 1.7: hp = hp.move_toward(tp + Vector2(sin(tyon), cos(tyon)) * 5.0, 9.0 * dt) # devor bilan Temur orasida qolmasin: orqaga o'tadi
 		h[0] = hp
-		if m.length() > 90.0: h[0] = (otp if piyoda else tp) + _saf(i)
+		if m.length() > 90.0: h[0] += m
 		var tz: float = h[1].length()
 		if tz > 1.0: yer.iz_bos(h[0], h[1])
 		h[6] = Jangchilar.buril(h[6], wrapf(atan2(-h[1].x, -h[1].y) - h[2], -PI, PI) if tz > 0.8 else 0.0, clampf(20.0 / maxf(tz, 0.1), 1.6, 4.5), tz * 0.6, dt)
@@ -1431,6 +1450,7 @@ func _chiz(dt: float) -> void:
 				q = t.p + f * 6.0 + Vector2.from_angle(a) * (3.0 + sqrt(i) * 2.6)
 				_ot_chiz(_rangi(t), q, t.yon + sin(sek * 0.5 + i * 1.9) * 1.1, 0.75 + fmod(i * 0.37, 0.4), sek * 0.5 + i * 0.31, 1.4, kp, kf, 7.5, false, fmod(sek * 0.8 + i * 0.37, 1.0) if i % 3 else 0.0)
 				continue
+			if uz < 90.0: q = _yotiq(q, t.p)
 			if uz < 40.0: yer.iz_bos(q, t.v)
 			_ot_chiz(_rangi(t), q, t.yon, 0.75 + fmod(i * 0.37, 0.4), t.faza + i * 0.31, t.v.length(), kp, kf)
 	_odam_chiz(kp, kf)
@@ -1465,6 +1485,9 @@ func _ot_chiz(kal: String, p: Vector2, yon: float, rang: float, faza: float, tz:
 	if dr < 2:
 		qx = Olam.bal(p.x + 1.0, p.y) - y + yot * cos(yon)
 		qz = Olam.bal(p.x, p.y + 1.0) - y - yot * sin(yon)
+	var tk := minf(1.0, TIK / maxf(0.01, Vector2(qx, qz).length())) # tik joyda ot cho'zilib ketmaydi
+	qx *= tk
+	qz *= tk
 	jch.chiz(kal, dr, p.x, y - 0.7 * smoothstep(0.3, 0.55, Olam.tur(p.x, p.y).x), p.y, yon, bo, qx, qz, rang, faza, minf(1.4 if tola == 7.5 else 1.0, tz / tola), zarba, olim)
 
 func _kamera(dt: float) -> void:

@@ -34,6 +34,9 @@ static func orin(x: Vector3, yon: float, qx: float, qz: float) -> Transform3D: #
 	var s := sin(yon) * 1.03
 	return Transform3D(Basis(Vector3(c, c * qx - s * qz, -s), Vector3(0, 1.03, 0), Vector3(s, s * qx + c * qz, c)), x)
 
+static func _oraliq(a: Transform3D, b: Transform3D, k: float) -> Transform3D: # interpolate_with qiyalikdagi qiyshaygan matritsani buzadi: plash uzilib ketardi
+	return Transform3D(Basis(a.basis.x.lerp(b.basis.x, k), a.basis.y.lerp(b.basis.y, k), a.basis.z.lerp(b.basis.z, k)), a.origin.lerp(b.origin, k))
+
 func yur(dt: float, t: Transform3D, piyoda: bool, mat: ShaderMaterial, shamol := Vector3(1.6, 0.0, 1.2)) -> void:
 	if asl.is_empty() or piyoda != piy or t.origin.distance_squared_to(eski.origin) > 9.0: # minish, tushish yoki ko'chish: qaytadan osiladi
 		if asl.is_empty() or piyoda != piy: _tinch(piyoda)
@@ -43,7 +46,7 @@ func yur(dt: float, t: Transform3D, piyoda: bool, mat: ShaderMaterial, shamol :=
 	vaqt = minf(vaqt + dt, QADAM * 3.0)
 	var n := int(vaqt / QADAM)
 	vaqt -= n * QADAM
-	for i in n: _qadam(eski.interpolate_with(t, (i + 1.0) / n), shamol)
+	for i in n: _qadam(_oraliq(eski, t, (i + 1.0) / n), shamol)
 	if n: eski = t
 	mat.set_shader_parameter("plash", eski.affine_inverse() * p)
 	mat.set_shader_parameter("mato_bor", 1.0)
