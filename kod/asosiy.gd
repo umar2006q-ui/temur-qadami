@@ -3,13 +3,13 @@ extends Node
 const H = preload("res://kod/holat.gd")
 const O = preload("res://kod/ovoz.gd")
 const Jangchilar = preload("res://kod/jangchilar.gd")
-const EKRAN := {"saroy": preload("res://kod/saroy.gd"), 
+const EKRAN := {"saroy": preload("res://kod/saroy.gd"),
 	"qarorgoh": preload("res://kod/qarorgoh.gd"),
 	"xarita": preload("res://kod/xarita.gd"),
 	"dunyo": preload("res://kod/dunyo.gd"),
 	"jang": preload("res://kod/jang.gd"),
 }
-const NOM := {"qarorgoh": "Qarorgohga qaytyapmiz", "xarita": "Xarita ochilmoqda", "dunyo": "Yo'lga chiqyapmiz", "jang": "Jangga tayyorlanyapmiz"}
+const NOM := {"saroy": "Saroyga kiryapmiz", "qarorgoh": "Qarorgohga qaytyapmiz", "xarita": "Xarita ochilmoqda", "dunyo": "Yo'lga chiqyapmiz", "jang": "Jangga tayyorlanyapmiz"}
 const PAST := 0.6 # 3D tasvir hech qachon bundan xira bo'lmaydi
 const BELGI := "user://yuklash.belgi" # yuklash boshlanib tugamasa fayl qoladi: keyingi safar yengil sozlama bilan ochiladi
 var joriy: Node
@@ -137,7 +137,7 @@ func _och_sekin(nom: String, param: Dictionary) -> void:
 		if i % bir == bir - 1: await qadam(0.8 + 0.2 * i / g.size(), "Manzara")
 	yuk.qoy(1.0, "")
 	for i in 3: await get_tree().process_frame
-	yuk.visible = false
+	await yuk.yop()
 	band = false
 	_vaqt = -2.0
 	for i in 60: await get_tree().process_frame

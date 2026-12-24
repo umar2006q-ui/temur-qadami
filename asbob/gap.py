@@ -2,7 +2,7 @@
 O'yin matnni o'zi topadi: kod/ovoz.gd gap(). Matn o'zgarsa, shu yerda ham o'zgartiring: faqat yangi matn yuklanadi"""
 import sys,os,json,hashlib,subprocess,time,requests
 from concurrent.futures import ThreadPoolExecutor
-V=dict(savdogar='JBFqnCBsd6RMkjVDRZzb',chopon='pqHfZKP75CvOlQylNhV4',soqchi='N2lVS1w4EtoT3dr4eOWO',temur='pNInz6obpgDQGcFmaJgB')
+V=dict(savdogar='JBFqnCBsd6RMkjVDRZzb',chopon='pqHfZKP75CvOlQylNhV4',soqchi='N2lVS1w4EtoT3dr4eOWO',temur='pNInz6obpgDQGcFmaJgB',vazir='onwK4e9ZLuTAKqWW03F9',sarkarda='nPczCjzI2devNBz1zQrb')
 J=json.load(open('malumot/joylar.json'))['joy']
 TOMON=("sharq","janubi-sharq","janub","janubi-g'arb","g'arb","shimoli-g'arb","shimol","shimoli-sharq")
 hamma=["Bu atrofda yo'llar tinch.","qaroqchilar yuribdi.","yov otliqlari yuribdi.","Xayr, amir! Yo'lingiz bexatar bo'lsin!"]+[f"Ehtiyot bo'ling: {t} tomonda" for t in TOMON]
@@ -11,6 +11,8 @@ L=[(k,m) for k in('savdogar','chopon','soqchi') for m in hamma]+[(k,m) for k in(
 L+=[('savdogar',f"{j['nom']} tomon ketyapmiz.") for k,j in J.items() if k not in('qaroqchi','soliqchi','ilyos','husayn')]+[('savdogar',m) for m in("Mana, bojimizni oling.","Xudodan qo'rqing, amir!")]
 L+=[('chopon',"Qo'y boqib yuribman, amir.")]+[('soqchi',m) for m in("Qaroqchilarni uring!","Ular ko'p, chekinamiz!","Bu Temur! Shaharga xabar bering!","To'xtang, kimsiz?","Yo'lingiz ochiq bo'lsin, amir!","Biz shahar soqchilarimiz.")]
 L+=[('temur',m) for m in("Olg'a! Hujum!","To'xtang! Turib himoyalaning!","Ortimdan yuring!","Chekinamiz!","Shu yerda dam olamiz.","Qani, ketdik!")]
+L+=[(k,m) for k in('vazir','chopon','sarkarda') for m in("Amirim, xizmatingizdaman.","Buyuring, amirim.","Vaziyatni aytib beray.")] # saroy (kod/saroy.gd _ovoz)
+L+=[('chopon',"Xush kelibsiz, amirim."),('sarkarda',"Qo'shin tayyor, amirim!"),('soqchi',"Siz uchun jonim fido!"),('savdogar',"Hukmdorimdan salom, amir."),('soqchi',"Assalomu alaykum, amir!")]
 os.makedirs('ovoz/g',exist_ok=True); T=sys.argv[1]; s=requests.Session()
 def yasa(q):
     k,m=q; n=hashlib.md5((k+m).encode()).hexdigest()[:12]; f=f'ovoz/g/{n}.mp3'

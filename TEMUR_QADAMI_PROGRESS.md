@@ -1,7 +1,7 @@
 # Temur qadami: ish holati
 Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtiring, birinchi tugamagan bosqichdan davom eting.
 
-- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.23 (24.12.2026). Undan oldingi qaytish nuqtasi: 0.22, `52d2767`.
+- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.24 (24.12.2026). Undan oldingi qaytish nuqtasi: 0.23, `234a4dc`.
 - Hajm qoidasi: 97 MB dan katta fayl egasining ruxsatisiz chiqmaydi (`asbob/chiqar.sh` tekshiradi). `oyin.pck` hozir 88,7 MB (`rasm/jangchi*` dagi eski askar bo'laklari bo'shatildi, uni faqat hayvonlar ishlatadi).
 - APK 97 MB ga sig'maydi: 0.20 APK qoldi, yangi o'rnatgan odam ilova ichida yangilaydi.
 
@@ -15,6 +15,10 @@ Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtirin
    - qoldi: ot va Temur teksturasi, odamlar oyoq kiyimi va qo'li, yuz shakllarining xilma-xilligi.
 - [x] Hamrohlar (0.23): har otliqning o'z kechikishi, tezligi, qadami, joyi (`kod/dunyo.gd _saf, xos`, sinov `hamroh`). Dunyoda rasm-askar yo'q; `kod/ustun.gd` endi ishlatilmaydi, o'chirilmagan.
 - [x] Sarkarda yaratish va jangda Temur o'rniga boshqarishi (`kod/holat.gd sarkarda_*`, `kod/jang.gd _boshliq`, sinov `sarkarda`).
+- [x] Saroy (0.24): yurib kiriladigan 12 xona (`kod/saroy_bino.gd`, `kod/saroy.gd`, `kod/saroy_hud.gd`), suhbat, vaziyatdan hisoblanadigan maslahat (`kod/maslahat.gd`). Reja Klavixo (1404) tavsifiga tayanadi, noma'lum qismi taxminiy va kichraytirilgan. Sinov: `saroy`, `maslahat`.
+- [x] Sarkardani bo'shatish, askarning jasorat bilan nomzodgacha ko'tarilishi (`kod/holat.gd jasorat`, `kod/jang.gd _hissa`).
+- [x] Ochilish animatsiyasi, yangi bosh menyu (`kod/qarorgoh.gd`, `kod/tamga.gd`), saroy va tugma ovozlari (`asbob/ovoz_saroy.py`).
+- [x] Ochiq dunyo ranglari, adirdagi buta va qoya, uzoqdagi ot dumi (soddalashtirilganda uzilib konusga aylanardi: `asbob/odam/bitta.py dum`), tungi osmon.
 4. [ ] Harakatlar: burilish, to'xtash, zarba, oyoq sirpanishi; ot o'tlaganda boshi yerga yetmaydi.
 5. [ ] Shaharlar va tabiat.
 6. [ ] Yorug'lik: soya, chang, kechqurun.
@@ -34,4 +38,4 @@ To'liq to'plam o'tdi, faqat karvon sinovi bir joyda yiqildi (yuqoridagi ma'lum k
 To'liq to'plam o'tdi, faqat yuqoridagi karvon sinovi bir joyda (suchjou) yiqildi. Paket ichidan dunyo, jang va saroy ochildi. Buyruqlar: `asbob/sinov.sh`, `TQ_KALIT=<kalit papkasi> asbob/chiqar.sh`.
 
 ## Keyingi qadam
-Egasidan 0.23 bo'yicha telefon natijasini (FPS, tiniqlik foizi, telefon modeli) olish, 3-bosqichning qolgani, keyin 4-bosqich.
+Egasidan 0.24 bo'yicha telefon natijasini (FPS, tiniqlik foizi, telefon modeli) olish, 3-bosqichning qolgani, keyin 4-bosqich.

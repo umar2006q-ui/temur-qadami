@@ -5,6 +5,8 @@ const O = preload("res://kod/ovoz.gd")
 const Ui = preload("res://kod/ui.gd")
 const Yer = preload("res://kod/yer.gd")
 const Jangchilar = preload("res://kod/jangchilar.gd")
+const Yollash = preload("res://kod/yollash.gd")
+const Tamga = preload("res://kod/tamga.gd")
 const Yangilash = preload("res://kod/yangilash.gd")
 var param := {}
 var yer: Node3D
@@ -15,6 +17,9 @@ var olov: OmniLight3D
 var t := 0.0
 var holat: Label
 var joylar: Array = []
+var kirish := -1.0 # ochilish animatsiyasi vaqti, soniya; -1: yo'q
+static var kirdi := false # ilova ochilgandan beri animatsiya ko'rsatildimi
+const KIRISH := 6.0
 
 func _ready() -> void:
 	yer = Yer.new()
@@ -34,7 +39,9 @@ func _ready() -> void:
 	add_child(kam)
 	ui = Ui.ildiz(self)
 	O.fonlar({"kuy": 1.0})
-	if param.get("menyu", false): _menyu()
+	if param.get("menyu", false):
+		if not kirdi and H.asosiy.yuk and H.asosiy.yiqildi == "": kirish = 0.0 # menyu animatsiya oxirida chiqadi
+		else: _menyu()
 	else: _asosiy()
 
 func _askarlar() -> void: # gulxan atrofida yarim doira
@@ -79,37 +86,127 @@ func _process(dt: float) -> void:
 		var p: Vector2 = j[0]
 		var d := Vector2(0, -2) - p
 		jch.chiz(j[1], Jangchilar.daraja(p.distance_to(Vector2(1.5, 11))), p.x, yer.bal(p.x, p.y), p.y, atan2(-d.x, -d.y), 1.0, 0.0, 0.0, j[2], j[3], 0.0, 0.0, 0.0)
-	jch.chiz("temur0", 0, 3.6, yer.bal(3.6, 3.4), 3.4, 0.95, 1.0, 0.0, 0.0, 1.0, 0.2, 0.0, 0.0, 0.0)
+	jch.chiz("temur0", 0, 3.6, yer.bal(3.6, 3.4), 3.4, 2.35 if param.get("menyu", false) else 0.95, 1.0, 0.0, 0.0, 1.0, 0.2, 0.0, 0.0, 0.0)
 	jch.tugat()
+	_kamera(dt)
+
+func _kamera(dt: float) -> void:
 	var a := sin(t * 0.11) * 0.12
-	kam.position = Vector3(1.5 + sin(a) * 13.0, yer.bal(0, 11) + 3.0, cos(a) * 11.5)
-	kam.look_at(Vector3(-0.2, yer.bal(0, 0) + 1.9, -1.0))
+	var p := Vector3(1.5 + sin(a) * 13.0, yer.bal(0, 11) + 3.0, cos(a) * 11.5)
+	var q := Vector3(-0.2, yer.bal(0, 0) + 1.9, -1.0)
+	if param.get("menyu", false): # menyuda Temur o'ng tomonda, yaqinroq turadi
+		p = Vector3(5.2 + a * 6.0, yer.bal(5, 9) + 1.75, 9.0)
+		q = Vector3(1.7, yer.bal(3.6, 3.4) + 1.62, 3.4)
+	if kirish >= 0.0: # osmondan qarorgohga tushib keladi
+		if kirish == 0.0: _kirish_yozuv()
+		kirish += minf(dt, 0.05)
+		var k := clampf(kirish / KIRISH, 0.0, 1.0)
+		k = k * k * k * (k * (k * 6.0 - 15.0) + 10.0)
+		p = Vector3(-26.0, yer.bal(0, 0) + 24.0, 46.0).lerp(p, k)
+		q = Vector3(10.0, yer.bal(0, 0) + 15.0, -40.0).lerp(q, k)
+		if kirish > KIRISH: _kirish_tugat()
+	kam.position = p
+	kam.look_at(q)
+
+func _kirish_yozuv() -> void: # avval tamg'a chiziladi, keyin nom
+	kirdi = true
+	O.chal("karnay", 0.35, 0.8)
+	var tm := Tamga.new()
+	tm.r = 44.0
+	tm.q = 0.0
+	tm.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	tm.position.y -= 90.0
+	ui.add_child(tm)
+	var l := Ui.yozuv("TEMUR QADAMI", 84, Ui.OLTIN, true)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.set_anchors_and_offsets_preset(Control.PRESET_HCENTER_WIDE)
+	l.offset_top = 20.0
+	l.modulate.a = 0.0
+	ui.add_child(l)
+	var w := create_tween()
+	w.tween_property(tm, "q", 1.0, 1.7)
+	w.parallel().tween_property(l, "modulate:a", 1.0, 1.4).set_delay(0.9)
+	w.tween_interval(1.5)
+	w.tween_property(l, "modulate:a", 0.0, 0.7)
+	w.parallel().tween_property(tm, "modulate:a", 0.0, 0.7)
+
+func _kirish_tugat() -> void:
+	kirish = -1.0
+	_menyu(true)
+
+func _unhandled_input(e: InputEvent) -> void: # ekranga tegilsa animatsiya o'tkazib yuboriladi
+	if kirish > 0.3 and (e is InputEventScreenTouch or e is InputEventMouseButton) and e.pressed: _kirish_tugat()
 
 func orqaga() -> void:
 	if param.get("menyu", false): get_tree().quit()
 	else: H.asosiy.och("qarorgoh", {"menyu": true})
 
+func _soya(chap := true) -> void: # yozuvlar ostida manzara biroz qoraytiriladi
+	var g := Gradient.new()
+	g.colors = [Color(0.01, 0.02, 0.06, 0.82), Color(0.01, 0.02, 0.06, 0.0)]
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	if not chap: gt.fill_to = Vector2(0, 1)
+	var f := TextureRect.new()
+	f.texture = gt
+	f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	f.set_anchors_preset(Control.PRESET_FULL_RECT)
+	if chap: f.anchor_right = 0.55
+	else: f.anchor_bottom = 0.2
+	ui.add_child(f)
+
 func _yon() -> VBoxContainer: # chap tomondagi tugmalar ustuni
 	for c in ui.get_children(): c.queue_free()
-	var v := Ui.ustun(12)
+	_soya()
+	var v := Ui.ustun(10)
 	v.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
 	v.offset_left = 54
 	v.grow_vertical = Control.GROW_DIRECTION_BOTH
 	ui.add_child(v)
 	return v
 
-func _menyu() -> void:
+func _menyu(sekin := false) -> void:
 	var v := _yon()
-	v.add_child(Ui.yozuv("TEMUR QADAMI", 54, Ui.OLTIN, true))
-	if H.s.boshlangan: v.add_child(Ui.tugma("Davom etish", func(): H.asosiy.och("qarorgoh"), 340))
-	v.add_child(Ui.tugma("Yangi o'yin", func():
+	v.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	v.offset_left = 54
+	v.offset_bottom = -40
+	v.offset_top = -40
+	v.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var tm := Tamga.new()
+	tm.r = 21.0
+	tm.position = Vector2(102, 106)
+	ui.add_child(tm)
+	var nom := Ui.yozuv("TEMUR QADAMI", 60, Ui.OLTIN, true)
+	nom.position = Vector2(168, 58)
+	ui.add_child(nom)
+	var chiz := ColorRect.new()
+	chiz.color = Color(Ui.OLTIN, 0.7)
+	chiz.position = Vector2(54, 164)
+	chiz.size = Vector2(560, 2)
+	ui.add_child(chiz)
+	if H.s.boshlangan: v.add_child(Ui.lenta("Davom etish", func(): H.asosiy.och("qarorgoh"), 470, "%d-kun, qo'shin %d, %d shahar" % [H.s.kun, H.jami(), H.shaharlar()], true))
+	v.add_child(Ui.lenta("Yangi o'yin", func():
 		if H.s.boshlangan: _tasdiq()
-		else: _hikoya(), 340))
-	v.add_child(Ui.tugma("Sozlamalar", _sozlama, 340))
-	v.add_child(Ui.tugma("Yangilanish", func(): Yangilash.och(ui), 340))
-	v.add_child(Ui.tugma("Chiqish", func(): get_tree().quit(), 340))
+		else: _hikoya(), 430, "" if H.s.boshlangan else "8 askar bilan boshlaysiz", not H.s.boshlangan))
+	v.add_child(Ui.lenta("Sozlamalar", _sozlama, 430))
+	v.add_child(Ui.lenta("Yangilanish", func(): Yangilash.och(ui), 430))
+	v.add_child(Ui.lenta("Chiqish", func(): get_tree().quit(), 430))
 	var n := Ui.yozuv("Versiya " + Yangilash.joriy().nomi, 18, Color(Ui.QOGOZ, 0.7))
-	v.add_child(n)
+	n.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	n.position -= Vector2(28, 22)
+	ui.add_child(n)
+	if sekin: # tugmalar birin-ketin chiqadi
+		tm.q = 0.0
+		nom.modulate.a = 0.0
+		chiz.scale.x = 0.0
+		var w := create_tween().set_parallel()
+		w.tween_property(tm, "q", 1.0, 0.9)
+		w.tween_property(nom, "modulate:a", 1.0, 0.8)
+		w.tween_property(chiz, "scale:x", 1.0, 0.8).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		for i in v.get_child_count():
+			v.get_child(i).modulate.a = 0.0
+			w.tween_property(v.get_child(i), "modulate:a", 1.0, 0.35).set_delay(0.25 + i * 0.12)
 	if H.asosiy.yiqildi != "": # bir marta ko'rsatiladi: sababini bilib tuzatish uchun
 		var sb: String = H.asosiy.sabab()
 		var o := Ui.oyna(ui, "O'yin yopilib qolgan edi")
@@ -179,13 +276,15 @@ func _sozlama() -> void:
 
 func _asosiy() -> void:
 	var v := _yon()
+	_soya(false)
 	v.add_child(Ui.yozuv("QARORGOH", 40, Ui.OLTIN, true))
-	holat = Ui.yozuv("", 24)
-	v.add_child(holat)
-	v.add_child(Ui.tugma("Yo'lga chiqish", func(): H.asosiy.och("dunyo"), 320))
-	v.add_child(Ui.tugma("Xarita", func(): H.asosiy.och("xarita"), 320))
-	v.add_child(Ui.tugma("Saroy, sarkardalar" + (" (%d elchi)" % H.s.elchi.size() if H.s.elchi.size() else ""), func(): H.asosiy.och("saroy"), 320))
-	v.add_child(Ui.tugma("Askar yollash", _yollash, 320))
+	v.add_child(Ui.lenta("Yo'lga chiqish", func(): H.asosiy.och("dunyo"), 440, "Ochiq dunyo: shaharlar, karvonlar, janglar", true))
+	v.add_child(Ui.lenta("Xarita", func(): H.asosiy.och("xarita"), 420))
+	v.add_child(Ui.lenta("Saroy", func(): H.asosiy.och("saroy"), 420, "Vazirlar, sarkardalar" + (", %d elchi kutyapti" % H.s.elchi.size() if H.s.elchi.size() else "") + (", %d nomzod" % H.nomzodlar().size() if H.nomzodlar() else "")))
+	v.add_child(Ui.lenta("Askar yollash", func(): Yollash.och(ui, func():
+		_askarlar()
+		_holat()), 420))
+	v.add_child(Ui.lenta("Bosh menyu", orqaga, 420))
 	var c := CheckButton.new()
 	c.text = "Katta soliq (har shahar %d+)" % H.SOLIQ
 	c.button_pressed = H.s.soliq
@@ -195,28 +294,14 @@ func _asosiy() -> void:
 		H.saqla()
 		_holat())
 	v.add_child(c)
-	v.add_child(Ui.tugma("Bosh menyu", orqaga, 320))
+	holat = Ui.yozuv("", 22) # tepadagi yo'lak: hisob bir qarashda
+	holat.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	holat.offset_top = 18
+	holat.offset_right = -30
+	holat.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	ui.add_child(holat)
 	_holat()
 
 func _holat() -> void:
-	holat.text = "%d-kun\nOtliq: %d    Kamonchi: %d\nOltin: %d (kuniga +%d)\nAskar sig'imi: %d" % [H.s.kun, H.s.otliq, H.s.kamonchi, H.s.oltin, H.boj(), H.sigim()]
+	holat.text = "%d-kun      Otliq %d      Kamonchi %d      Sig'im %d      Oltin %d (kuniga +%d)" % [H.s.kun, H.s.otliq, H.s.kamonchi, H.sigim(), H.s.oltin, H.boj()]
 	if H.s.ittifoq: holat.text += "\nHusayn bilan ittifoqdasiz (ishonch: %d)" % H.s.husayn
-
-func _yollash() -> void:
-	var o := Ui.oyna(ui, "Askar yollash")
-	var v: VBoxContainer = o[1]
-	var l := Ui.yozuv("", 24)
-	var yoz := func(): l.text = "Oltin: %d     Askar: %d / %d" % [H.s.oltin, H.jami(), H.sigim()]
-	yoz.call()
-	v.add_child(l)
-	for x: Array in [["otliq", "Otliq", "Yaqin jangda kuchli. Tez kelib urganda zarbasi oshadi, botqoqda sekinlashadi."], ["kamonchi", "Otliq kamonchi", "Uzoqdan otadi, tepalikdan uzoqroqqa yetadi. Yomg'irda kuchsizroq, yaqin jangdan qochadi."]]:
-		var q := Ui.qator()
-		q.add_child(Ui.matn("%s\n%s" % [x[1], x[2]], 440, 21))
-		for n: int in [1, 10, 100] if H.sigim() < 1000 else [10, 100, 1000]:
-			q.add_child(Ui.tugma("+%d\n%d oltin" % [n, n * H.NARX[x[0]]], func():
-				if H.yolla(x[0], n): yoz.call()
-				else: l.text = "Oltin yetmaydi" if H.s.oltin < H.NARX[x[0]] else "Joy to'ldi: yangi shahar oling, u ko'proq askar boqadi"
-				_askarlar()
-				_holat(), 118))
-		v.add_child(q)
-	v.add_child(Ui.tugma("Tayyor", func(): o[0].queue_free(), 520))

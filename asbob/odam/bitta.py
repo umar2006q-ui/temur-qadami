@@ -34,7 +34,17 @@ if nom=='ot':
     def bog(p):
         w=wt[::3][tr.query(p)[1]].copy(); dm=(p[:,1]>.80)&(np.abs(p[:,0])<.25); s=ss(1.30,.95,p[:,2]); w[dm]=0; w[dm,O.index('dum1')]=(1-s)[dm]; w[dm,O.index('dum2')]=s[dm]; m=~dm; w[m]=0; t=ss(-.52,-.60,p[:,1])*ss(1.84,1.96,p[:,2]); w[m,O.index('bosh')]=t[m]; w[m,O.index('boyin')]=1-t[m]; q=m&(p[:,1]>-.42); f=ss(-.42,-.22,p[:,1]); w[q]*=(1-f[q])[:,None]; w[q,0]+=f[q]; return w
     uv=((kt+16)/S_,.02,1-20/S_,kt/S_-.01); QO,TO=soch_qism(S,Cc,uv,bog,900,5.,1500,vx=.010,bosq=.18,kes=5); ko_=[payvand(d[n+'|p'],d[n+'|n'],np.full((len(d[n+'|t']),3,2),1-6/S_),np.eye(no,dtype='f')[np.full(len(d[n+'|p']),O.index('bosh'))],d[n+'|t']) for n in('otkoz','otkoz.001')]; ko_=[(a[0],a[1],np.tile([1-6/S_,6/S_],(len(a[0]),1)).astype('f'),a[3],a[4]) for a in ko_]
-    LO=[birga([yengil(T0,7500),yengil(A0,3600),QO,TO]+ko_),birga([yengil(T0,2100),yengil(A0,900),yengil(QO,420)]),birga([yengil(T0,620),yengil(A0,220),yengil(QO,110)]),birga([yengil(T0,240),yengil(A0,80),yengil(QO,50)])]
+    # uzoqroq modellarda dum soddalashtirilganda uzilib konusga aylanardi: o'rniga dum bo'ylab naycha
+    dq=(QO[0][:,1]>.80)&(np.abs(QO[0][:,0])<.25); yo=QO[:4]+(QO[4][~dq[QO[4]].all(1)],); DP=np.concatenate([QO[0][dq],TO[0][(TO[0][:,1]>.80)&(np.abs(TO[0][:,0])<.25)]])
+    def dum(q,k): # q halqa, k qirra
+        z=np.r_[1.43,1.40,np.linspace(1.33,.24,q-2)] if q>4 else np.linspace(1.42,.24,q); C=[];R_=[]
+        for i,zz in enumerate(z):
+            m=DP[np.abs(DP[:,2]-zz)<.06]; C.append([0,np.median(m[:,1]) if zz<1.38 else (.86 if i==0 else .92),zz]); R_.append(np.maximum(m[:,:2].std(0)*1.5,.012) if zz<1.38 else (.022,.022))
+        C=np.array(C); R_=np.array(R_); R_[-1]*=.3; a=np.linspace(0,2*np.pi,k,endpoint=False); n=np.stack([np.sin(a),np.cos(a),0*a],1); P=(C[:,None]+np.stack([R_[:,:1]*n[None,:,0],R_[:,1:]*n[None,:,1],0*R_[:,:1]*n[None,:,0]],-1)).reshape(-1,3).astype('f'); N_=np.tile(n,(q,1)).astype('f')
+        i,j=np.meshgrid(np.arange(q-1),np.arange(k),indexing='ij'); x=(i*k+j).ravel(); y=(i*k+(j+1)%k).ravel(); F=np.r_[np.c_[x,y,x+k],np.c_[y,y+k,x+k]]; e=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]); e0=np.cross(T0[0][T0[4][:,1]]-T0[0][T0[4][:,0]],T0[0][T0[4][:,2]]-T0[0][T0[4][:,0]])
+        if ((e*N_[F[:,0]]).sum()<0)!=((e0*T0[1][T0[4][:,0]]).sum()<0): F=F[:,::-1]
+        u=np.stack([np.tile(np.linspace(uv[0]+.02,uv[2]-.02,k),q),np.repeat(np.linspace(uv[3]-.02,uv[1]+.02,q),k)],1); return P,N_,u,bog(P),F.astype('u4')
+    LO=[birga([yengil(T0,7500),yengil(A0,3600),QO,TO]+ko_),birga([yengil(T0,2100),yengil(A0,900),yengil(yo,360),dum(8,7)]),birga([yengil(T0,620),yengil(A0,220),yengil(yo,90),dum(5,5)]),birga([yengil(T0,240),yengil(A0,80),yengil(yo,40),dum(4,3)])]
     kl=H.OK; A=H.tekstura(C,kl); saqla_r(nom,R,N,OR); yoz(nom,LO,A,JO,kl); 
 else:
     J,bel=bogim(nom,d); h=J['boy']/1.63; tur=None; qR=qL=None; QI=[]; S_=2048; no=len(SU)

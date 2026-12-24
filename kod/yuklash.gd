@@ -1,6 +1,7 @@
 extends CanvasLayer
 # "Yuklanmoqda" ekrani: chiziq haqiqiy bosqichlarga qarab to'ladi, ular orasida ham sekin siljib turadi
 const Ui = preload("res://kod/ui.gd")
+const Tamga = preload("res://kod/tamga.gd") # yengil: faqat chiziqlar
 const MASLAHAT := ["Ot charchasa, tushib unga o't bering: kuchi tez qaytadi.", "Ho'l yerda ot sirpanadi, oldinroq to'xtating.", "Jangdan oldin tepalikni egallang: kamonchilar uzoqroqqa otadi.",
 	"Botqoq otliqlarni sekinlashtiradi. Dushmanni o'sha yoqqa torting.", "Olingan har shahar sizga ming otliq beradi.", "Jang paytida ekranni surib, atrofga qarash mumkin.", "Yo'lda uchragan karvon bilan gaplashib ko'ring."]
 var c: Control
@@ -9,6 +10,7 @@ var qadam: Label
 var foiz: Label
 var maslahat: Label
 var chiziq: ColorRect
+var tamga := Tamga.new()
 var hozir := 0.0
 var maqsad := 0.0
 
@@ -30,6 +32,10 @@ func _init() -> void:
 	fon.texture = gt
 	fon.set_anchors_preset(Control.PRESET_FULL_RECT)
 	c.add_child(fon)
+	tamga.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	tamga.anchor_top = 0.2
+	tamga.anchor_bottom = 0.2
+	c.add_child(tamga)
 	_joy(_yoz("TEMUR QADAMI", 62, Ui.OLTIN, true), 0.32)
 	nom = _joy(_yoz("", 30, Ui.QOGOZ), 0.50)
 	var yo := ColorRect.new()
@@ -65,7 +71,16 @@ func ochil(m: String) -> void:
 	maqsad = 0.0
 	qadam.text = ""
 	visible = true
+	c.modulate.a = 1.0
 	_process(0.0)
+
+func yop() -> void: # keskin o'chmaydi: manzara ustidan erib ketadi
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var t := create_tween()
+	t.tween_property(c, "modulate:a", 0.0, 0.45)
+	await t.finished
+	visible = false
+	c.mouse_filter = Control.MOUSE_FILTER_STOP
 
 func qoy(f: float, m: String) -> void:
 	maqsad = maxf(maqsad, f)
@@ -75,4 +90,5 @@ func _process(dt: float) -> void:
 	if not visible: return
 	hozir = lerpf(hozir, maqsad, minf(0.35, 1.6 * dt)) if maqsad < 1.0 else 1.0
 	chiziq.anchor_right = 0.25 + 0.5 * hozir
+	tamga.q = hozir * 1.05
 	foiz.text = "%d%%" % roundi(hozir * 100.0)

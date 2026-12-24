@@ -319,7 +319,7 @@ func _osmon(ob: String) -> void:
 	muhit.glow_bloom = 0.04
 	muhit.glow_hdr_threshold = 1.1
 	muhit.adjustment_enabled = true
-	muhit.adjustment_contrast = 1.04
+	muhit.adjustment_contrast = 1.07
 	muhit.adjustment_saturation = 0.98
 	var we := WorldEnvironment.new()
 	we.environment = muhit
@@ -364,7 +364,7 @@ func vaqt_qoy(soat: float) -> void: # quyosh sharqdan chiqadi, tushda janubda, g
 	var kunduzi := h > -0.04
 	quyosh.look_at_from_position(Vector3.ZERO, -(q if kunduzi else oy), Vector3.UP if absf(q.y) < 0.98 else Vector3.RIGHT)
 	if kunduzi:
-		quyosh.light_energy = 1.5 * smoothstep(-0.04, 0.14, h)
+		quyosh.light_energy = 1.85 * smoothstep(-0.04, 0.14, h) # soya to'qroq, yorug' joy tiniqroq
 		quyosh.light_color = Color(1.0, 0.56, 0.30).lerp(Color(1.0, 0.92, 0.78), smoothstep(0.02, 0.42, h))
 	else:
 		quyosh.light_energy = 1.0 * smoothstep(-0.04, -0.24, h)
@@ -374,8 +374,8 @@ func vaqt_qoy(soat: float) -> void: # quyosh sharqdan chiqadi, tushda janubda, g
 	var kam_nur := 1.0 - smoothstep(0.0, 0.3, h) # shom va tunda osmon nuri yetmaydi: ko'kimtir yorug' qo'shiladi
 	muhit.ambient_light_color = Color(0.56, 0.48, 0.47).lerp(Color(0.24, 0.32, 0.50), tun)
 	muhit.ambient_light_sky_contribution = 1.0 - 0.75 * kam_nur
-	muhit.ambient_light_energy = atrof * (1.0 - 0.35 * kam_nur * tun + 0.25 * (1.0 - tun) + (0.45 if olam.size() else 0.0) * shafaq)
-	muhit.tonemap_exposure = lerpf(lerpf(1.35, 1.5, shafaq) - 0.3 * fasl().z, 2.1, tun)
+	muhit.ambient_light_energy = atrof * lerpf(0.84, 1.0, maxf(tun, kam_nur)) * (1.0 - 0.35 * kam_nur * tun + 0.25 * (1.0 - tun) + (0.45 if olam.size() else 0.0) * shafaq)
+	muhit.tonemap_exposure = lerpf(lerpf(1.27, 1.5, shafaq) - 0.3 * fasl().z, 2.1, tun)
 
 func fasl_qoy() -> void:
 	var f := fasl()

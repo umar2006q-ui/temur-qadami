@@ -80,7 +80,8 @@ void fragment() {
 		float qad = et == 2 ? 0.95 : et == 3 ? 1.25 : et == 6 ? 0.5 : 0.6, rr = (yo ? dq.x : dq.y) * TAU / qad + (b.r - 0.5) * 1.6, yq = 1.0 - smoothstep(18.0, 60.0, d);
 		eg = cos(rr);
 		eyo = (yo ? vec2(dq.z, -dq.w) : vec2(dq.w, dq.z)) * sin(rr) * yq * (et == 2 ? 0.75 : et == 3 ? 0.55 : et == 5 || et == 7 ? 0.0 : 0.22);
-		vec3 e1 = ekin(et, fasl), tp2 = g2 * tus * vec3(0.62, 0.5, 0.4);
+		vec3 e1 = ekin(et, fasl), tp2 = mix(vec3(dot(g2, vec3(0.33))), g2, 0.55) * tus * vec3(0.56, 0.48, 0.40);
+		e1 = mix(e1, tp2 * 0.9, 0.42 * (1.0 - uz)); // yaqinda ekin tagidagi tuproq ko'rinadi, rang-barang yo'l-yo'l emas
 		if (et == 3) e1 = mix(e1, tp2, (0.5 - 0.5 * eg) * yq + 0.35 * (1.0 - yq));
 		e1 *= (0.55 + 1.5 * mix(dot(g1, vec3(0.4)), 0.3, uz)) * (0.8 + 0.4 * b.r) * (1.0 + 0.32 * eg * yq * (et == 5 ? 0.0 : 1.0)) * (0.82 + 0.36 * b.b);
 		if (et == 7 || et == 6) ariq = (et == 7 ? 1.0 : 0.55 * smoothstep(0.3, 0.6, 0.5 - 0.5 * eg * yq)) * (1.0 - fasl.z);
@@ -107,13 +108,22 @@ void fragment() {
 	float ny = n.y + (b.g - 0.5) * 0.2 - max(0.0, w.y - 55.0) * 0.0016;
 	vec3 c = o, r = vec3(0.25);
 	if (ny < 0.90 || w.y > 85.0) {
-		r = mix(textureGrad(yer_r, vec3(yon * 0.035, 3.0), y1 * 0.035, y2 * 0.035).rgb, textureGrad(yer_r, vec3(w.xz * 0.05, 3.0), x1 * 0.05, x2 * 0.05).rgb, smoothstep(0.55, 0.85, n.y));
+		r = mix(textureGrad(yer_r, vec3(yon * 0.035, 3.0), y1 * 0.035, y2 * 0.035).rgb, textureGrad(yer_r, vec3(w.xz * 0.05, 3.0), x1 * 0.05, x2 * 0.05).rgb, smoothstep(0.52, 0.70, n.y));
+		if (uz < 0.99) r *= mix(1.0, clamp(dot(textureGrad(yer_r, vec3(w.zx * 0.23, 3.0), x1.yx * 0.23, x2.yx * 0.23).rgb, vec3(1.15)), 0.45, 1.6), (1.0 - uz) * 0.75); // yaqinda qoya cho'zilib ketmaydi
 		r = mix(r, textureGrad(yer_r, vec3(yon * 0.009, 3.0), y1 * 0.009, y2 * 0.009).rgb, 0.3 + 0.4 * olis);
 		r = mix(vec3(dot(r, vec3(0.33))), r, 0.55) * vec3(0.66, 0.62, 0.58) * (0.8 + 0.35 * a.b);
 		r = mix(r, C * dot(r, vec3(1.3)), 0.35);
 		r *= 0.86 + 0.28 * smoothstep(0.35, 0.65, textureLod(sh, vec2(w.x * 0.004, w.y * 0.05), 1.0).r);
 		c = mix(r, o, smoothstep(0.74, 0.90, ny));
 	}
+	float qiyal = smoothstep(0.985, 0.90, n.y) * (1.0 - ek); // adirlar: buta va o't to'plari, suv yuvgan yo'llar
+	if (qiyal > 0.01 && d < 1400.0) {
+		float bt = texture(sh, w.xz * 0.061).b * 0.55 + e.r * 0.45, yu = texture(sh, vec2(w.x + w.z, w.y * 0.35) * 0.021).g;
+		float yaq = 1.0 - smoothstep(500.0, 1400.0, d);
+		c *= mix(1.0, 0.72 + 0.5 * yu, qiyal * yaq);
+		c = mix(c, vec3(0.062, 0.070, 0.036) * (0.7 + 0.6 * b.r), qiyal * yaq * smoothstep(0.54, 0.62, bt + (kt.b - 0.5) * 0.25 + (m.b - 0.4) * 0.12) * smoothstep(14.0, 45.0, d) * 0.72 * (1.0 - fasl.z));
+	}
+	c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 0.86);
 	c *= 1.0 - smoothstep(0.35, 0.85, t.b) * 0.32; // jarlik va soylar to'qroq
 	float ey = (px.y - 1024.0) / 1708.0; // iqlim: shimoldan janubga
 	float qor = smoothstep(-9.0, 9.0, w.y - qor_y(w.xz) + fasl.z * mix(135.0, 20.0, smoothstep(0.50, 0.92, ey)) + clamp(ey, 0.0, 1.0) * 22.0 - 11.0 + (b.r - 0.5) * 34.0) * smoothstep(0.55, 0.76, n.y + (r.g - 0.25) * 0.4);

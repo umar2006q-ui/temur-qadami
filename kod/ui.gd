@@ -61,8 +61,38 @@ static func tugma(m: String, ish: Callable, eni := 260.0) -> Button:
 	b.text = m
 	b.custom_minimum_size = Vector2(eni, 60)
 	b.pressed.connect(func():
-		load("res://kod/ovoz.gd").chal("zarba", 0.4, 1.6)
+		load("res://kod/ovoz.gd").chal("bosish", 0.5)
 		ish.call())
+	return b
+
+# Menyu lentasi: chapida oltin chiziq, o'ngga qarab erib ketadi. asosiy: oltin to'ldirilgan bosh tugma; izoh: ostidagi mayda yozuv
+static func lenta(m: String, ish: Callable, eni := 380.0, izoh := "", asosiy := false) -> Button:
+	var b := tugma(m, ish, eni)
+	b.custom_minimum_size.y = 74.0 if izoh else 58.0
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.add_theme_font_override("font", SARLAVHA)
+	b.add_theme_font_size_override("font_size", 28 if asosiy else 25)
+	b.add_theme_color_override("font_color", Color(1, 0.96, 0.84) if asosiy else QOGOZ)
+	b.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
+	b.add_theme_constant_override("outline_size", 4)
+	for x: Array in [["normal", Color(0.62, 0.44, 0.12, 0.95) if asosiy else KOK], ["hover", Color(0.62, 0.44, 0.12, 0.95) if asosiy else KOK], ["pressed", Color(0.85, 0.63, 0.22, 1.0)]]:
+		var g := Gradient.new()
+		g.offsets = [0.0, 0.016, 0.017, 0.6, 1.0]
+		g.colors = [OLTIN, OLTIN, x[1], Color(x[1], x[1].a * 0.75), Color(x[1], 0.0)]
+		var t := GradientTexture2D.new()
+		t.gradient = g
+		t.width = 256
+		t.height = 4
+		var s := StyleBoxTexture.new()
+		s.texture = t
+		s.content_margin_left = 24
+		s.content_margin_bottom = 24 if izoh else 4
+		s.content_margin_top = 4
+		b.add_theme_stylebox_override(x[0], s)
+	if izoh:
+		var l := yozuv(izoh, 17, Color(QOGOZ, 0.8))
+		l.position = Vector2(25, 44)
+		b.add_child(l)
 	return b
 
 static func ustun(oraliq := 12) -> VBoxContainer:

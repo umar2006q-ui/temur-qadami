@@ -8,9 +8,11 @@ varying float qorli;
 uniform sampler2D rasm : source_color, filter_linear_mipmap, repeat_disable;
 varying float soya;
 varying vec3 tus;
+varying float yassi; // uzoq surat
 varying float gulli; // bahorda gullagan mevali daraxt
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz;
+	yassi = step(0.5, UV2.x);
 	if (UV2.x > 0.5) { // uzoq surat: bitta tekislik kameraga qaraydi, normali shar kabi, shuning uchun hajmli ko'rinadi (asbob/daraxt.py)
 		vec3 k = vec3(CAMERA_POSITION_WORLD.x - o.x, 0.0, CAMERA_POSITION_WORLD.z - o.z);
 		k = normalize(k + vec3(1e-4, 0.0, 0.0));
@@ -50,6 +52,7 @@ void fragment() {
 	t.rgb = mix(t.rgb, vec3(0.80, 0.52, 0.58) * (0.22 + 2.2 * t.g), gulli * barg * 0.75);
 	t.rgb = mix(t.rgb, vec3(0.62, 0.66, 0.72), qorli * 0.55);
 	vec3 ts = mix(tus, vec3(1.0), max(qorli * 0.55, gulli * barg * 0.7));
+	t.rgb *= mix(vec3(1.0), vec3(0.74, 0.76, 0.80), yassi * barg); // uzoqdagisi yaqindagidan och va sariq bo'lib ajralib turmaydi
 	ALBEDO = t.rgb * ts * soya;
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.1;

@@ -6,11 +6,14 @@ const F := {
 	"qilich": preload("res://ovoz/qilich.wav"), "siltash": preload("res://ovoz/siltash.wav"),
 	"kamon": preload("res://ovoz/kamon.wav"), "zarba": preload("res://ovoz/zarba.wav"), "karnay": preload("res://ovoz/karnay.wav"),
 	"momaqaldiroq": preload("res://ovoz/momaqaldiroq.wav"),
+	"qt0": preload("res://ovoz/qt0.wav"), "qt1": preload("res://ovoz/qt1.wav"), "qt2": preload("res://ovoz/qt2.wav"), "qg0": preload("res://ovoz/qg0.wav"), "qg1": preload("res://ovoz/qg1.wav"), "qg2": preload("res://ovoz/qg2.wav"),
+	"eshik": preload("res://ovoz/eshik.wav"), "tanga": preload("res://ovoz/tanga.wav"), "muhr": preload("res://ovoz/muhr.wav"), "bosish": preload("res://ovoz/bosish.wav"), "olqish": preload("res://ovoz/olqish.wav"),
+	"favvora": preload("res://ovoz/favvora.wav"), "zal": preload("res://ovoz/zal.wav"),
 	"yomgir": preload("res://ovoz/yomgir.wav"), "olomon": preload("res://ovoz/olomon.wav"),
 	"kuy1": preload("res://ovoz/kuy1.ogg"), "kuy2": preload("res://ovoz/kuy2.ogg"), "kuy_tun": preload("res://ovoz/kuy_tun.ogg"), "jang": preload("res://ovoz/jang.ogg"),
 	"kunduz": preload("res://ovoz/kunduz.ogg"), "tun": preload("res://ovoz/tun.ogg"), "gulxan": preload("res://ovoz/gulxan.ogg"),
 }
-const DAVOMIY := ["yomgir", "olomon", "kuy1", "kuy2", "kuy_tun", "jang", "kunduz", "tun", "gulxan"]
+const DAVOMIY := ["yomgir", "olomon", "kuy1", "kuy2", "kuy_tun", "jang", "kunduz", "tun", "gulxan", "favvora", "zal"]
 const MUSIQA := ["kuy1", "kuy2", "kuy_tun", "jang"]
 const ZARB := [[0.0, 0.25, 0.5, 0.75], [0.0, 0.5], [0.0, 0.25, 0.375, 0.938]] # tuyoq yerga tegadigan fazalar: qadam, yo'rtish, chopish (shader/jangchi.gdshader)
 static var bu: Node

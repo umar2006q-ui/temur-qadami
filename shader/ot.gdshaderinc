@@ -131,7 +131,8 @@ void vertex() {
 }
 void fragment() {
 #ifdef TIG
-	vec3 c = mix(yr * 0.8, uch, smoothstep(0.0, 0.9, bh));
+	vec3 c = mix(yr * vec3(0.30, 0.33, 0.28), uch, smoothstep(-0.05, 0.75, bh)); // ildizi soyada: o't quyuq ko'rinadi
+	c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 0.74) * mix(vec3(1.0), vec3(1.16, 1.05, 0.80), smoothstep(0.55, 1.0, bh)); // zaytunrang, uchi quruqroq
 	if (gul > 0.5) c = (gul < 2.0 ? vec3(0.46, 0.035, 0.022) : gul < 3.0 ? vec3(0.50, 0.36, 0.05) : vec3(0.40, 0.35, 0.50)) * (7.0 * bh - 5.7); // lola, momaqaymoq, binafsha
 #else
 	vec4 t = texture(rasm, UV);
@@ -145,6 +146,6 @@ void fragment() {
 	ALBEDO = c;
 	ROUGHNESS = 0.85; SPECULAR = 0.12;
 	if (!FRONT_FACING) NORMAL = -NORMAL;
-	NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.8));
-	BACKLIGHT = c * 0.55 * bh;
+	NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.62));
+	BACKLIGHT = c * vec3(0.95, 0.85, 0.45) * bh; // quyoshga qaraganda barg yorishadi
 }

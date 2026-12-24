@@ -26,7 +26,7 @@ void sky() {
 	float tun = 1.0 - smoothstep(-0.24, -0.02, q.y);
 	if (tun > 0.0) {
 		float bl = smoothstep(0.35, 0.85, dot(a, vec3(0.33))); // bulut yulduzni to'sadi
-		vec3 t = mix(vec3(0.030, 0.042, 0.070), vec3(0.007, 0.012, 0.030), smoothstep(0.0, 0.5, d.y)) + bl * vec3(0.016, 0.019, 0.026);
+		vec3 t = mix(vec3(0.045, 0.066, 0.115), vec3(0.018, 0.031, 0.072), smoothstep(0.0, 0.5, d.y)) + bl * vec3(0.016, 0.019, 0.026);
 		if (!AT_CUBEMAP_PASS && d.y > 0.0) {
 			vec3 g = d * 160.0, i = floor(g);
 			float h = tas(i), y = step(0.9885, h) * smoothstep(0.42, 0.05, length(fract(g) - 0.5));

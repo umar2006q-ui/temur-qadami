@@ -11,6 +11,10 @@ func _yur() -> void:
 	if tak[0] == "sarkarda":
 		await _sarkarda(H)
 		return
+	if tak[0] == "maslahat": return _maslahat(H)
+	if tak[0] == "saroy":
+		await _saroy(H)
+		return
 	if tak[0] == "hamroh":
 		await _hamroh(H)
 		return
@@ -659,6 +663,148 @@ func _sarkarda(H) -> void: # yaratish, saqlash va jang: Temur yiqilganda sarkard
 		print("Sarkarda ga %s: Temur yiqilgach 12 s da o'rtacha ruh %.0f, qochgan guruh %d, sarkardali guruh %d" % ["bor" if bor else "yo'q", ruh, qoch, kim])
 	if natija[0][2] != 0 or natija[1][2] < 12: print("XATO: jangda sarkardalar soni")
 	if natija[1][0] < natija[0][0] + 10.0 or natija[1][1] > natija[0][1]: print("XATO: sarkardalar qo'shinni ushlamadi")
+	quit()
+
+func _maslahat(H) -> void: # vazirlar gapi holatdan chiqadi, takrorlanmaydi; bo'shatish va jasorat
+	var M = load("res://kod/maslahat.gd")
+	var tek := func(b: bool, m: String) -> void: if not b: print("XATO: ", m)
+	var qur := func(x: Dictionary) -> void:
+		H.s = H.YANGI.duplicate(true)
+		H.s.merge({"boshlangan": true, "otliq": 600, "kamonchi": 100, "oltin": 3000, "kun": 20, "egalik": {"samarqand": "temur"}}, true)
+		H.s.merge(x, true)
+	var bor := func(k: String) -> bool: return M.mavzular().any(func(t): return t.k.begins_with(k))
+	qur.call({"oltin": 0, "otliq": 1500})
+	tek.call(bor.call("maosh") and not bor.call("yolla"), "xazina bo'sh: maosh haqida aytilmadi")
+	qur.call({})
+	tek.call(bor.call("yolla") and not bor.call("maosh") and not bor.call("hujum") and not bor.call("elchi"), "boy xazina: yollash aytilmadi")
+	H.s.yurish = [{"dan": "hirot", "ga": "samarqand", "davlat": "kart", "n": 3000, "kun": 19}]
+	var t: Dictionary = M.mavzular()[0]
+	tek.call(t.k.begins_with("hujum") and t.m.contains("3000"), "hujum birinchi aytilmadi: " + t.m)
+	H.s.yurish = []
+	H.s.elchi = [{"davlat": "kart", "tur": "tahdid", "kun": 19, "joy": "hirot"}]
+	t = M.mavzular()[0]
+	tek.call(t.k.begins_with("elchi"), "elchi aytilmadi: " + t.k)
+	var olt: int = H.s.oltin
+	tek.call(t.ish[0][1].call() == "" and H.s.elchi.is_empty(), "vazir orqali elchiga javob ishlamadi")
+	# bir gap ketma-ket qaytmaydi; keyin aytilsa, nima o'zgarganini qo'shadi
+	qur.call({})
+	var a: Dictionary = M.mavzular()[0]
+	M.ayt(a)
+	tek.call(M.mavzular()[0].k != a.k, "bir maslahat ketma-ket qaytdi")
+	H.s.kun += 1
+	H.s.oltin += 5000
+	for x: Dictionary in M.mavzular(): if x.k == a.k: tek.call(M.ayt(x).contains("Kecha ham"), "oldin aytgani eslanmadi")
+	H.s = JSON.parse_string(JSON.stringify(H.s))
+	tek.call(M.mavzular().size() > 2, "saqlashdan keyin maslahat yo'q")
+	for i in 60: # har qanday holatda qulamaydi va raqamlar to'g'ri
+		seed(i)
+		qur.call({"oltin": randi() % 9000, "otliq": randi() % 3000, "kamonchi": randi() % 900, "soliq": i % 2 == 0, "egalik": {"samarqand": "temur", "buxoro": "temur"} if i % 3 else {}})
+		for k in randi() % 12: H.kunlar(1)
+		for x: Dictionary in M.mavzular():
+			M.ayt(x)
+			M.xavfi(x)
+			for k: String in M.VAZIR: M.boshqa_fikr(k, x)
+			tek.call(not (x.m + x.nega).contains("%"), "gapda bo'sh joy qoldi: " + x.m)
+			tek.call(x.m.length() < 260, "gap uzun: " + x.m)
+		for k: String in ["soqchi", "xizmatkor", "usta"]: M.xalq_gapi(k)
+		M.olim_gapi()
+	# bo'shatish: boshqalarning buyrug'i o'z egasida qoladi
+	qur.call({"oltin": 9000, "otliq": 900})
+	for x: String in ["Amir A", "Amir B", "Amir D"]: H.sarkarda_yarat(x)
+	var ga: String = H.nishonlar()[0]
+	tek.call(H.yubor(102, ga, 100) == "" and H.boshat(102) != "", "yurishdagi sarkarda bo'shatildi")
+	tek.call(H.boshat(100) == "" and H.sarkarda_nomi(int(H.s.buyruq[0].kim)) == "Amir D" and H.sarkarda_nomi(100) == "Amir B", "bo'shatishdan keyin raqamlar siljidi")
+	tek.call(H.boshat(0) == "" and not 0 in H.sarkarda_lar(), "tarixiy amir bo'shatilmadi")
+	H.chaqir(0)
+	tek.call(0 in H.sarkarda_lar() and H.boshat(77) != "", "qayta chaqirish")
+	# jasorat: bir jangda nomzod bo'lib qolmaydi, bir necha jangda asta ko'tariladi
+	qur.call({"oltin": 9000})
+	var unvon := []
+	for i in 8:
+		var x = H.s.jasur[0] if H.s.jasur else {}
+		H.jasorat("Samarqand", [{"x": x, "tur": "otliq", "ball": 17.0, "yiqitgan": 5, "ish": ["besh dushmanni yiqitdi"], "halok": false}])
+		unvon.append(H.unvon(H.s.jasur[0]))
+		if H.nomzodmi(H.s.jasur[0]): break
+	tek.call(unvon.size() >= 3 and unvon.size() < 8 and H.s.jasur.size() == 1, "nomzodlik tezligi: %s" % [unvon])
+	var nom: String = H.s.jasur[0].ism
+	var son: int = H.sarkarda_lar().size()
+	tek.call(H.s.jasur[0].ish.size() > 0 and H.tayinla(H.s.jasur[0]) == "" and H.s.jasur.is_empty() and H.sarkarda_lar().size() == son + 1 and H.sarkarda_nomi(100).contains(nom), "nomzod tayinlanmadi")
+	print("Qoidalar: maslahat tamom, nomzodlik yo'li %s" % [unvon])
+	quit()
+
+func _saroy(H) -> void: # Temur hamma xonaga yurib kiradi, hamma bilan gaplashadi, xona ishlari ochiladi
+	var A = load("res://oyin.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	H.s = H.YANGI.duplicate(true)
+	H.Olam.yukla()
+	H.s.merge({"boshlangan": true, "otliq": 600, "kamonchi": 200, "oltin": 5000, "kun": 30, "egalik": {"samarqand": "temur"}, "elchi": [{"davlat": "kart", "tur": "tahdid", "kun": 29, "joy": "hirot"}]}, true)
+	H.s.jasur = [{"ism": "Sherzod", "yurt": "Kesh", "tur": "otliq", "ball": 70.0, "jang": 4, "yiqitgan": 21, "ish": [[20, "Samarqand", "sarkardani yiqitdi"]]}]
+	A.och("saroy")
+	var j = A.joriy
+	await process_frame
+	var n := 0
+	var bir := func() -> void: j._process(0.1) # tezroq: kadr kutilmaydi
+	for q: Array in j.ISH: # taxtdan boshlab hamma ish joyiga oyoqda boradi
+		var y: PackedVector2Array = j.yol(j.tp, q[1])
+		var kut := 0
+		for i in y.size():
+			while j.tp.distance_to(y[i]) > (0.5 if i < y.size() - 1 else q[4] * 0.9) and kut < 3000:
+				var m: Vector2 = y[i] - j.tp
+				j.kyon = atan2(-m.x, -m.y)
+				j.hud.joy = Vector2(0, -1)
+				bir.call()
+				kut += 1
+				if j.tos.itar(j.tp, 0.2).distance_to(j.tp) > 0.02: print("XATO: Temur devor ichida ", j.tp)
+		j.hud.joy = Vector2.ZERO
+		for i in 20: bir.call()
+		if j.xona != q[0]: print("XATO: %s ga kirilmadi, turgan joyi %s %s" % [q[0], j.xona, j.tp])
+		else: n += 1
+		if q[1].distance_to(j.tp) > q[4]: print("XATO: ish joyiga yetilmadi ", q[2])
+		j.yaqin = {}
+		j.yaqin_ish = q
+		if q[3] in ["xarita", "uxla", "dam", "chiq"]: continue
+		var oldin: int = j.ui.get_child_count()
+		if q[3] == "ziyofat":
+			j.bajar()
+			if not H.ziyofatda(): print("XATO: ziyofat berilmadi")
+			continue
+		j.bajar()
+		if j.ui.get_child_count() <= oldin: print("XATO: oyna ochilmadi ", q[2])
+		if q[3] == "taxt":
+			_bos(j.ui, "Vazirlarni chorlash")
+			for i in 300: bir.call()
+			for o in j.odam: if o.kalit in ["moliya", "lashkar", "tashqi"] and o.p.y > -30.0: print("XATO: vazir kelmadi ", o.nom, o.p)
+		else: _bos(j.ui, "Yopish" if q[3] != "yolla" else "Tayyor")
+		await process_frame
+	var gaplar := 0
+	for o: Dictionary in j.odam.duplicate():
+		if not o in j.odam: continue
+		j.tp = o.p + Vector2(1.0, 0.0)
+		j._suhbat(o)
+		for i in 5: # turli savollar beriladi
+			await process_frame
+			if not j.suhbat or not is_instance_valid(j.sp): break
+			var tg: Array = j.sp.find_children("*", "Button", true, false).filter(func(b): return not b.is_queued_for_deletion())
+			if tg.is_empty(): print("XATO: suhbatda javob yo'q ", o.nom)
+			else: tg[i % tg.size()].pressed.emit()
+			gaplar += 1
+		for c in j.ui.get_children(): if c is ColorRect and c != j.parda: c.queue_free()
+		j._suhbat_tugat()
+		await process_frame
+	var bosh := {}
+	for o: Dictionary in j.odam: bosh[o.kalit] = o.p
+	var yurgan := {}
+	for i in 900: # odamlar o'zi yuradi, devordan o'tmaydi
+		bir.call()
+		for o: Dictionary in j.odam:
+			if bosh.has(o.kalit) and o.p.distance_to(bosh[o.kalit]) > 3.0: yurgan[o.kalit] = true
+			if i % 40 == 0 and o.v > 0.1 and j.tos.itar(o.p, 0.15).distance_to(o.p) > 0.05: print("XATO: odam devorda ", o.nom, o.p)
+	if yurgan.size() < 4: print("XATO: saroyda odamlar yurmayapti: ", yurgan.keys())
+	H.s.elchi = []
+	j._odamlar()
+	if j.odam.any(func(o): return o.kim == "elchi"): print("XATO: ketgan elchi saroyda")
+	print("Qoidalar: saroy tamom, xonalar %d/%d, suhbat qadami %d, o'zi yurganlar %d/%d" % [n, j.ISH.size(), gaplar, yurgan.size(), j.odam.size()])
 	quit()
 
 func _hamroh(H) -> void: # hamrohlar Temurni takrorlamasin: har birining yurishi, to'xtashi va qadami boshqacha; ko'pi kamerada; dunyoda rasm-askar yo'q
