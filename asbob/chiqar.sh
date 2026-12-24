@@ -32,5 +32,7 @@ import json,hashlib
 v=json.load(open('versiya.json')); b=open('yangilanish/oyin.pck','rb').read()
 v.update(sha256=hashlib.sha256(b).hexdigest(),hajm=len(b)); json.dump(v,open('yangilanish/versiya.json','w'),ensure_ascii=False)
 P
+# APK sig'masa eskisi qoladi: yangi o'rnatgan odam ilova ichida shu pck ni yuklab oladi
+for a in yangilanish/*.apk; do [ "$(stat -c %s "$a")" -le 104857599 ] || { echo "$a sig'madi: eskisi qoldi"; git checkout -- "$a"; }; done
 [ -z "$(find yangilanish -size +104857599c)" ] || { echo 'Fayl 100 MiB dan katta: GitHub qabul qilmaydi' >&2; exit 1; }
 ls -lh yangilanish

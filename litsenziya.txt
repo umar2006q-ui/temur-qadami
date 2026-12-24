@@ -49,6 +49,7 @@ Dengiz qirg'oqlari: GSHHG, Paul Wessel va Walter H. F. Smith (LGPL), soest.hawai
 
 Suhbat ovozlari, musiqa, tuyoq va tabiat tovushlari: ElevenLabs (elevenlabs.io), bepul tarif: notijorat foydalanish
 
+Odam tanasi va teri asosi: MakeHuman jamoasi (CC0), makehumancommunity.org
 Yer va osmon suratlari: Poly Haven (CC0)
 Devor relyefi (loy, g'isht, yog'och): Material Maker namunalari, Rodolphe Suescun va hissadorlar (MIT), github.com/RodZill4/material-maker
 Fizika dvijogi: Jolt Physics, Jorrit Rouwe (MIT), github.com/jrouwe/JoltPhysics

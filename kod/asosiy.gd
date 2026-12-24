@@ -3,7 +3,7 @@ extends Node
 const H = preload("res://kod/holat.gd")
 const O = preload("res://kod/ovoz.gd")
 const Jangchilar = preload("res://kod/jangchilar.gd")
-const EKRAN := {
+const EKRAN := {"saroy": preload("res://kod/saroy.gd"), 
 	"qarorgoh": preload("res://kod/qarorgoh.gd"),
 	"xarita": preload("res://kod/xarita.gd"),
 	"dunyo": preload("res://kod/dunyo.gd"),
@@ -12,6 +12,7 @@ const EKRAN := {
 const NOM := {"qarorgoh": "Qarorgohga qaytyapmiz", "xarita": "Xarita ochilmoqda", "dunyo": "Yo'lga chiqyapmiz", "jang": "Jangga tayyorlanyapmiz"}
 const BELGI := "user://yuklash.belgi" # yuklash boshlanib tugamasa fayl qoladi: keyingi safar yengil sozlama bilan ochiladi
 var joriy: Node
+var ostki: Node # xarita ochiq paytda dunyo shu yerda kutib turadi: yopilganda hech narsa qayta yuklanmaydi
 var yuk: CanvasLayer # "Yuklanmoqda" ekrani (kod/kirish.gd beradi). Sinovlarda yo'q: hammasi bir zumda ochiladi
 var band := false
 var yiqildi := "" # o'tgan safar shu ekran ochilayotganda ilova yopilgan
@@ -72,8 +73,28 @@ func ipda(ish: Callable) -> void: # hisob-kitobni boshqa ipda bajaradi
 	while not WorkerThreadPool.is_task_completed(t): await get_tree().process_frame
 	WorkerThreadPool.wait_for_task_completion(t)
 
+func _qoplam(ochiq: bool) -> void: # dunyo ustiga xarita qo'yiladi yoki olinadi
+	ostki.process_mode = Node.PROCESS_MODE_DISABLED if ochiq else Node.PROCESS_MODE_INHERIT
+	ostki.visible = not ochiq
+	ostki.ui.get_parent().visible = not ochiq
+	get_viewport().disable_3d = ochiq
+	_vaqt = -1.0
+
 func och(nom: String, param := {}) -> void:
 	if band: return
+	if nom == "xarita" and joriy is Node3D and joriy.get_script() == EKRAN.dunyo and joriy.tayyor:
+		ostki = joriy
+		_qoplam(true)
+		joriy = EKRAN.xarita.new()
+		joriy.param = param
+		add_child(joriy)
+		return
+	if ostki:
+		joriy.queue_free()
+		joriy = ostki
+		_qoplam(false)
+		ostki = null
+		if nom == "dunyo" and joriy.qaytdi(): return
 	if yuk:
 		_och_sekin(nom, param)
 		return

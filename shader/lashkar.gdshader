@@ -10,16 +10,16 @@ varying flat float och;
 void vertex() {
 	vec3 m = MODEL_MATRIX[3].xyz, k = CAMERA_POSITION_WORLD - m;
 	float yon = atan(MODEL_MATRIX[2].x, MODEL_MATRIX[2].z), b = atan(k.x, k.z), xs = INSTANCE_CUSTOM.x;
-	float hol = tez < 0.5 ? 0.0 : 1.0 + step(0.5, fract(TIME * 2.6 + xs * 7.0));
-	m.y += tez * abs(sin(TIME * 8.0 + xs * 40.0)) * 0.12;
+	float hol = tez < 0.5 ? 0.0 : 1.0 + floor(fract(TIME * 2.3 + xs * 7.0) * 6.0);
+	m.y += tez * abs(sin(TIME * 7.2 + xs * 22.0)) * 0.12;
 	vec3 q;
 	if (k.y > length(k.xz) * 1.4) { // tepadan
-		kat = vec2(jamoa * 3.0 + hol, 6.0);
+		kat = vec2(jamoa * 3.0 + (hol < 0.5 ? 0.0 : hol < 3.5 ? 1.0 : 2.0), 14.0);
 		q = vec3(VERTEX.x, 1.2, -VERTEX.y);
 		float c = cos(yon), s = sin(yon);
 		q = vec3(q.x * c + q.z * s, q.y, -q.x * s + q.z * c);
 	} else {
-		kat = vec2(mod(round((yon - b) / (PI / 4.0)), 8.0), jamoa * 3.0 + hol);
+		kat = vec2(mod(round((yon - b) / (PI / 4.0)), 8.0), jamoa * 7.0 + hol);
 		q = vec3(cos(b), 0.0, -sin(b)) * VERTEX.x + normalize(vec3(INV_VIEW_MATRIX[1].x, INV_VIEW_MATRIX[1].y + 0.4, INV_VIEW_MATRIX[1].z)) * (VERTEX.y + 2.3);
 	}
 	och = 0.88 + 0.3 * fract(xs * 13.7);
@@ -28,7 +28,7 @@ void vertex() {
 	NORMAL = transpose(mat3(MODEL_MATRIX)) * vec3(0.0, 1.0, 0.0);
 }
 void fragment() {
-	vec4 c = texture(rasm, (kat + clamp(UV, 0.01, 0.99)) / vec2(8.0, 7.0));
+	vec4 c = texture(rasm, (kat + clamp(UV, 0.01, 0.99)) / vec2(8.0, 15.0));
 	ALBEDO = c.rgb * och * 0.62;
 	ALPHA = c.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.4;

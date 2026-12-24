@@ -187,6 +187,38 @@ func _qoida(H) -> void:
 	H.s.soat = 23.0
 	var kn: int = H.s.kun
 	t.call(H.soat_ot(2.0) == 1 and H.s.kun == kn + 1 and absf(H.s.soat - 1.0) < 0.001 and H.s.oltin == olt + 3 * H.boj(), "yarim tunda kun almashadi")
+	# saroy: sarkarda yurishi, elchilar, tug'ilish
+	seed(7)
+	var eski_s: Dictionary = H.s
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"boshlangan": true, "otliq": 9000, "oltin": 9000, "egalik": {"samarqand": "temur"}}, true)
+	t.call(H.sarkardalar() == 1 and not H.nishonlar().is_empty(), "sarkarda va nishonlar bor")
+	var ga: String = H.nishonlar()[0]
+	t.call(H.yubor(0, ga, 99999) != "" and H.yubor(0, ga, 6000) == "" and H.s.otliq == 3000 and H.yubor(0, ga, 100) != "", "sarkarda bir marta yuboriladi")
+	H.s.sarkarda = [9.0]
+	for i in 30: H.kunlar(1)
+	t.call(H.meniki(ga) and H.s.buyruq.is_empty() and H.s.otliq > 5000, "sarkarda shaharni olib qaytadi: %s %s" % [ga, H.s.buyruq])
+	H.s.elchi = []
+	var eski: String = H.egasi("hirot")
+	H.egalla("hirot")
+	var el: Array = H.s.elchi.filter(func(e): return e.davlat == eski)
+	t.call(eski == "temur" or el.size() == 1 or H.davlat_shaharlari(eski) == 0, "shahri olingan davlat elchi yuboradi")
+	for d: String in ["sulh", "tahdid", "yordam", "tobe", "ittifoq"]:
+		for ro in [true, false]:
+			var e := {"davlat": "kart", "tur": d, "kun": H.s.kun, "joy": "hirot", "yov": "mogul"}
+			H.s.elchi = [e]
+			t.call(H.elchi_matn(e).size() == 3 and H.elchi_javob(e, ro) != "" and H.s.elchi.is_empty(), "elchi javobi " + d)
+	H.tugilish("kesh")
+	var tb: int = H.s.tugilgan.kesh.size()
+	H.s.kun += 10
+	t.call(H.tugilish("kesh").size() >= 1 and H.s.tugilgan.kesh.size() > tb and H.tugilish("kesh").is_empty(), "bolalar tug'iladi")
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"boshlangan": true, "otliq": 500, "egalik": {"samarqand": "temur"}}, true)
+	var bosh := {}
+	for q: String in H.Olam.J.joy: bosh[q] = H.egasi(q)
+	for i in 60: H.kunlar(1)
+	print("Qoida dunyo 60 kun: ", H.Olam.J.joy.keys().filter(func(q): return bosh[q] != H.egasi(q)).size(), " shahar qo'ldan qo'lga o'tdi, xabarlar: ", H.s.xabar.map(func(x): return x[1]))
+	H.s = eski_s
 	t.call(H.shahar_boji("andxud") == 300, "kichik shahar ham kamida 300 to'laydi")
 	H.s.soliq = false
 	t.call(H.shahar_boji("andxud") < 300, "katta soliqni o'chirish mumkin")
@@ -276,9 +308,8 @@ func _yol(H, a: String, b: String) -> void: # ot yo'ldan o'zi yurib manzilga yet
 	print("Yo'l %s ga %s: %s, %d m, %d soniya, to'xtab qolish %d kadr, kadr o'rtacha %.2f ms, eng uzuni %.1f ms, ochilish %d ms, kun %d" % [a, b, "YETDI" if yetdi else "YETMADI (%s, %s)" % [j.tp, j.yol_ch.slice(0, 2)], uz, n / 20, tosh, jam / 1000.0 / maxi(1, n - 6), eng / 1000.0, och, H.s.kun])
 	quit(0 if yetdi else 1)
 
-func _tik(H) -> void: # tik qoyaga ot chiqmaydi, askarlar unda osilib turmaydi, plash yelkadan uzilmaydi
+func _tik(H) -> void: # tik qoyaga ot chiqmaydi, askarlar unda osilib turmaydi
 	var O = load("res://kod/olam.gd")
-	var Mato = load("res://kod/mato.gd")
 	O.yer_yukla()
 	H.s = H.YANGI.duplicate(true)
 	H.s.merge({"dunyo_organdi": true, "otliq": 14, "joyim": [13667.0, 4150.0]}, true)
@@ -303,9 +334,6 @@ func _tik(H) -> void: # tik qoyaga ot chiqmaydi, askarlar unda osilib turmaydi, 
 			await process_frame
 			if O.qiya(j.tp).length() > 0.95 and O.bal(j.tp.x, j.tp.y) > O.bal(e.x, e.y) + 0.05: tikka += 1
 			if i > 100: for h in j.hamroh: if O.qiya(h[0]).length() > 1.1: osildi += 1
-			var t: Transform3D = Mato.orin(j.temur_o[0], j.tyon, j.temur_o[1], j.temur_o[2])
-			if (t * j.plash.asl[3]).distance_to(j.plash.p[3]) > 0.05: return print("XATO: plash uzildi")
-			for x in j.plash.p: if (t.affine_inverse() * x).y > j.plash.asl[3].y + 0.05: return print("XATO: plash boshga chiqdi")
 	if tikka > 5 or osildi > 60: print("XATO: tik qoya ", tikka, " ", osildi)
 	print("Qoida: tik qoya ", tikka, " ", osildi)
 
@@ -366,7 +394,7 @@ func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosi
 	for i in 60: await process_frame
 	t.call(H.s.kun == kun + 1 and absf(H.s.soat - 6.6) < 0.4 and H.s.kuch_ot > 99.0, "tonggacha uxlash: kun %d soat %.2f" % [H.s.kun, H.s.soat])
 	j._buyruq("ot")
-	await process_frame
+	for i in 140: await process_frame
 	t.call(not j.piyoda, "otga minmadi")
 	var O = load("res://kod/ovoz.gd")
 	var yoq := []
@@ -375,7 +403,7 @@ func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosi
 	for k: String in ["savdogar", "chopon", "soqchi"]: kerak.append([k, ["Bu atrofda yo'llar tinch.", "qaroqchilar yuribdi.", "yov otliqlari yuribdi.", "Ehtiyot bo'ling: janub tomonda", "Xayr, amir! Yo'lingiz bexatar bo'lsin!"]])
 	for q: Array in kerak: for m: String in q[1]: if not ResourceLoader.exists("res://ovoz/g/%s.mp3" % (q[0] + m).md5_text().left(12)): yoq.append(q[0] + ": " + m)
 	t.call(yoq.is_empty(), "ovozi yo'q %s" % str(yoq.slice(0, 6)))
-	# sakrash: xarsang ustidan o'tadi, sakramasa taqaladi; plash uzilib ketmaydi; o't berilgan ot tez dam oladi
+	# sakrash: xarsang ustidan o'tadi, sakramasa taqaladi; o't berilgan ot tez dam oladi
 	for sakr: bool in [false, true]:
 		H.s.kuch_ot = 100.0
 		j.charchadi = false
@@ -391,7 +419,6 @@ func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosi
 		j.kyon = j.tyon
 		j.chop = true
 		var eng := 0.0
-		var uz := 0.0
 		for i in 140:
 			j.tos = td[0]
 			j.tos_sh = td[1]
@@ -400,11 +427,9 @@ func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosi
 			if sakr and oldin > 0.0 and oldin < 7.5 and j.sakr == 0.0: j._buyruq("sakra")
 			await process_frame
 			eng = maxf(eng, j.tb - H.Olam.bal(j.tp.x, j.tp.y))
-			for k in range(7, 56): uz = maxf(uz, j.plash.p[k].distance_to(j.plash.p[k - 7]) / j.plash.boy[k])
 			if (j.tp - d).dot(f) > 4.0: break
 		t.call(((j.tp - d).dot(f) > 1.0) == sakr, "devordan %s: %.1f m" % ["sakrab o'tolmadi" if sakr else "sakramay o'tib ketdi", (j.tp - d).dot(f)])
 		t.call(not sakr or (eng > 1.0 and eng < 2.6), "sakrash balandligi %.2f" % eng)
-		t.call(uz < 1.5 and not is_nan(uz), "plash cho'zildi %.2f" % uz)
 	j.tos = j.Yer.Tosiq.new()
 	j.tos_sh.clear()
 	j.chop = false
@@ -417,7 +442,15 @@ func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosi
 	for i in 150: await process_frame
 	t.call(H.s.kuch_ot >= 95.0 and not j.yeydi, "o't yegan ot dam olmadi %.0f" % H.s.kuch_ot)
 	j._buyruq("ot")
+	for i in 140: await process_frame
+	t.call(not j.piyoda, "ikkinchi marta minmadi")
+	# xarita dunyoni qayta yuklamaydi
+	j.och("xarita")
 	await process_frame
+	t.call(A.joriy != j and is_instance_valid(j) and A.ostki == j and not j.visible, "xarita dunyo ustida ochilmadi")
+	A.och("dunyo")
+	await process_frame
+	t.call(A.joriy == j and j.visible and A.ostki == null, "xaritadan qaytganda dunyo yo'qoldi")
 	A.och("jang", {"joy": "ilyos"}) # tepadan: ikki barmoq bilan yaqinlashtirish, surish, yo'l chizish
 	j = A.joriy
 	await process_frame
@@ -663,6 +696,26 @@ func _mahalla(H) -> void: # hovlilar yo'l, suv va qo'shni shahar ustida emas; to
 		if x.top.distance_to(top) > 1.0: yurgan["top"] = 1
 	for i in x.od.size(): if x.od[i].p.distance_to(eski[i]) > 0.5: yurgan[x.od[i].ish] = 1
 	for k in ["top", "kocha", "quv", "don"]: if not yurgan.has(k): print("XATO: qimirlamayapti ", k)
+	# har kim o'z maqsadi bilan yuradi, bitta ishda qotib qolmaydi; bola tug'ilsa qo'shnilar yig'iladi
+	var holat := {}
+	var almashdi := {}
+	var kc: Array = x.od.filter(func(o): return o.ish == "kocha")
+	for i in kc.size(): almashdi[i] = kc[i].hol
+	var alm := 0
+	for f in 900:
+		for i in kc.size():
+			holat[kc[i].hol] = true
+			if kc[i].hol != almashdi[i]:
+				alm += 1
+				almashdi[i] = kc[i].hol
+		await process_frame
+	if holat.size() < 4 or alm < 12: print("XATO: odamlar maqsadsiz ", holat, " ", alm)
+	H.s.kun += 9
+	j.aho._tugildi(x, "samarqand")
+	for f in 700:
+		await process_frame
+		if kc.any(func(o): return o.hol == "shod"): break
+	if not kc.any(func(o): return o.hol == "shod"): print("XATO: tug'ilgan bola uyiga hech kim bormadi")
 	var t: Dictionary = x.od.filter(func(o): return o.ish == "don")[0] # ot kelsa tovuq qochadi
 	j.tp = t.p + Vector2(1.5, 0)
 	for i in 40: await process_frame

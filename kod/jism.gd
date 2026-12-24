@@ -159,14 +159,15 @@ func _process(_dt: float) -> void: # 120 kadrda ham silliq: ikki fizika qadami o
 		for b: RigidBody3D in q[3]:
 			if b.get_meta("tur") < 2: _yoz(q[0], b, (b.get_meta("a") as Transform3D).interpolate_with(b.get_meta("b"), f))
 
-# Askar modelidan bitta buyumni (qalqon, qilich) ajratib oladi: markazi o'rtasida
-static func buyum(m: Mesh, guruh: int) -> ArrayMesh:
+# Askar modelidan bitta buyumni (qurol, qalqon) ajratib oladi: markazi o'rtasida. suyak: 15 o'ng, 16 chap qo'ldagi narsa (asbob/odam/harakat.py)
+static func buyum(m: Mesh, suyak: int) -> ArrayMesh:
 	var a := m.surface_get_arrays(0)
-	var u2: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
+	var sk: PackedByteArray = a[Mesh.ARRAY_CUSTOM0]
 	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 	var yangi_ix := PackedInt32Array()
 	for k in range(0, ix.size(), 3):
-		if int(u2[ix[k]].x + 0.5) / 32 == guruh: yangi_ix.append_array([ix[k], ix[k + 1], ix[k + 2]])
+		if sk[ix[k] * 4] == suyak: yangi_ix.append_array([ix[k], ix[k + 1], ix[k + 2]])
+	if yangi_ix.is_empty(): return null
 	var s := SurfaceTool.new()
 	s.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
@@ -175,9 +176,6 @@ static func buyum(m: Mesh, guruh: int) -> ArrayMesh:
 	for k in yangi_ix:
 		s.set_normal(a[Mesh.ARRAY_NORMAL][k])
 		s.set_uv(a[Mesh.ARRAY_TEX_UV][k])
-		s.set_uv2(Vector2.ZERO) # shader uni qimirlatmaydi
-		s.set_color(Color(0, 0, 0))
 		s.add_vertex(v[k] - o.get_center())
 	s.index()
-	s.generate_tangents()
 	return s.commit()

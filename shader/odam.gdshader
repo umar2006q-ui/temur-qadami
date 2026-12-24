@@ -1,0 +1,149 @@
+shader_type spatial;
+render_mode cull_disabled;
+// Odam va ot: 28 suyakkacha, harakatlar teksturadan (asbob/odam/). INSTANCE_CUSTOM: x qadam fazasi 0..1, y tezlik, z zarba 0..1, w yiqilish 0..1
+// COLOR: r harakat raqami + 1 (0 yo'q), g uning fazasi, b jamoa + 4 qurol ko'rinmaydi + 8 otda + harakat kuchi (kasr qismi), a har kimga xos son
+uniform sampler2D rasm : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D qiya : hint_normal, filter_linear_mipmap;
+uniform sampler2D orm : filter_linear_mipmap; // r: odamda jamoa rangi niqobi, otda yung; g g'adir-budir, b metall
+uniform sampler2D suyak : filter_linear, repeat_disable; // qator: suyak x 2 (burilish, joy); ustun: harakat x 33 faza
+uniform vec3 asos[32]; // suyaklarning tinch holatdagi bo'g'imi
+uniform int klip[20]; // umumiy harakat raqami -> shu modeldagi ustun
+uniform vec2 olch = vec2(627.0, 56.0);
+uniform float ot = 0.0;
+uniform float fuqaro = 0.0;
+uniform float temur = 0.0;
+uniform float olka = 0.0; // 0 Turon, 1 dasht, 2 janub, 3 Xitoy: kiyim bo'yoqlari
+uniform float namlik = 0.0;
+varying float xos;
+varying vec3 joy;
+varying flat vec3 tus;
+varying flat float jam;
+float ts(float k) { return fract(xos * k); }
+void ol(int b, int c, float f, float w, inout vec4 q, inout vec3 t) {
+	vec2 u = vec2((float(klip[c] * 33) + 0.5 + f * 32.0) / olch.x, (float(b * 2) + 0.5) / olch.y);
+	vec4 a = textureLod(suyak, u, 0.0);
+	q += dot(a, q) < 0.0 ? -a * w : a * w;
+	t += textureLod(suyak, u + vec2(0.0, 1.0 / olch.y), 0.0).xyz * w;
+}
+vec3 bur(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+void vertex() {
+	xos = COLOR.a;
+	joy = VERTEX;
+	vec4 k = INSTANCE_CUSTOM;
+	int bl = int(COLOR.b);
+	float kuch = min(fract(COLOR.b) * 1.02, 1.0);
+	bool otda = (bl & 8) != 0, yashir = (bl & 4) != 0;
+	jam = float(bl & 3);
+	float tin = fract(TIME * (0.13 + 0.05 * ts(3.7)) + xos * 13.0), y = k.y;
+	int a, b, h = -1;
+	float m, fa = k.x, fb = k.x, hf = 0.0, hw = 0.0;
+	if (ot > 0.5 || otda) { // qadam -> yo'rtish -> chopish
+		int o = otda ? 8 : 0;
+		if (y < 0.42) { a = o; b = o + 1; fa = tin; m = smoothstep(0.0, 0.05, y) * min(0.71 + 1.86 * y, 1.0); }
+		else if (y < 0.8) { a = o + 1; b = o + 2; m = smoothstep(0.42, 0.62, y); }
+		else { a = o + 2; b = o + 3; m = smoothstep(0.98, 1.22, y); }
+	} else if (y < 0.4) { a = 0; b = 1; fa = tin; m = clamp(y / 0.28, 0.0, 1.0); }
+	else { a = 1; b = 2; m = smoothstep(0.45, 0.70, y); }
+	bool ustki = false; // faqat gavda va qo'llar: oyoqlar yurishda davom etadi
+	if (COLOR.r > 0.5) {
+		h = int(COLOR.r + 0.5) - 1;
+		hf = COLOR.g;
+		hw = kuch;
+		ustki = ot < 0.5 && ((h >= 5 && h <= 7) || h == 12 || h == 17);
+	}
+	if (k.z > 0.0 && ot < 0.5) {
+		h = otda ? 12 : ts(37.0) < 0.5 ? 5 : 6;
+		hf = k.z;
+		hw = smoothstep(0.0, 0.12, k.z) * smoothstep(1.0, 0.85, k.z);
+		ustki = true;
+	}
+	if (k.w > 0.0) {
+		h = ot > 0.5 ? 5 : otda ? 15 : 4;
+		hf = min(k.w, 1.0);
+		hw = smoothstep(0.0, 0.10, k.w);
+		ustki = false;
+	}
+	float past = ustki ? hw * (otda ? 0.0 : 1.0 - smoothstep(0.02, 0.12, y)) : hw;
+	vec3 sur = vec3(0.0); // gavda harakati oyoqlar bilan birga yurgan tosga ulanadi
+	if (ustki && past < hw) {
+		vec4 q0 = vec4(0.0, 0.0, 0.0, 1e-4), q1 = q0;
+		vec3 t0 = vec3(0.0), t1 = t0;
+		ol(1, a, fa, 1.0 - m, q0, t0);
+		ol(1, b, fb, m, q0, t0);
+		ol(1, h, hf, 1.0, q1, t1);
+		sur = t0 - t1;
+	}
+	ivec4 ib = ivec4(CUSTOM0 * 255.0 + 0.5);
+	vec3 p = vec3(0.0), n = vec3(0.0), tg = vec3(0.0);
+	for (int i = 0; i < 4; i++) {
+		float w = CUSTOM1[i];
+		if (w < 0.004) break; // kattadan kichikka tartiblangan
+		int s = ib[i];
+		bool ust = (s >= 1 && s <= 8) || (s >= 15 && s <= 18);
+		float g = ust ? hw : past;
+		vec4 q = vec4(0.0, 0.0, 0.0, 1e-4);
+		vec3 t = vec3(0.0);
+		if (g < 0.99) {
+			if (m < 0.99) ol(s, a, fa, (1.0 - m) * (1.0 - g), q, t);
+			if (m > 0.01) ol(s, b, fb, m * (1.0 - g), q, t);
+			if (m >= 0.99) t /= m; // tashlab ketilgan kichik ulush o'rni
+			else if (m <= 0.01) t /= 1.0 - m;
+		}
+		if (g > 0.01) {
+			vec3 th = vec3(0.0);
+			ol(s, h, hf, g, q, th);
+			t += th + (ust && ustki ? sur * (g - past) : vec3(0.0));
+			if (g >= 0.99) t /= g;
+		} else if (g > 0.0) t /= 1.0 - g;
+		q = normalize(q);
+		vec3 v = VERTEX - asos[s];
+		if (ot < 0.5) {
+			if (yashir && (s == 15 || s == 16)) v *= 0.0;
+			if (s == 17 || s == 18) { // plash shabadada
+				float e = (0.45 + 0.55 * sin(TIME * 0.9 + xos * 9.0)) * (0.5 + min(y, 1.4)) * smoothstep(0.0, 0.9, 1.45 - VERTEX.y);
+				v += vec3(sin(TIME * 2.6 + VERTEX.y * 4.0 + xos * 20.0) * 0.045, 0.0, 0.03 + sin(TIME * 3.7 + VERTEX.x * 9.0 + VERTEX.y * 5.0) * 0.045) * e;
+			}
+		} else if (s == 4) v.x += sin(TIME * 2.1 + xos * 9.0 + VERTEX.y * 3.0) * 0.05 * max(0.0, 1.2 - VERTEX.y);
+		p += w * (bur(q, v) + t);
+		n += w * bur(q, NORMAL);
+		tg += w * bur(q, TANGENT);
+	}
+	if (k.w > 0.0) p.y = max(p.y, 0.02); // yotganda kiyim yerga botmaydi
+	VERTEX = p;
+	NORMAL = normalize(n);
+	TANGENT = normalize(tg);
+	COLOR = vec4(1.0);
+	if (ot > 0.5) { // to'riq, saman, jiyron, qora, bo'z
+		float z = ts(71.3);
+		tus = temur > 0.5 || z < 0.38 ? vec3(-1.0) : z < 0.58 ? vec3(0.42, 0.20, 0.085) : z < 0.74 ? vec3(0.075, 0.055, 0.045) : z < 0.88 ? vec3(0.50, 0.36, 0.19) : vec3(0.52, 0.51, 0.49);
+	} else tus = jam < 0.5 ? vec3(0.07, 0.16, 0.42) : jam < 1.5 ? vec3(0.46, 0.07, 0.05) : vec3(0.08, 0.30, 0.16);
+}
+vec3 tusla(vec3 c, float a) { // bo'yoq tusini aylantirish
+	vec3 o = vec3(0.57735);
+	return max(c * cos(a) + cross(o, c) * sin(a) + o * dot(o, c) * (1.0 - cos(a)), 0.0);
+}
+void fragment() {
+	vec3 c = texture(rasm, UV).rgb, o = texture(orm, UV).rgb;
+	float l = dot(c, vec3(0.3, 0.55, 0.15)), teri = 0.0;
+	if (ot > 0.5) {
+		if (tus.x >= 0.0) c = mix(c, tus * clamp(0.25 + l * 7.0, 0.3, 2.2), o.r * 0.92 * smoothstep(0.30, 0.16, l));
+	} else if (temur < 0.5) {
+		float mt = step(UV.x, 0.75); // kiyim bo'lagi; o'ngda yuz, soch va qo'l
+		teri = (1.0 - mt) * step(0.127, UV.y);
+		if (fuqaro > 0.5) {
+			c = mix(c, tusla(c, (ts(17.3) - 0.5) * 1.5 + olka * 0.35) * (0.72 + 0.5 * ts(29.1)), mt * smoothstep(0.02, 0.10, max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b))) * 0.85);
+		} else c = mix(c, tus * clamp(l * 5.5, 0.25, 2.6), o.r * mt * 0.8);
+		c *= 0.86 + 0.24 * ts(11.3);
+	}
+	float loy = smoothstep(0.55, 0.05, joy.y + sin(joy.z * 31.0) * 0.05 + sin(joy.x * 47.0) * 0.04) * (0.22 + 0.6 * namlik);
+	c = mix(c, vec3(0.06, 0.043, 0.03), loy);
+	ALBEDO = c * (1.0 - 0.25 * namlik);
+	ROUGHNESS = mix(clamp(o.g, 0.22, 1.0), o.g * 0.6 + 0.08, namlik * (1.0 - loy * 0.5));
+	METALLIC = o.b * (1.0 - loy) * 0.85;
+	SPECULAR = 0.4;
+	BACKLIGHT = vec3(0.16, 0.06, 0.035) * teri; // yorug'lik teridan o'tadi
+	NORMAL_MAP = texture(qiya, UV).rgb;
+	NORMAL_MAP_DEPTH = 1.0;
+	if (!FRONT_FACING) NORMAL = -NORMAL;
+	EMISSION = c * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0) * 0.22;
+}

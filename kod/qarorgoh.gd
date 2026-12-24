@@ -183,6 +183,7 @@ func _asosiy() -> void:
 	v.add_child(holat)
 	v.add_child(Ui.tugma("Yo'lga chiqish", func(): H.asosiy.och("dunyo"), 320))
 	v.add_child(Ui.tugma("Xarita", func(): H.asosiy.och("xarita"), 320))
+	v.add_child(Ui.tugma("Saroy" + (" (%d elchi)" % H.s.elchi.size() if H.s.elchi.size() else ""), func(): H.asosiy.och("saroy"), 320))
 	v.add_child(Ui.tugma("Askar yollash", _yollash, 320))
 	var c := CheckButton.new()
 	c.text = "Katta soliq (har shahar %d+)" % H.SOLIQ

@@ -9,6 +9,7 @@ O'rnatilmasa (eski, 32-bit telefon): [shu APK](https://github.com/umar2006q-ui/t
 Keyingi versiyalar ilova ichidan yangilanadi: Bosh menyu → Yangilanish.
 
 ![Ochiq dunyo](rasmlar/ochiq_dunyo.jpg)
+![Saroy](rasmlar/saroy.jpg)
 ![Xarita](rasmlar/xarita.jpg)
 ![Jang](rasmlar/7jang2.jpg)
 ![Reja](rasmlar/4reja.jpg)

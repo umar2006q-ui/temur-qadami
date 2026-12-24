@@ -49,7 +49,7 @@ func _ready() -> void:
 	var q := Ui.qator()
 	q.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT, PRESET_MODE_MINSIZE, 24)
 	q.grow_vertical = GROW_DIRECTION_BEGIN
-	q.add_child(Ui.tugma("Yo'lga chiqish", func(): H.asosiy.och("dunyo"), 230))
+	q.add_child(Ui.tugma("Ortga" if param.get("dunyo", false) else "Yo'lga chiqish", func(): H.asosiy.och("dunyo"), 230))
 	q.add_child(Ui.tugma("Qarorgoh", func(): H.asosiy.och("qarorgoh"), 170))
 	q.add_child(Ui.tugma("Dunyo xabarlari", func():
 		var o := Ui.oyna(ui, "Dunyo xabarlari")

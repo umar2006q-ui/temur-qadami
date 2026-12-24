@@ -3,7 +3,6 @@ extends Node3D
 const H = preload("res://kod/holat.gd")
 const O = preload("res://kod/ovoz.gd")
 const Ui = preload("res://kod/ui.gd")
-const Mato = preload("res://kod/mato.gd")
 const Yer = preload("res://kod/yer.gd")
 const Jangchilar = preload("res://kod/jangchilar.gd")
 const Jism = preload("res://kod/jism.gd")
@@ -13,7 +12,8 @@ const Qamal = preload("res://kod/qamal.gd")
 const Lashkar = preload("res://kod/lashkar.gd")
 const KUZ := 5.0 # kamera eng uzoq: butun qo'shin ko'rinadi
 const TEZ := {"otliq": 8.5, "kamonchi": 8.0}
-const ZARBA := {"otliq": 24.0, "kamonchi": 11.0}
+const ZARBA := {"otliq": 4.2, "kamonchi": 3.0}
+const QAYTAR := 0.42 # yuzma-yuz zarbani qilich yoki qalqon bilan qaytarish ehtimoli
 const PIYODA_TEZ := 4.6
 const KATAK := 8.0
 const KOP := 150 # maydonda bir tomondan eng ko'pi bilan shuncha askar to'liq jang qiladi
@@ -71,6 +71,10 @@ class Guruh:
 	var ketgan := 0
 	var qaytdi := false # qochib, yana safga turgan
 	var chekindi := 0
+	var charch := 0.0 # yaqin jangda to'ladi: 1 dan oshsa, nafas rostlashga chekinib, yana hamla qiladi
+	var zaxira := false
+	var orqa := 0 # katta jang: maydon ortidan keladigan to'ldiruvchilar
+	var hajm := 1 # maydondagi va orqadagi jami
 	var vaqt := 0.0
 	var husayn := false
 	var piyoda := false
@@ -115,7 +119,6 @@ var tfaza := 0.0
 var th := 0.0 # sakraganda yerdan balandligi
 var thv := 0.0
 var sakr := 0.0
-var plash := Mato.new()
 var kuz := 1.0 # kamera uzoqligi: ikki barmoq bilan
 var tjon := 100.0
 var tzarba := 0.0
@@ -129,6 +132,7 @@ var qalqon := false
 var kyon := 0.0
 var ksurish := Vector2.ZERO
 var ktitra := 0.0
+var kbur := Vector2.ZERO # barmoq harakati silliqlangan
 var kqiya := 0.0 # kamera yuqori-pastga
 var kqol := 0.0 # qo'lda burilgandan keyin kutish
 var mol: Askar # kamon nishoni
@@ -216,12 +220,12 @@ func _ready() -> void:
 		lsh = Lashkar.new()
 		lsh.j = self
 		add_child(lsh)
-	var pm := Yer.mesh_ol(Jangchilar.M.piyoda[1])
-	var rl := {}
-	for a in hamma: rl[a.g.rang] = true
-	for r: int in rl:
-		var mt := Jangchilar.material("piyoda", r, yer.namlik)
-		for x: Array in [["qalqon", 15, 5.0], ["qilich", 16, 1.5], ["gurzi", 17, 2.0]]: jsm.yangi(x[0] + str(r), Jism.buyum(pm, x[1]), mt, x[2], 30)
+	for x: Array in [["qilich", 15, 1.5], ["bahodir", 15, 1.5], ["nayza", 15, 2.0], ["kamon", 16, 1.0], ["chavandoz", 16, 1.0]]: # tushib qoladigan qurollar
+		var mt := StandardMaterial3D.new()
+		mt.albedo_texture = Jangchilar.Siqiq.rasm("o_%s.jpg" % x[0])
+		mt.roughness = 0.5
+		mt.metallic = 0.3
+		jsm.yangi(x[0], Jism.buyum(Jangchilar.model(x[0]).get_meta("lod")[0], x[1]), mt, x[2], 40)
 	kam = Camera3D.new()
 	kam.far = 1500.0 if yer.keng else 820.0
 	kam.near = 0.2
@@ -298,7 +302,8 @@ func _qoshinlar() -> void:
 	d = _maydonga(d)
 	var n := _maydonga(H.s.otliq)
 	var kn := _maydonga(H.s.kamonchi)
-	if n >= 9:
+	if n >= 40: _boluk(0, n)
+	elif n >= 9:
 		var y := int(n / 3.0)
 		_guruh(0, "otliq", y, "Chap qanot", -34, 58)
 		_guruh(0, "otliq", n - 2 * y, "Markaz", 0, 54)
@@ -307,7 +312,10 @@ func _qoshinlar() -> void:
 		_guruh(0, "otliq", n - int(n / 2.0), "Chap qanot", -14, 56)
 		_guruh(0, "otliq", int(n / 2.0), "O'ng qanot", 14, 56)
 	elif n > 0: _guruh(0, "otliq", n, "Otliqlar", 0, 56)
-	if kn > 0: _guruh(0, "kamonchi", kn, "Kamonchilar", 0, 72)
+	if kn >= 20:
+		_guruh(0, "kamonchi", kn - int(kn / 2.0), "Chap kamonchilar", -21, 73)
+		_guruh(0, "kamonchi", int(kn / 2.0), "O'ng kamonchilar", 21, 73)
+	elif kn > 0: _guruh(0, "kamonchi", kn, "Kamonchilar", 0, 72)
 	for q in guruh: q.ruh = 78.0
 	biz_jami = n + kn
 	if H.s.ittifoq and H.husayn_tirik() and param.joy != "husayn":
@@ -318,18 +326,37 @@ func _qoshinlar() -> void:
 	var ot := d - km
 	var b: Array[Guruh] = []
 	if qm: b = _himoyachilar(d)
+	elif ot >= 40: b = _boluk(1, ot)
 	elif ot >= 12:
 		var y := int(ot * 0.28)
 		b = [_guruh(1, "otliq", ot - 2 * y, "Dushman markazi", 0, -58), _guruh(1, "otliq", y, "Dushman chap qanoti", 38, -62), _guruh(1, "otliq", y, "Dushman o'ng qanoti", -38, -62)]
 	else: b = [_guruh(1, "otliq", ot, "Dushman", 0, -56)]
-	if km and not qm: b.append(_guruh(1, "kamonchi", km, "Dushman kamonchilari", 0, -76))
+	if km and not qm:
+		var kc := int(km / 2.0) if km >= 20 else 0
+		b.append(_guruh(1, "kamonchi", km - kc, "Dushman kamonchilari", -21 if kc else 0, -76))
+		if kc: b.append(_guruh(1, "kamonchi", kc, "Dushman o'ng kamonchilari", 21, -76))
 	for q in b: q.ruh = 88.0 if joy.aql else 62.0
+	for q in guruh:
+		q.orqa = 0 if q.ust or q.husayn else int(q.bosh * minf(bir - 1.0, 0.8))
+		q.hajm = q.bosh + q.orqa
 	var s := b[0].a[0]
 	s.sarkarda = true
 	s.jon = 260.0
 	s.toliq = 260.0
 	s.olcham = 1.14
 	s.rang = 1.25
+
+func _boluk(tomon: int, n: int) -> Array[Guruh]: # Temur tuzuklaridagi tartib: qo'l, ikki qanot, hirovul va zaxira
+	var y := 1 if tomon == 0 else -1
+	var r: Array[Guruh] = []
+	var qoldi := n
+	for x: Array in [["Chap qanot", "Dushman chap qanoti", 0.21, -40, 58], ["O'ng qanot", "Dushman o'ng qanoti", 0.21, 40, 58], ["Hirovul", "Dushman hirovuli", 0.14, 0, 42], ["Zaxira", "Dushman zaxirasi", 0.18, 0, 86], ["Markaz", "Dushman markazi", 1.0, 0, 57]]:
+		var k := mini(qoldi, maxi(1, roundi(n * x[2])))
+		qoldi -= k
+		var g := _guruh(tomon, "otliq", k, x[tomon], x[3] * y, x[4] * y)
+		g.zaxira = x[0] == "Zaxira"
+		r.push_front(g) # markaz birinchi: sarkarda o'shanda
+	return r
 
 func _orin(q: Guruh, i: int, n: int) -> Vector2:
 	var ust := maxi(3, ceili(sqrt(n * 3.2)))
@@ -384,7 +411,7 @@ func _reja_ui() -> void:
 	var s := Ui.yozuv(joy.nom, 32, Ui.OLTIN, true)
 	s.position = Vector2(28, 14)
 	ui.add_child(s)
-	var i := Ui.yozuv("Guruhdan barmoq bilan yo'l chizing. Yo'l chizilmagan guruh joyida turib himoyalanadi.", 21)
+	var i := Ui.yozuv("Guruhdan barmoq bilan yo'l chizing. Yo'l chizilmagan guruh vaziyatga qarab o'zi qaror qiladi.", 21)
 	i.position = Vector2(28, 58)
 	i.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ui.add_child(i)
@@ -412,7 +439,7 @@ func _reja_ui() -> void:
 	j.pressed.connect(func():
 		joylash = not joylash
 		j.text = "Yo'l chizish" if joylash else "Joylash"
-		i.text = "Guruhni barmoq bilan ushlab, kerakli joyga suring." if joylash else "Guruhdan barmoq bilan yo'l chizing. Yo'l chizilmagan guruh joyida turib himoyalanadi.")
+		i.text = "Guruhni barmoq bilan ushlab, kerakli joyga suring." if joylash else "Guruhdan barmoq bilan yo'l chizing. Yo'l chizilmagan guruh vaziyatga qarab o'zi qaror qiladi.")
 	q.add_child(j)
 	q.add_child(Ui.tugma("Tozalash", func():
 		for g in guruh:
@@ -504,6 +531,8 @@ func boshla() -> void:
 		if g.tasma: g.tasma.queue_free()
 		g.tasma = null
 		if g.tomon == 0 and g.yol.size() > 1: g.hol = "yol"
+		g.qol = 14.0
+		for i in range(1, g.yol.size()): g.qol += g.yol[i].distance_to(g.yol[i - 1]) / 6.0 # chizilgan yo'l tugaguncha buyruqqa amal qiladi, keyin guruh o'zi qaror qiladi
 	var m: Guruh
 	for g in guruh:
 		if g.tomon == 0 and not g.husayn and (not m or g.tirik > m.tirik): m = g
@@ -604,7 +633,7 @@ func _jangovar(tomon: int) -> Array: return guruh.filter(func(g): return g.tomon
 func _aql(tomon: int) -> void:
 	if qm:
 		if tomon == 1: _qamal_oyla()
-		elif avto: _qamal_avto()
+		else: _qamal_avto()
 		return
 	var biz := _jangovar(tomon)
 	var ular := _jangovar(1 - tomon)
@@ -619,13 +648,31 @@ func _aql(tomon: int) -> void:
 	if tomon == 0 and hujum_v < 0.0 and biz.any(func(g): return g.hol in ["hujum", "yol"] and not g.husayn): hujum_v = vaqt
 	if tomon == 1 and ong and not hiyla and dushman_jami >= 60 and vaqt > 12.0: _soxta_chekin(biz)
 	for g: Guruh in biz:
-		if g.tomon == 0 and not g.husayn and (not avto or vaqt < g.qol): continue
+		if g.tomon == 0 and not g.husayn and vaqt < g.qol: continue
 		if g.hol == "chekin": continue
 		var yaq := _yaqin_guruh(g)
+		if not yaq: continue
 		var uz := yaq.mar.distance_to(g.mar)
 		if g.tur == "kamonchi":
 			_kamonchi_oyla(g, yaq, uz, biz, ong)
 			continue
+		if g.zaxira: # zaxira qiyin ahvoldagi guruhni kutadi va o'shaning raqibiga uradi
+			var zor: Guruh
+			for q: Guruh in biz: if q != g and q.tur == "otliq" and q.hol == "hujum" and (q.ruh < 58.0 or q.tirik < q.bosh * 0.65) and (not zor or q.ruh < zor.ruh): zor = q
+			if not zor and uz > 40.0 and vaqt < 75.0 and biz.size() > 2: continue
+			g.zaxira = false
+			if zor and zor.nish:
+				g.nishon = zor.nish
+				hud.xabar("Zaxira yordamga otildi: %s" % zor.nom if tomon == 0 else "Dushman zaxirasini jangga soldi!", tomon == 0)
+				_yubor(g, zor.nish.mar)
+				continue
+		if g.hol == "hujum" and g.charch > 1.0 and g.tirik > g.bosh * 0.3 and biz.any(func(q): return q != g and q.tur == "otliq" and q.hol == "hujum"): # otlar horidi: chekinib, saf tuzib, yana hamla qiladi
+			g.panoh = (g.mar + (g.mar - yaq.mar).normalized() * 34.0 + Vector2(0, 8.0 if tomon == 0 else -8.0)).clamp(-CHET * 0.85, CHET * 0.85)
+			g.hol = "chekin"
+			g.vaqt = 0.0
+			if tomon == 0: hud.xabar("%s saf tuzatishga chekindi" % g.nom, true)
+			continue
+		if g.hol == "kut" and g.charch > 0.45 and uz > 24.0: continue
 		# atrofdagi kuchlar nisbati
 		var yb := 0.0
 		var yd := 0.0
@@ -736,7 +783,7 @@ func _buyruq(hol: String, faqat: Guruh = null) -> void: # faqat: bitta guruhga, 
 		if faqat and g != faqat: continue
 		if g.tomon == 0 and not g.husayn and g.hol != "qoch" and g.tirik > 0 and not (hol == "hujum" and g.hol == "devor"):
 			g.hol = hol
-			g.qol = vaqt + 40.0
+			g.qol = vaqt + {"hujum": 12.0, "kut": 60.0, "ergash": 1e6, "chekin": 25.0}[hol]
 			g.nishon = null
 			g.panoh = Vector2(clampf(g.mar.x, -70, 70), 78)
 			if hol == "kut": g.langar = g.mar
@@ -789,12 +836,21 @@ func _guruhlar(dt: float) -> void:
 		g.mar = c / n
 		g.vaqt += dt
 		g.nish = _yaqin_guruh(g)
+		if g.orqa and n < g.bosh and g.hol != "qoch" and (kadr + g.bosh) % 24 == 0: _toldir(g)
 		var uz: float = g.nish.mar.distance_to(g.mar) if g.nish else 999.0
 		g.tartib = clampf(g.tartib + dt * (-0.09 if g.hol == "hujum" else 0.12), 0.0, 1.0)
+		g.charch = maxf(0.0, g.charch + dt * (0.05 if g.hol == "hujum" and uz < 18.0 else -0.09))
 		# Temur yaqinda bo'lsa ruh ko'tariladi
 		if g.tomon == 0 and g.hol != "qoch" and tolim < 0.0 and g.mar.distance_to(tp) < 26.0: g.ruh = minf(100.0, g.ruh + 3.0 * dt)
-		if g.ust and ich_dushman == 0: g.ruh -= 2.0 * mini(ichkarida, 5) * dt # shahar olindi: devordagilar qurol tashlaydi
+		if g.ust and ich_dushman == 0: g.ruh -= 0.6 * mini(ichkarida, 5) * dt # shahar olindi: devordagilar qurol tashlaydi
 		if g.nish and not _yetadimi(g, g.nish): uz = 999.0
+		if g.ruh < 24.0 and g.orqa > g.bosh * 0.15 and not g.qaytdi and (not qm or g.tomon == 1): # orqada kuchi bor: qochib ketmaydi, uzoqqa chekinib yangi saf tuzadi
+			g.qaytdi = true
+			g.ruh = 48.0
+			g.hol = "chekin"
+			g.vaqt = -4.0
+			g.panoh = Vector2(clampf(g.mar.x, -80, 80), 84.0 if g.tomon == 0 else -84.0)
+			hud.xabar("%s orqaga chekinib, yangi saf tuzyapti" % g.nom, g.tomon == 1)
 		if g.ruh < 24.0 and g.hol != "qoch" and g.hol != "betaraf":
 			g.hol = "qoch"
 			hud.xabar("%s %s" % [g.nom, "taslim bo'ldi!" if g.ust else "qochyapti!"], g.tomon == 1)
@@ -852,6 +908,31 @@ func _guruhlar(dt: float) -> void:
 				var tr := guruh.find(g)
 				g.langar = tp - f * (9.0 + 8.0 * int(tr / 2.0)) + f.orthogonal() * (11.0 if tr % 2 else -11.0)
 				if tolim >= 0.0: g.hol = "hujum"
+
+func _toldir(g: Guruh) -> void: # orqa safdan yangi askar keladi; uzoqda yotgan halok bo'lganning o'rniga chiziladi
+	for a in g.a:
+		if a.olim < 1.0 or a.sarkarda or (not a.ketdi and a.p.distance_to(tp) < 28.0): continue
+		var y := 1.0 if g.tomon == 0 else -1.0
+		a.p = Vector2(clampf(g.mar.x + randf_range(-9, 9), -100, 100), y * (CHET.y - 1.0))
+		a.v = Vector2(0, -y * 5.0)
+		a.d = a.v
+		a.yon = atan2(-a.v.x, -a.v.y)
+		a.olim = -1.0
+		a.ketdi = false
+		a.havo = false
+		a.jon = a.toliq
+		a.h = 0.0
+		a.vh = 0.0
+		a.yiq = 0.0
+		a.tash = 0.0
+		a.zarba = 0.0
+		a.q = 0
+		a.tom = qm.tomon(a.p) if qm else 1
+		if a.piyoda != g.piyoda:
+			a.piyoda = g.piyoda
+			_kal(a)
+		g.orqa -= 1
+		return
 
 func _sarkarda_joy() -> Vector2:
 	for g in guruh:
@@ -1001,14 +1082,14 @@ func _toqnash(a: Askar, b: Askar) -> void: # a otda: tezligi va og'irligi bilan 
 	if yaq < 4.5 or b.yiq > 0.0: return
 	if b.piyoda:
 		_yiqit(b, a.v * 0.75, 1.0 + yaq * 0.22)
-		_zarar(b, yaq * 2.2, a.p)
+		_zarar(b, yaq * 1.0, a.p)
 		a.v *= 0.78
 	else: # ikki ot: tezliklar tenglashadi, kuchli zarbada chavandoz otdan uchadi
 		var o := (a.v + b.v) / 2.0
 		a.v = a.v.lerp(o, 0.7)
 		b.v = b.v.lerp(o, 0.7)
 		if yaq > 11.0 and randf() < 0.18 and not b.sarkarda: _yiqit(b, nv * 0.35, 2.4)
-		_zarar(b, yaq * 0.7, a.p)
+		_zarar(b, yaq * 0.25, a.p)
 	if b.p.distance_to(tp) < 25.0: O.chal("zarba", 0.4, 0.8)
 
 func _otdan_tush(a: Askar) -> void: # ot egasiz qoladi va chetga qochadi
@@ -1069,14 +1150,12 @@ func _fizika(a: Askar, dt: float) -> void:
 			a.tom = -1
 	if a.yiq > 0.0 and not a.havo: a.yiq -= dt
 
-func _qurol_tushdi(a: Askar) -> void: # yaqinda o'lsa, qalqoni va quroli qo'lidan otilib, yerda qoladi
-	if a.p.distance_to(tp) > 60.0 or a.kal.begins_with("kamonchi") or a.kal.begins_with("piyodak"): return
+func _qurol_tushdi(a: Askar) -> void: # yaqinda o'lsa, quroli qo'lidan otilib, yerda qoladi
+	if a.p.distance_to(tp) > 60.0: return
 	a.tash = 2.0
 	var b := Basis(Vector3.UP, a.yon)
 	var o := Vector3(a.p.x, yer.bal(a.p.x, a.p.y) + a.h + (0.0 if a.piyoda else 0.72), a.p.y)
-	var v := Vector3(a.v.x, 1.5, a.v.y)
-	jsm.tashla("qalqon%d" % a.g.rang, Transform3D(b, o + b * Vector3(-0.3, 1.19, -0.25)), v + Vector3(randf_range(-2, 2), randf(), randf_range(-2, 2)), Vector3(randf_range(-4, 4), randf_range(-4, 4), randf_range(-4, 4)))
-	jsm.tashla(("qilich%d" if fposmod(a.rang * 83.1, 1.0) < 0.76 else "gurzi%d") % a.g.rang, Transform3D(b, o + b * Vector3(0.35, 1.5, -0.4)), v + Vector3(randf_range(-2, 2), randf() * 2.0, randf_range(-2, 2)), Vector3(randf_range(-7, 7), randf_range(-3, 3), randf_range(-7, 7)))
+	jsm.tashla(jch.kim(a.kal, a.rang), Transform3D(b, o + b * Vector3(0.35, 1.5, -0.4)), Vector3(a.v.x, 1.5, a.v.y) + Vector3(randf_range(-2, 2), randf() * 2.0, randf_range(-2, 2)), Vector3(randf_range(-7, 7), randf_range(-3, 3), randf_range(-7, 7)))
 
 func _zarar(a: Askar, z: float, dan: Vector2) -> void:
 	if a.olim >= 0.0: return
@@ -1091,12 +1170,12 @@ func _zarar(a: Askar, z: float, dan: Vector2) -> void:
 	var it := (a.p - dan).normalized()
 	if a.piyoda: _yiqit(a, a.v + it * 2.2, maxf(a.vh, 1.4))
 	elif randf() < 0.6: _yiqit(a, a.v * 0.7 + it * 2.5, 2.6) # chavandoz otdan uchib tushadi, ot qochadi
-	a.g.ruh -= 62.0 / a.g.bosh
+	a.g.ruh -= 50.0 / a.g.hajm
 	if a.p.distance_to(tp) < 40.0: O.chal("zarba", 0.35)
 	if a.sarkarda:
 		hud.xabar("Dushman sarkardasi yiqildi!", true)
 		for g in guruh:
-			if g.tomon == 1: g.ruh -= 30.0
+			if g.tomon == 1: g.ruh -= 18.0
 
 func _askarlar(dt: float) -> void:
 	var tir := tolim < 0.0
@@ -1173,8 +1252,7 @@ func _askarlar(dt: float) -> void:
 				qz = yer.bal(a.p.x, a.p.y + 1.0) - y
 				if not a.piyoda and tz > 2.0: # burilishda ichkariga yotadi
 					var yot := clampf(a.burt * tz * 0.03, -0.18, 0.18)
-					qx += yot * cos(a.yon)
-					qz -= yot * sin(a.yon)
+					jch.yot.x = yot
 			var w := maxf(0.0, a.olim)
 			if a.yiq > 0.0 and a.olim < 0.0: w = minf(minf(1.0, (1.7 - a.yiq) * 4.0 + (0.6 if a.havo else 0.0)), a.yiq * 1.8)
 			if a.tom == 3 and not a.havo: # narvonda oyoq-qo'l qimirlaydi
@@ -1194,12 +1272,11 @@ func _askarlar(dt: float) -> void:
 	var tqx: float = (yer.bal(tp.x + 1.0, tp.y) - ty) * (1.0 - sakr)
 	var tqz: float = (yer.bal(tp.x, tp.y + 1.0) - ty) * (1.0 - sakr)
 	ty += th - 0.12 * yer.loy(tp.x, tp.y)
-	if tolim < 0.0: # yiqilganda plash shaderning o'z hisobida qoladi
-		var tm: ShaderMaterial = jch.mat.temur
-		tm.set_shader_parameter("engash", Vector2(ogish, gavda))
-		tm.set_shader_parameter("sakra", Vector2(sakr, clampf(thv / 4.5, -1.0, 1.0)))
-		plash.yur(get_process_delta_time(), Mato.orin(Vector3(tp.x, ty, tp.y), tyon, tqx, tqz), false, tm)
-	else: jch.mat.temur.set_shader_parameter("mato_bor", 0.0)
+	if tolim < 0.0: jch.yot = Vector2(ogish, gavda)
+	if sakr > 0.0:
+		jch.ot_amal = ["sakra", clampf(0.5 - thv / 11.0, 0.0, 1.0), sakr]
+		jch.odam_amal = ["otsakra", jch.ot_amal[1], sakr]
+	if qalqon and tzarba <= 0.0: jch.odam_amal = ["qalqon", 0.5, 1.0]
 	jch.chiz("temur0", 0, tp.x, ty, tp.y, tyon, 1.03, tqx, tqz, 1.0, tfaza, minf(1.4, maxf(tv.length(), absf(burt) * 0.7) / 7.5), tzarba, maxf(0.0, tolim))
 	jch.tugat()
 
@@ -1259,13 +1336,13 @@ func _urush(a: Askar, _dt: float) -> void:
 				var tt := a.p.distance_to(tp) / 32.0
 				return _oq(a.p, tp + tv * tt * 0.7 + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * (0.4 + tt), tt, 30.0, 1, false, a.h)
 			var t := a.p.distance_to(b.p) / 32.0
-			_oq(a.p, b.p + b.v * t * 0.8 + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * (0.6 + t), t, 30.0 if not (g.ust or b.g.ust) else 19.0, g.tomon, false, a.h, b.h)
+			_oq(a.p, b.p + b.v * t * 0.8 + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * (0.6 + t), t, 9.0 if not (g.ust or b.g.ust) else 11.0, g.tomon, false, a.h, b.h)
 			if a.p.distance_to(tp) < 30.0 and randf() < 0.3: O.chal("kamon", 0.25)
 			return
 	if qm and g.tomon == 0 and a.tom == 1 and g.hol == "hujum" and g.tur == "otliq" and not a.nish and not qm.yol_bor() and absf(a.p.x) < 4.2 and a.p.y < Qamal.ZD + Qamal.T + 3.4:
 		a.kut = randf_range(1.1, 1.6) # darvozani bolta va gurzi bilan urish
 		a.zarba = 0.01
-		qm.zarar(Qamal.DAR, 1.7) # eshik oldiga 14 kishi sig'adi
+		qm.zarar(Qamal.DAR, 0.9) # eshik oldiga 14 kishi sig'adi
 		if randf() < 0.4 and a.p.distance_to(tp) < 40.0: O.chal("zarba", 0.4, 0.6)
 	elif g.tomon == 1 and tolim < 0.0 and a.p.distance_squared_to(tp) < 7.3 and _kor(a, _ttom(), tp):
 		a.kut = randf_range(1.1, 1.6)
@@ -1274,6 +1351,11 @@ func _urush(a: Askar, _dt: float) -> void:
 	elif a.nish and a.nish.olim < 0.0 and a.p.distance_squared_to(a.nish.p) < 7.0:
 		a.kut = randf_range(1.1, 1.6)
 		a.zarba = 0.01
+		var b := a.nish
+		if b.yiq <= 0.0 and randf() < QAYTAR and Vector2(-sin(b.yon), -cos(b.yon)).dot((a.p - b.p).normalized()) > 0.1:
+			if b.zarba <= 0.0: b.zarba = 0.01
+			if a.p.distance_to(tp) < 26.0: O.chal("qilich", 0.3, randf_range(1.0, 1.4))
+			return
 		_zarar(a.nish, ZARBA[g.tur] * (0.8 if a.piyoda else 1.0) * (0.75 + a.v.length() * 0.11), a.p) # tez kelgan otliq kuchliroq uradi
 		if a.p.distance_to(tp) < 22.0 and randf() < 0.4: O.chal("qilich", 0.22, randf_range(0.8, 1.2))
 
@@ -1732,8 +1814,11 @@ func _temur_avto() -> Vector2: # avto: Temur eng kuchli guruh ortida yuradi, yaq
 
 func _kamera(dt: float) -> void:
 	var sez: float = 0.004 * H.s.sezgir
-	kyon -= ksurish.x * sez
-	kqiya = clampf(kqiya + ksurish.y * sez * 0.6, -0.25, 1.15)
+	kbur += ksurish
+	var bu := kbur * (1.0 - exp(-22.0 * dt))
+	kbur -= bu
+	kyon -= bu.x * sez
+	kqiya = clampf(kqiya + bu.y * sez * 0.6, -0.25, 1.15)
 	kqol = 4.0 if ksurish.length() > 0.5 or hud.kam_b >= 0 else kqol - dt # qo'shinga bemalol qarab olish uchun kamera darrov qaytmaydi
 	if kqol < 0.0:
 		kqiya = lerpf(kqiya, 0.0, minf(1.0, 1.5 * dt))
@@ -1802,8 +1887,8 @@ func kuch(tomon: int) -> float:
 	var b := 0.0
 	for g in guruh:
 		if g.tomon == tomon and not g.husayn:
-			b += g.bosh
-			if g.hol != "qoch": n += g.tirik
+			b += g.hajm
+			if g.hol != "qoch": n += g.tirik + (g.orqa if g.tirik else 0)
 	return n / maxf(1.0, b)
 
 func _tekshir() -> void:
@@ -1834,8 +1919,9 @@ func tamom(galaba: bool) -> void:
 	O.fonlar({"yomgir": 0.4 if joy.ob == "yomgir" else 0.0, "kuy": 0.8})
 	var n := {"galaba": galaba, "otliq": 0, "kamonchi": 0, "yaralandi": tolim >= 0.0, "dushman": 0}
 	for g in guruh:
-		if g.tomon == 1: n.dushman += g.tirik + g.ketgan
-		if g.tomon == 0 and not g.husayn: n[g.tur] += int(g.ketgan * 0.8) + (g.tirik if g.hol != "qoch" else int(g.tirik * 0.8)) # qochganlarning ko'pi keyin qaytib keladi
+		var ul := g.bosh / float(g.hajm) # to'ldiruvchilar bilan birga hisoblangan ulush
+		if g.tomon == 1: n.dushman += int((g.tirik + g.ketgan + g.orqa) * ul)
+		if g.tomon == 0 and not g.husayn: n[g.tur] += int((g.ketgan * 0.8 + (g.tirik + g.orqa) * (1.0 if g.hol != "qoch" else 0.8)) * ul) # qochganlarning ko'pi keyin qaytib keladi
 		if galaba and g.tomon == 1 and g.hol != "yoq": g.hol = "qoch"
 	if bir > 1.0: # butun qo'shin maydondagidek yo'qotish ko'radi
 		for k: String in ["otliq", "kamonchi"]: n[k] = mini(H.s[k], int(n[k] / float(maxi(1, _maydonga(H.s[k]))) * H.s[k]))

@@ -104,7 +104,7 @@ func _yur() -> void:
 		elif u == "yem": # otga o't berish
 			j.hud.joy = Vector2.ZERO
 			j._buyruq("ot")
-			await _kut(50)
+			await _kut(80)
 			H.s.kuch_ot = 5.0
 			j._buyruq("yem")
 			j.kyon = j.otyon + 1.2
@@ -136,13 +136,43 @@ func _yur() -> void:
 		elif u != "":
 			j.hud.joy = Vector2.ZERO
 			j._buyruq("ot")
-			await _kut(50)
+			await _kut(80)
 			j.hud.joy = Vector2(0.5, -0.6)
 			await _kut(50)
 			j.hud.joy = Vector2.ZERO
 			if u == "gulxan": j._buyruq("olov")
 			await _kut(40)
 		await _ol(faqat[0])
+		return quit()
+	if faqat.size() and faqat[0].begins_with("h_"): # h_min | h_tush | h_yur | h_yugur | h_sakra | h_otsakra | h_chop | h_ozi: Temurning harakati yondan, 8 lahza
+		var u: String = faqat[0].substr(2)
+		H.s.merge({"otliq": 3, "kamonchi": 0, "dunyo_organdi": true, "kun": 95, "soat": 10.0}, true)
+		var W = load("res://kod/dunyo.gd")
+		W.Olam.yer_yukla()
+		var p: Vector2 = W.eshik("kesh") + Vector2(60, 330)
+		H.s.joyim = [p.x, p.y]
+		A.och("dunyo")
+		var j: Node = A.joriy
+		j.hud.visible = false
+		j.hamroh.clear()
+		await _kut(30)
+		var otda := u in ["tush", "otsakra", "chop"]
+		if not otda:
+			j._buyruq("ot")
+			await _kut(60)
+		if u == "min": j._buyruq("ot")
+		if u in ["yur", "yugur", "sakra", "chop", "otsakra"]: j.hud.joy = Vector2(0, -0.6 if u == "yur" else -1.0)
+		if u in ["yugur", "chop"]: j._buyruq("chop")
+		if u in ["yur", "yugur", "sakra"]: await _kut(30)
+		if u in ["chop", "otsakra"]: await _kut(90)
+		if u in ["sakra", "otsakra"]: j._buyruq("sakra")
+		if u == "tush": j._buyruq("ot")
+		if u == "ozi": j.ot_kut = 0.0
+		for k in 8:
+			j.kyon = (j.otyon if u in ["min", "tush", "ozi"] else j.tyon) + (-1.9 if u in ["min", "tush"] else -1.4)
+			j.kqol = 1e9
+			await _kut({"min": 7, "tush": 4, "yur": 3, "yugur": 2, "chop": 2, "ozi": 24}.get(u, 3))
+			await _ol(faqat[0] + str(k))
 		return quit()
 	if faqat.size() and faqat[0].begins_with("a_"): # a_joy_ish_masofa : shahar odamlari yaqindan (ish: quv, top, kocha, dala, gap, don, otla, suruv, varrak)
 		var q: PackedStringArray = faqat[0].split("_")
@@ -156,12 +186,12 @@ func _yur() -> void:
 		j.toxta = 1e9
 		j.hud.visible = false
 		for i in 60: await process_frame
-		j.tp = j.aho.joylar[q[1]].od.filter(func(o): return o.ish == q[2])[0].p + Vector2(0.75, 0.66) * (float(q[3]) + 6.0) + Vector2(4, -4)
+		j.tp = j.aho.joylar[q[1]].od.filter(func(o): return o.ish == q[2] or o.get("hol", "") == q[2])[0].p + Vector2(0.75, 0.66) * (float(q[3]) + 6.0) + Vector2(4, -4)
 		for i in 40: await process_frame
-		var od: Array = j.aho.joylar[q[1]].od.filter(func(o): return o.ish == q[2])
+		var od: Array = j.aho.joylar[q[1]].od.filter(func(o): return o.ish == q[2] or o.get("hol", "") == q[2])
 		var m := Vector2.ZERO
 		for o: Dictionary in od.slice(0, 7): m += o.p / mini(7, od.size())
-		if q[2] in ["kocha", "dala", "otla", "varrak"]: m = od[0].p
+		if q[2] in ["kocha", "otir", "gap", "ish", "dala", "otla", "varrak"]: m = od[0].p
 		var y: float = W.Olam.bal(m.x, m.y)
 		var kj := Vector3(m.x, y + 1.7, m.y) + Vector3(0.75, 0, 0.66) * float(q[3])
 		j.set_process(false)
@@ -307,6 +337,19 @@ func _yur() -> void:
 			j._tepa_kamera()
 			await _kut(2)
 			await _ol(faqat[0] + "y%d" % (y * 100))
+		return quit()
+	if faqat.size() and faqat[0].begins_with("saroy"): # saroy[_sark|_elchi|_nishon]
+		H.Olam.yukla()
+		H.s.merge({"otliq": 9000, "kamonchi": 900, "oltin": 9000, "boshlangan": true, "egalik": {"samarqand": "temur", "buxoro": "temur", "hirot": "temur", "termiz": "temur", "marv": "temur"}}, true)
+		for x: Array in [["mogul", "tahdid", "samarqand"], ["usmonli", "ittifoq", "hirot"], ["min", "sulh", "marv"]]: H.elchi_kel(x[0], x[1] if x[0] == "mogul" else "sulh", {"joy": x[2]})
+		A.och("saroy")
+		var j: Node = A.joriy
+		await _kut(30)
+		if faqat[0].ends_with("sark"): j._sarkardalar()
+		if faqat[0].ends_with("elchi"): j._elchilar()
+		if faqat[0].ends_with("nishon"): j._nishon(0)
+		await _kut(4)
+		await _ol(faqat[0])
 		return quit()
 	if "kunduz" in faqat or "shom" in faqat:
 		H.s.merge({"otliq": 24, "kamonchi": 8}, true)
