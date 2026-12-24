@@ -12,14 +12,14 @@ uniform float temur = 0.0;
 uniform float piyoda = 0.0;
 uniform float fuqaro = 0.0; // qurolsiz odam: chopon, salla yoki do'ppi
 uniform float kim = 0.0; // qurolsiz odam: 0 erkak, 1 ayol, 2 bola, 3 ketmonli dehqon, 4 qizcha
-uniform float olka = 0.0; // qurolsiz odamlar o'lkasi: 0 Turon, 1 dasht, 2 janub, 3 Xitoy
+uniform float olka = 0.0; // qurolsiz odamlar o'lkasi: 0 Turon, 1 dasht, 1.2 o'rmonli shimol, 2 janub, 3 Xitoy
 uniform float sovutli = 0.6; // askarlarning qanchasi sovut kiygan
 uniform vec3 hayvon = vec3(0.0); // tuya, qo'y, echki: son balandligi, oyoqlar yarim oralig'i, rang farqi
 varying vec3 joy;
 varying float xos;
 varying flat vec3 tus; // yung, soch, chopon yoki teri tusi
 varying flat vec3 tus2; // ot oyog'i va tumshug'i, choponning yo'li
-varying flat float tur; // 0 oddiy, 1 ot terisi, 2 soch va yol, 3 chopon, 4 salla, 5 odam terisi, 6 jun
+varying flat float tur; // 0 oddiy, 1 ot terisi, 2 soch va yol, 3 chopon, 4 salla, 5 odam terisi, 6 jun, 7 ro'mol
 float ts(float k) { return fract(xos * k); }
 vec3 mato(float k) { // o'simlik bo'yoqlari: nil, ro'yan, oxra, zaytun, jigar, oq, kul, feruza
 	int i = int(k * 8.0);
@@ -55,15 +55,18 @@ void vertex() {
 	// to'plam: yuz, soqol, bosh kiyim, kiyim, qurol, jabduq har askarga o'zinikicha
 	bool tashlagan = k.w > 1.5; // o'lganda quroli va qalqoni yerga tushib ketgan (kod/jism.gd)
 	if (tashlagan) k.w -= 2.0;
+	bool keksa = false;
 	if (g > 0) {
-		int yz = int(ts(53.3) * 3.0);
-		if (kim > 0.5 && kim != 3.0) yz = yz == 1 ? 0 : yz; // ayol va bolaga silliq yuzlar
+		int yz = int(ts(53.3) * 4.0);
+		bool bola = kim == 2.0 || kim == 4.0;
+		keksa = yz == (kim == 1.0 ? 3 : 2);
 		float b = ts(71.9), sv = step(ts(29.3), sovutli) * (1.0 - fuqaro), zr = ts(43.7);
 		int bk = fuqaro > 0.5 ? (olka > 2.5 ? (b < 0.12 ? 11 : 27) : olka > 1.5 ? (b < 0.85 ? 10 : 12) : olka > 0.5 ? (b < 0.12 ? 10 : b < 0.85 ? 11 : 12) : b < 0.45 ? 10 : b < 0.62 ? 11 : 12) : b < 0.2 ? 7 : b < 0.5 ? 8 : b < 0.68 ? 9 : b < 0.84 ? 10 : 11;
 		bool kor = temur > 0.5;
 		if (kim > 1.5 && kim < 2.5 && olka < 2.5) bk = b < 0.75 ? 12 : 11;
-		if (g <= 3) kor = kor || g - 1 == yz;
-		else if (g <= 6) kor = kor || (g - 4 == yz && ts(17.9) > 0.2 && kim != 2.0);
+		if (g <= 3 || g == 28) kor = kor || (!bola && (g == 28 ? 3 : g - 1) == yz);
+		else if (g == 30) kor = bola;
+		else if (g <= 6 || g == 29) kor = kor || ((g == 29 ? 3 : g - 4) == yz && ts(17.9) > 0.2 && !bola);
 		else if (g <= 12) kor = kor || g == bk;
 		else if (g == 13) kor = kor || sv > 0.5;
 		else if (g == 14) kor = sv < 0.5;
@@ -78,10 +81,9 @@ void vertex() {
 		else if (g == 26) kor = kim > 2.5 && kim < 3.5;
 		else if (g == 27) kor = bk == 27;
 		else kor = fuqaro > 0.5;
-		if (q == 11 && kim == 2.0) kor = false; // bolada mo'ylov yo'q
 		if (!kor || (tashlagan && g >= 15 && g <= 18)) VERTEX = vec3(0.0, 1.0, 0.0);
 	}
-	if ((kim == 2.0 || kim == 4.0) && (q == 10 || q == 11 || (g >= 10 && g <= 12) || g == 24 || g == 27)) VERTEX = vec3(0.0, 1.43, 0.0) + (VERTEX - vec3(0.0, 1.43, 0.0)) * 1.22 - vec3(0.0, 0.045, 0.0); // bolaning boshi tanasiga nisbatan katta
+	if ((kim == 2.0 || kim == 4.0) && (q == 10 || q == 11 || (g >= 10 && g <= 12) || g == 24 || g == 27)) VERTEX = vec3(0.0, 1.43, 0.0) + (VERTEX - vec3(0.0, 1.43, 0.0)) * 1.22 - vec3(0.0, 0.072, 0.0); // bolaning boshi tanasiga nisbatan katta
 	tur = 0.0;
 	tus = vec3(1.0);
 	tus2 = vec3(0.0);
@@ -96,6 +98,7 @@ void vertex() {
 	else if (UV.x > 0.8333 && UV.y > 0.6666 && UV.y < 0.8334) tur = 3.0;
 	else if (UV.x > 0.5 && UV.x < 0.5834 && UV.y > 0.5833 && UV.y < 0.6667) tur = 4.0;
 	else if (UV.y > 0.6666 && UV.x < 0.3334) tur = 5.0;
+	vec3 sc = temur > 0.5 ? vec3(0.13, 0.05, 0.022) : soch(keksa && ts(67.3) > 0.25 ? 0.95 : ts(67.3) * 0.93); // soch va soqol
 	if (tur == 1.0 || (tur == 2.0 && ot > 0.5)) {
 		float h = temur > 0.5 ? 0.99 : ts(37.7);
 		vec3 a = h < 0.24 ? vec3(0.15, 0.058, 0.024) : h < 0.42 ? vec3(0.23, 0.085, 0.03) : h < 0.53 ? vec3(0.022, 0.018, 0.017) : h < 0.66 ? vec3(0.42, 0.4, 0.37) : h < 0.76 ? vec3(0.36, 0.22, 0.095) : h < 0.88 ? vec3(0.065, 0.028, 0.016) : h < 0.95 ? vec3(0.4, 0.23, 0.08) : vec3(0.11, 0.045, 0.022);
@@ -103,18 +106,20 @@ void vertex() {
 		tus2 = toza ? a * 0.8 : h >= 0.53 && h < 0.66 ? vec3(0.1, 0.095, 0.09) : vec3(0.016, 0.013, 0.012);
 		if (tur == 2.0) a = h >= 0.88 && h < 0.95 ? vec3(0.62, 0.5, 0.33) : h >= 0.53 && h < 0.66 ? vec3(0.3, 0.29, 0.27) : toza ? a * 0.7 : vec3(0.022, 0.018, 0.016);
 		tus = a * oz;
-	} else if (tur == 2.0) tus = temur > 0.5 ? vec3(0.13, 0.05, 0.022) : soch(ts(67.3));
+	} else if (tur == 2.0) tus = sc;
 	else if (tur == 3.0) {
 		tus = mix(mato(ts(19.7)), jamoa * 0.55 + 0.02, (1.0 - fuqaro) * step(0.4, ts(47.1))) * oz;
 		if (fuqaro > 0.5 && olka > 0.5 && ts(47.1) < 0.7) { // o'lkaning o'z matosi
 			float o3 = ts(19.7);
-			tus = (olka > 2.5 ? (o3 < 0.5 ? vec3(0.045, 0.075, 0.16) : o3 < 0.8 ? vec3(0.15, 0.16, 0.17) : vec3(0.3, 0.25, 0.17)) : olka > 1.5 ? (o3 < 0.6 ? vec3(0.6, 0.55, 0.45) : vec3(0.42, 0.33, 0.2)) : (o3 < 0.5 ? vec3(0.3, 0.19, 0.1) : o3 < 0.8 ? vec3(0.13, 0.07, 0.04) : vec3(0.4, 0.1, 0.05))) * oz;
+			tus = (olka > 2.5 ? (o3 < 0.5 ? vec3(0.045, 0.075, 0.16) : o3 < 0.8 ? vec3(0.15, 0.16, 0.17) : vec3(0.3, 0.25, 0.17)) : olka > 1.5 ? (o3 < 0.6 ? vec3(0.6, 0.55, 0.45) : vec3(0.42, 0.33, 0.2)) : olka > 1.1 ? (o3 < 0.45 ? vec3(0.52, 0.47, 0.38) : o3 < 0.8 ? vec3(0.19, 0.155, 0.12) : vec3(0.3, 0.075, 0.05)) : (o3 < 0.5 ? vec3(0.3, 0.19, 0.1) : o3 < 0.8 ? vec3(0.13, 0.07, 0.04) : vec3(0.4, 0.1, 0.05))) * oz;
 		}
 		if (g == 24) tus = tus2 = (ts(61.7) < 0.4 ? vec3(0.62, 0.58, 0.5) : mato(ts(97.3)) * 1.15) * oz; // ro'mol
 		else tus2 = kim == 1.0 || kim == 4.0 ? mix(tus, mato(ts(31.1)) * 1.2, 0.55) : ts(11.9) < 0.5 || (olka > 1.5 && fuqaro > 0.5) ? tus : mato(ts(31.1)) * 1.1;
 	} else if (tur == 4.0) tus = ts(59.3) < 0.5 || fuqaro > 0.5 && ts(59.3) < 0.7 ? vec3(0.62, 0.59, 0.52) : mix(mato(ts(23.3)), jamoa * 0.8, 1.0 - fuqaro);
 	if (tur == 3.0 || (tur == 4.0 && fuqaro > 0.5)) { tus = mix(vec3(dot(tus, vec3(0.35, 0.5, 0.15))), tus, 0.72); tus2 = mix(vec3(dot(tus2, vec3(0.35, 0.5, 0.15))), tus2, 0.72); }
 	if (tur == 5.0) tus = temur > 0.5 ? vec3(1.0) : mix(vec3(0.66, 0.56, 0.48), vec3(1.12, 1.03, 0.94), ts(23.1)) * (fuqaro > 0.5 && olka > 1.5 && olka < 2.5 ? vec3(0.68, 0.6, 0.55) : vec3(1.0));
+	if (tur == 5.0) tus2 = sc;
+	if (g == 24) tur = 7.0;
 	vec2 el = vec2(0.7165, 0.22) * piyoda; // piyodaning yelkasi egardagidan past
 	float qoli = kim == 3.0 || (kim < 0.5 && ts(83.1) < 0.45) ? 0.0 : 1.0; // qo'lida buyum yo'q: qo'li yonida osilib turadi
 	if (fuqaro > 0.5 && piyoda > 0.5 && (q == 8 || (q == 7 && qoli > 0.5))) ayl(VERTEX, NORMAL, TANGENT, 1.155, 0.01, -w.y * (kim == 2.0 && t > 0.8 ? 0.35 : 1.18));
@@ -226,17 +231,17 @@ void fragment() {
 	} else if (tur == 2.0) c *= tus * 2.2;
 	else if (tur == 3.0) {
 		c = mix(tus, tus2, smoothstep(0.62, 0.5, c.r)) * (0.4 + 0.8 * c.r);
-	} else if (tur >= 4.0) c *= tus;
-	float silliq = 1.1;
-	if (tur == 5.0) c = mix(vec3(dot(c, vec3(0.35, 0.5, 0.15))), c, 0.74) * vec3(0.98, 1.0, 1.0); // teri: qovoqrang emas
-	if (tur == 5.0 && (kim == 1.0 || kim == 2.0 || kim == 4.0)) { c = mix(c, textureLod(rasm, UV, 3.5).rgb * tus * 1.25 + vec3(0.03, 0.015, 0.01), 0.62); o.g = 0.66; silliq = 0.35; } // ajinsiz, soqol izisiz yuz
+	} else if (tur == 7.0) c = tus * (0.62 + 0.42 * c.r); // ro'mol: yupqa silliq mato
+	else if (tur == 5.0) c = mix(c * tus, dot(c, vec3(0.333)) * 2.0 * tus2, o.r); // o.r: soch va qirtishlangan soqol
+	else if (tur >= 4.0) c *= tus;
+	float silliq = tur == 7.0 ? 0.3 : 1.1;
 	float yaqin = smoothstep(9.0, 3.0, -VERTEX.z);
 	if ((tur == 6.0 || tur == 1.0) && yaqin > 0.0) { // yung tolalari
 		vec2 su = fract(vec2(joy.z * 5.3 + joy.x * 3.7, joy.y * 3.1 + joy.z * 0.9));
 		float ip = textureLod(rasm, (vec2(5.0, 2.0) + su * 0.96 + 0.02) / 6.0, clamp(-VERTEX.z * 0.55 - 0.3, 0.0, 4.0)).r;
 		c *= mix(1.0, 0.35 + ip * 1.2, yaqin * (tur == 1.0 ? 0.25 : hayvon.x < 0.45 && hayvon.x > 0.34 ? 0.0 : 0.38));
 	}
-	c = mix(c, c * 0.1 + jamoa * dot(c, vec3(0.333)) * 2.1, o.r * (1.0 - fuqaro)) * (0.88 + 0.22 * ts(11.3));
+	c = mix(c, c * 0.1 + jamoa * dot(c, vec3(0.333)) * 2.1, o.r * (1.0 - fuqaro) * (tur == 5.0 ? 0.0 : 1.0)) * (0.88 + 0.22 * ts(11.3));
 	if (temur > 0.5 && tur == 0.0) c = mix(c, c * vec3(1.5, 1.12, 0.6), smoothstep(0.3, 0.6, o.b) * 0.8);
 	float loy = smoothstep(0.8, 0.1, joy.y + sin(joy.z * 31.0) * 0.06 + sin(joy.x * 47.0) * 0.05) * (0.25 + 0.6 * namlik);
 	c = mix(c, vec3(0.06, 0.043, 0.03), loy);
@@ -244,6 +249,7 @@ void fragment() {
 	ROUGHNESS = mix(clamp(o.g, 0.25, 1.0), o.g * 0.6 + 0.08, namlik * (1.0 - loy * 0.5));
 	METALLIC = o.b * (1.0 - loy) * 0.85;
 	SPECULAR = 0.4;
+	BACKLIGHT = tur == 5.0 ? vec3(0.20, 0.075, 0.045) * (1.0 - o.r) : vec3(0.0); // yorug'lik teridan o'tadi: soya chegarasi yumshoq va iliq
 	NORMAL_MAP = texture(qiya, UV).rgb;
 	NORMAL_MAP_DEPTH = silliq;
 	if (!FRONT_FACING) NORMAL = -NORMAL;

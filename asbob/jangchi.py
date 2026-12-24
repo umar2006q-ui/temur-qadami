@@ -7,9 +7,9 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation as Rot
 S=sys.argv[1]; os.makedirs(S+'/glb',exist_ok=True)
-MANBA=dict(ot='72506539',jabduq='98c3f1c4',tuya='44ef2ea4',qoy='67abff74',echki='2624ac2c',odam2='e9bccd39',yuz3='d1365479',dubulga2='5b082c77',jangchi='297c2536',yurish='b08743c2',qilich='ca2dff9c',kamon='0c583d23',dubulga='cb7f69c4',yuz='fe062abf',sigir='99d333e3',it='c421cc55',tovuq='98830a78',xoroz='f0acb761',romol='ee50e01a')
+MANBA=dict(ot='72506539',jabduq='98c3f1c4',tuya='44ef2ea4',qoy='67abff74',echki='2624ac2c',odam2='e9bccd39',dubulga2='5b082c77',jangchi='297c2536',yurish='b08743c2',qilich='ca2dff9c',kamon='0c583d23',dubulga='cb7f69c4',yuz='fe062abf',sigir='99d333e3',it='c421cc55',tovuq='98830a78',xoroz='f0acb761',yuz_e='ee452cc4',yuz_q='a2a64ad5',yuz_a='cf6dbd73',yuz_b='0c29ce1d',yuz_d='1c98bf4d')
 BODY,FL,FR,BL,BR,NECK,TAIL,RARM,LARM,CLOAK,BOSH,SOCH=range(12)
-TOP=dict(yuz=1,yuz2=2,yuz3=3,soqol=4,soqol2=5,soqol3=6,sovut_d=7,usmon=8,kamon_d=9,salla=10,telpak=11,doppi=12,sovut=13,chopon=14,qalqon=15,qilich=16,gurzi=17,tayoq=18,kigiz=19,gilam=20,zirh=21,niqob=22,xurjun=23,romol=24,koylak=25,ketmon=26,shlyapa=27)
+TOP=dict(yuz=1,yuz2=2,yuz3=3,soqol=4,soqol2=5,soqol3=6,sovut_d=7,usmon=8,kamon_d=9,salla=10,telpak=11,doppi=12,sovut=13,chopon=14,qalqon=15,qilich=16,gurzi=17,tayoq=18,kigiz=19,gilam=20,zirh=21,niqob=22,xurjun=23,romol=24,koylak=25,ketmon=26,shlyapa=27,yuz4=28,soqol4=29,yuz_b=30)
 def yukla(k):
     u=MANBA[k]; f=f'{S}/glb/{u}.glb'
     if not os.path.exists(f):
@@ -38,7 +38,7 @@ def katak(x,y,n,mat=None,niqob=None,rang=None,orm=(0,.8,0),nor=None):
     A[y:y+n,x:x+n]=np.clip(c,0,1); O[y:y+n,x:x+n]=o
     return lambda uv:np.c_[(x+np.clip(uv[:,0],.002,.998)*n)/AW,(y+(1-np.clip(uv[:,1],.002,.998))*n)/AH]
 def joylangan(P,f): return [[v,N,f(uv),F] for v,N,uv,F,_ in P]
-ot=yukla('ot'); jb=yukla('jabduq'); jn=yukla('jangchi'); ql=yukla('qilich'); km=yukla('kamon'); db=yukla('dubulga'); db2=yukla('dubulga2'); yz=yukla('yuz'); yz3=yukla('yuz3'); o2=yukla('odam2'); ty=yukla('tuya'); qy=yukla('qoy'); ec=yukla('echki'); sg=yukla('sigir'); it=yukla('it'); tv=yukla('tovuq'); xr=yukla('xoroz')
+ot=yukla('ot'); jb=yukla('jabduq'); jn=yukla('jangchi'); ql=yukla('qilich'); km=yukla('kamon'); db=yukla('dubulga'); db2=yukla('dubulga2'); o2=yukla('odam2'); ty=yukla('tuya'); qy=yukla('qoy'); ec=yukla('echki'); sg=yukla('sigir'); it=yukla('it'); tv=yukla('tovuq'); xr=yukla('xoroz')
 def torso(c):
     n=len(c); m=np.where(c[...,0]>c[...,2]*1.22,.55,0.); m[:int(.34*n),int(.08*n):int(.62*n)]=1; return m
 M={}
@@ -75,10 +75,61 @@ poxol=np.array([.40,.31,.16])*(1+.22*np.sin(X2*70)*np.sin(Y2*60))[...,None]; bol
 def kichik(x0,y0,n): f=M_y; return lambda uv:f(np.c_[(x0+np.clip(uv[:,0]%1.0001,.03,.97)*n)/512,1-(y0+(1-np.clip(uv[:,1]%1.0001,.03,.97))*n)/512])
 M_y=katak(1536,1536,512,rang=np.clip(c,0,1),orm=(0,.7,0),nor=bal(h*.4,2.)); O[1536:2048,1536:2048]=orm_y
 M['y']=lambda uv:kichik(0,128,128)(uv); M['moyna']=kichik(256,0,256); M['temir']=kichik(0,0,128); M['charm']=kichik(128,0,128); M['doppi']=kichik(256,256,256); M['salla']=kichik(0,256,256); M['yp']=kichik(128,128,128)
-# boshlar: teri o'z suratidan, ko'k-oq soqol izi qoraytiriladi
+# qo'l terisi: o'z suratidan
 def teri(x,y,mat,n=512,k=(1.0,.93,.86)):
     c=rasm(mat.baseColorTexture,n); l=c.mean(-1); s=(c[...,2]>c[...,0]*.80)&(l<.75); c=np.where(gaussian_filter(s.astype(float),1.2)[...,None]>.35,c.mean(-1,keepdims=True)*[.34,.27,.22],c); return katak(x,y,n,rang=c*k,orm=(0,.56,0),nor=bal(gaussian_filter(l,.7)*2.2,2.2))
-M['yuz']=teri(0,2048,yz[0][4]); M['yuz3']=teri(512,2048,yz3[0][4],k=(.92,.84,.76)); M['yuz2']=teri(0,2560,next(p[4] for p in o2 if p[4].name=='Bodymat.2'),k=(.86,.73,.62))
+M['yuz2']=teri(0,2560,next(p[4] for p in o2 if p[4].name=='Bodymat.2'),k=(.86,.73,.62))
+# yuzlar: hamma boshning to'ri va UV'si bitta (skullvez), shuning uchun shakli va terisi qo'shib aralashtiriladi: har juftlikdan yangi odam chiqadi
+def bosh_ol(k):
+    v,N,uv,F,m=yukla(k)[0]; u,j=np.unique(np.round(v/1e-5).astype(int),axis=0,return_inverse=True); j=j.ravel()
+    import scipy.sparse as sp; from scipy.sparse.csgraph import connected_components as cc
+    l=cc(sp.coo_matrix((np.ones(3*len(F)),(j[F].ravel(),j[np.roll(F,1,1)].ravel())),(len(u),)*2),False)[1][j]; k3=np.argsort(-np.bincount(l))[:3]
+    return v,uv,F,[l==i for i in k3],np.asarray(m.baseColorTexture.convert('RGB').resize((1024,1024)),float)/255 # teri va ikki ko'z soqqasi
+HB={k:bosh_ol(k) for k in('yuz','yuz_e','yuz_q','yuz_a','yuz_b','yuz_d')}; UVB,FB,QB=HB['yuz'][1:4]
+XU,YU=UVB[:,0]*1024,(1-UVB[:,1])*1024; TY,TX=np.mgrid[0:1024,0:1024]; KES=(318,436,264) # surat ichidagi yuz bo'lagi: x, y, tomoni
+def xira(c,s): return np.dstack([gaussian_filter(c[...,i],s,mode='nearest') for i in range(3)])
+def tozala(c): # suratga yopishib qolgan yorug'lik va bo'yoq olib tashlanadi, hamma yuz bitta teri tusiga keladi
+    c=c.copy(); c[:256]=c[257]; c[:,768:]=c[:,766:767]; ko=(c[...,2]>c[...,0]*.92)[...,None]; c=np.where(ko,c.mean(-1,keepdims=True)*[1.08,.98,.9],c); return c
+ASL=tozala(HB['yuz_a'][4]); TERI=xira(ASL,40); TUS=TERI.mean((0,1)); TUS=TUS*.8+TUS.mean()*.2; ASL_=ASL*TUS/TERI
+def yuz_surat(q): c=sum(w*tozala(HB[k][4]) for k,w in q.items()); return c*(TUS/xira(c,40))
+def joy_surat(v): # har piksel boshning qaysi nuqtasi
+    from scipy.interpolate import LinearNDInterpolator; k=QB[0]; return LinearNDInterpolator(np.c_[XU[k],YU[k]],v[k],fill_value=0)(np.c_[TX.ravel(),TY.ravel()]).reshape(1024,1024,3)
+SOCHLI=joy_surat(HB['yuz_a'][0]); xs,ys,zs=np.moveaxis(SOCHLI,-1,0); shv=gaussian_filter(np.random.default_rng(12).standard_normal((1024,1024)),2.5); shv/=shv.std()
+chiz=np.interp(zs,[-.13,-.055,-.032,-.022,.004,.012,.028,.040,.056,.078,.10],[-.058,-.048,-.030,.030,.034,-.010,-.012,.052,.072,.092,.104]) # soch chizig'i: ensa, quloq, chakka, peshona
+SM=np.clip((ys-chiz)/.007+shv*.55+.5,0,1)
+for cx,cy,r_ in((160,580,62),(442,852,64)): SM*=np.clip((np.hypot(TX-cx,TY-cy)-r_)/8,0,1) # quloq
+SOQ=np.clip(1-(ys+.034-np.clip((np.abs(xs)-.03)*1.1,0,.06))/.012,0,1)*np.clip((zs-.004)/.02,0,1)*np.clip((ys+.105)/.012,0,1); SOQ=np.maximum(SOQ,np.clip(1-np.abs(ys+.026)/.007,0,1)*(np.abs(xs)<.03)*(zs>.05)) # qirtishlangan soqol o'rni
+tolm=tola_shovqin(1024,7,14)
+def yuz_yoz(c,x,y,n,kes=None,soq=0.,g=.52):
+    m=np.maximum(SM,SOQ*soq); c=c*(1+shv*.012)[...,None]; c=np.where((SM>.02)[...,None],c*(1-SM[...,None])+np.clip(.5+tolm*.14,.12,.95)[...,None]*SM[...,None],c); l=c.mean(-1); pr=np.random.default_rng(6).standard_normal((1024,1024)); h=gaussian_filter(l,.6)*3.2+gaussian_filter(pr,.9)*.10+SM*tolm*.35
+    x0,y0,s=kes or(0,256,768); q=lambda a:np.asarray(Image.fromarray((np.clip(a[y0:y0+s,x0:x0+s],0,1)*255).astype('uint8')).resize((n,n),Image.LANCZOS),float)/255
+    katak(x,y,n,rang=q(c),orm=(0,g,0),nor=q(bal(h,2.4))); O[y:y+n,x:x+n,0]=q(m); O[y:y+n,x:x+n,1]=q(g-.12*np.clip(l-.6,0,.3)/.3*(1-m)+.1*SM); return lambda u:np.c_[(x+np.clip((u[:,0]*1024-x0)/s,.002,.998)*n)/AW,(y+np.clip(((1-u[:,1])*1024-y0)/s,.002,.998)*n)/AH]
+M['bosh']=yuz_yoz(ASL_,0,2560,256)
+_b=gaussian_filter(SM+SOQ,6)+np.abs(ys+.115)*20+(zs<.02)+(np.abs(xs)>.03); _i=np.unravel_index(np.argmin(np.where((TX<768)&(TY>256),_b,9)),SM.shape); BOYIN=[_i[1]/1024,1-_i[0]/1024]
+def koz_yoz(x,y,n): # ko'z: oqi, jigarrang qorachiq, atrofida qora halqa
+    b,a=np.mgrid[0:n,0:n]/(n-1.)*2-1; r_=np.hypot(a,b); t=np.arctan2(b,a); g=np.random.default_rng(3); ip=sum(np.sin(t*k+g.uniform(0,6))*.5 for k in(13,21,34))/2; c=np.array([.74,.70,.66])*(1-.35*cl_(r_*1.1-.25))[...,None]; ir=np.array([.20,.105,.045])*(1+ip*.35+.6*cl_(b*2))[...,None]; c=np.where((r_<.35)[...,None],ir,c); c=np.where((np.abs(r_-.34)<.03)[...,None],c*.3,c); c=np.where((r_<.14)[...,None],.008,c); c=np.where((np.hypot(a+.10,b+.12)<.045)[...,None],.95,c)
+    katak(x,y,n,rang=xira(c,.6),orm=(0,.12,0),nor=np.ones((n,n,3))*[.5,.5,1]); return lambda d:np.c_[(x+(d[:,0]*.5+.5)*n)/AW,(y+(.5-d[:,1]*.5)*n)/AH]
+cl_=lambda x:np.clip(x,0,1); M['koz']=koz_yoz(272,2576,96)
+def bolalik(v): # kattaning yuzi -> bola yuzi: iyagi kalta, burni past, ko'zi va yuzi to'la
+    v=v.copy(); x,y,z=v.T; k=ss_(-.115,-.075,y); y2=np.where(y<.034,.034+(y-.034)*(.86*k+(1-k)*.90),y); v[:,1]=y2; b=ss_(.082,.10,z)*ss_(-.040,-.028,y)*ss_(.03,.012,y); v[:,2]-=b*(z-.082)*.30; v[:,0]*=1+.07*np.exp(-((y+.03)/.03)**2)*ss_(0,.05,z)-.16*b; v[:,2]-=.004*np.exp(-((y+.09)/.02)**2)*(z>.05)
+    for s in(1,-1): c=np.array([s*.030,.034,.06]); w=np.exp(-(((v-c)*[1,1,.6])**2).sum(1)/.018**2)[:,None]; v+=(v-c)*w*[.10,.16,0]
+    return v
+def ss_(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
+def bosh_yasa(shakl,surat,x,y,soq=0.,bola=False,g=.52): # -> v,N,UV,F: yuzi o'z suratidan, qolgani umumiy terida
+    v=sum(w*HB[k][0] for k,w in shakl.items()); v=bolalik(v) if bola else v; x0,y0,s=KES; e=np.minimum.reduce([TX-x0,TY-y0,x0+s-TX,y0+s-TY]); m=np.clip(e/34.,0,1); m=(m*m*(3-2*m))[...,None]; c=yuz_surat(surat); c=ASL_*(1-m)+c*m
+    M_=yuz_yoz(c,x,y,256,KES,soq,g); mm=trimesh.Trimesh(v,FB,process=False); u,j=np.unique(np.round(v/1e-5).astype(int),axis=0,return_inverse=True); j=j.ravel(); N=np.zeros((len(u),3)); fn=np.cross(v[FB[:,1]]-v[FB[:,0]],v[FB[:,2]]-v[FB[:,0]])
+    for q in range(3): np.add.at(N,j[FB[:,q]],fn)
+    N=N[j]; N/=np.linalg.norm(N,axis=1,keepdims=True).clip(1e-12); P=[]; ich=(XU>x0+3)&(XU<x0+s-3)&(YU>y0+3)&(YU<y0+s-3); Ft=FB[QB[0][FB].all(1)]; t=ich[Ft].all(1)
+    for F,m_ in((Ft[t],M_),(Ft[~t],M['bosh'])): k,i=np.unique(F,return_inverse=True); P.append([v[k],N[k],m_(UVB[k]),i.reshape(-1,3)])
+    for k_ in QB[1:]:
+        F=FB[k_[FB].all(1)]; k,i=np.unique(F,return_inverse=True); w=v[k]; A_=np.c_[2*w,np.ones(len(w))]; o=np.linalg.lstsq(A_,(w**2).sum(1),rcond=None)[0][:3]; d=w-o; d/=np.linalg.norm(d,axis=1,keepdims=True); i=i.reshape(-1,3); i=i[(d[i][:,:,2]>.25).all(1)]; r_=np.arccos(np.clip(d[:,2],-1,1))/(np.pi/2); xy=d[:,:2]/np.linalg.norm(d[:,:2],axis=1,keepdims=True).clip(1e-9); P.append([w,d,M['koz'](xy*r_[:,None]),i])
+    o=0; Fs=[]
+    for p in P: Fs.append(p[3]+o); o+=len(p[0])
+    ogz=v[np.argmin(np.hypot(XU-505,YU-512)+1e9*~QB[0])]; f_=QB[0]&(np.abs(v[:,0])<.012)&(v[:,2]>.05); iy=(ogz[1],v[f_&(v[:,1]<ogz[1]-.02)&(N[:,1]<-.6)][:,1].max(),ogz[2]); print('bosh',shakl,'og`iz, iyak',np.round(iy,3)); return [*(np.vstack([p[i] for p in P]) for i in(0,1,2)),np.vstack(Fs)],iy
+ERKAK={'yuz':bosh_yasa({'yuz':.8,'yuz_a':.2},{'yuz':.85,'yuz_d':.15},0,2048,.5),'yuz2':bosh_yasa({'yuz':.45,'yuz_d':.55},{'yuz':.35,'yuz_d':.65},256,2048,.5),'yuz3':bosh_yasa({'yuz_q':.7,'yuz':.3},{'yuz_q':.8,'yuz':.2},0,2304,.4,g=.58),'yuz4':bosh_yasa({'yuz_e':.75,'yuz':.25},{'yuz_e':.6,'yuz':.4},256,2304,.5)}
+AYOL={'yuz':bosh_yasa({'yuz_a':1},{'yuz_a':1},512,2048),'yuz2':bosh_yasa({'yuz_b':1},{'yuz_b':1},768,2048),'yuz3':bosh_yasa({'yuz_d':.8,'yuz_a':.2},{'yuz_d':1},512,2304),'yuz4':bosh_yasa({'yuz_a':.55,'yuz_q':.45},{'yuz_a':.5,'yuz_q':.5},768,2304,g=.58)}
+BOLA=bosh_yasa({'yuz_a':.4,'yuz_b':.6},{'yuz_a':.6,'yuz_b':.4},384,2560,bola=True)
+M['yuz3']=lambda uv:M['bosh'](np.tile(BOYIN,(len(uv),1))) # bo'yin
 # gilam: tuya ustidagi eron gilamidan, qizil dalasi jamoa tusiga moyil
 g=np.asarray(ty[0][4].baseColorTexture.convert('RGB'),float)/255; g=g[int(.055*1024):int(.485*1024),int(.70*1024):int(.952*1024)]; g=np.asarray(Image.fromarray((g*255).astype('uint8')).resize((512,512),Image.LANCZOS),float)/255
 M['gilam']=katak(1536,2048,512,rang=g,orm=(0,.92,0),nor=bal(np.random.default_rng(8).random((512,512))*.5,2.)); O[2048:2560,1536:2048,0]=np.where((g[...,0]>.3)&(g[...,1]<g[...,0]*.55),.75,0)
@@ -87,7 +138,7 @@ R_=26; Q_=22; qi=np.floor(yy*R_); u=(xx*Q_*1.0+(qi%2)*.5)%1; v_=(yy*R_)%1; pl=(n
 c=np.where(pl[...,None],np.array([.36,.35,.33])*(.7+.5*bo[...,None]),[.1,.05,.03]); c=np.where(ip[...,None],[.25,.05,.035],c)+sh[...,None]*.5; jy=(yy>.955)|(yy<.03); c=np.where(jy[...,None],[.45,.42,.38],c)
 M['zirh']=katak(2048,2048,512,rang=np.clip(c,0,1),orm=(0,.42,.8),nor=bal(bo*pl*2.2+sh,2.)); O[2048:2560,2048:2560,2]=np.where(pl&~ip&~jy,.8,0); O[2048:2560,2048:2560,1]=np.where(pl&~jy,.42,.85); O[2048:2560,2048:2560,0]=jy
 # chopon matosi: oqish to'qima, yo'l-yo'l (tusini shader beradi)
-to=np.sin(xx*220*np.pi)*np.sin(yy*220*np.pi); q_=(xx*18)%1; yl=(q_<.20)|((q_>.34)&(q_<.40))|((q_>.80)&(q_<.86)); gj=gaussian_filter(np.random.default_rng(9).standard_normal((512,512)),(13,11),mode='wrap'); gj/=gj.std(); g2_=gaussian_filter(np.random.default_rng(10).standard_normal((512,512)),(5,3),mode='wrap'); g2_/=g2_.std()
+to=np.sin(xx*511*np.pi/2+.8)*np.sin(yy*511*np.pi/2+.8); q_=(xx*18)%1; yl=(q_<.20)|((q_>.34)&(q_<.40))|((q_>.80)&(q_<.86)); gj=gaussian_filter(np.random.default_rng(9).standard_normal((512,512)),(13,11),mode='wrap'); gj/=gj.std(); g2_=gaussian_filter(np.random.default_rng(10).standard_normal((512,512)),(5,3),mode='wrap'); g2_/=g2_.std()
 c=(np.where(yl,.50,.84)+to*.05+gj*.02+g2_*.012)[...,None]*np.ones(3); M['mato']=katak(2560,2048,512,rang=np.clip(c,.05,1),orm=(0,.93,0),nor=bal(to*.30+gj*.7+g2_*.16,1.8)); O[2048:2560,2560:3072,0]=0
 # kigiz: egar tagidagi jamoa rangli mato, zar hoshiyali
 z=(yy<.05)|(yy>.95)|(xx<.045)|(xx>.955)|(np.abs(np.abs(yy-.5)-.41)<.008)|(np.abs(np.abs(xx-.5)-.41)<.008); c=np.where(z[...,None],[.6,.43,.17],[.42,.4,.38])+sh[...,None]*.6; M['kigiz']=katak(2048,2560,512,rang=np.clip(c,0,1),orm=(0,.93,0),nor=bal(z*.6+sh*2,2.)); O[2560:3072,2048:2560,0]=np.where(z,0,1)
@@ -251,7 +302,7 @@ def libos(P,burma,seed,n=112,qad=.03,old=0.): # P: (y, yarim en, yarim qalinlik)
     V=[];U=[]
     for yy_,rx,rz in zip(y,R1,R2):
         e=cl((bel-yy_)/max(.05,bel-P[-1,0])); t=cl((yy_-bel)/.4); h=sum(w*np.cos(k*a+f+np.sin(yy_*5+f)*.5*(1-e)) for k,f,w in W)/2.2; am=burma[1]*e**.7*(1-.15*e)+burma[2]*np.exp(-((yy_-bel)/.09)**2)+burma[3]*t*(1-t)*2
-        q=1+am*h/((rx+rz)/2); c,s_=np.cos(a),np.sin(a); pw=1-.18*ss(1.30,1.46,np.array([yy_]))[0]; V+=[[rx*q[i]*np.sign(c[i])*abs(c[i])**pw,yy_,.02+rz*q[i]*s_[i]*(1.05 if s_[i]<0 else 1)] for i in range(n+1)]; U+=[[.02+.96*abs(((a[i]/np.pi)+.5)%2-1),(1.55-yy_)/1.55] for i in range(n+1)]
+        q=1+am*h/((rx+rz)/2); c,s_=np.cos(a),np.sin(a); pw=1-.18*ss(1.30,1.46,np.array([yy_]))[0]; V+=[[rx*q[i]*np.sign(c[i])*abs(c[i])**pw,yy_,.02+rz*q[i]*s_[i]*(1.05 if s_[i]<0 else 1)] for i in range(n+1)]; U+=[[.02+.96*abs(((a[i]*3/np.pi)+.5)%2-1),.02+.96*abs((1.55-yy_)*1.6%2-1)] for i in range(n+1)]
     V=np.array(V); m=len(y); I=np.arange((m-1)*(n+1)).reshape(m-1,n+1)[:,:-1].ravel(); F=np.vstack([np.c_[I,I+1,I+n+1],np.c_[I+1,I+n+2,I+n+1]]); N=np.asarray(trimesh.Trimesh(V,F,process=False).vertex_normals).copy(); N[::n+1]=N[n::n+1]=N[::n+1]+N[n::n+1]; N/=np.linalg.norm(N,axis=1,keepdims=True).clip(1e-9); N*=np.sign((N*(V-[0,0,.02])*[1,0,1]).sum(1,keepdims=True)+1e-9); return V,N,np.array(U),F
 def naycha(P,R,n=16,burma=0.,seed=0,uv=.5): # egri naycha: yeng, shalvar, etik. R: har nuqtada (en, qalinlik)
     P=np.array(P,float); R=np.array(R,float).reshape(len(P),-1); R=R if R.shape[1]>1 else np.c_[R,R]; g=np.random.default_rng(seed); a=np.linspace(0,2*np.pi,n+1); V=[];U=[]; T=np.gradient(P,axis=0); T/=np.linalg.norm(T,axis=1,keepdims=True); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]
@@ -277,7 +328,7 @@ def oddiy_odam(ayol): # tinch aholi: to'n yoki ko'ylak, shalvar, etik, ro'mol, b
     if ayol: # etak ostidan ko'rinadigan kovush
         for s_,A_ in((1,FR),(-1,FL)):
             V,N,U,F=naycha([[s_*.11,.09,.08],[s_*.115,.07,.02],[s_*.125,.05,-.07],[s_*.13,.035,-.145],[s_*.13,.03,-.17]],[(.045,.05),(.05,.055),(.05,.045),(.035,.028),(.004,.006)],12); q('etik',V,N,M['charm'](U),F,A_,1,1)
-        s0=yukla('romol')[0]; v,N,uv,F,_=s0; mt=~((uv[:,0]%1<.21)&(uv[:,1]%1>.83)); v2,N2,uv2,F2=kes(v,N,uv,F,mt); u_,ix=np.unique(np.round(v2/.004).astype(int),axis=0,return_inverse=True); ix=ix.ravel(); nq=np.bincount(ix)[:,None]; W_=np.zeros((len(u_),3)); np.add.at(W_,ix,v2); W_/=nq; F2=ix[F2]; F2=F2[(F2[:,0]!=F2[:,1])&(F2[:,1]!=F2[:,2])&(F2[:,0]!=F2[:,2])]; N3=np.zeros_like(W_); np.add.at(N3,ix,N2); N3*=np.sign((N3*(W_-[0,0,.1])*[1,.25,1]).sum(1,keepdims=True)+1e-9); N3/=np.linalg.norm(N3,axis=1,keepdims=True).clip(1e-9); N3=silliq(trimesh.Trimesh(W_,F2,process=False),N3,4); q('romol',np.c_[-W_[:,0]*.122,W_[:,1]*.114+1.622,-W_[:,2]*.125-.034],N3*[-1,1,-1],M['mato'](np.c_[(W_[:,0]*.18+.5).clip(.02,.98),(W_[:,1]*.12+.5).clip(.02,.98)]),F2)
+        for V,N,U,F in romol(): q('romol',V,N*np.sign((N*(V-V.mean(0))).sum()),M['mato'](U),F)
     else:
         for s_,A_ in((1,FR),(-1,FL)):
             L=silliq_yol([[s_*.095,.95,.03,.105],[s_*.115,.74,.025,.10],[s_*.135,.52,.02,.088],[s_*.142,.40,.028,.085],[s_*.145,.33,.03,.07]],4); V,N,U,F=naycha(L[:,:3],L[:,3],16,.06,3,1.); u=1-ss(.45,.60,V[:,1]); q('shalvar',V,N,M['salla'](U*[1,1.]),F,A_,1-ss(.80,.95,V[:,1]),u)
@@ -338,12 +389,12 @@ def odam_bolak(tur,b=EGAR): # nom -> bo'lak
         for v,N,uv,F,m in jn:
             if m.name=='Helmet': q('sovut_d',v+[0,1,0],N,M['Helmet'](uv),F)
         v,N,uv,F,_=db2[0]; k=.140; c_=(v.min(0)+v.max(0))/2; F=np.asarray(F); F=F[((v[F].mean(1)-c_)*N[F].mean(1)).sum(1)>0]; q('kamon_d',v*k*[-1,1,-1]+[0,1.795,.005],N*[-1,1,-1],M['d2'](uv),F)
-        ay=lambda k,P,mk,n=24,y=0:(lambda V,N,U,F:q(k,V+[0,0,.005],N,M[mk](U*[3 if mk=='moyna' else 1,1]),F))(*aylanma(P,n))
-        ay('doppi',[(.098,1.785),(.101,1.80),(.098,1.85),(.085,1.892),(.045,1.912),(0,1.918)],'doppi')
+        ay=lambda k,P,mk,n=24,y=0:(lambda V,N,U,F:q(k,V+[0,0,.005],N,M[mk](np.c_[np.abs(U[:,0]*4%2-1),U[:,1]] if mk=='doppi' else U*[3 if mk=='moyna' else 1,1]),F))(*aylanma(P,n))
+        ay('doppi',[(.098,1.785),(.100,1.80),(.096,1.845),(.084,1.872),(.045,1.886),(0,1.890)],'doppi')
         ay('telpak',[(.108,1.84),(.106,1.90),(.088,1.965),(.048,2.02),(0,2.035)],'charm'); V,N,U,F=aylanma([(.098,1.768),(.115,1.757),(.127,1.775),(.132,1.81),(.126,1.85),(.112,1.872),(.09,1.87)],30); rr=np.random.default_rng(3); q_=rr.normal(size=(len(V),1))*.006; q_[30::31]=q_[::31]; q('telpak',V+N*q_+[0,0,.005],N,M['moyna'](U*[4,1]),F)
         for i in range(6): # salla: ustma-ust, qiya o'ralgan burmalar
-            y=1.782+.021*i; R1=.118+.010*np.sin((i+.6)/5.6*np.pi)-.004*i*(i>3); V,N,U,F=aylanma([(R1-.03,y-.026),(R1-.004,y-.020),(R1+.016,y-.004),(R1+.016,y+.010),(R1,y+.024),(R1-.03,y+.030)],26); a_=i*2.6+.4; V[:,1]+=V[:,0]*np.cos(a_)*.13+V[:,2]*np.sin(a_)*.10; q('salla',V+[0,0,.008],N,M['salla'](U*[3,1]),F)
-        ay('salla',[(.112,1.88),(.085,1.93),(.04,1.952),(0,1.956)],'salla',18); V=np.array([[x*(.035+.01*t),1.80-.26*t,.135+.035*np.sin(t*2.2)] for t in np.linspace(0,1,5) for x in(-1,0,1)]); F=[]
+            y=1.800+.021*i; R1=.118+.010*np.sin((i+.6)/5.6*np.pi)-.004*i*(i>3); V,N,U,F=aylanma([(R1-.03,y-.026),(R1-.004,y-.020),(R1+.016,y-.004),(R1+.016,y+.010),(R1,y+.024),(R1-.03,y+.030)],26); a_=i*2.6+.4; V[:,1]+=V[:,0]*np.cos(a_)*.13+V[:,2]*np.sin(a_)*.10; q('salla',V+[0,0,.008],N,M['salla'](U*[3,1]),F)
+        ay('salla',[(.112,1.898),(.085,1.948),(.04,1.97),(0,1.974)],'salla',18); V=np.array([[x*(.035+.01*t),1.80-.26*t,.135+.035*np.sin(t*2.2)] for t in np.linspace(0,1,5) for x in(-1,0,1)]); F=[]
         for i in range(4):
             for j in(0,1): c=i*3+j; F+=[(c,c+1,c+3),(c+1,c+4,c+3)]
         q('salla',V,np.tile([0,.1,1.],(15,1)),M['salla'](np.c_[V[:,0]*8+.5,V[:,1]*3%1]),np.array(F))
@@ -363,37 +414,30 @@ def odam_bolak(tur,b=EGAR): # nom -> bo'lak
             V,N,U,F=quvur(pan[1]-[0,.84,0.02],pan[1]+[0,.62,0],.015,[.5,.5]); q('tayoq',V,N,M['y'](U),F,RARM,1,1)
         v,N,uv,F=disk(28); q('qalqon',v+pan[-1]+[-.17,.02,.14],N,M['s'](uv),F,LARM,1,1)
     return {k:yigish(v) for k,v in r.items()}
-def yuzlar(): # uch xil bosh, ko'zi va iyagi bitta balandlikka keltirilgan (yz fazosida)
-    r=[[yz[0][0],yz[0][1],M['yuz'](yz[0][2]),yz[0][3]]]
-    v,N,uv,F,_=next(p for p in o2 if p[4].name=='Bodymat.2'); kz=[[(p[0]-[3.0,0,0]),p[1],p[2],p[3]] for p in o2 if p[4].name=='Bodymat']; v=v-[3.0,0,0]; r.append((v,N,uv,F,kz))
-    q=[]; 
-    for v3,N3,uv3,F3,_ in yz3: q.append(kes(v3*.221+[0,(-.0353)-(-.643+0)*.221*0,0],N3,M['yuz3'](uv3),F3,v3[:,1]>-1.05))
-    r.append(q); return r
-def bosh_bolak(nech): # nech: soqol tolasi soni; {yuz:bo'lak, soqol:bo'lak}
+def bosh_bolak(nech,B,ayol=False): # nech: soqol tolasi soni; {yuz:bo'lak, soqol:bo'lak}
     out={}
-    for i,(v,N,U,F) in enumerate(BOSHLAR):
-        nm=('yuz','yuz2','yuz3')[i]; rr=np.random.default_rng(5+i); f=lambda V:BOY(V)*.95
-        r=[[f(v),N*[-1,1,-1],U,F,np.full(len(v),float(BOSH))+32*TOP[nm],np.zeros((len(v),4))]]; out[nm]=yigish(r)
-        x,y,z=v.T; my,cy,wz=IYAK[i]; soq=np.where((y>cy-.012)&(y<my-.022+np.clip((np.abs(x)-.03)*1.1,0,.05))&(z>.012)&(N[:,2]>-.35)&(N[:,1]>-.97)&(np.abs(x)<.082))[0]; moy=np.where((y>my+.006)&(y<my+.021)&(np.abs(x)<.036)&(z>wz-.03))[0]
-        for J_,k,m,L,e in((soq,'soqol'+('','2','3')[i],nech,.043,.0036),(moy,nm,max(6,nech//3),.022,.0026)):
-            o=[]; m=min(m,900)
+    for i,(nm,((v,N,U,F),(my,cy,wz))) in enumerate(B.items()):
+        rr=np.random.default_rng(5+i); f=lambda V:BOY(V)*.95; out[nm]=yigish([[f(v),N*[-1,1,-1],U,F,np.full(len(v),float(BOSH))+32*TOP[nm],np.zeros((len(v),4))]])
+        if ayol or nm=='yuz_b': out[nm+'_m']=None; continue
+        x,y,z=v.T; soq=np.where((y>cy-.010)&(y<my-.018+np.clip((np.abs(x)-.03)*1.15,0,.055))&(z>.012)&(N[:,2]>-.35)&(N[:,1]>-.97)&(np.abs(x)<.082))[0]; moy=np.where((y>my+.007)&(y<my+.020)&(np.abs(x)<.034)&(z>wz-.03))[0]
+        for J_,k,m,L,e in((soq,'soqol'+nm[3:],nech,(.034,.030,.050,.040)[i],.0036),(moy,nm,max(6,nech//3),.021,.0025)):
+            o=[]
             for j in rr.choice(J_,m,replace=len(J_)<m):
                 p=v[j]-N[j]*.002; s_=np.sign(x[j])*min(1,abs(x[j])/.015); d=np.array([s_*.9,-.7,.12]) if k==nm else np.array([-x[j]*2.0,-1.,.22+rr.normal()*.08]); d=d+rr.normal(size=3)*.10; l=L*rr.uniform(.65,1.15)*(1 if k==nm else .55+.45*ss(.07,.0,np.array([abs(x[j])]))[0]); q=e*max(1,(170/m)**.5)
                 V_,N_,F_=tola([p,p+(N[j]*.45+d*.5)*l*.45,p+(N[j]*.25+d)*l],[q*1.25,q,.0004],3); N_=N_*.45+N[j]; t=np.repeat([0,.45,1],3); w=np.zeros((len(V_),4)); w[:,3]=t if k!=nm else 0
                 o.append([f(V_),N_*[-1,1,-1]/np.linalg.norm(N_,axis=1,keepdims=True),M['soch'](np.c_[np.tile(rr.random()*.9+np.array([0,.03,.06]),3),1-t*.9]),F_,np.full(len(V_),float(SOCH))+32*TOP[k],w])
-            out[k]=yigish(([out[k]] if k in out and k!=nm else [])+o) if k!=nm else yigish([list(out[nm])]+o)
-            if k==nm: out[nm+'_m']=yigish(o)
+            out[nm+'_m' if k==nm else k]=yigish(o)
     return out
-def yuz_tayyor():
-    a,b,c=yuzlar(); r=[a]
-    v,N,uv,F,kz=b; ok=(v[:,1]>162)&(np.abs(v[:,0])<12); q=[kes(v,N,M['yuz2'](uv),F,ok)]+[[p[0],p[1],M['yuz2'](p[2]),p[3]] for p in kz]
-    B=[np.vstack([x[0] for x in q]),np.vstack([x[1] for x in q]),np.vstack([x[2] for x in q])]; o=0; Fs=[]
-    for x in q: Fs.append(x[3]+o); o+=len(x[0])
-    ey=np.vstack([p[0] for p in kz]); ec_=(ey.min(0)+ey.max(0))/2; B[0]=(B[0]-[ec_[0],ec_[1],0])*.0102; B[0][:,1]+=.62*.28-.1404; B[0][:,2]+=.083-ey[:,2].max()*.0102; r.append([*B,np.vstack(Fs)])
-    B=[np.vstack([x[0] for x in c]),np.vstack([x[1] for x in c]),np.vstack([x[2] for x in c])]; o=0; Fs=[]
-    for x in c: Fs.append(x[3]+o); o+=len(x[0])
-    B[0][:,1]+=.0353+(.62*.28-.1404)-((.625-1)*1.5+.2939)*.221; B[0][:,2]-=.018; r.append([*B,np.vstack(Fs)]); return r
-BOSHLAR=yuz_tayyor(); IYAK=[(-.040,-.092,.10),(-.040,-.080,.085),(-.036,-.088,.085)] # og'iz balandligi, iyak osti, lab oldi
+def halqa(H): # halqalardan mato: H [m,n,3], n bo'ylab yopiq
+    m,n,_=H.shape; H=np.concatenate([H,H[:,:1]],1); I=np.arange((m-1)*(n+1)).reshape(m-1,n+1)[:,:-1].ravel(); F=np.vstack([np.c_[I,I+1,I+n+1],np.c_[I+1,I+n+2,I+n+1]]); V=H.reshape(-1,3); N=np.asarray(trimesh.Trimesh(V,F,process=False).vertex_normals).copy().reshape(m,n+1,3); N[:,0]=N[:,-1]=N[:,0]+N[:,-1]; N/=np.linalg.norm(N,axis=2,keepdims=True).clip(1e-9); return V,N.reshape(-1,3),np.c_[np.tile(.02+.96*np.abs(np.linspace(0,6,n+1)%2-1),m),np.repeat(np.linspace(.02,.98,m),n+1)],F
+def romol(): # ro'mol: yuzni o'ragan qalpoq va yelkaga tushgan qat-qat etagi (tana fazosi, .95 dan oldin)
+    n=72; a=np.linspace(0,2*np.pi,n,endpoint=False); s,c=np.sin(a),np.cos(a); H=[] # a=0 peshona tepasi, pi iyak osti
+    for t,(rx,rt,rb,z,yc) in ((t_,q) for t_,q in zip(range(10),((.058,.080,.088,-.050,1.742),(.071,.097,.100,-.074,1.742),(.079,.108,.107,-.076,1.742),(.090,.117,.112,-.066,1.742),(.099,.128,.118,-.035,1.742),(.105,.136,.125,.010,1.742),(.104,.133,.130,.055,1.738),(.092,.116,.128,.093,1.73),(.062,.078,.105,.120,1.72),(.004,.005,.006,.132,1.71)))):
+        y=np.where(c>0,rt*c,rb*c); q=1+.012*np.sin(a*9+t*1.3)*(t>2)*(t<9); H.append(np.c_[rx*s*q,yc+y*q,z-.018*np.cos(a)*(t<5)+.004*np.sin(a*5+t)+np.where(c<0,-c*.012*(t<5),0)])
+    V1=halqa(np.array(H)); H=[]
+    for t,(y,rx,rz,z) in enumerate(((1.655,.084,.088,-.005),(1.61,.106,.102,.0),(1.572,.138,.114,.008),(1.545,.180,.126,.014),(1.51,.238,.142,.018),(1.465,.292,.160,.020),(1.41,.316,.174,.020),(1.35,.326,.184,.020),(1.29,.330,.190,.020))):
+        e=max(0,(t-2)/6); bu=.022*e*(np.sin(a*7+1.1)+.6*np.sin(a*11+2.+t*.15)+.5*np.sin(a*4+.4)); pas=e**2*(.10*np.abs(c)**3-.055*np.abs(s)**2); H.append(np.c_[(rx+bu)*np.sign(s)*np.abs(s)**.9,y-pas+.012*e*np.sin(a*3+1),z-(rz+bu*.8)*c])
+    return V1,halqa(np.array(H))
 def yigish(P):
     V,N,U,F,p,W=[],[],[],[],[],[];o=0
     for v,n,u,f,q,w in P: V.append(v);N.append(n);U.append(u);F.append(np.asarray(f)+o);p.append(q);W.append(w);o+=len(v)
@@ -423,23 +467,21 @@ if __name__=='__main__':
     # bo'lak -> har daraja uchun uchburchak soni (yaqin, o'rta, uzoq, juda uzoq)
     B_=dict(ot=(5200,1300,380,150),egar=(800,150,30,0),kigiz=(420,90,24,12),gilam=(420,80,20,0),jabduq=(900,200,0,0),zirh=(900,240,60,0),niqob=(130,30,0,0),xurjun=(300,80,24,0),
         oyoq=(1300,330,90,36),sovut=(3000,1000,170,56),chopon=(2700,620,130,46),romol=(2400,600,60,18),koylak=(4200,1000,150,56),shalvar=(560,140,36,0),etik=(620,150,40,16),ketmon=(110,40,8,0),shlyapa=(200,60,16,8),panja=(700,100,0,0),sovut_d=(420,90,18,8),usmon=(700,110,20,8),kamon_d=(420,80,16,8),salla=(520,190,36,8),telpak=(380,90,20,8),doppi=(200,50,12,0),
-        yoy=(300,60,14,0),sadoq=(150,40,8,0),qilich=(320,50,8,0),gurzi=(260,50,8,0),tayoq=(80,24,6,0),qalqon=(110,48,16,8),yuz=(1500,170,36,14),yuz2=(1300,170,0,0),yuz3=(1400,170,0,0),dub=(2500,),plash=(600,))
-    BO=bosh_bolak(170); BOo=bosh_bolak(26); OT=ot_bolak(); YD=[yol_dum(1.),yol_dum(.34),yol_dum(.12)]; SH={}
-    def bosh_qosh(D,u,b,temur=False,ayol=False):
-        if u<2:
-            for k,v in (BO if u==0 else BOo).items():
-                if k.endswith('_m') or (temur and k not in('yuz','soqol')) or (ayol and k.startswith('soqol')): continue
-                g=k.startswith('yuz'); key=(k,u,temur,ayol)
-                if key not in SH:
-                    if g: # yuz teri qismi soddalashadi, mo'ylov tolalari butun qoladi
-                        te=v[4]%32==BOSH; q=yuz_ol(v,te); q=soddala((q[0]*5,)+tuple(q[1:]),5000 if temur else B_[k][u]); q=[q[0]/5,*q[1:]]; SH[key]=yigish([q]+([] if ayol else [list((BO if u==0 else BOo)[k+'_m'])]))
-                    else: SH[key]=v
-                x=[y.copy() for y in SH[key]]; x[0]=x[0]+b; D.append(x)
-        elif 'yuz' in BO:
-            key=('u',u)
-            if key not in SH: v=BO['yuz']; q=yuz_ol(v,v[4]%32==BOSH); q=soddala((q[0]*5,)+tuple(q[1:]),B_['yuz'][u]); SH[key]=[q[0]/5,*q[1:4],np.full(len(q[0]),float(BOSH)),q[5]]
+        yoy=(300,60,14,0),sadoq=(150,40,8,0),qilich=(320,50,8,0),gurzi=(260,50,8,0),tayoq=(80,24,6,0),qalqon=(110,48,16,8),yuz=(1900,200,40,16),yuz2=(1900,200,0,0),yuz3=(1900,200,0,0),yuz4=(1900,200,0,0),yuz_b=(1500,170,0,0),dub=(2500,),plash=(600,))
+    BO=bosh_bolak(190,{**ERKAK,'yuz_b':BOLA}); BOo=bosh_bolak(26,{**ERKAK,'yuz_b':BOLA}); BA=bosh_bolak(0,{**AYOL,'yuz_b':BOLA},True); OT=ot_bolak(); YD=[yol_dum(1.),yol_dum(.34),yol_dum(.12)]; SH={}
+    def bosh_qosh(D,u,b,temur=False,ayol=False,oddiy=False):
+        BX=BA if ayol else BO if u==0 else BOo
+        for k,v in BX.items():
+            if k.endswith('_m') or (temur and k not in('yuz','soqol')) or (k=='yuz_b' and not oddiy) or (u>1 and k!='yuz'): continue
+            key=(k,u,temur,ayol)
+            if key not in SH:
+                q=v
+                if k.startswith('yuz'): # yuz teri qismi soddalashadi, mo'ylov tolalari butun qoladi
+                    q=soddala((v[0]*5,)+tuple(v[1:]),6000 if temur else B_[k][u]); q=[q[0]/5,*q[1:]]
+                    if u>1: q[4]=np.full(len(q[0]),float(BOSH))
+                    elif BX[k+'_m']: q=yigish([q,list(BX[k+'_m'])])
+                SH[key]=q
             x=[y.copy() for y in SH[key]]; x[0]=x[0]+b; D.append(x)
-    def yuz_ol(v,ok): f=ok[v[3]].all(1); k,i=np.unique(v[3][f],return_inverse=True); return [v[0][k],v[1][k],v[2][k],i.reshape(-1,3),v[4][k],v[5][k]]
     for nom,tur,otli in(('temur','temur',1),('temurp','temur',0),('otliq','otliq',1),('kamonchi','kamonchi',1),('piyoda','otliq',0),('piyodak','kamonchi',0)):
         P=odam_bolak(tur,EGAR if otli else np.zeros(3)); P={**(OT if otli else {}),**P}
         for u in range(1 if tur=='temur' else 4):
@@ -453,7 +495,7 @@ if __name__=='__main__':
     for nom,ay in(('dehqon',0),('ayol',1)):
         P=oddiy_odam(ay)
         for u in range(4):
-            D=[list(soddala(v,int(B_[k][u]*(1.5 if k=='chopon' else 1)))) for k,v in P.items() if B_[k][u]]; bosh_qosh(D,u,np.zeros(3),ayol=bool(ay)); yoz(nom+['','_orta','_uzoq','_olis'][u],yigish(D))
+            D=[list(soddala(v,int(B_[k][u]*(1.5 if k=='chopon' else 1)))) for k,v in P.items() if B_[k][u]]; bosh_qosh(D,u,np.zeros(3),ayol=bool(ay),oddiy=True); yoz(nom+['','_orta','_uzoq','_olis'][u],yigish(D))
     # hayvonlar: tuya, qo'y, echki; oyoqlari ot bo'g'imlari o'rniga oddiy qadam bilan yuradi
     def hayvon(nom,src,mk,boy,yon,t):
         v,N,uv,F,_=src[0]; F=np.asarray(F); v=v-[0,v[:,1].min(),0]; R_=Rot.from_euler('y',yon,degrees=True).as_matrix(); v=v@R_.T; N=N@R_.T; k=boy/v[:,1].max(); v*=k

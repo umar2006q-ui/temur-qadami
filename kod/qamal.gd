@@ -29,7 +29,7 @@ var narvonlar: Array = [] # [x, navbat]
 var tosh: Array = [] # uchayotgan: [bosh, tezlik, t, davom, bo'lak yoki -1]
 var yogoch: ShaderMaterial
 var tosh_mm: MultiMesh
-var uslub := "" # "x": Xitoy shahri
+var uslub := "" # "x": Xitoy shahri, "r": shimol shahri
 var zina: Array[Node3D] = []
 
 static func x_ol(i: int) -> float: return (i - DAR) * EN
@@ -39,7 +39,7 @@ static func tomon(p: Vector2) -> int: return 1 if p.y > ZD else -1
 func _model(n: String, o: Node3D, p := Vector3.ZERO, uz := "") -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.mesh = Yer.mesh_ol(load("res://model/qamal%s_%s.glb" % ["" if n in ["manjaniq", "yelka", "narvon"] else uslub, n]))
-	m.material_override = Dunyo._shahar_mat()
+	m.material_override = Dunyo._shahar_mat(int(uslub == "r" and not n in ["manjaniq", "yelka", "narvon"]))
 	if n in ["manjaniq", "yelka", "narvon"] or (n == "eshik" and uslub == ""): # yog'och soyada qorayib ketmasin
 		if not yogoch:
 			yogoch = Dunyo._shahar_mat().duplicate()
@@ -55,7 +55,7 @@ func _model(n: String, o: Node3D, p := Vector3.ZERO, uz := "") -> MeshInstance3D
 	return m
 
 func qur() -> void:
-	if j.param.joy != "husayn" and Dunyo.qolip(j.param.joy) == "xitoy": uslub = "x"
+	if j.param.joy != "husayn": uslub = {"xitoy": "x", "rus": "r"}.get(Dunyo.qolip(j.param.joy), "")
 	for i in DAR * 2 + 1:
 		jon.append(260.0 if i == DAR else 100.0)
 		hol.append(0)
@@ -203,7 +203,7 @@ func narvon_qoy(x: float) -> int:
 func jismlar() -> void:
 	var mt := StandardMaterial3D.new()
 	mt.albedo_texture = preload("res://rasm/tosh1.jpg")
-	mt.albedo_color = Color(0.62, 0.6, 0.57) if uslub else Color(0.86, 0.72, 0.54)
+	mt.albedo_color = Color(0.5, 0.4, 0.3) if uslub == "r" else Color(0.62, 0.6, 0.57) if uslub else Color(0.86, 0.72, 0.54)
 	mt.roughness = 0.95
 	j.jsm.yangi("tosh", _markaz(Yer.mesh_ol(preload("res://model/tosh1.glb"))), mt, 480.0, JISM, OLCHAM)
 	var tx := BoxMesh.new()
@@ -214,7 +214,7 @@ func jismlar() -> void:
 	ym.normal_texture = preload("res://rasm/qala_n.jpg")
 	ym.uv1_scale = Vector3(0.24, 0.24, 1) # atlasdagi yog'och katagi
 	ym.uv1_offset = Vector3(0.255, 0.255, 0)
-	ym.albedo_color = Color(1.0, 0.42, 0.34) if uslub else Color(1.5, 1.4, 1.25)
+	ym.albedo_color = Color(1.0, 0.42, 0.34) if uslub == "x" else Color(1.5, 1.4, 1.25)
 	j.jsm.yangi("taxta", tx, ym, 70.0, 20)
 	for i in DAR * 2 + 1:
 		if i != DAR: j.jsm.quti("d%d" % i, Vector3(x_ol(i), HD / 2, ZD), Vector3(EN, HD + 1.6, 3.6))

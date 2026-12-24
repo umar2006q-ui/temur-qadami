@@ -151,7 +151,49 @@ uchan|Uchan|114.3|30.55|min|shahar|180|13|Yanszi bo'yidagi katta bandargoh.
 intyan|Intyan|118.78|32.05|min|shahar|300|24|Hozirgi Nankin. Chju Yuanchjan bu yerda yangi sulola tuzyapti.
 xanchjou|Xanchjou|120.1|30.25|chjan|shahar|190|18|Marko Polo dunyodagi eng go'zal shahar degan.
 suchjou|Suchjou|120.4|31.3|chjan|shahar|200|17|Kanallar va ipak shahri, Chjan Shichen poytaxti.
-ilyos|Ilyosxo'ja qo'shini|69.05|40.88|mogul|orda|0|0|'''
+ilyos|Ilyosxo'ja qo'shini|69.05|40.88|mogul|orda|0|0|
+ukek|Ukek|46.0|51.4|oltin|shahar|95|8|Edil bo'yidagi hunarmandlar shahri. Temur uni 1395-yilda olgan.
+muxshi|Muxshi|43.69|53.87|oltin|qala|75|6|O'rmon bilan dasht chegarasi. O'rda beklaridan Tog'ay shu yerda o'zini xon tutadi.
+samar|Samar o'rdasi|50.1|52.9|oltin|orda|85|5|Edil burilishidagi yaylov.
+qunduzcha|Qunduzcha|50.6|54.1|oltin|orda|70|3|Shu dalada 1391-yilda Temur To'xtamishni yengan.
+yoyiq|Yoyiq o'rdasi|55.1|51.75|oltin|orda|80|4|Yoyiq daryosining yuqori yaylovlari.
+bulgor|Bulg'or|49.06|54.98|bulgor|shahar|150|12|Edil Bulg'orining tosh masjidli qadimiy poytaxti.
+juketau|Juketov|50.7|55.4|bulgor|qala|65|6|Kama bo'yidagi savdo shahri, mo'yna bozori.
+qozon|Qozon|49.1|55.8|bulgor|qala|60|5|Tepalikdagi yog'och qal'a. Hali kichik shaharcha.
+boshqird|Boshqird yurti|56.0|54.75|oltin|orda|75|4|Ural etagidagi asalchi va chorvador qabilalar.
+moskva|Moskva|37.62|55.75|moskva|shahar|170|11|Yosh knyaz Dmitriy yog'och kremlni oq toshga almashtiryapti.
+kolomna|Kolomna|38.78|55.05|moskva|qala|80|5|Moskva daryosi Okaga quyilgan joydagi chegara qal'asi.
+vladimir|Vladimir|40.41|56.13|moskva|shahar|100|8|Oltin darvozali eski poytaxt. Ulug' knyazlik taxti shu yerda.
+kostroma|Kostroma|40.93|57.77|moskva|qala|60|5|Yuqori Edildagi yog'och qal'a.
+nijniy|Nijniy Novgorod|44.0|56.33|suzdal|shahar|120|9|Oka Edilga quyilgan jar ustidagi savdo shahri.
+tver|Tver|35.9|56.86|tver|shahar|120|8|Moskvaning eng katta raqibi.
+ryazan|Ryazan|39.74|54.63|ryazan|shahar|110|7|Dasht chetidagi knyazlik: har yili birinchi zarba shunga tushadi.
+yelets|Yelets|38.5|52.62|yelets|qala|65|4|Temur 1395-yilda shu yergacha yetib, ortiga qaytgan.
+smolensk|Smolensk|32.04|54.78|smolensk|shahar|110|8|Dnepr boshidagi eski shahar, Litva bilan Moskva orasida.
+novgorod|Velikiy Novgorod|31.28|58.52|novgorod|shahar|170|16|Knyaz emas, xalq yig'ini boshqaradigan boy savdo respublikasi.
+torjok|Torjok|34.96|57.04|novgorod|qala|55|6|Novgorodning janubiy savdo darvozasi.
+vyatka|Vyatka|49.65|58.55|novgorod|qala|50|4|Qalin o'rmon ichidagi daryo bo'yi qal'asi.
+pskov|Pskov|28.33|57.82|pskov|shahar|120|9|Tosh devorli chegara respublikasi.
+derpt|Derpt|26.72|58.38|livon|qala|110|7|Livon ordeni ritsarlarining sharqiy qal'asi.
+polotsk|Polotsk|28.78|55.49|litva|shahar|130|9|Daugava bo'yidagi qadimiy shahar.
+minsk|Minsk|27.56|53.9|litva|qala|70|5|Botqoq va o'rmonlar orasidagi qal'a.
+bryansk|Bryansk|34.36|53.24|litva|qala|70|5|Desna bo'yidagi o'rmon qal'asi.
+chernigov|Chernigov|31.3|51.5|litva|qala|80|6|Kiyev Rusining ikkinchi shahri bo'lgan.
+kiyev|Kiyev|30.52|50.45|litva|shahar|150|11|Dnepr bo'yidagi ulug' shahar. Litva knyazi uni O'rdadan yaqinda oldi.
+kamanets|Kamanets|26.8|48.7|litva|qala|90|6|Daryo o'ragan qoya ustidagi Podoliya qal'asi.
+tobol|To'bol o'rdasi|63.6|53.2|oqorda|orda|70|3|O'rmonli dasht chetidagi yozgi yaylov.
+bozoq|Bo'zoq|71.4|51.1|oqorda|xaroba|30|2|Esil bo'yidagi qadimgi qo'rg'on qoldig'i.
+irtish|Irtish o'rdasi|76.95|52.3|oqorda|orda|80|4|Irtish bo'yidagi qipchoq yaylovlari.
+chimgitura|Chimgi-Tura|65.53|57.15|sibir|shahar|100|7|Sibir beklarining poytaxti.
+isker|Isker|68.4|58.1|sibir|qala|80|6|Irtish jari ustidagi yog'och qal'a.
+baraba|Baraba|78.4|55.4|sibir|orda|60|3|Ko'llar va qayinzorlar dashti.
+tom|To'm bo'yi|84.9|56.4|qirgiz|orda|55|4|Ob va To'm orasidagi mo'yna ovchilari yurti.
+qirgiz|Yenisey qirg'izlari|91.4|53.7|qirgiz|orda|95|4|Minusa soyligidagi qadimgi qirg'iz yurti.
+oltoy|Oltoy o'rdasi|86.0|51.4|oyrot|orda|75|3|Qorli tog'lar orasidagi oyrot yaylovi.
+kem|Kem o'rdasi|94.4|51.7|oyrot|orda|80|4|Yenisey boshidagi yopiq soylik.
+xori|Xori-tumat|107.6|51.9|yuan|orda|75|3|Baykal ortidagi o'rmon mo'g'ullari.
+onon|Onon o'rdasi|111.6|49.2|yuan|orda|110|4|Chingizxon shu daryo bo'yida tug'ilgan.
+argun|Xirxira|118.4|50.4|yuan|xaroba|35|2|Jo'chi Xasar avlodlarining tashlandiq saroy shahri.'''
 # davlat: nom, hukmdor, xarita rangi, boshlang'ich munosabat (-100..100), xulq (0 tinch .. 1 bosqinchi)
 D='''temur|Temur|Siz|2f6fb0|100|0
 mogul|Mo'g'uliston|Tug'luq Temurxon|7fa58a|-60|0.9
@@ -211,10 +253,28 @@ guge|Guge|Guge podshosi|b08f6a|0|0.1
 sya|Sya|Min Yuychjen|6a9a6a|0|0.4
 min|Min|Chju Yuanchjan|b8423a|0|0.9
 chjan|Chjan Shichen|Chjan Shichen|6f6fa8|0|0.4
+bulgor|Edil Bulg'ori|Bo'lat Temur|5f8f6f|0|0.4
+moskva|Moskva|Knyaz Dmitriy|9c3f3a|0|0.5
+suzdal|Suzdal|Knyaz Dmitriy Konstantinovich|b07a52|0|0.3
+tver|Tver|Knyaz Mixail|6f7f4f|0|0.4
+ryazan|Ryazan|Knyaz Oleg|a8674a|0|0.4
+yelets|Yelets|Yelets knyazi|b59a5f|0|0.1
+smolensk|Smolensk|Knyaz Svyatoslav|7f6f8f|0|0.3
+novgorod|Novgorod|Xalq yig'ini|5f7fa8|10|0.2
+pskov|Pskov|Xalq yig'ini|7fa0b0|0|0.1
+livon|Livon ordeni|Orden magistri|d0d0c8|-20|0.5
+litva|Litva|Buyuk knyaz Olgerd|4f7a4a|-10|0.6
+sibir|Sibir|Toybug'a beklari|7a9aa0|0|0.4
+qirgiz|Qirg'izlar|Qirg'iz inoli|a0a86f|0|0.4
 qaroqchi|Qaroqchilar|Boshliqsiz|5a4a3a|-100|1.0'''
 j={}
+assert len(J.split('\n'))<250 # viloyat.png raqami bir bayt
 for q in J.split('\n'):
     k,n,x,y,d,t,a,b,i=q.split('|'); j[k]=dict(nom=n,joy=[float(x),float(y)],davlat=d,tur=t,asos=int(a),boj=int(b),izoh=i)
 d={q.split('|')[0]:dict(zip(('nom','hukmdor','rang','munosabat','xulq'),(lambda p:[p[1],p[2],p[3],int(p[4]),float(p[5])])(q.split('|')))) for q in D.split('\n')}
-assert all(v['davlat'] in d for v in j.values()); assert all(26<v['joy'][0]<120.8 and 28<v['joy'][1]<48 for v in j.values())
+assert all(v['davlat'] in d for v in j.values()); assert all(26<v['joy'][0]<120.8 and 28<v['joy'][1]<60 for v in j.values())
+import os
+if os.path.exists('malumot/joylar.json'): # avvalgi joylar siljimasin: eski saqlangan o'yinlar buzilmaydi
+    for k,v in json.load(open('malumot/joylar.json'))['joy'].items():
+        if k in j and 'xz' in v: j[k]['xz']=v['xz']
 json.dump({'joy':j,'davlat':d},open('malumot/joylar.json','w'),ensure_ascii=False,indent=0); print(len(j),'joy',len(d),'davlat')

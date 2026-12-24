@@ -24,7 +24,7 @@ void vertex() {
 	NORMAL = vec3(0.0, 1.0, 0.0);
 }
 void fragment() {
-	vec2 px = w.xz * 0.2 + ORTA, uv = px / OLCHAM, ux = dFdx(px) / vec2(3216.0, 1708.0), uy = dFdy(px) / vec2(3216.0, 1708.0);
+	vec2 px = w.xz * 0.2 + ORTA, uv = px / OLCHAM, ux = dFdx(px) / vec2(3216.0, 2732.0), uy = dFdy(px) / vec2(3216.0, 2732.0);
 	vec3 uq = qatlam(px);
 	float d = length(w - CAMERA_POSITION_WORLD), uz = smoothstep(12.0, 70.0, d), olis = smoothstep(60.0, 420.0, d);
 	vec3 t = textureGrad(qiya_d, uq, ux, uy).rgb, m = textureGrad(tur_d, uq, ux, uy).rgb, C = texture(rang_d, uv).rgb;
@@ -38,14 +38,18 @@ void fragment() {
 	vec3 n = vec3(t.r * 2.0 - 1.0, 0.0, t.g * 2.0 - 1.0);
 	n.y = sqrt(max(0.02, 1.0 - dot(n.xz, n.xz)));
 	vec3 a = texture(sh, w.xz * 0.008).rgb, b = texture(sh, w.xz * 0.043).rgb, kt = texture(sh, w.xz * 0.0011).rgb;
-	vec3 g1 = mix(texture(maysa, w.xz * 0.38).rgb, texture(maysa, w.zx * 0.071).rgb, 0.35 + 0.5 * uz);
-	vec3 g2 = mix(texture(quruq, w.xz * 0.31).rgb, texture(quruq, w.zx * 0.057).rgb, 0.35 + 0.5 * uz);
+	vec3 g1 = mix(texture(maysa, w.xz * 0.38).rgb, texture(maysa, w.zx * 0.071).rgb, 0.12 + 0.73 * uz);
+	vec3 g2 = mix(texture(quruq, w.xz * 0.31).rgb, texture(quruq, w.zx * 0.057).rgb, 0.12 + 0.73 * uz);
+	g2 = max(vec3(0.02), mix(vec3(0.42, 0.30, 0.20), g2, 1.0 + 0.55 * (1.0 - uz))); // yaqinda kesaklar aniqroq
 	float qt = clamp(1.0 - m.b * 1.15 + (a.r - 0.5) * 0.9 + (b.g - 0.5) * 0.5 - (g1.g - 0.35) * 0.4, 0.0, 1.0);
 	vec3 o = mix(g1, g2, qt) * tus * (0.72 + 0.56 * b.r);
 	// sun'iy yo'ldosh rangi: cho'l sariq, voha yashil, tog' kulrang
 	float l = dot(o, vec3(0.3, 0.55, 0.15));
 	o = mix(o, C * (0.24 + l * 2.5) * mix(vec3(0.98, 0.97, 0.9), vec3(0.70, 0.78, 0.52), m.b), 0.62);
 	o *= 0.86 + 0.28 * kt.g;
+	float yq0 = 1.0 - smoothstep(9.0, 34.0, d); // oyoq ostida: mayda barg, kesak va tosh donalari
+	vec3 dn = yq0 > 0.0 ? textureGrad(quruq, w.xz * 1.17, dFdx(w.xz) * 1.17, dFdy(w.xz) * 1.17).rgb : vec3(0.0), dm = yq0 > 0.0 ? textureGrad(maysa, w.zx * 1.31, dFdx(w.zx) * 1.31, dFdy(w.zx) * 1.31).rgb : vec3(0.0);
+	float don = mix(1.0, clamp(mix(dot(dm, vec3(1.0)) * 1.55, dot(dn, vec3(1.0)) * 0.82, qt) * 0.9 + 0.14, 0.42, 1.6), yq0);
 	o = mix(o, o * vec3(0.94, 1.05, 0.86), fasl.x * smoothstep(0.1, 0.5, m.b + (a.g - 0.5) * 0.5)); // bahorda ko'karadi, kuzda sarg'ayadi
 	o = mix(o, o * vec3(1.12, 0.95, 0.72), fasl.y * smoothstep(0.1, 0.5, m.b));
 	vec3 e = texture(sh, w.zx * 0.13).rgb; // butazor va siyrak joylar: yalang tekis ko'rinmaydi
@@ -72,6 +76,7 @@ void fragment() {
 	float yl = smoothstep(0.30, 0.62, m.g + (b.r - 0.5) * 0.6 + (g1.g - 0.3) * 0.5 * (1.0 - uz)) * (1.0 - smoothstep(0.05, 0.3, m.r));
 	yl = max(yl, smoothstep(0.18, 0.60, dl.r + (b.r - 0.5) * 0.45) * 0.92);
 	o = mix(o, mix(g2 * tus, C, 0.35) * vec3(1.0, 0.93, 0.84) * (0.62 + 0.75 * b.b) * (1.0 - 0.22 * smoothstep(0.75, 0.95, m.g) * a.b), yl * 0.88);
+	o *= don * 0.84;
 	// qoya (faqat tik joyda o'qiladi)
 	vec2 yon = abs(n.x) > abs(n.z) ? w.zy : w.xy, y1 = dFdx(yon), y2 = dFdy(yon), x1 = dFdx(w.xz), x2 = dFdy(w.xz);
 	float ny = n.y + (b.g - 0.5) * 0.2 - max(0.0, w.y - 55.0) * 0.0016;
@@ -85,7 +90,8 @@ void fragment() {
 		c = mix(r, o, smoothstep(0.74, 0.90, ny));
 	}
 	c *= 1.0 - smoothstep(0.35, 0.85, t.b) * 0.32; // jarlik va soylar to'qroq
-	float qor = smoothstep(-9.0, 9.0, w.y - qor_y(w.xz) + fasl.z * mix(135.0, 20.0, smoothstep(0.50, 0.92, uv.y)) + uv.y * 22.0 - 11.0 + (b.r - 0.5) * 34.0) * smoothstep(0.55, 0.76, n.y + (r.g - 0.25) * 0.4);
+	float ey = (px.y - 1024.0) / 1708.0; // iqlim: shimoldan janubga
+	float qor = smoothstep(-9.0, 9.0, w.y - qor_y(w.xz) + fasl.z * mix(135.0, 20.0, smoothstep(0.50, 0.92, ey)) + clamp(ey, 0.0, 1.0) * 22.0 - 11.0 + (b.r - 0.5) * 34.0) * smoothstep(0.55, 0.76, n.y + (r.g - 0.25) * 0.4);
 	qor *= 1.0 - 0.75 * yl * fasl.z;
 	c = mix(c, vec3(0.72, 0.76, 0.82), qor);
 	// suv
@@ -103,8 +109,9 @@ void fragment() {
 	SPECULAR = mix(0.2, 0.55, sv);
 	vec2 mk = uz > 0.99 ? vec2(0.0) : (textureGrad(maysa_n, w.xz * 0.38, x1 * 0.38, x2 * 0.38).rg * 2.0 - 1.0) * vec2(1.0, -1.0) * (1.0 - uz) * 0.8;
 	vec2 mo = (textureGrad(maysa_n, w.zx * 0.045, x1.yx * 0.045, x2.yx * 0.045).rg * 2.0 - 1.0) * vec2(-1.0, 1.0) * uz * (1.0 - olis * 0.7) * 0.55; // o'rta masofada ham yer g'adir-budur
+	if (yq0 > 0.0) mk += (textureGrad(maysa_n, w.zx * 1.17, x1.yx * 1.17, x2.yx * 1.17).rg * 2.0 - 1.0) * vec2(-1.0, 1.0) * yq0 * 0.7;
 	mk += mo.yx;
 	mk = mk * (1.0 - ariq) + eyo * ek;
-	n = normalize(mix(n + vec3(mk.x, 0.0, mk.y), vec3(tq.x * 0.35, 1.0, tq.y * 0.35), sv));
+	n = normalize(mix(n + vec3(mk.x, 0.0, mk.y), vec3(tq.x * 0.24, 1.0, tq.y * 0.24), sv));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 }

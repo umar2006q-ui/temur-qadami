@@ -5,6 +5,7 @@ uniform sampler2D rasm : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D nor : hint_normal, filter_linear_mipmap;
 uniform sampler2DArray mayda : filter_linear_mipmap, repeat_enable; // loy, g'isht, yog'och bo'rtmasi (asbob/material.py)
 uniform vec4 fasl = vec4(0.0); // bahor, kuz, qish, tun
+uniform bool yogoch = false; // shimol atlasi (asbob/shimol.py)
 uniform vec3 rang = vec3(0.82, 0.8, 0.77);
 varying vec3 w;
 varying float ly;
@@ -29,7 +30,8 @@ void fragment() {
 		ivec2 kt = ivec2(floor(u));
 		int i = kt.x + kt.y * 4, q = -1;
 		float k = 1.0;
-		if (i == 0 || i == 3 || i >= 8 && i <= 11) { q = 0; k = 3.0; }
+		if (yogoch) { if (i < 6) { q = 2; k = 2.0; } else if (i == 7) { q = 0; k = 3.0; } }
+		else if (i == 0 || i == 3 || i >= 8 && i <= 11) { q = 0; k = 3.0; }
 		else if (i == 1) q = 1;
 		else if (i == 5) { q = 2; k = 2.0; }
 		else if (i == 15) { // xitoycha to'rt chorak: tom, g'isht, panjara, qizil devor

@@ -26,7 +26,7 @@ func _ready() -> void:
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = m
 		mi.material_override = s
-		mi.custom_aabb = AABB(Vector3(-15000, -100, -9000), Vector3(38000, 500, 18000))
+		mi.custom_aabb = AABB(Vector3(-15000, -100, -12000), Vector3(38000, 500, 21000))
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
 		mm.append(m)

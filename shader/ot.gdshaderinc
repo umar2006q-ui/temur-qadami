@@ -30,7 +30,7 @@ void vertex() {
 	float qq = quruq_ulush(textureLod(sh, p * 0.008, 0.0).r, n);
 	yr = yer_ortacha(p);
 #ifdef DUNYO
-	vec2 dp = p * 0.2 + vec2(2496.0, 854.0), du = dp / vec2(6400.0, 1708.0);
+	vec2 dp = p * 0.2 + vec2(2496.0, 1878.0), du = dp / vec2(6400.0, 2732.0);
 	float dq = step(3200.0, dp.x);
 	vec3 C = textureLod(rang_d, du, 0.0).rgb;
 	float kk = textureLod(tur_d, vec3((dp.x - dq * 3200.0 + 8.0) / 3216.0, du.y, dq), 0.0).b;

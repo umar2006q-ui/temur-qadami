@@ -13,8 +13,8 @@ float tas(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.y
 void sky() {
 	vec3 d = EYEDIR;
 	float s = max(dot(d, q), 0.0);
-	vec3 a = min(ol(kunduz, d, bur), vec3(1.5)); // suratdagi quyosh o'rniga o'zimizniki
-	vec3 b = min(ol(shomi, d, shom_bur), vec3(2.2)) * 1.7;
+	vec3 a = ol(kunduz, d, bur) * 1.5; // suratdagi quyosh o'rniga o'zimizniki
+	vec3 b = ol(shomi, d, shom_bur) * 3.74;
 	vec3 c = mix(a, b, shom_k) * kun_k;
 	c += (vec3(1.0, 0.78, 0.5) * pow(s, 260.0) * 1.2 + vec3(1.0, 0.7, 0.4) * pow(s, 14.0) * 0.16) * smoothstep(-0.10, 0.05, q.y);
 	c += vec3(16.0, 13.0, 9.0) * smoothstep(0.99955, 0.99975, s) * smoothstep(-0.02, 0.01, q.y);

@@ -34,7 +34,7 @@ def joy(nom,R,ichki,uylar,kocha,tur,urug,yaylov=False,tashqi=None): # R metr yar
         elif ulush>.8: D.append([cx,cz,int(t),(x1-x0)/2-2.5,(z1-z0)/2-2.5])
         for (ax,az),(bx,bz) in (((x0,z0),(x1,z0)),((x0,z0),(x0,z1))): # dala chetida ariq, ba'zisida terak qatori
             a_=r.random()
-            if a_>.6: continue
+            if a_>.6 or tur is RTUR: continue # shimolda sug'orish arig'i yo'q
             L=np.hypot(bx-ax,bz-az); s=(np.abs((zz-z0) if az==bz else (xx-x0))<max(.55,m*.55))&(xx>=x0)&(xx<=x1)&(zz>=z0)&(zz<=z1)&(rad<chet)&~band; G[s]=1; T[s]=ARIQ*2
             if a_<.34:
                 for u in np.arange(2,L-1,r.uniform(3.6,5.)):
@@ -59,7 +59,7 @@ def qator(r,modul,boshi,n,amp,ik=1): # ko'cha bo'ylab ikki yoqda hovlilar
     k=boshi+n*19.6+16; return U,[[[x,f(x)] for x in np.linspace(-k,k,25)]]
 O=[]; J={}
 def qosh(nom,*a,**k): im,j=joy(nom,*a,**k); j['q']=len(O); O.append(im); J[nom]=j
-TUR=[BUGDOY]*4+[BEDA]*2+[SHUDGOR]*2+[SABZAVOT]*3+[ANGIZ]*2; XTUR=[SHOLI]*6+[SABZAVOT]*2+[BUGDOY]*2+[BEDA]
+TUR=[BUGDOY]*4+[BEDA]*2+[SHUDGOR]*2+[SABZAVOT]*3+[ANGIZ]*2; RTUR=[BUGDOY]*5+[ANGIZ]*3+[SHUDGOR]*3+[SABZAVOT]+[BEDA]*2; XTUR=[SHOLI]*6+[SABZAVOT]*2+[BUGDOY]*2+[BEDA]
 for i,(b,n,amp,ich) in enumerate(((33,3,2.5,togri(33,16)),(26,3,5.,doira(27)),(33,2,-4.,togri(33,29)))):
     r=np.random.default_rng(20+i); U,Kc=qator(r,lambda:f'hovli{r.choice(4,p=[.32,.28,.25,.15])}',b,n,amp)
     if i: # ikkinchi, orqa ko'cha
@@ -87,9 +87,12 @@ def shahar(nom,ds,ichki,modul,aylana,ulush,R,urug,**k): # devor atrofida halqa k
             U.append([modul(r),np.sin(t)*q,np.cos(t)*q,t+(np.pi if y<0 else 0)])
     for e in(-1,1): U.append(['bozor',e*13.,ds+30.,-e*np.pi/2])
     qosh(nom,R,doira(ds+4),U,Kc,k.pop('tur',TUR),urug+1,**k)
+for i in(0,1):
+    r=np.random.default_rng(90+i); U,Kc=qator(r,lambda:f'hovli{r.choice([8,9,10],p=[.42,.38,.2])}',36 if i==0 else 33,3,3.); Kc.append([[0.,0.],[0.,92.]]); qosh(f'rqishloq{i}',128.,togri(36,17) if i==0 else togri(29,27),U,Kc,RTUR,100+i)
 SH=lambda r:f'hovli{r.choice(4,p=[.24,.26,.2,.3])}'
 shahar('shahar',56,None,SH,[(90,-1),(104,0),(118,1),(136,-1),(150,0),(164,1),(183,-1)],.86,250.,80)
 shahar('xitoy',62,None,lambda r:f'hovli{r.integers(4,6)}',[(96,-1),(110,0),(124,1),(142,-1),(156,0),(170,1)],.86,250.,82,tur=XTUR)
+shahar('rus',56,None,lambda r:f'hovli{r.choice([8,9,10],p=[.4,.35,.25])}',[(90,-1),(104,0),(118,1),(136,-1),(150,0),(164,1)],.8,250.,88,tur=RTUR)
 shahar('qala',39,None,lambda r:f'hovli{r.choice(4,p=[.34,.3,.26,.1])}',[(74,-1),(88,0),(102,1),(120,-1)],.72,190.,84)
 shahar('orda',46,None,lambda r:f'hovli{r.integers(6,8)}',[(78,-1),(98,-1),(120,-1)],.6,190.,86,yaylov=True)
 Image.fromarray(np.vstack(O)).save('rasm/dala.png'); json.dump(J,open('malumot/mahalla.json','w'),separators=(',',':'))

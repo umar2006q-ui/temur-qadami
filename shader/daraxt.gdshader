@@ -3,6 +3,7 @@ render_mode cull_disabled;
 #include "bulut.gdshaderinc"
 #include "shamol.gdshaderinc"
 uniform vec4 fasl = vec4(0.0); // bahor, kuz, qish, tun
+uniform float nina = 0.0; // 1: shimol o'rmoni
 varying float qorli;
 uniform sampler2D rasm : source_color, filter_linear_mipmap, repeat_disable;
 varying float soya;
@@ -15,7 +16,9 @@ void vertex() {
 	soya = COLOR.r * (0.62 + 0.38 * smoothstep(0.25, 0.95, VERTEX.y)) * bulut(o.xz); // toj osti soyada
 	float x = fract(o.x * 0.137 + o.z * 0.271);
 	tus = mix(vec3(0.56, 0.60, 0.42), vec3(0.80, 0.70, 0.42), x * x) * (0.85 + 0.3 * fract(x * 7.0));
-	tus = mix(tus, mix(vec3(1.35, 0.78, 0.28), vec3(1.25, 0.42, 0.20), fract(x * 13.0)), fasl.y * step(0.25, fract(x * 5.0)));
+	tus = mix(tus, mix(vec3(1.35, 0.78, 0.28), vec3(1.25, 0.42, 0.20), fract(x * 13.0)), fasl.y * step(0.25, fract(x * 5.0)) * (1.0 - nina));
+	tus = mix(tus, vec3(0.86, 0.84, 0.74) * (0.82 + 0.36 * fract(x * 7.0)), nina);
+	if (nina > 0.5) soya *= 0.78;
 }
 void fragment() {
 	float yq = length(VERTEX); // kameraga yaqin shox-barg ko'rinishni to'smaydi

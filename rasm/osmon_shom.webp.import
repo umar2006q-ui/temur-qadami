@@ -2,23 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddkjhn4qt7oj7"
-path="res://.godot/imported/osmon_kunduz.exr-f8cb8a3fe3ec87d4d80a97994bc8b687.ctex"
+uid="uid://c6qwk0rp31mgv"
+path="res://.godot/imported/osmon_shom.webp-a45f14e27889f1a6c51ba5a51f7b7ac1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://rasm/osmon_kunduz.exr"
-dest_files=["res://.godot/imported/osmon_kunduz.exr-f8cb8a3fe3ec87d4d80a97994bc8b687.ctex"]
+source_file="res://rasm/osmon_shom.webp"
+dest_files=["res://.godot/imported/osmon_shom.webp-a45f14e27889f1a6c51ba5a51f7b7ac1.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.88
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

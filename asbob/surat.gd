@@ -165,6 +165,12 @@ func _yur() -> void:
 		var ro: Array = qs.qishloqlar.values().filter(func(x): return x[2] == q[2])
 		ro.sort_custom(func(a, b): return a[0].distance_to(m) < b[0].distance_to(m))
 		if q[2] == "=": ro = [[m, W.darvoza(q[1])]]
+		if q[2] == "suv": # shaharga eng yaqin daryo
+			var e := Vector2.INF
+			for z in range(-150, 151): for x in range(-150, 151):
+				var s := m + Vector2(x, z) * 10.0
+				if W.Olam.tur(s.x, s.y).x > 0.3 and s.distance_to(m) < e.distance_to(m) and s.distance_to(m) > 120.0: e = s
+			ro = [[e, 0.6]]
 		var c: Vector2 = ro[0][0]
 		var a: float = ro[0][1] + deg_to_rad(float(q[4]))
 		var p := c + Vector2(sin(a), cos(a)) * float(q[3])

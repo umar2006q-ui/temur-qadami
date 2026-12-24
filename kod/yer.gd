@@ -37,7 +37,7 @@ const Tosiq = preload("res://kod/tosiq.gd")
 var tos := Tosiq.new() # daraxt, tosh va qamal qismlari
 const YER_R := {"maysa": preload("res://rasm/yer_maysa.jpg"), "maysa_n": preload("res://rasm/yer_maysa_n.jpg"), "quruq": preload("res://rasm/yer_quruq.jpg"),
 	"loy_r": preload("res://rasm/yer_loy.jpg"), "loy_n": preload("res://rasm/yer_loy_n.jpg")}
-const CHEKSIZ := AABB(Vector3(-15000, -100, -9000), Vector3(38000, 500, 18000))
+const CHEKSIZ := AABB(Vector3(-15000, -100, -12000), Vector3(38000, 500, 21000))
 const SHOVQIN = preload("res://rasm/shovqin.png")
 
 func _namuna(a: PackedFloat32Array, x: float, z: float) -> float:
@@ -288,16 +288,16 @@ func _osmon(ob: String) -> void:
 	var sky := Sky.new()
 	muhit = Environment.new()
 	if ob == "yomgir": # bulutli kun: quyosh ko'rinmaydi, vaqt sezilmaydi
-		var sm := PanoramaSkyMaterial.new()
-		sm.panorama = preload("res://rasm/osmon_yomgir.exr")
-		sm.energy_multiplier = 0.8
+		var sm := ShaderMaterial.new()
+		sm.shader = preload("res://shader/osmon_y.gdshader")
+		sm.set_shader_parameter("rasm", preload("res://rasm/osmon_yomgir.webp"))
 		sky.sky_material = sm
 		sky.radiance_size = Sky.RADIANCE_SIZE_128
 	else:
 		osmon_m = ShaderMaterial.new()
 		osmon_m.shader = preload("res://shader/osmon.gdshader")
-		osmon_m.set_shader_parameter("kunduz", preload("res://rasm/osmon_kunduz.exr"))
-		osmon_m.set_shader_parameter("shomi", preload("res://rasm/osmon_shom.exr"))
+		osmon_m.set_shader_parameter("kunduz", preload("res://rasm/osmon_kunduz.webp"))
+		osmon_m.set_shader_parameter("shomi", preload("res://rasm/osmon_shom.webp"))
 		sky.sky_material = osmon_m
 		sky.radiance_size = Sky.RADIANCE_SIZE_64
 		sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL # yorug'lik har kadrda bo'lakma-bo'lak yangilanadi

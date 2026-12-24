@@ -6,11 +6,13 @@ static var W: int
 static var B: int
 static var OX: float # (0,0) nuqta turgan katak: xarita g'arbga kengaysa ham eski joylar siljimaydi
 static var OZ: float
-const CHEKKA := Rect2(-12480, -4270, 32000, 8540) # dunyo chegarasi, metr (asbob/dunyo.py)
+const CHEKKA := Rect2(-12480, -9390, 32000, 13660) # dunyo chegarasi, metr (asbob/dunyo.py)
 static var bal_i: Image
 static var _b: PackedByteArray
 static var _t: PackedByteArray # rgb: suv, yo'l, ko'kat (yarim aniqlikda)
 static var _tw: int
+static var _o: PackedByteArray # o'rmon zichligi, 40 m katak
+static var _ow: int
 static var graf := {} # joy -> [[qo'shni, uzunlik, yo'l raqami]]
 
 static func yukla() -> void: # faqat joylar: xarita va qoidalar uchun yetarli
@@ -32,12 +34,18 @@ static func yer_yukla() -> void:
 	yukla()
 	if bal_i: return
 	bal_i = Image.new()
-	bal_i.load_png_from_buffer(FileAccess.get_file_as_bytes("res://malumot/bal.bin"))
+	bal_i.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://malumot/bal.bin"))
+	bal_i.convert(Image.FORMAT_RG8) # r past, g yuqori bayt
 	_b = bal_i.get_data()
 	var t := Image.new()
-	t.load_png_from_buffer(FileAccess.get_file_as_bytes("res://malumot/tur.bin"))
+	t.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://malumot/tur.bin"))
 	_t = t.get_data()
 	_tw = t.get_width()
+	var o := Image.new()
+	o.load_png_from_buffer(FileAccess.get_file_as_bytes("res://malumot/orm.bin"))
+	o.convert(Image.FORMAT_L8)
+	_o = o.get_data()
+	_ow = o.get_width()
 
 static func joy(k: String) -> Vector2:
 	var a: Array = J.joy[k].xz
@@ -60,7 +68,7 @@ static func bal(x: float, z: float) -> float: # shader bilan bir xil: silliq B-s
 	r += (0.75 - v * v) * (a * _b.decode_u16(o) + b * _b.decode_u16(o + 2) + c * _b.decode_u16(o + 4))
 	o += q
 	r += 0.5 * (0.5 + v) * (0.5 + v) * (a * _b.decode_u16(o) + b * _b.decode_u16(o + 2) + c * _b.decode_u16(o + 4))
-	return r * 0.02 + float(J.h0)
+	return r * 0.04 + float(J.h0)
 
 static func bal_rasm() -> Texture2DArray: # shader uchun: 4096 dan keng rasmni ko'p telefon olmaydi, ikki qatlam
 	var t := Texture2DArray.new()
@@ -75,6 +83,11 @@ static func tur(x: float, z: float) -> Vector3: # suv (1 dengiz, ~0.6 daryo), yo
 	var j := clampi(int((z / K + OZ) * 0.5), 0, int(B / 2.0) - 1)
 	var o := (j * _tw + i) * 3
 	return Vector3(_t[o], _t[o + 1], _t[o + 2]) / 255.0
+
+static func orm(x: float, z: float) -> float: # o'rmon zichligi 0..1
+	var i := clampi(int((x / K + OX) * 0.125), 0, _ow - 1)
+	var j := clampi(int((z / K + OZ) * 0.125), 0, _o.size() / _ow - 1)
+	return _o[j * _ow + i] / 255.0
 
 static func yashart(x: float, z: float, k: float) -> void: # sug'oriladigan yer (kod/mahalla.gd)
 	var o := (clampi(int((z / K + OZ) * 0.5), 0, int(B / 2.0) - 1) * _tw + clampi(int((x / K + OX) * 0.5), 0, _tw - 1)) * 3 + 2

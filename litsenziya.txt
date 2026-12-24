@@ -3,6 +3,11 @@ Armored Horse: naminoff, sketchfab.com/3d-models/98c3f1c40a6b422dba76bf5403e0a3d
 Viking lamellar armor: nordwar, sketchfab.com/3d-models/297c2536534c4045aa0be028d10d39d4
 Ottoman Helmet: mustafaduyar, sketchfab.com/3d-models/cb7f69c469cf44e099b75d9ef179c3ce
 Warrior Male Face with Blendshapes: skullvez, sketchfab.com/3d-models/fe062abf50634373b4c7eab28dd7d99b
+Old Man Jasper Head with Blendshapes: skullvez, sketchfab.com/3d-models/ee452cc4907a445a839f33f4fb26383e
+Old Man Clem Head with Blendshapes: skullvez, sketchfab.com/3d-models/a2a64ad5132e41ae9a531fcd116230c0
+Shannon - Woman Head with BlendShapes: skullvez, sketchfab.com/3d-models/cf6dbd737d7a4c10b9f341ed49818a5f
+Samantha - Woman Head with BlendShapes: skullvez, sketchfab.com/3d-models/0c29ce1dcf6c400ba8e9a9331b4e6f02
+Margo - Woman Head with BlendShapes: skullvez, sketchfab.com/3d-models/1c98bf4dfdf14456b92fbce89b781a5e
 Turkic-Mongol Saber or Chinese Willow Leaf Saber: royzhang, sketchfab.com/3d-models/ca2dff9c2eae4a0bad40791f104b73ea
 Mongolian bow: rakorian, sketchfab.com/3d-models/0c583d234e66433f8985a79fc5043c9b
 Animated Rigged Horse With Saddle: ayanahmadbutt, sketchfab.com/3d-models/b08743c2c4734fb98a4e0a2f5767c318
@@ -21,7 +26,6 @@ Camel: omarme37, sketchfab.com/3d-models/44ef2ea4b50a49e395e5e3ebbdc99f98
 Sheep: hendrikReyneke, sketchfab.com/3d-models/67abff7459f34afca11e3effab62c761
 Goat: hendrikReyneke, sketchfab.com/3d-models/2624ac2ce2364930ba2d5f70eb7aa1ea
 Medieval Man: specter, sketchfab.com/3d-models/e9bccd39a35047a196b7e1e97163ba75
-Hyper Realistic realtime face: FredDrabble, sketchfab.com/3d-models/d1365479a2d648f4aeda56e63e35abdf
 Helmet - Archery: Multipainkiller_Studio, sketchfab.com/3d-models/5b082c77519345b2a37d3beaff65418a
 Horse Walk (yurish harakati): creatureanimator, sketchfab.com/3d-models/93b53ddcec414592842753d1819f3133
 Horse Trot (yo'rtish harakati): creatureanimator, sketchfab.com/3d-models/7e24b8c46d284b519d416035e6445903
@@ -30,8 +34,12 @@ Sigir: "Cow", JosueBoisvert (CC BY 4.0), sketchfab.com/3d-models/99d333e3b4e4470
 It: "Dog rigged", Nyilonelycompany (CC BY 4.0), sketchfab.com/3d-models/c421cc55801544d1b40d30478fb9d88f
 Tovuq: "Chicken", pooiloui2 (CC BY 4.0), sketchfab.com/3d-models/98830a78e8c54354a7fbe5ca8346fbf9
 Xo'roz: "Chicken- Free -", animated3d.us (CC BY 4.0), sketchfab.com/3d-models/f0acb761248b489689ef87c726d43959
-Ro'mol: "Hijab", lam_m_zack (CC BY 4.0), sketchfab.com/3d-models/ee50e01adc864ccc880caed9b5eb3bcb
 Arava g'ildiragi va yog'ochi: "Wooden cart", JurianChibo (CC BY 4.0), sketchfab.com/3d-models/c7562b9fc670405993083c66e2657402
+Fir tree: evolveduk, sketchfab.com/3d-models/3f39aa5485e94477a36b435f7a1a8b54
+Pine Tree: evolveduk, sketchfab.com/3d-models/d45218a3fab349e5b1de040f29e7b6f9
+Birch tree: evolveduk, sketchfab.com/3d-models/aa842dffd9654d33b8b91170ce83c172
+Karelian Orthodox Chapel: andrea.notarstefano, sketchfab.com/3d-models/0dbc0ad6c0e5447cb817711f2167f76f
+Wooden house: PamPo, sketchfab.com/3d-models/3f654e80801543e0990f25df6b590b19
 creativecommons.org/licenses/by/4.0
 
 Yaqindagi o't barglari: grass_medium_02 modeli

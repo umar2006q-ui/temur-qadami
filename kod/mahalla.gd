@@ -3,7 +3,7 @@ extends Node3D
 # Hovlilar o'z joyining balandligida turadi, katta yo'l va suv ustiga tushgani qo'yilmaydi. Dalani yer va o't shaderi chizadi (shader/dala.gdshaderinc)
 const Olam = preload("res://kod/olam.gd")
 const Yer = preload("res://kod/yer.gd")
-const NOM := ["hovli0", "hovli1", "hovli2", "hovli3", "hovli4", "hovli5", "hovli6", "hovli7", "bozor", "xirmon"]
+const NOM := ["hovli0", "hovli1", "hovli2", "hovli3", "hovli4", "hovli5", "hovli6", "hovli7", "bozor", "xirmon", "hovli8", "hovli9", "hovli10"]
 const N := 6 # shader bir vaqtda ko'radigan joylar
 static var J: Dictionary
 var joylar := {} # nom -> {c, a, q: joylashuv, uy: [[model, joyi, burchak, balandlik]], kat: 64 m katak -> daraxtlar}
@@ -15,7 +15,7 @@ var oxirgi := Vector2.INF
 func _init() -> void:
 	if J.is_empty(): J = JSON.parse_string(FileAccess.get_file_as_string("res://malumot/mahalla.json"))
 
-func boshla(mat: Material) -> void:
+func boshla(mat: Material, rus: Material) -> void:
 	for nom: String in NOM:
 		var q := []
 		for u in 2:
@@ -26,7 +26,7 @@ func boshla(mat: Material) -> void:
 			m.visible_instance_count = 0
 			var i := MultiMeshInstance3D.new()
 			i.multimesh = m
-			i.material_override = mat
+			i.material_override = rus if nom in ["hovli8", "hovli9", "hovli10"] else mat
 			i.custom_aabb = Yer.CHEKSIZ
 			if u: i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(i)
