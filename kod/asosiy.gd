@@ -10,6 +10,7 @@ const EKRAN := {"saroy": preload("res://kod/saroy.gd"),
 	"jang": preload("res://kod/jang.gd"),
 }
 const NOM := {"qarorgoh": "Qarorgohga qaytyapmiz", "xarita": "Xarita ochilmoqda", "dunyo": "Yo'lga chiqyapmiz", "jang": "Jangga tayyorlanyapmiz"}
+const PAST := 0.6 # 3D tasvir hech qachon bundan xira bo'lmaydi
 const BELGI := "user://yuklash.belgi" # yuklash boshlanib tugamasa fayl qoladi: keyingi safar yengil sozlama bilan ochiladi
 var joriy: Node
 var ostki: Node # xarita ochiq paytda dunyo shu yerda kutib turadi: yopilganda hech narsa qayta yuklanmaydi
@@ -19,12 +20,21 @@ var yiqildi := "" # o'tgan safar shu ekran ochilayotganda ilova yopilgan
 var _vaqt := 0.0
 var _kadr := 0
 var _past := 0 # aniqlik eng past bo'lsa ham ulgurmagan soniyalar
-var _yarim := false # telefon 120 ni ko'tarmadi: 60 da ravon yursin
+var _shift := {} # ekran nomi -> kadr maqsadi: telefon ulgurmagan ekranda pastroq, lekin tiniq va tekis
+var _ekran := ""
+var _kut := 0 # aniqlik pasaygach shuncha soniya qayta oshirilmaydi: miltillamaydi
+var fps_y: Label # Sozlamalarda yoqiladi
 
 func _ready() -> void:
 	H.yukla()
 	H.asosiy = self
 	add_child(O.new())
+	var q := CanvasLayer.new()
+	q.layer = 90
+	add_child(q)
+	fps_y = Label.new()
+	fps_y.position = Vector2(16, 690)
+	q.add_child(fps_y)
 	if yuk and FileAccess.file_exists(BELGI):
 		yiqildi = FileAccess.get_file_as_string(BELGI)
 		DirAccess.remove_absolute(BELGI)
@@ -49,8 +59,8 @@ func _ekran_tez() -> void: # Android ilovaga ko'pincha 60 Hz beradi: ekranning e
 		oy.setAttributes(l)))
 
 func maqsad(hz := DisplayServer.screen_get_refresh_rate()) -> int: # shu ekranda nechta kadr kerak
-	if hz < 1.0 or (_yarim and hz > 61.0): return 60
-	return roundi(minf(hz, 120.0))
+	hz = 60.0 if hz < 1.0 else minf(hz, 120.0)
+	return roundi(minf(hz, _shift.get(_ekran, hz)))
 
 func sabab() -> String: # Android ilova nega yopilganini aytadi (Android 11 dan boshlab)
 	if not Engine.has_singleton("AndroidRuntime"): return ""
@@ -141,7 +151,8 @@ func _yangi(nom: String, param: Dictionary) -> void:
 	_vaqt = -2.0
 	_kadr = 0
 	_past = 0
-	_yarim = false
+	_kut = 0
+	_ekran = nom
 	Engine.max_fps = maqsad()
 
 func _process(dt: float) -> void:
@@ -155,20 +166,35 @@ func _process(dt: float) -> void:
 	_kadr = 0
 	_moslash(fps, maqsad())
 
-func _moslash(fps: float, m: int) -> void:
+func _moslash(fps: float, m: int, hz := DisplayServer.screen_get_refresh_rate()) -> void: # avval uzoqdagilar yengillashadi, keyin kadr maqsadi tushadi: tasvir xiralashmasin
 	var v := get_viewport()
-	var yuqori: float = [0.6, 0.85, 1.0][H.s.grafika]
+	var g: int = H.s.grafika
+	var yuqori: float = [0.75, 0.9, 1.0][g]
+	var past := PAST if m < 32 else [PAST, 0.75, 0.9][g] as float # faqat 30 kadrga ham ulgurmasa 60% gacha
 	Engine.max_fps = m
-	var eng_past := yuqori * 0.7 if m > 70 else 0.45
+	if fps_y: fps_y.text = "%d / %d FPS   tiniqlik %d%%   uzoqdagilar %d%%" % [roundi(fps), m, roundi(v.scaling_3d_scale * 100.0), roundi(Jangchilar.lod * 100.0)] if H.s.fps else ""
+	_kut = maxi(0, _kut - 1)
 	if fps < m * 0.92:
-		_past = _past + 1 if v.scaling_3d_scale <= eng_past + 0.01 and fps < m * 0.8 else 0
-		if _past >= 3: _yarim = true # 120 chiqmayapti: notekis 80 dan tekis 60 yaxshi
-		v.scaling_3d_scale = maxf(eng_past, v.scaling_3d_scale - 0.08)
+		_kut = 20
+		if Jangchilar.lod > 0.61: Jangchilar.lod = maxf(0.6, Jangchilar.lod - 0.15)
+		elif v.scaling_3d_scale > past + 0.01: v.scaling_3d_scale = maxf(past, v.scaling_3d_scale - 0.08)
+		else:
+			_past += 1
+			if _past >= 2 and m > 31: # ekran tezligiga bo'linadigan eng yaqin maqsad: kadrlar tekis chiqadi
+				hz = 60.0 if hz < 1.0 else minf(hz, 120.0)
+				var k := 2.0
+				while hz / k > maxf(fps, 31.0) or hz / k >= m: k += 1.0
+				_shift[_ekran] = maxf(30.0, hz / k)
+				_past = 0
+				_kut = 0
+				v.scaling_3d_scale = yuqori
+				Engine.max_fps = maqsad(hz)
 	elif fps > m * 0.975:
 		_past = 0
-		v.scaling_3d_scale = v.scaling_3d_scale + 0.02
-	v.scaling_3d_scale = minf(v.scaling_3d_scale, yuqori)
-	Jangchilar.lod = remap(v.scaling_3d_scale, eng_past, yuqori, 0.7, 1.0)
+		if _kut == 0:
+			if v.scaling_3d_scale < yuqori: v.scaling_3d_scale += 0.02
+			else: Jangchilar.lod = minf(1.0, Jangchilar.lod + 0.05)
+	v.scaling_3d_scale = clampf(v.scaling_3d_scale, past, yuqori)
 	Jangchilar.Yer.zich = Jangchilar.lod
 
 func _notification(n: int) -> void:

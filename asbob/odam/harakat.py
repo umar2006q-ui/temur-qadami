@@ -158,12 +158,12 @@ def ot_kinem(yurish,J):
         o['bosh']=A(o['boyin'],J['bosh'],bo); o['dum1']=A(o['tana'],J['dum1'],du[0]); R0,t0=o['dum1']; pv=np.array([0,J['dum1'][1],J['dum1'][0]]); W=ayl(Y,duy); o['dum1']=(R0@W,t0+R0@pv-R0@W@pv); o['dum2']=A(o['dum1'],J['dum2'],du[1])
         for n,q,k in(('oL',0,3),('oR',1,3),('hL',2,4),('hR',3,4)):
             ota=o['tana']
-            for i in range(k): ota=A(ota,J[n[0]+str(i+1)],(b[q][i] if b is not None else 0)); o[n+str(i+1)]=ota
+            for i in range(k): ota=A(ota,J[n[0]+str(i+1)],(-b[q][i] if b is not None else 0)); o[n+str(i+1)]=ota
         o['-']=(np.eye(3),np.zeros(3)); PV={'tana':np.array([0,.2,1.])}; PV.update({n:np.array([0,J[n][1],J[n][0]]) for n in('boyin','bosh','dum1','dum2')}); PV.update({n:np.array([0,J[n[0]+n[2]][1],J[n[0]+n[2]][0]]) for n in OS if n[1:2] in 'LR' and n!='-'}); return [(o[n][0],o[n][0]@PV.get(n,np.zeros(3))+o[n][1],PV.get(n,np.zeros(3))) for n in OS]
     C={}; sil=lambda f:[f(i/FZ) for i in range(FZ+1)]
     C['tik']=sil(lambda p:poza(ty=.004*np.sin(2*np.pi*p),by=.05*np.sin(2*np.pi*p),bo=.05*np.sin(4*np.pi*p+1),bw=.10*np.sin(2*np.pi*p+.7),du=(0,.03),duy=.22*np.sin(4*np.pi*p)*ss(.1,.4,p)*(1-ss(.5,.8,p)))) 
     for k,f,d in(('qadam',1,.10),('yort',2,.35),('chop',3,.75)):
-        def g(p,f=f,d=d): t=B(f,4,p); return poza([B(f,q,p) for q in range(4)],ty=t[0],te=t[1],by=t[2]+[0,0,-.06,-.22][f],bo=[0,.02,.06,.20][f]-t[2]*.4,du=(d+.08*np.sin(2*np.pi*p),-.25*d),duy=[0,.05,.05,.03][f]*np.sin(2*np.pi*p))
+        def g(p,f=f,d=d): t=B(f,4,p); return poza([B(f,q,p) for q in range(4)],ty=t[0],te=t[1],by=-t[2]+[0,0,-.06,-.22][f],bo=[0,.02,.06,.20][f]+t[2]*.4,du=(d+.08*np.sin(2*np.pi*p),-.25*d),duy=[0,.05,.05,.03][f]*np.sin(2*np.pi*p))
         C[k]=sil(g)
     def sk(p): # 0 ko'tarilish: old oyoqlar yig'iladi, orqasi itaradi; 1 tushish: old oyoqlar cho'ziladi
         u=1-ss(.1,.9,p); a=np.array([1.05,-1.75,-.6,0])*u+np.array([.75,-.25,0,0])*(1-u); h=np.array([-.75,.25,.1,-.5])*u+np.array([.35,-.75,.95,-.4])*(1-u); return poza([a+[.1,.1,0,0],a-[.05,.05,0,0],h+[.1,0,0,0],h-[.05,0,0,0]],te=.30*(1-2*p),by=-.25*(1-2*p),bo=.1,du=(.6,-.1))

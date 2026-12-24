@@ -209,9 +209,13 @@ func _tugildi(x: Dictionary, k: String) -> void: # shu qishloqda bola tug'ildi: 
 	d.hud.xabar("%s: bir xonadonda %s tug'ildi, ismini %s qo'yishdi" % [Olam.J.joy[k].nom if Olam.J.joy.has(k) else "Qishloqda", "qiz" if y[2] else "o'g'il", y[1]], true)
 	var ota: Array = x.od.filter(func(o): return o.ish == "kocha" and o.bo >= 0.85)
 	if ota.is_empty(): return
-	var uy: Dictionary = ota.pick_random()
+	var yaqin := func(q: Vector2) -> bool: return q.distance_to(d.tp) < 150.0 # chiz() 170 m dan naridagilarni yurgizmaydi
+	var uyda: Array = ota.filter(func(o):
+		var l := _nuqta(x.j.q.kocha[o.k], o.uyi)
+		return absf(o.u - o.uyi) < 90.0 and yaqin.call(o.p) and yaqin.call(Mahalla.dunyo(x.j, l.x, l.y)))
+	var uy: Dictionary = (uyda if uyda else ota).pick_random()
 	for o: Dictionary in ota:
-		if o.k != uy.k or absf(o.u - uy.uyi) > 90.0: continue
+		if o != uy and (o.k != uy.k or absf(o.u - uy.uyi) > 90.0): continue # ota-onaning o'zi albatta boradi
 		o.hol = ""
 		o.t = 0.0
 		o["niyat"] = ["shod", clampf(uy.uyi + randf_range(-3.5, 3.5), 0.0, x.kocha[o.k].L), randf_range(25.0, 45.0), randf_range(-2.0, 2.0)]

@@ -201,6 +201,9 @@ func chiz(kalit: String, daraja_: int, x: float, y: float, z: float, yon: float,
 		if yashir or olim >= 2.0: bl += 4.0
 		if a[0]: _yoz(m + str(daraja_), tr, KLIP.find(a[0]) + 1.0, a[1], bl + minf(a[2], 1.0) * 0.97, rang, faza, tez, zarba, fmod(olim, 2.0))
 		else: _yoz(m + str(daraja_), tr, 0.0, 0.0, bl, rang, faza, tez, zarba, fmod(olim, 2.0))
+	amal_och()
+
+func amal_och() -> void:
 	odam_amal[0] = ""
 	ot_amal[0] = ""
 	yashir = false

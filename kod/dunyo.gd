@@ -1579,7 +1579,7 @@ func _ot_chiz(kal: String, p: Vector2, yon: float, rang: float, faza: float, tz:
 		else: p = Yer.Tosiq.ajrat(p, tp, tyon, 0.8 if piyoda else 1.7, 0.8 if piyoda else 0.9) # odam va qo'ylar otga yo'l beradi
 		f = p - kp
 		uz = f.length()
-	if uz < 3.4 or (uz > 9.0 and f.dot(kf) < 0.0): return
+	if uz < 3.4 or (uz > 9.0 and f.dot(kf) < 0.0): return jch.amal_och() # ko'rinmagan odamning harakati keyingi chizilganga (Temurga) o'tib ketmasin
 	var y := Olam.bal(p.x, p.y)
 	var dr := Jangchilar.daraja(uz)
 	var qx := 0.0

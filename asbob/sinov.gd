@@ -337,22 +337,51 @@ func _tik(H) -> void: # tik qoyaga ot chiqmaydi, askarlar unda osilib turmaydi
 	if tikka > 5 or osildi > 60: print("XATO: tik qoya ", tikka, " ", osildi)
 	print("Qoida: tik qoya ", tikka, " ", osildi)
 
+func _oyoq(J) -> void: # ot harakatlari: old tizza orqaga, orqa tizza (sakramoq) oldinga bukilmaydi, tayanganda tuyoq yerda
+	var m: ArrayMesh = J.model("ot")
+	var im: Image = m.get_meta("suyak").get_image()
+	var kv := func(s: int, k: int, f: int) -> Quaternion:
+		var c := im.get_pixel(k * 33 + f, s * 2)
+		return Quaternion(c.r, c.g, c.b, c.a).normalized()
+	for k: String in ["qadam", "yort", "chop", "sakra", "sapchi"]:
+		var n: int = m.get_meta("klip").find(k)
+		for b: Array in [[5, 6, -1.0], [8, 9, -1.0], [12, 13, 1.0], [16, 17, 1.0]]: # yuqori va pastki suyak, bukilish tomoni (OS ro'yxati: asbob/odam/harakat.py)
+			var eng := 0.0
+			var tes := 0.0
+			for f in 33:
+				var v: Vector3 = (kv.call(b[0], n, f).inverse() * kv.call(b[1], n, f)) * Vector3.DOWN
+				var a: float = atan2(-v.z, -v.y) * b[2] # musbat: tabiiy tomonga
+				eng = maxf(eng, a)
+				tes = maxf(tes, -a)
+			if tes > eng: print("XATO: ot tizzasi teskari ", k, " ", b, " ", snappedf(eng, 0.01), " ", snappedf(tes, 0.01))
+
 func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosilgan o't, ovoz fayllari
 	H.s = H.YANGI.duplicate(true)
 	H.s.merge({"otliq": 12, "dunyo_organdi": true}, true)
 	var A = load("res://oyin.tscn").instantiate()
 	root.add_child(A)
 	A.set_process(false)
-	A._yarim = false # kadr boshqaruvi: 120 Hz da 120; ulgurmasa aniqlik tushadi, baribir ulgurmasa ravon 60
+	# kadr boshqaruvi: ulgurmasa avval uzoqdagilar yengillashadi, keyin kadr maqsadi tushadi, tasvir tiniq qoladi
 	root.scaling_3d_scale = 1.0
 	if A.maqsad(120.0) != 120 or A.maqsad(90.0) != 90 or A.maqsad(-1.0) != 60 or A.maqsad(144.0) != 120: print("XATO: kadr maqsadi")
-	for i in 5: A._moslash(119.0, A.maqsad(120.0))
-	if A._yarim or root.scaling_3d_scale < 0.99: print("XATO: ulgurayotgan telefonda grafika pasaydi")
-	for i in 12: A._moslash(80.0, A.maqsad(120.0))
-	if A.maqsad(120.0) != 60: print("XATO: 120 ga ulgurmagan telefon 60 ga o'tmadi")
-	for i in 40: A._moslash(60.0, A.maqsad(120.0))
-	if root.scaling_3d_scale < 0.99 or Engine.max_fps != 60: print("XATO: 60 da aniqlik qaytmadi ", root.scaling_3d_scale)
-	A._yarim = false
+	for i in 5: A._moslash(119.0, A.maqsad(120.0), 120.0)
+	if A._shift or root.scaling_3d_scale < 0.99: print("XATO: ulgurayotgan telefonda grafika pasaydi")
+	for q: Array in [[120.0, 80.0, 60], [120.0, 47.0, 40], [120.0, 20.0, 30], [90.0, 50.0, 45], [90.0, 38.0, 30], [60.0, 48.0, 30], [60.0, 12.0, 30]]: # ekran, telefon kuchi, kutilgan maqsad
+		A._shift.clear()
+		A.Jangchilar.lod = 1.0
+		root.scaling_3d_scale = 1.0
+		for i in 12:
+			A._moslash(minf(q[1], A.maqsad(q[0])), A.maqsad(q[0]), q[0])
+			if A.maqsad(q[0]) > 31 and root.scaling_3d_scale < 0.89: print("XATO: tasvir xiralashdi ", q)
+		if A.maqsad(q[0]) != q[2]: print("XATO: kadr maqsadi ", q, " ", A.maqsad(q[0]))
+		if q[1] > 31.0 and root.scaling_3d_scale < 0.99: print("XATO: aniqlik qaytmadi ", q, " ", root.scaling_3d_scale)
+		for i in 60: A._moslash(minf(q[1], A.maqsad(q[0])), A.maqsad(q[0]), q[0])
+		if root.scaling_3d_scale < 0.59: print("XATO: aniqlik 60% dan past ", q)
+	A._shift.clear()
+	A.Jangchilar.lod = 1.0
+	root.scaling_3d_scale = 1.0
+	Engine.max_fps = 60
+	_oyoq(A.Jangchilar)
 	A.och("dunyo")
 	var j = A.joriy
 	j.toxta = 1e9
@@ -702,6 +731,7 @@ func _mahalla(H) -> void: # hovlilar yo'l, suv va qo'shni shahar ustida emas; to
 	var kc: Array = x.od.filter(func(o): return o.ish == "kocha")
 	for i in kc.size(): almashdi[i] = kc[i].hol
 	var alm := 0
+	var otdi := 0
 	for f in 900:
 		for i in kc.size():
 			holat[kc[i].hol] = true
@@ -712,10 +742,15 @@ func _mahalla(H) -> void: # hovlilar yo'l, suv va qo'shni shahar ustida emas; to
 	if holat.size() < 4 or alm < 12: print("XATO: odamlar maqsadsiz ", holat, " ", alm)
 	H.s.kun += 9
 	j.aho._tugildi(x, "samarqand")
-	for f in 700:
+	for f in 2400: # qo'shni 90 m gacha uzoqda bo'lishi mumkin: piyoda 80 soniya yo'l
 		await process_frame
 		if kc.any(func(o): return o.hol == "shod"): break
 	if not kc.any(func(o): return o.hol == "shod"): print("XATO: tug'ilgan bola uyiga hech kim bormadi")
+	for i in 300: # chetda qolgan odamning harakati Temurga o'tmasin: u egarda qoladi
+		if i % 30 == 0: j.kyon += 1.0
+		await process_frame
+		if not j.piyoda and j.jch.odam_amal[0] != "": otdi += 1
+	if otdi: print("XATO: Temurga birovning harakati o'tdi ", otdi)
 	var t: Dictionary = x.od.filter(func(o): return o.ish == "don")[0] # ot kelsa tovuq qochadi
 	j.tp = t.p + Vector2(1.5, 0)
 	for i in 40: await process_frame

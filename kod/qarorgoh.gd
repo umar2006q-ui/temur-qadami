@@ -162,12 +162,13 @@ func _sozlama() -> void:
 		tg.append(b)
 		q.add_child(b)
 	v.add_child(q)
-	var c := CheckButton.new()
-	c.text = "Zarbada tebranish"
-	c.button_pressed = H.s.titra
-	c.custom_minimum_size.y = 56
-	c.toggled.connect(func(k): H.s.titra = k)
-	v.add_child(c)
+	for x: Array in [["Zarbada tebranish", "titra"], ["FPS va tiniqlikni ko'rsatish", "fps"]]:
+		var c := CheckButton.new()
+		c.text = x[0]
+		c.button_pressed = H.s[x[1]]
+		c.custom_minimum_size.y = 56
+		c.toggled.connect(func(k): H.s[x[1]] = k)
+		v.add_child(c)
 	v.add_child(Ui.tugma("Mualliflar", func():
 		var m := Ui.oyna(ui, "Mualliflar")
 		m[1].add_child(Ui.matn(FileAccess.get_file_as_string("res://litsenziya.txt"), 860, 15))
