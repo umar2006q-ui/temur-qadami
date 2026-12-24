@@ -132,8 +132,11 @@ var ot_yangi := Vector2.ZERO
 var yol_ch := PackedVector2Array() # tanlangan manzilgacha yo'l
 var nishon := Vector2.INF
 
+var tayyor := false # yuklash tugadimi (kod/asosiy.gd _och_sekin)
+
 func _ready() -> void:
-	Olam.yer_yukla()
+	await H.asosiy.qadam(0.08, "Tog', daryo va yo'llar")
+	await H.asosiy.ipda(Olam.yer_yukla)
 	tp = Vector2(H.s.joyim[0], H.s.joyim[1]) if H.s.joyim.size() == 2 else eshik("kesh")
 	if Olam.tur(tp.x, tp.y).x > 0.9: tp = eshik(Olam.yaqin_joy(tp)) # xarita yangilanganda eski joyi suvda qolsa
 	tb = Olam.bal(tp.x, tp.y)
@@ -141,7 +144,9 @@ func _ready() -> void:
 	var qara: Vector2 = (yol_ch[mini(2, yol_ch.size() - 1)] if yol_ch.size() else Olam.joy("samarqand")) - tp
 	tyon = atan2(-qara.x, -qara.y)
 	kyon = tyon
-	_yer()
+	await H.asosiy.qadam(0.25, "Yer va osmon")
+	await _yer()
+	await H.asosiy.qadam(0.42, "Askarlar va odamlar")
 	jch = Jangchilar.new()
 	add_child(jch)
 	jch.qosh("temur", 0, 1, 0.0)
@@ -158,6 +163,7 @@ func _ready() -> void:
 	for i in mini(24, H.jami()):
 		var q := tp + _saf(i)
 		hamroh.append([q, Vector2.ZERO, tyon, randf(), randf_range(0.72, 1.15), "otliq0" if i * H.jami() < H.s.otliq * mini(24, H.jami()) else "kamonchi0", 0.0])
+	await H.asosiy.qadam(0.5, "Yo'ldagi karvonlar")
 	qush = Qushlar.new()
 	add_child(qush)
 	aho = Aholi.new()
@@ -165,6 +171,7 @@ func _ready() -> void:
 	add_child(aho)
 	_todalar()
 	for i in 6: _odam_qosh(70.0, 380.0)
+	await H.asosiy.qadam(0.56, "Daraxtlar")
 	_daraxt_tayyorla()
 	kam = Camera3D.new()
 	kam.near = 0.25
@@ -176,9 +183,13 @@ func _ready() -> void:
 	ui.add_child(hud)
 	_kamera(10.0)
 	_yer_tanla()
-	_qishloqlar()
+	await H.asosiy.qadam(0.62, "Qishloqlar")
+	await H.asosiy.ipda(_qishloqlar) # faqat hisob: sahna tuguniga tegmaydi
+	await H.asosiy.qadam(0.68, "Shaharlar")
 	_shaharlar()
+	await H.asosiy.qadam(0.74, "Mahallalar")
 	mah.yangila(tp)
+	await H.asosiy.qadam(0.78, "O't-o'lanlar")
 	_ot_boshla(tp)
 	while ot_nav >= 0: _ot_davom(48)
 	_daraxt(400)
@@ -188,6 +199,7 @@ func _ready() -> void:
 	parda.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	parda.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(parda)
+	tayyor = true
 
 # ---------- Yer ----------
 func _yer() -> void:
@@ -198,8 +210,10 @@ func _yer() -> void:
 	yer.quruqlik = 0.6
 	ot_i = Image.create_empty(48, 48, false, Image.FORMAT_RGH)
 	ot_t = ImageTexture.create_from_image(ot_i)
-	yer.olam = {"rang_d": preload("res://rasm/dunyo_r.jpg"), "tur_d": Siqiq.rasm("dunyo_m.png"), "bal": ot_t, "yarim": 72.0, "bsh": Yer.SHOVQIN, "bulut_k": 0.34, "dala": preload("res://rasm/dala.png")}
+	yer.olam = {"rang_d": preload("res://rasm/dunyo_r.jpg"), "olam_d": Siqiq.qavat(["dunyo_n.png", "dunyo_m.png"]), "bal": ot_t, "yarim": 72.0, "bsh": Yer.SHOVQIN, "bulut_k": 0.34, "dala": preload("res://rasm/dala.png")}
+	await H.asosiy.qadam(0.28, "O'tloqlar")
 	yer._ot(7)
+	await H.asosiy.qadam(0.32, "Osmon")
 	yer.tuman = 0.00055
 	yer.atrof = 1.55
 	yer._osmon("kunduz")
@@ -207,10 +221,12 @@ func _yer() -> void:
 	yer.muhit.fog_aerial_perspective = 0.55
 	yer.muhit.fog_sun_scatter = 0.18
 	yer.quyosh.directional_shadow_max_distance = 55.0
+	await H.asosiy.qadam(0.35, "Yer")
 	yer_mat = ShaderMaterial.new()
 	yer_mat.shader = preload("res://shader/dunyo_yer.gdshader")
-	for k: Array in [["bal_x", bt], ["h0", float(Olam.J.h0)], ["qiya_d", Siqiq.rasm("dunyo_n.png")], ["tur_d", Siqiq.rasm("dunyo_m.png")], ["rang_d", preload("res://rasm/dunyo_r.jpg")],
-			["qoya", Siqiq.rasm("yer_qoya.jpg")], ["maysa_n", Yer.YER_R.maysa_n], ["shagal", Siqiq.rasm("yer_shagal.jpg")], ["shagal_n", Siqiq.rasm("yer_shagal_n.jpg")], ["sh", Yer.SHOVQIN], ["maysa", Yer.YER_R.maysa], ["quruq", Yer.YER_R.quruq], ["tus", yer.tus], ["quruqlik", 0.6], ["bsh", Yer.SHOVQIN], ["bulut_k", 0.34], ["dala", preload("res://rasm/dala.png")]]: yer_mat.set_shader_parameter(k[0], k[1])
+	for k: Array in [["bal_x", bt], ["h0", float(Olam.J.h0)], ["olam_d", yer.olam.olam_d], ["rang_d", preload("res://rasm/dunyo_r.jpg")],
+			["yer_r", Siqiq.qavat(["yer_maysa.jpg", "yer_quruq.jpg", "yer_shagal.jpg", "yer_qoya.jpg"])], ["yer_n", Siqiq.qavat(["yer_maysa_n.jpg", "yer_shagal_n.jpg"])], ["sh", Yer.SHOVQIN], ["tus", yer.tus], ["quruqlik", 0.6], ["bsh", Yer.SHOVQIN], ["bulut_k", 0.34], ["dala", preload("res://rasm/dala.png")]]: yer_mat.set_shader_parameter(k[0], k[1])
+	await H.asosiy.qadam(0.39, "Uylar")
 	yer.fasl_mat.append_array([yer_mat, _shahar_mat(), _shahar_mat(1), _shahar_mat(2)])
 	mah = Mahalla.new()
 	add_child(mah)

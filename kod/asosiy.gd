@@ -9,7 +9,12 @@ const EKRAN := {
 	"dunyo": preload("res://kod/dunyo.gd"),
 	"jang": preload("res://kod/jang.gd"),
 }
+const NOM := {"qarorgoh": "Qarorgohga qaytyapmiz", "xarita": "Xarita ochilmoqda", "dunyo": "Yo'lga chiqyapmiz", "jang": "Jangga tayyorlanyapmiz"}
+const BELGI := "user://yuklash.belgi" # yuklash boshlanib tugamasa fayl qoladi: keyingi safar yengil sozlama bilan ochiladi
 var joriy: Node
+var yuk: CanvasLayer # "Yuklanmoqda" ekrani (kod/kirish.gd beradi). Sinovlarda yo'q: hammasi bir zumda ochiladi
+var band := false
+var yiqildi := "" # o'tgan safar shu ekran ochilayotganda ilova yopilgan
 var _vaqt := 0.0
 var _kadr := 0
 var _past := 0 # aniqlik eng past bo'lsa ham ulgurmagan soniyalar
@@ -19,6 +24,10 @@ func _ready() -> void:
 	H.yukla()
 	H.asosiy = self
 	add_child(O.new())
+	if yuk and FileAccess.file_exists(BELGI):
+		yiqildi = FileAccess.get_file_as_string(BELGI)
+		DirAccess.remove_absolute(BELGI)
+		H.s.grafika = 0
 	och("qarorgoh", {"menyu": true})
 	_ekran_tez()
 	for i in 40: await get_tree().process_frame # menyu 40 kadr chizildi: yangilanish sog'lom (sekin telefonda ham tez o'chadi)
@@ -42,8 +51,69 @@ func maqsad(hz := DisplayServer.screen_get_refresh_rate()) -> int: # shu ekranda
 	if hz < 1.0 or (_yarim and hz > 61.0): return 60
 	return roundi(minf(hz, 120.0))
 
+func sabab() -> String: # Android ilova nega yopilganini aytadi (Android 11 dan boshlab)
+	if not Engine.has_singleton("AndroidRuntime"): return ""
+	var a = Engine.get_singleton("AndroidRuntime").getActivity()
+	var x = a.getSystemService("activity") if a else null
+	if not x or not x.has_java_method("getHistoricalProcessExitReasons"): return ""
+	var l = x.getHistoricalProcessExitReasons(a.getPackageName(), 0, 1)
+	if not l or int(l.size()) == 0: return ""
+	var r = l.get(0)
+	return "%s (%d), xotira %d MB" % [{2: "tizim to'xtatdi", 3: "xotira yetmadi", 4: "dastur xatosi", 5: "grafika yoki dvijok xatosi", 6: "javob bermay qoldi", 9: "resurs ko'p ishlatildi", 10: "ilova qo'lda yopilgan", 11: "ilova qo'lda yopilgan"}.get(int(r.getReason()), "boshqa sabab"), int(r.getReason()), int(r.getRss()) / 1024]
+
+func qadam(f: float, m: String) -> void: # og'ir ish bo'laklari orasida bir kadr chiziladi: ekran qotmaydi
+	if not yuk: return
+	yuk.qoy(f, m)
+	await get_tree().process_frame
+
+func ipda(ish: Callable) -> void: # hisob-kitobni boshqa ipda bajaradi
+	if not yuk: return ish.call()
+	var t := WorkerThreadPool.add_task(ish)
+	while not WorkerThreadPool.is_task_completed(t): await get_tree().process_frame
+	WorkerThreadPool.wait_for_task_completion(t)
+
 func och(nom: String, param := {}) -> void:
+	if band: return
+	if yuk:
+		_och_sekin(nom, param)
+		return
 	if joriy: joriy.queue_free()
+	_yangi(nom, param)
+
+func _och_sekin(nom: String, param: Dictionary) -> void:
+	band = true
+	if not yuk.visible: yuk.ochil(NOM[nom])
+	for i in 2: await get_tree().process_frame
+	if joriy: # avval eskisi xotiradan chiqadi, keyin yangisi yuklanadi
+		joriy.queue_free()
+		joriy = null
+		await get_tree().process_frame
+	FileAccess.open(BELGI, FileAccess.WRITE).store_string(nom)
+	get_viewport().disable_3d = true # yarim tayyor sahna chizilmaydi
+	_yangi(nom, param)
+	var j := joriy
+	j.process_mode = Node.PROCESS_MODE_DISABLED
+	while j.get("tayyor") == false: await get_tree().process_frame
+	# shaderlar birinchi chizilganda yig'iladi: hammasi bitta kadrga tushmasin, bo'lib-bo'lib ko'rsatiladi
+	var g := j.find_children("*", "GeometryInstance3D", true, false)
+	var q := g.map(func(x): return x.layers)
+	for x in g: x.layers = 0
+	get_viewport().disable_3d = false
+	j.process_mode = Node.PROCESS_MODE_INHERIT
+	var bir := maxi(1, ceili(g.size() / 24.0))
+	for i in g.size():
+		if is_instance_valid(g[i]): g[i].layers = q[i]
+		if i % bir == bir - 1: await qadam(0.8 + 0.2 * i / g.size(), "Manzara")
+	yuk.qoy(1.0, "")
+	for i in 3: await get_tree().process_frame
+	yuk.visible = false
+	band = false
+	_vaqt = -2.0
+	for i in 60: await get_tree().process_frame
+	DirAccess.remove_absolute(BELGI)
+
+func _yangi(nom: String, param: Dictionary) -> void:
+	get_viewport().msaa_3d = Viewport.MSAA_2X if H.s.grafika > 0 else Viewport.MSAA_DISABLED
 	joriy = EKRAN[nom].new()
 	joriy.set("param", param)
 	add_child(joriy)
@@ -81,5 +151,5 @@ func _moslash(fps: float, m: int) -> void:
 	Jangchilar.Yer.zich = Jangchilar.lod
 
 func _notification(n: int) -> void:
-	if n == NOTIFICATION_WM_GO_BACK_REQUEST and joriy and joriy.has_method("orqaga"): joriy.orqaga()
+	if n == NOTIFICATION_WM_GO_BACK_REQUEST and not band and joriy and joriy.has_method("orqaga"): joriy.orqaga()
 	elif n == NOTIFICATION_APPLICATION_PAUSED: H.saqla()

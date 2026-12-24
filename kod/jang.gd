@@ -157,7 +157,10 @@ var tep_m := Vector2.ZERO
 var barmoq := {}
 var chet_vaqt := 0.0
 
+var tayyor := false # yuklash tugadimi (kod/asosiy.gd _och_sekin)
+
 func _ready() -> void:
+	await H.asosiy.qadam(0.1, "Jang maydoni")
 	H.Olam.yukla()
 	joy = H.joy(param.joy)
 	if joy.aql: odat = H.odat()
@@ -180,6 +183,7 @@ func _ready() -> void:
 		yer.tepalar.resize(1)
 	yer.keng = maxi(H.jami(), H.soni(param.joy)) > KOP # katta jang keng tekislikda bo'ladi
 	yer.qur(urug, joy.ob)
+	await H.asosiy.qadam(0.4, "Qal'a va atrof")
 	if qamal:
 		qm = Qamal.new()
 		qm.j = self
@@ -191,6 +195,7 @@ func _ready() -> void:
 		var n := Dunyo.shahar_yasa(tur)
 		n.position = Vector3(0, yer.bal(0, -128) - 0.4, -178)
 		add_child(n)
+	await H.asosiy.qadam(0.55, "Qo'shinlar")
 	_qoshinlar()
 	jch = Jangchilar.new()
 	add_child(jch)
@@ -202,6 +207,7 @@ func _ready() -> void:
 		if a.kal != y: soni[y] = soni.get(y, 0) + 1
 	for k: String in soni: jch.qosh(k.left(-1), int(k.right(1)), soni[k], yer.namlik)
 	jch.qosh("temur", 0, 1, yer.namlik)
+	await H.asosiy.qadam(0.7, "Qurol-yarog'")
 	jsm = Jism.new()
 	jsm.yer = yer
 	add_child(jsm)
@@ -222,10 +228,12 @@ func _ready() -> void:
 	add_child(kam)
 	_oq_tayyorla()
 	_chang_tayyorla()
+	await H.asosiy.qadam(0.76, "Reja")
 	ui = Ui.ildiz(self)
 	_reja_ui()
 	_reja_kamera()
 	O.fonlar({"yomgir": 0.55 if joy.ob == "yomgir" else 0.0, "jang": 0.4})
+	tayyor = true
 
 # ---------- Qo'shinlar ----------
 func _guruh(tomon: int, tur: String, n: int, nom: String, x: float, z: float, rang := -1, piyoda := false) -> Guruh:

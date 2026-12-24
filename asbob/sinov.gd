@@ -8,6 +8,9 @@ func _yur() -> void:
 	if tak[0] == "ot":
 		_ot(H)
 		return
+	if tak[0] == "yuklash":
+		await _yuklash(H)
+		return
 	if tak[0] == "mahalla":
 		await _mahalla(H)
 		return
@@ -23,7 +26,7 @@ func _yur() -> void:
 	if tak[0] == "yol":
 		await _yol(H, tak[1], tak[2])
 		return
-	var A = load("res://asosiy.tscn").instantiate()
+	var A = load("res://oyin.tscn").instantiate()
 	root.add_child(A)
 	A.set_process(false)
 	H.s = H.YANGI.duplicate(true)
@@ -237,7 +240,7 @@ func _yol(H, a: String, b: String) -> void: # ot yo'ldan o'zi yurib manzilga yet
 	W.Olam.yukla()
 	var p: Vector2 = W.eshik(a)
 	H.s.joyim = [p.x, p.y]
-	var A = load("res://asosiy.tscn").instantiate()
+	var A = load("res://oyin.tscn").instantiate()
 	root.add_child(A)
 	A.set_process(false)
 	var t0 := Time.get_ticks_msec()
@@ -273,7 +276,7 @@ func _yol(H, a: String, b: String) -> void: # ot yo'ldan o'zi yurib manzilga yet
 func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosilgan o't, ovoz fayllari
 	H.s = H.YANGI.duplicate(true)
 	H.s.merge({"otliq": 12, "dunyo_organdi": true}, true)
-	var A = load("res://asosiy.tscn").instantiate()
+	var A = load("res://oyin.tscn").instantiate()
 	root.add_child(A)
 	A.set_process(false)
 	A._yarim = false # kadr boshqaruvi: 120 Hz da 120; ulgurmasa aniqlik tushadi, baribir ulgurmasa ravon 60
@@ -452,7 +455,7 @@ func _bos(n: Node, matn: String) -> bool: # matni shunday boshlanadigan tugmani 
 func _uchrashuv(H) -> void: # yo'ldagi hujum -> to'lov, qochish, jang -> dunyoga qaytish; shahar oynasi
 	H.s = H.YANGI.duplicate(true)
 	H.s.merge({"dunyo_organdi": true, "oltin": 200, "otliq": 20}, true)
-	var A = load("res://asosiy.tscn").instantiate()
+	var A = load("res://oyin.tscn").instantiate()
 	root.add_child(A)
 	A.set_process(false)
 	for usul: String in ["To'lov", "Otni", "Jang"]:
@@ -515,7 +518,7 @@ func _tosiq(H, joy: String) -> void: # har tomondan shaharga ot choptirib: Temur
 	W.Olam.yer_yukla()
 	var c: Vector2 = W.Olam.joy(joy)
 	H.s.joyim = [c.x + 100.0, c.y]
-	var A = load("res://asosiy.tscn").instantiate()
+	var A = load("res://oyin.tscn").instantiate()
 	root.add_child(A)
 	A.set_process(false)
 	A.och("dunyo")
@@ -585,7 +588,7 @@ func _mahalla(H) -> void: # hovlilar yo'l, suv va qo'shni shahar ustida emas; to
 	W.Olam.yer_yukla()
 	var c: Vector2 = W.Olam.joy("samarqand")
 	H.s.joyim = [c.x + 100.0, c.y + 100.0]
-	var A = load("res://asosiy.tscn").instantiate()
+	var A = load("res://oyin.tscn").instantiate()
 	root.add_child(A)
 	A.set_process(false)
 	A.och("dunyo")
@@ -658,7 +661,7 @@ func _ot(H) -> void: # ot fizikasi: og'irlik, sirpanish, to'xtash
 	W.Olam.yer_yukla()
 	var c: Vector2 = W.Olam.joy("marv") + Vector2(900, 500)
 	H.s.joyim = [c.x, c.y]
-	var A = load("res://asosiy.tscn").instantiate()
+	var A = load("res://oyin.tscn").instantiate()
 	root.add_child(A)
 	A.set_process(false)
 	A.och("dunyo")
@@ -696,4 +699,29 @@ func _ot(H) -> void: # ot fizikasi: og'irlik, sirpanish, to'xtash
 	if n.quruq[0] < 0.02 or n.quruq[0] > 0.2 or n.yomgir[0] < n.quruq[0] * 1.3 or n.yomgir[0] > 0.45: print("XATO: sirpanish ", n)
 	if n.quruq[1] < 8.0 or n.quruq[1] > 25.0 or n.yomgir[1] < n.quruq[1] * 1.15: print("XATO: to'xtash yo'li ", n)
 	print("Qoidalar: ot tamom, sirpanish va to'xtash yo'li: ", n)
+	quit()
+
+func _yuklash(H) -> void: # telefondagi haqiqiy yo'l: kirish ekrani, "Yuklanmoqda", bosqichli ochilish, yopilib qolgandan keyingi yengil sozlama
+	var x := []
+	FileAccess.open("user://yuklash.belgi", FileAccess.WRITE).store_string("dunyo") # o'tgan safar yopilib qolgan
+	change_scene_to_file("res://asosiy.tscn")
+	while Time.get_ticks_msec() < 40000:
+		await process_frame
+		if current_scene and "band" in current_scene and current_scene.joriy and not current_scene.band: break
+	var A = current_scene
+	if not A or not "band" in A:
+		print("Qoida yuklash: XATO kirish ochilmadi")
+		return quit()
+	if A.yiqildi != "" or H.s.grafika != 0: x.append("kirish yoki yengil sozlama ishlamadi")
+	for e: Array in [["dunyo", {}], ["jang", {"joy": "chanan"}], ["dunyo", {}], ["xarita", {}], ["qarorgoh", {}]]:
+		A.och(e[0], e[1])
+		A.och("xarita") # yuklash payti bosilgan tugma e'tiborsiz qoladi
+		if not A.yuk.visible: x.append(e[0] + ": ekran ko'rinmadi")
+		var b := Time.get_ticks_msec()
+		while A.band and Time.get_ticks_msec() - b < 30000: await process_frame
+		if A.band or A.yuk.visible or root.disable_3d or not A.joriy.can_process() or A.joriy.get_script() != load("res://kod/%s.gd" % e[0]): x.append(e[0] + " ochilmadi")
+		if A.joriy.find_children("*", "GeometryInstance3D", true, false).any(func(g): return g.layers == 0): x.append(e[0] + ": ko'rinmas narsa qoldi")
+	for i in 80: await process_frame
+	if FileAccess.file_exists("user://yuklash.belgi"): x.append("belgi o'chmadi")
+	print("Qoida yuklash: ", "joyida" if x.is_empty() else "XATO " + str(x))
 	quit()

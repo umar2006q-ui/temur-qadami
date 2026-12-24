@@ -5,7 +5,7 @@ uniform sampler2D bal : filter_linear, repeat_disable; // r balandlik, g botqoq
 uniform vec3 kam;
 #ifdef DUNYO
 uniform sampler2D rang_d : source_color, filter_linear_mipmap, repeat_disable;
-uniform sampler2DArray tur_d : filter_linear_mipmap, repeat_disable;
+uniform sampler2DArray olam_d : filter_linear_mipmap, repeat_disable;
 #include "dala.gdshaderinc"
 #endif
 #include "bulut.gdshaderinc"
@@ -33,7 +33,7 @@ void vertex() {
 	vec2 dp = p * 0.2 + vec2(2496.0, 1878.0), du = dp / vec2(6400.0, 2732.0);
 	float dq = step(3200.0, dp.x);
 	vec3 C = textureLod(rang_d, du, 0.0).rgb;
-	float kk = textureLod(tur_d, vec3((dp.x - dq * 3200.0 + 8.0) / 3216.0, du.y, dq), 0.0).b;
+	float kk = textureLod(olam_d, vec3((dp.x - dq * 3200.0 + 8.0) / 3216.0, du.y, dq + 2.0), 0.0).b;
 	vec4 dlq;
 	float ya;
 	vec3 dl = dala_ol(p, 1, 0.0, vec2(0.0), vec2(0.0), dlq, ya);

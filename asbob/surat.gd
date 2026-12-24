@@ -14,7 +14,7 @@ func _ol(n: String) -> void:
 func _yur() -> void:
 	d = OS.get_cmdline_user_args()[0]
 	var faqat := OS.get_cmdline_user_args().slice(1)
-	A = load("res://asosiy.tscn").instantiate()
+	A = load("res://oyin.tscn").instantiate()
 	root.add_child(A)
 	var H = load("res://kod/holat.gd")
 	H.s = H.YANGI.duplicate(true)

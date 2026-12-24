@@ -110,6 +110,12 @@ func _menyu() -> void:
 	v.add_child(Ui.tugma("Chiqish", func(): get_tree().quit(), 340))
 	var n := Ui.yozuv("Versiya " + Yangilash.joriy().nomi, 18, Color(Ui.QOGOZ, 0.7))
 	v.add_child(n)
+	if H.asosiy.yiqildi != "": # bir marta ko'rsatiladi: sababini bilib tuzatish uchun
+		var sb: String = H.asosiy.sabab()
+		var o := Ui.oyna(ui, "O'yin yopilib qolgan edi")
+		o[1].add_child(Ui.matn("O'tgan safar \"%s\" ochilayotganda o'yin to'xtagan. Endi yengil grafika yoqildi, uni Sozlamalardan qaytarish mumkin.\n\nSabab: %s\n\nYana takrorlansa, shu oynani rasmga olib yuboring." % [H.asosiy.yiqildi, sb if sb != "" else "telefon aytmadi"], 620))
+		o[1].add_child(Ui.tugma("Tushunarli", func(): o[0].queue_free(), 620))
+		H.asosiy.yiqildi = ""
 	Yangilash.jim_tekshir(ui)
 
 func _tasdiq() -> void:
