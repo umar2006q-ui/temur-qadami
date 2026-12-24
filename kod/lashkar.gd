@@ -1,6 +1,7 @@
 extends Node3D
 # Katta jang: maydon atrofida turgan va qanotlarda urishayotgan minglab otliq. Har to'rtburchakda 10 kishi (shader/lashkar.gdshader).
 # Natijani maydondagi jang hal qiladi: saflar o'sha tomonning kuchiga qarab siyraklashadi, yengilgan tomon qochadi.
+const Siqiq = preload("res://kod/siqiq.gd")
 const TOP := 14.0 * 0.85
 const QATOR := 7.6
 const H = preload("res://kod/holat.gd")
@@ -30,7 +31,7 @@ func _blok(tm: int, p: Vector2, n: int, qanot: bool) -> void:
 	mm.instance_count = n
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shader/lashkar.gdshader")
-	m.set_shader_parameter("rasm", preload("res://rasm/lashkar.png"))
+	m.set_shader_parameter("rasm", Siqiq.rasm("lashkar.png"))
 	m.set_shader_parameter("jamoa", float(tm))
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm

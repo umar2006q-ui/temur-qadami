@@ -57,7 +57,7 @@ func _qadam(t: Transform3D, shamol: Vector3) -> void:
 		var w := shamol * kuch - v / QADAM # matoga nisbatan havo oqimi
 		var j := i % NX
 		var nr := (p[i + 1 if j < NX - 1 else i] - p[i - 1 if j > 0 else i]).cross(p[i - NX] - p[i + NX if i + NX < p.size() else i]).normalized()
-		w = w.limit_length(9.5) # tez chopganda ham plash bayroqdek tekis turib qolmaydi
+		w = w.limit_length(6.8) # tez chopganda ham plash bayroqdek tekis turib qolmaydi
 		var g := w.length()
 		w += nr * sin(sek * (5.0 + g * 1.1) - (i / NX) * 1.15 + j * 0.8) * g * 0.34 # uyurmalar: to'lqin pastga yuguradi
 		var a := nr * clampf(nr.dot(w) * g * 0.085, -60.0, 60.0) + w * 0.35

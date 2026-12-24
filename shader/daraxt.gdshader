@@ -21,11 +21,15 @@ void vertex() {
 	if (nina > 0.5) soya *= 0.78;
 }
 void fragment() {
-	float yq = length(VERTEX); // kameraga yaqin shox-barg ko'rinishni to'smaydi
-	if (yq < 7.5 && fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.0671, 0.00584)))) > (yq - 4.5) / 3.0) discard;
+	float yq = length(VERTEX); // kameraga tegay degani va Temurni to'sadigan (ekran o'rtasidagi) shox-barg yo'qoladi, chetdagisi butun turadi
+	if (yq < 7.5) {
+		float ch = smoothstep(0.16, 0.34, length((SCREEN_UV - vec2(0.45, 0.45)) * vec2(1.5, 1.0)));
+		if (fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.0671, 0.00584)))) > min((yq - 1.8) * 8.0, (yq - 5.8) * 1.5 + ch * 9.0)) discard;
+	}
 	vec4 t = texture(rasm, UV);
 	t.rgb = mix(vec3(dot(t.rgb, vec3(0.3, 0.6, 0.1))), t.rgb, 0.72); // tiniq yashil emas, tabiiy zaytunrang
-	ALPHA = t.a;
+	vec2 mq = fwidth(UV) * vec2(2048.0, 1024.0);
+	ALPHA = t.a * (1.0 + 0.28 * max(0.0, log2(max(mq.x, mq.y)))); // uzoqlashganda (mip) barglar yo'qolib, tayoq bo'lib qolmaydi
 	ALPHA_SCISSOR_THRESHOLD = 0.42;
 	t.rgb = mix(t.rgb, vec3(0.62, 0.66, 0.72), qorli * 0.55);
 	ALBEDO = t.rgb * mix(tus, vec3(1.0), qorli * 0.55) * soya;

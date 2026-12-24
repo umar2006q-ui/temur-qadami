@@ -9,10 +9,11 @@ sed -i "s/^version\/code=.*/version\/code=$(q versiya)/; s/^version\/name=.*/ver
 export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$TQ_KALIT/temur-qadami.keystore" GODOT_ANDROID_KEYSTORE_RELEASE_USER=temur GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$(cat "$TQ_KALIT/parol.txt")"
 godot --headless --import >/dev/null 2>&1
 # GitHub 100 MiB dan katta faylni olmaydi: eski (32-bit) telefonlar uchun APK alohida
+python3 asbob/siq.py
 godot --headless --export-release Android yangilanish/temur-qadami.apk
 godot --headless --export-release Android32 yangilanish/temur-qadami-32bit.apk
 godot --headless --export-pack Android yangilanish/oyin.pck
-rm -f yangilanish/*.idsig
+rm -rf siqiq yangilanish/*.idsig
 # teksturalar APK ichida siqilmagan holda turadi: siqib qayta imzolaymiz (~20 MB kam), aks holda 100 MiB dan oshadi
 siq(){ local t; t=$(mktemp -d); python3 - "$1" "$t/a.apk" <<'P'
 import sys,zipfile

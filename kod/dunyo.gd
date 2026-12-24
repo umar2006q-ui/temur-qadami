@@ -1,5 +1,6 @@
 extends Node3D
 # Ochiq dunyo: Temur otda qayerga xohlasa boradi. Yer haqiqiy relyefdan, shaharlar tarixiy joyida.
+const Siqiq = preload("res://kod/siqiq.gd")
 const H = preload("res://kod/holat.gd")
 const O = preload("res://kod/ovoz.gd")
 const Ui = preload("res://kod/ui.gd")
@@ -195,7 +196,7 @@ func _yer() -> void:
 	yer.quruqlik = 0.6
 	ot_i = Image.create_empty(48, 48, false, Image.FORMAT_RGH)
 	ot_t = ImageTexture.create_from_image(ot_i)
-	yer.olam = {"rang_d": preload("res://rasm/dunyo_r.jpg"), "tur_d": preload("res://rasm/dunyo_m.png"), "bal": ot_t, "yarim": 72.0, "bsh": Yer.SHOVQIN, "bulut_k": 0.34, "dala": preload("res://rasm/dala.png")}
+	yer.olam = {"rang_d": preload("res://rasm/dunyo_r.jpg"), "tur_d": Siqiq.rasm("dunyo_m.png"), "bal": ot_t, "yarim": 72.0, "bsh": Yer.SHOVQIN, "bulut_k": 0.34, "dala": preload("res://rasm/dala.png")}
 	yer._ot(7)
 	yer.tuman = 0.00055
 	yer.atrof = 1.55
@@ -206,8 +207,8 @@ func _yer() -> void:
 	yer.quyosh.directional_shadow_max_distance = 55.0
 	yer_mat = ShaderMaterial.new()
 	yer_mat.shader = preload("res://shader/dunyo_yer.gdshader")
-	for k: Array in [["bal_x", bt], ["h0", float(Olam.J.h0)], ["qiya_d", preload("res://rasm/dunyo_n.png")], ["tur_d", preload("res://rasm/dunyo_m.png")], ["rang_d", preload("res://rasm/dunyo_r.jpg")],
-			["qoya", preload("res://rasm/yer_qoya.jpg")], ["maysa_n", Yer.YER_R.maysa_n], ["sh", Yer.SHOVQIN], ["maysa", Yer.YER_R.maysa], ["quruq", Yer.YER_R.quruq], ["tus", yer.tus], ["quruqlik", 0.6], ["bsh", Yer.SHOVQIN], ["bulut_k", 0.34], ["dala", preload("res://rasm/dala.png")]]: yer_mat.set_shader_parameter(k[0], k[1])
+	for k: Array in [["bal_x", bt], ["h0", float(Olam.J.h0)], ["qiya_d", Siqiq.rasm("dunyo_n.png")], ["tur_d", Siqiq.rasm("dunyo_m.png")], ["rang_d", preload("res://rasm/dunyo_r.jpg")],
+			["qoya", Siqiq.rasm("yer_qoya.jpg")], ["maysa_n", Yer.YER_R.maysa_n], ["shagal", Siqiq.rasm("yer_shagal.jpg")], ["shagal_n", Siqiq.rasm("yer_shagal_n.jpg")], ["sh", Yer.SHOVQIN], ["maysa", Yer.YER_R.maysa], ["quruq", Yer.YER_R.quruq], ["tus", yer.tus], ["quruqlik", 0.6], ["bsh", Yer.SHOVQIN], ["bulut_k", 0.34], ["dala", preload("res://rasm/dala.png")]]: yer_mat.set_shader_parameter(k[0], k[1])
 	yer.fasl_mat.append_array([yer_mat, _shahar_mat(), _shahar_mat(1), _shahar_mat(2)])
 	mah = Mahalla.new()
 	add_child(mah)
@@ -304,7 +305,7 @@ func _ot_davom(qator: int) -> void:
 func _daraxt_tayyorla() -> void:
 	var m := Yer.daraxt_mat()
 	var mo: ShaderMaterial = m.duplicate()
-	mo.set_shader_parameter("rasm", preload("res://rasm/orman.png"))
+	mo.set_shader_parameter("rasm", Siqiq.rasm("orman.png"))
 	mo.set_shader_parameter("nina", 1.0)
 	for q in [m, mo]:
 		q.set_shader_parameter("bsh", Yer.SHOVQIN)
@@ -536,8 +537,8 @@ static func _shahar_mat(rus := 0) -> ShaderMaterial: # 0 sharq, 1 shimol yog'och
 	if _sm.is_empty(): for r in 3:
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://shader/bino.gdshader")
-		m.set_shader_parameter("rasm", [preload("res://rasm/qala.jpg"), preload("res://rasm/shimol.jpg")][mini(r, 1)])
-		m.set_shader_parameter("nor", [preload("res://rasm/qala_n.jpg"), preload("res://rasm/shimol_n.jpg")][mini(r, 1)])
+		m.set_shader_parameter("rasm", [Siqiq.rasm("qala.jpg"), Siqiq.rasm("shimol.jpg")][mini(r, 1)])
+		m.set_shader_parameter("nor", [Siqiq.rasm("qala_n.jpg"), Siqiq.rasm("shimol_n.jpg")][mini(r, 1)])
 		m.set_shader_parameter("yogoch", r > 0)
 		if r == 2: m.set_shader_parameter("yashir", PackedVector3Array([Vector3(-15, -14, 12.5), Vector3(20, 8, 8), Vector3(-2, -22, 4)]))
 		m.set_shader_parameter("mayda", preload("res://rasm/mayda.png"))
@@ -548,7 +549,7 @@ static func _shahar_mat(rus := 0) -> ShaderMaterial: # 0 sharq, 1 shimol yog'och
 const EHROM := [Vector3(-11100, 3297, 92), Vector3(-11165, 3385, 86), Vector3(-11215, 3455, 44)] # x, z, asosi: Qohiraning g'arbida
 func _ehromlar(o: Node3D) -> void: # qoplamasi ko'chgan zinapoyali toshlar
 	var m := StandardMaterial3D.new()
-	m.albedo_texture = preload("res://rasm/yer_qoya.jpg")
+	m.albedo_texture = Siqiq.rasm("yer_qoya.jpg")
 	m.albedo_color = Color(2.7, 2.25, 1.6)
 	m.uv1_triplanar = true
 	m.uv1_world_triplanar = true

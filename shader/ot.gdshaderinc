@@ -56,7 +56,7 @@ void vertex() {
 #ifdef DUNYO
 	zich *= 1.0 - smoothstep(0.15, 0.4, dl.r); // ko'chada o't yo'q
 	if (et >= 0) { // ekin: bir tekis va zich, qator oralig'i ochiq
-		yr = mix(yr, ekin(et, fasl) * 0.9, 0.85);
+		yr = mix(yr, ekin(et, fasl) * 1.35, 0.85); // yer shaderidagi yorug'lik bilan teng
 		zich = et == 2 || et == 7 ? 0.0 : 1.0;
 		boy = (et == 0 ? 1.55 : et == 1 ? 0.95 : et == 3 ? 1.15 : et == 4 ? 0.42 : et == 6 ? 1.05 : boy * 0.8) * (0.85 + 0.3 * fract(o.x * 5.13 + o.y * 1.7));
 		if (et == 0) boy *= 1.0 - 0.75 * max(fasl.y, fasl.z);
@@ -68,8 +68,10 @@ void vertex() {
 #ifdef TIG
 	float bor = ich * (0.35 + 0.65 * smoothstep(0.2, 0.6, n)) * zich;
 	bh = UV.y;
+	boy *= 1.0 + 0.35 * kk;
+	bor *= 1.0 + 0.55 * kk; // ko'kalamzorda tuplar quyuqroq
 	float xil = fract(UV.x * 7.3 + o.x * 3.7);
-	uch = COLOR.rgb * 2.0 * mix(yr * vec3(1.24, 1.32, 0.95), mix(vec3(0.42, 0.36, 0.17), vec3(0.52, 0.45, 0.27), xil) * (0.35 + tus.g), clamp(qq * 0.75 + (xil - 0.5) * 0.7 + fasl.y * 0.35 - fasl.x * 0.25, 0.0, 1.0));
+	uch = (0.62 + 1.05 * COLOR.rgb) * mix(yr * vec3(1.24, 1.32, 0.95), mix(vec3(0.42, 0.36, 0.17), vec3(0.52, 0.45, 0.27), xil) * (0.35 + tus.g), clamp(qq * 0.75 + (xil - 0.5) * 0.7 + fasl.y * 0.35 - fasl.x * 0.25, 0.0, 1.0));
 	gul = step(0.86, fract(xil * 13.7)) * step(0.80, fract(o.y * 5.37)) * smoothstep(0.50, 0.62, dg.b + serob * 0.12) * (1.0 + 2.99 * fract(dg.r * 9.0 + o.x * 0.7)) * step(fasl.y + fasl.z * 2.0, 0.4 + 0.6 * fasl.x);
 #else
 	float bor = ich * smoothstep(0.25, 0.5, n) * zich;
@@ -81,10 +83,16 @@ void vertex() {
 #ifdef DUNYO
 	if (et >= 0 && et != 5) {
 		vec3 ec = ekin(et, fasl);
-		uch = mix(uch, ec * (1.25 + 0.5 * fract(o.x * 3.1)), 0.8);
+		uch = mix(uch, ec * (1.65 + 0.7 * fract(o.x * 3.1)), 0.8);
 		gul = 0.0;
 	}
-	yr /= 1.0 + 0.9 * max(0.0, dot(yr, vec3(0.33)) - 0.22);
+	yr /= 1.0 + 1.9 * max(0.0, dot(yr, vec3(0.33)) - 0.19);
+#endif
+#ifdef DUNYO
+	float xr = mix(1.0, 0.66, max(qq, smoothstep(0.09, 0.21, dot(yr, vec3(0.3, 0.55, 0.15)))));
+	if (et >= 0) xr = min(xr, 0.74);
+	yr *= xr;
+	uch *= xr;
 #endif
 	yr *= bulut(p);
 	uch *= bulut(p);
@@ -117,7 +125,8 @@ void fragment() {
 	if (gul > 0.5 && bh > 0.72) c = gul < 2.0 ? vec3(0.62, 0.035, 0.02) : gul < 3.0 ? vec3(0.66, 0.44, 0.03) : vec3(0.50, 0.42, 0.62); // lola, momaqaymoq, binafsha
 #else
 	vec4 t = texture(rasm, UV);
-	ALPHA = t.a;
+	vec2 mq = fwidth(UV) * vec2(2048.0, 512.0);
+	ALPHA = t.a * (1.0 + 0.25 * max(0.0, log2(max(mq.x, mq.y)))); // uzoqda ingichka barg yo'qolib ketmaydi
 	ALPHA_SCISSOR_THRESHOLD = 0.35;
 	float l = dot(t.rgb, vec3(0.35, 0.5, 0.15));
 	vec3 c = mix(t.rgb * tus * 1.5, yr * (0.55 + l * 2.6), 0.75) * uch; // uzoqda qora dog' bo'lmasin
@@ -126,6 +135,6 @@ void fragment() {
 	ALBEDO = c;
 	ROUGHNESS = 0.85; SPECULAR = 0.12;
 	if (!FRONT_FACING) NORMAL = -NORMAL;
-	NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.65));
-	BACKLIGHT = c * 0.35 * bh;
+	NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.8));
+	BACKLIGHT = c * 0.55 * bh;
 }

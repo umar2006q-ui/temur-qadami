@@ -1,5 +1,6 @@
 extends Node3D
 # Jang maydoni: balandlik, botqoq, o't, osmon va ob-havo
+const Siqiq = preload("res://kod/siqiq.gd")
 const N := 141
 const K := 2.0 # katak, metr
 const YARIM := 140.0
@@ -35,8 +36,8 @@ var olam := {} # ochiq dunyoda o't shaderiga qo'shimcha parametrlar (kod/dunyo.g
 const H = preload("res://kod/holat.gd")
 const Tosiq = preload("res://kod/tosiq.gd")
 var tos := Tosiq.new() # daraxt, tosh va qamal qismlari
-const YER_R := {"maysa": preload("res://rasm/yer_maysa.jpg"), "maysa_n": preload("res://rasm/yer_maysa_n.jpg"), "quruq": preload("res://rasm/yer_quruq.jpg"),
-	"loy_r": preload("res://rasm/yer_loy.jpg"), "loy_n": preload("res://rasm/yer_loy_n.jpg")}
+static var YER_R := {"maysa": Siqiq.rasm("yer_maysa.jpg"), "maysa_n": Siqiq.rasm("yer_maysa_n.jpg"), "quruq": Siqiq.rasm("yer_quruq.jpg"),
+	"loy_r": Siqiq.rasm("yer_loy.jpg"), "loy_n": Siqiq.rasm("yer_loy_n.jpg")}
 const CHEKSIZ := AABB(Vector3(-15000, -100, -12000), Vector3(38000, 500, 21000))
 const SHOVQIN = preload("res://rasm/shovqin.png")
 
@@ -91,7 +92,7 @@ func loy_yol(a: Vector2, b: Vector2) -> float: # yo'lning qancha qismi botqoqda
 func qur(urug: int, ob: String) -> void:
 	namlik = 1.0 if ob == "yomgir" else 0.0
 	quruqlik = {"yomgir": 0.42, "kunduz": 0.4, "shom": 0.68}[ob]
-	tus = {"yomgir": Vector3(0.5, 0.52, 0.42), "kunduz": Vector3(0.6, 0.63, 0.47), "shom": Vector3(0.62, 0.62, 0.52)}[ob]
+	tus = {"yomgir": Vector3(0.35, 0.40, 0.29), "kunduz": Vector3(0.48, 0.51, 0.37), "shom": Vector3(0.43, 0.43, 0.35)}[ob]
 	var f := FastNoiseLite.new()
 	f.seed = urug
 	f.frequency = 0.011
@@ -160,7 +161,7 @@ func _mesh() -> void:
 func _tog(urug: int) -> void: # uzoq tog'lar: har jangda boshqa tomoni ko'rinadi
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shader/tog.gdshader")
-	for k: Array in [["sh", SHOVQIN], ["maysa", YER_R.maysa], ["quruq", YER_R.quruq], ["qoya", preload("res://rasm/yer_qoya.jpg")], ["tog_n", preload("res://rasm/tog_n.png")], ["tus", tus], ["quruqlik", quruqlik], ["namlik", namlik]]: m.set_shader_parameter(k[0], k[1])
+	for k: Array in [["sh", SHOVQIN], ["maysa", YER_R.maysa], ["quruq", YER_R.quruq], ["qoya", Siqiq.rasm("yer_qoya.jpg")], ["tog_n", Siqiq.rasm("tog_n.png")], ["tus", tus], ["quruqlik", quruqlik], ["namlik", namlik]]: m.set_shader_parameter(k[0], k[1])
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh_ol(preload("res://model/tog.glb"))
 	mi.material_override = m
@@ -207,7 +208,7 @@ func _ot(urug: int) -> void:
 		var om := ShaderMaterial.new()
 		om.shader = ([preload("res://shader/ot.gdshader"), preload("res://shader/ot_tig.gdshader")] if olam.is_empty() else [preload("res://shader/ot_d.gdshader"), preload("res://shader/ot_tig_d.gdshader")])[tur]
 		var may: float = [70.0, 30.0][tur]
-		for k: Array in [["rasm", preload("res://rasm/ot.png")], ["bal", bt], ["sh", SHOVQIN], ["maysa", YER_R.maysa], ["quruq", YER_R.quruq], ["tus", tus], ["quruqlik", quruqlik], ["maydon", may], ["shsh", SHOVQIN]]: om.set_shader_parameter(k[0], k[1])
+		for k: Array in [["rasm", Siqiq.rasm("ot.png")], ["bal", bt], ["sh", SHOVQIN], ["maysa", YER_R.maysa], ["quruq", YER_R.quruq], ["tus", tus], ["quruqlik", quruqlik], ["maydon", may], ["shsh", SHOVQIN]]: om.set_shader_parameter(k[0], k[1])
 		for k: String in olam: om.set_shader_parameter(k, olam[k])
 		ot_mat.append(om)
 		var ts: Array[Transform3D] = []
@@ -244,7 +245,7 @@ func _ot(urug: int) -> void:
 static func daraxt_mat() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shader/daraxt.gdshader")
-	m.set_shader_parameter("rasm", preload("res://rasm/daraxt.png"))
+	m.set_shader_parameter("rasm", Siqiq.rasm("daraxt.png"))
 	m.set_shader_parameter("shsh", SHOVQIN)
 	return m
 
@@ -331,6 +332,12 @@ func _osmon(ob: String) -> void:
 	quyosh.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	quyosh.directional_shadow_max_distance = 42.0
 	quyosh.shadow_opacity = 0.7 if ob == "yomgir" else 0.95
+	if ob == "yomgir": # og'ir bulut: yaqini aniq va to'q, uzog'i ko'kimtir pardada
+		muhit.tonemap_exposure = 1.12
+		muhit.tonemap_agx_contrast = 1.7
+		muhit.fog_density = 0.0036
+		muhit.fog_light_color = Color(0.30, 0.34, 0.39)
+		muhit.adjustment_saturation = 1.0
 	quyosh.shadow_blur = 1.6 if ob == "yomgir" else 0.8
 	add_child(quyosh)
 	vaqt_qoy(H.s.soat)
@@ -365,9 +372,9 @@ func vaqt_qoy(soat: float) -> void: # quyosh sharqdan chiqadi, tushda janubda, g
 	muhit.fog_light_color = Color(0.040, 0.056, 0.092).lerp(Color(0.5, 0.37, 0.33), smoothstep(-0.24, 0.0, h)).lerp(Color(0.5, 0.56, 0.63), smoothstep(0.05, 0.34, h))
 	muhit.fog_density = tuman * (1.0 + 0.5 * shafaq + 0.5 * tun)
 	var kam_nur := 1.0 - smoothstep(0.0, 0.3, h) # shom va tunda osmon nuri yetmaydi: ko'kimtir yorug' qo'shiladi
-	muhit.ambient_light_color = Color(0.42, 0.40, 0.46).lerp(Color(0.24, 0.32, 0.50), tun)
+	muhit.ambient_light_color = Color(0.56, 0.48, 0.47).lerp(Color(0.24, 0.32, 0.50), tun)
 	muhit.ambient_light_sky_contribution = 1.0 - 0.75 * kam_nur
-	muhit.ambient_light_energy = atrof * (1.0 - 0.35 * kam_nur)
+	muhit.ambient_light_energy = atrof * (1.0 - 0.35 * kam_nur + (0.45 if olam.size() else 0.0) * shafaq)
 	muhit.tonemap_exposure = lerpf(lerpf(1.35, 1.5, shafaq) - 0.3 * fasl().z, 2.1, tun)
 
 func fasl_qoy() -> void:

@@ -6,7 +6,7 @@ uniform sampler2D nor : hint_normal, filter_linear_mipmap;
 uniform sampler2DArray mayda : filter_linear_mipmap, repeat_enable; // loy, g'isht, yog'och bo'rtmasi (asbob/material.py)
 uniform vec4 fasl = vec4(0.0); // bahor, kuz, qish, tun
 uniform bool yogoch = false; // shimol atlasi (asbob/shimol.py)
-uniform vec3 rang = vec3(0.82, 0.8, 0.77);
+uniform vec3 rang = vec3(0.71, 0.70, 0.68);
 uniform vec3 yashir[3]; // Bulg'or va Sibir shaharlarida cherkovlar ko'rinmaydi: x, z, radius
 varying vec3 w;
 varying float ly;
@@ -46,6 +46,11 @@ void fragment() {
 			n.xy = mix(n.xy, q == 1 ? m.xy : clamp(n.xy + (m.xy - 0.5) * (q == 0 ? 0.6 : 1.0), 0.0, 1.0), yq);
 			c *= 1.0 + yq * (q == 0 ? 0.35 : 0.75) * (m.z - 0.5);
 		}
+	}
+	if (yq > 0.0) { // oftobda qurigan loy: yoriqlar va somon izlari
+		vec2 ny = tik > 0.5 ? y : w.xz;
+		float g1 = texture(bsh, ny * vec2(0.9, 1.3)).g, g2 = texture(bsh, ny * vec2(0.33, 0.41) + 0.2).r;
+		c *= 1.0 + yq * ((g1 - 0.5) * 0.7 - 0.30 * smoothstep(0.035, 0.0, abs(g2 - 0.5)) * tik);
 	}
 	float past = tik * smoothstep(2.6, 0.0, ly + (a.b - 0.5) * 3.0 + (d.g - 0.5) * 1.2);
 	c = mix(c, c * vec3(0.52, 0.47, 0.40), past * 0.85);

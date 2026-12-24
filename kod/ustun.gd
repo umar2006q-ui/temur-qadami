@@ -1,5 +1,6 @@
 extends Node3D
 # Ochiq dunyoda uzun qo'shin ustuni: to'rtburchaklarda 10 tadan otliq (shader/lashkar.gdshader). Yaqindagilar to'liq model bo'lib chiziladi (kod/dunyo.gd).
+const Siqiq = preload("res://kod/siqiq.gd")
 const Olam = preload("res://kod/olam.gd")
 const KOP := 150
 var mm: Array[MultiMesh] = []
@@ -19,7 +20,7 @@ func _ready() -> void:
 		m.visible_instance_count = 0
 		var s := ShaderMaterial.new()
 		s.shader = preload("res://shader/lashkar.gdshader")
-		s.set_shader_parameter("rasm", preload("res://rasm/lashkar.png"))
+		s.set_shader_parameter("rasm", Siqiq.rasm("lashkar.png"))
 		s.set_shader_parameter("jamoa", float(t))
 		s.set_shader_parameter("yaqin", 15.0)
 		for i in KOP: m.set_instance_custom_data(i, Color(fmod(i * 0.377, 1.0), 0, 0, 0))

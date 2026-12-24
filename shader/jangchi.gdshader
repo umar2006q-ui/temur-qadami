@@ -294,7 +294,10 @@ void fragment() {
 		o = vec3(0.0, o.g - 0.12, 0.0);
 	} else if (tur == 2.0) c *= tus * 2.2;
 	else if (tur == 3.0) {
-		c = mix(tus, tus2, smoothstep(0.62, 0.5, c.r)) * (0.4 + 0.8 * c.r);
+		float an = atan(joy.x, joy.z), bur = sin(an * 13.0 + sin(joy.y * 5.0 + xos * 9.0) * 1.2);
+		vec3 asl = mix(tus, tus2, smoothstep(0.62, 0.5, c.r));
+		if (ts(61.7) < 0.38) asl = mix(asl, mix(tus2, tus.brg, 0.35) * 1.15, smoothstep(-0.25, 0.25, sin(an * 34.0)) * 0.55); // beqasam yo'llari
+		c = asl * (0.4 + 0.8 * c.r) * (1.0 + bur * 0.20 * smoothstep(1.15, 0.6, joy.y)); // etak burmalari
 	} else if (tur == 7.0) c = tus * (0.62 + 0.42 * c.r); // ro'mol: yupqa silliq mato
 	else if (tur == 5.0) c = mix(c * tus, dot(c, vec3(0.333)) * 2.0 * tus2, o.r); // o.r: soch va qirtishlangan soqol
 	else if (tur >= 4.0) c *= tus;

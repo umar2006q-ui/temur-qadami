@@ -1,5 +1,6 @@
 extends Node3D
 # Qamal: devor, darvoza, manjaniq, narvon va qulagan bo'laklar fizikasi. Jang qoidalari kod/jang.gd da.
+const Siqiq = preload("res://kod/siqiq.gd")
 const O = preload("res://kod/ovoz.gd")
 const Yer = preload("res://kod/yer.gd")
 const Dunyo = preload("res://kod/dunyo.gd")
@@ -214,9 +215,9 @@ func jismlar() -> void:
 	var tx := BoxMesh.new()
 	tx.size = Vector3(0.62, 2.9, 0.13)
 	var ym := StandardMaterial3D.new()
-	ym.albedo_texture = preload("res://rasm/qala.jpg")
+	ym.albedo_texture = Siqiq.rasm("qala.jpg")
 	ym.normal_enabled = true
-	ym.normal_texture = preload("res://rasm/qala_n.jpg")
+	ym.normal_texture = Siqiq.rasm("qala_n.jpg")
 	ym.uv1_scale = Vector3(0.24, 0.24, 1) # atlasdagi yog'och katagi
 	ym.uv1_offset = Vector3(0.255, 0.255, 0)
 	ym.albedo_color = Color(1.0, 0.42, 0.34) if uslub == "x" else Color(1.5, 1.4, 1.25)

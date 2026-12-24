@@ -1,5 +1,6 @@
 extends Node3D
 # Ko'p jangchini MultiMesh bilan chizadi: 0 yaqin, 1 o'rta, 2 uzoq, 3 juda uzoq model
+const Siqiq = preload("res://kod/siqiq.gd")
 const M := {
 	"otliq": [preload("res://model/otliq.glb"), preload("res://model/otliq_orta.glb"), preload("res://model/otliq_uzoq.glb"), preload("res://model/otliq_olis.glb")],
 	"kamonchi": [preload("res://model/kamonchi.glb"), preload("res://model/kamonchi_orta.glb"), preload("res://model/kamonchi_uzoq.glb"), preload("res://model/kamonchi_olis.glb")],
@@ -49,9 +50,9 @@ static func material(tur: String, rang: int, namlik: float) -> ShaderMaterial:
 	var asli: String = FUQARO.get(tur, tur)
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shader/jangchi.gdshader")
-	mat.set_shader_parameter("rasm", preload("res://rasm/jangchi.png"))
-	mat.set_shader_parameter("qiya", preload("res://rasm/jangchi_n.png"))
-	mat.set_shader_parameter("orm", preload("res://rasm/jangchi_o.png"))
+	mat.set_shader_parameter("rasm", Siqiq.rasm("jangchi.png"))
+	mat.set_shader_parameter("qiya", Siqiq.rasm("jangchi_n.png"))
+	mat.set_shader_parameter("orm", Siqiq.rasm("jangchi_o.png"))
 	mat.set_shader_parameter("yurish", _yurish())
 	mat.set_shader_parameter("temur", 1.0 if tur.begins_with("temur") else 0.0)
 	mat.set_shader_parameter("jamoa", RANG[rang])
