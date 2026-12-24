@@ -15,7 +15,9 @@ func _joylar() -> Dictionary:
 	var h := size.y
 	var r := {"chop": [Vector2(w - 118, h - 118), 70.0], "xarita": [Vector2(w - 60, 60), 40.0], "uy": [Vector2(w - 158, 60), 40.0]}
 	r["ot"] = [Vector2(w - 262, h - 160), 44.0]
+	r["sakra"] = [Vector2(w - 362, h - 160), 40.0]
 	if j.piyoda: r["olov"] = [Vector2(w - 262, h - 272), 40.0]
+	if j.piyoda and not j.yeydi and H.s.kuch_ot < 95.0 and j.tp.distance_to(j.otp) < 4.5: r["yem"] = [Vector2(w - 262, h - 52), 40.0]
 	if j.yol_ch.size() and not j.piyoda: r["avto"] = [Vector2(w - 262, h - 52), 40.0]
 	if not j.yaqin_toda.is_empty() or not j.yaqin_odam.is_empty() or j.yaqin != "": r["ish"] = [Vector2(w - 118, h - 300), 58.0]
 	return r
@@ -36,9 +38,14 @@ func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 		"ot": # ot boshi
 			_chiziq(c, m, r, [Vector2(-0.42, 0.5), Vector2(-0.3, -0.05), Vector2(-0.02, -0.4), Vector2(0.06, -0.62), Vector2(0.16, -0.4), Vector2(0.52, 0.02), Vector2(0.4, 0.2), Vector2(0.08, 0.06), Vector2(0.2, 0.5)], Ui.QOGOZ if not j.piyoda else Ui.OLTIN, 4.0)
 			_yoz(c, m + Vector2(0, r + 18), "Tushish" if not j.piyoda else ("Minish" if j.tp.distance_to(j.otp) < 4.5 else "Otni chaqir"), 17, Ui.QOGOZ)
+		"sakra": _sakra_belgi(c, m, r)
 		"olov":
 			_chiziq(c, m, r, [Vector2(-0.28, 0.42), Vector2(-0.36, 0.05), Vector2(-0.12, -0.18), Vector2(-0.02, -0.55), Vector2(0.18, -0.2), Vector2(0.36, 0.08), Vector2(0.26, 0.42), Vector2(-0.28, 0.42)], Color(1.0, 0.62, 0.2), 4.0)
 			_yoz(c, m + Vector2(0, r + 18), "Dam olish" if _olovda() else "Gulxan", 17, Ui.QOGOZ)
+		"yem": # bir bog' o't
+			for x: float in [-0.34, -0.12, 0.12, 0.34]: _chiziq(c, m, r, [Vector2(x * 0.35, 0.45), Vector2(x * 0.6, 0.0), Vector2(x * 1.5, -0.5)], Color(0.62, 0.8, 0.3), 4.0)
+			_chiziq(c, m, r, [Vector2(-0.24, 0.16), Vector2(0.24, 0.16)], Ui.OLTIN, 5.0)
+			_yoz(c, m + Vector2(-r - 48, 6), "O't berish", 18, Ui.QOGOZ)
 		"xarita":
 			_chiziq(c, m, r, [Vector2(-0.5, -0.32), Vector2(-0.17, -0.45), Vector2(0.17, -0.32), Vector2(0.5, -0.45), Vector2(0.5, 0.32), Vector2(0.17, 0.45), Vector2(-0.17, 0.32), Vector2(-0.5, 0.45), Vector2(-0.5, -0.32)])
 			_yoz(c, m + Vector2(0, r + 20), "Xarita", 18, Ui.QOGOZ)

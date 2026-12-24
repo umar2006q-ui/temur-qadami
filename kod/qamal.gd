@@ -74,7 +74,12 @@ func qur() -> void:
 		z.rotation.y = 0.0 if q > 0 else PI
 		zina.append(z)
 		yer.tos.qosh(Vector2(q * 14.5, ZD - 3.1), 5.0, 0.95, 0.0, HD * 0.5)
-	_model("shahar", self, Vector3.ZERO, "shahar_uzoq")
+	var sh := _model("shahar", self, Vector3.ZERO, "shahar_uzoq")
+	if uslub == "r" and Dunyo.Olam.J.joy[j.param.joy].davlat in Dunyo.SHIMOL: # cherkov o'rnida masjid
+		var mt: ShaderMaterial = Dunyo._shahar_mat(1).duplicate()
+		mt.set_shader_parameter("yashir", PackedVector3Array([Vector3(-30, -121, 14), Vector3.ZERO, Vector3.ZERO]))
+		for u: MeshInstance3D in [sh] + sh.get_parent().find_children("*", "MeshInstance3D", false, false).filter(func(m): return m.mesh == Yer.mesh_ol(load("res://model/qamalr_shahar_uzoq.glb"))): u.material_override = mt
+		Dunyo._masjid(self, Vector3(-30, 0, -121), 1.25)
 	tosh_mm = _toshlar(6)
 
 func _toshlar(n: int) -> MultiMesh:

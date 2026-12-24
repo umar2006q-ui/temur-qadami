@@ -159,8 +159,9 @@ func _qoida(H) -> void:
 	H.saqla()
 	var k: Dictionary = H.s.duplicate(true)
 	H.s = H.YANGI.duplicate(true)
+	H.Olam.J = {} # ilova endi ochilgandek
 	H.yukla()
-	t.call(H.s.kun == k.kun and H.s.otliq == k.otliq and H.s.yengilgan.size() == 2, "saqlash va yuklash")
+	t.call(H.s.kun == k.kun and H.s.otliq == k.otliq + 1000 and H.s.olcham == 2 and H.s.yengilgan.size() == 2, "saqlash va yuklash")
 	H.s = H.YANGI.duplicate(true)
 	var W = load("res://kod/olam.gd")
 	W.yer_yukla()
@@ -170,13 +171,19 @@ func _qoida(H) -> void:
 	r = H.yakunla("samarqand", {"galaba": false, "otliq": 40, "kamonchi": 0, "yaralandi": false, "dushman": 100})
 	t.call(H.garnizon("samarqand") == 100 and not H.meniki("samarqand") and not r.olindi, "yutqazilgan qamalda ham garnizon kamayadi")
 	r = H.yakunla("samarqand", {"galaba": true, "otliq": 30, "kamonchi": 0, "yaralandi": false, "dushman": 0})
-	t.call(r.olindi and H.meniki("samarqand") and H.boj() == H.shahar_boji("samarqand") and H.boj() > 300, "shahar olindi va boj beradi")
+	t.call(r.olindi and H.meniki("samarqand") and H.boj() == H.shahar_boji("samarqand") + H.shahar_boji("kesh") and H.boj() > 600, "shahar olindi va boj beradi")
 	var olt: int = H.s.oltin
 	H.kunlar(2)
 	t.call(H.s.oltin == olt + 2 * H.boj(), "ikki kunlik boj")
 	H.s.soat = 23.0
 	var kn: int = H.s.kun
 	t.call(H.soat_ot(2.0) == 1 and H.s.kun == kn + 1 and absf(H.s.soat - 1.0) < 0.001 and H.s.oltin == olt + 3 * H.boj(), "yarim tunda kun almashadi")
+	t.call(H.shahar_boji("andxud") == 300, "kichik shahar ham kamida 300 to'laydi")
+	H.s.soliq = false
+	t.call(H.shahar_boji("andxud") < 300, "katta soliqni o'chirish mumkin")
+	H.s.soliq = true
+	H.s.oltin = 0
+	t.call(H.s.otliq == 1030 and H.maosh() == 30 and H.sigim() > 1060, "shahar 1000 otliq berdi, ularni o'zi boqadi")
 	H.munosabat_ozgar("kart", -200)
 	t.call(H.munosabat("kart") == -100 and H.dushmanmi("kart"), "munosabat chegarasi")
 	H.s.merge({"otliq": 100}, true)
@@ -206,7 +213,7 @@ func _qoida(H) -> void:
 	H.s = H.YANGI.duplicate(true)
 	H.s.merge({"otliq": 20000, "egalik": {"samarqand": "temur"}}, true)
 	r = H.yakunla("hirot", {"galaba": true, "otliq": 12000, "kamonchi": 0, "yaralandi": false, "dushman": 0})
-	t.call(H.s.otliq == 12000 and r.olindi, "katta qo'shin hisobi")
+	t.call(H.s.otliq == 13000 and r.olindi, "katta qo'shin hisobi")
 	H.s.usul = {"hujum": 4, "kut": 1}
 	t.call(H.odat() == "hujum", "dushman odatni biladi")
 	H.s.usul = {"hujum": 1, "kut": 1, "kamon": 1}
@@ -326,11 +333,75 @@ func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosi
 	for k: String in ["savdogar", "chopon", "soqchi"]: kerak.append([k, ["Bu atrofda yo'llar tinch.", "qaroqchilar yuribdi.", "yov otliqlari yuribdi.", "Ehtiyot bo'ling: janub tomonda", "Xayr, amir! Yo'lingiz bexatar bo'lsin!"]])
 	for q: Array in kerak: for m: String in q[1]: if not ResourceLoader.exists("res://ovoz/g/%s.mp3" % (q[0] + m).md5_text().left(12)): yoq.append(q[0] + ": " + m)
 	t.call(yoq.is_empty(), "ovozi yo'q %s" % str(yoq.slice(0, 6)))
+	# sakrash: xarsang ustidan o'tadi, sakramasa taqaladi; plash uzilib ketmaydi; o't berilgan ot tez dam oladi
+	for sakr: bool in [false, true]:
+		H.s.kuch_ot = 100.0
+		j.charchadi = false
+		j.tos = j.Yer.Tosiq.new()
+		j.kat_t.clear()
+		var f := Vector2(-sin(j.tyon), -cos(j.tyon))
+		var d: Vector2 = j.tp + f * 40.0
+		var past := INF
+		for k in range(-9, 10): past = minf(past, H.Olam.bal(d.x + f.y * k, d.y - f.x * k))
+		j.tos.qosh(d, 9.0, 0.4, j.tyon, past + 0.9) # keng, bel bo'yi devor
+		var td: Array = [j.tos, j.tos_sh.duplicate()]
+		j.hud.joy = Vector2(0, -1)
+		j.kyon = j.tyon
+		j.chop = true
+		var eng := 0.0
+		var uz := 0.0
+		for i in 140:
+			j.tos = td[0]
+			j.tos_sh = td[1]
+			j.kyon = atan2(-f.x, -f.y)
+			var oldin: float = (d - j.tp).dot(f)
+			if sakr and oldin > 0.0 and oldin < 7.5 and j.sakr == 0.0: j._buyruq("sakra")
+			await process_frame
+			eng = maxf(eng, j.tb - H.Olam.bal(j.tp.x, j.tp.y))
+			for k in range(7, 56): uz = maxf(uz, j.plash.p[k].distance_to(j.plash.p[k - 7]) / j.plash.boy[k])
+			if (j.tp - d).dot(f) > 4.0: break
+		t.call(((j.tp - d).dot(f) > 1.0) == sakr, "devordan %s: %.1f m" % ["sakrab o'tolmadi" if sakr else "sakramay o'tib ketdi", (j.tp - d).dot(f)])
+		t.call(not sakr or (eng > 1.0 and eng < 2.6), "sakrash balandligi %.2f" % eng)
+		t.call(uz < 1.5 and not is_nan(uz), "plash cho'zildi %.2f" % uz)
+	j.tos = j.Yer.Tosiq.new()
+	j.tos_sh.clear()
+	j.chop = false
+	j.hud.joy = Vector2.ZERO
+	j._buyruq("ot")
+	for i in 100: await process_frame
+	H.s.kuch_ot = 5.0
+	t.call(j.piyoda and j.hud._joylar().has("yem"), "o't berish tugmasi yo'q")
+	j._buyruq("yem")
+	for i in 150: await process_frame
+	t.call(H.s.kuch_ot >= 95.0 and not j.yeydi, "o't yegan ot dam olmadi %.0f" % H.s.kuch_ot)
+	j._buyruq("ot")
+	await process_frame
 	A.och("jang", {"joy": "ilyos"}) # tepadan: ikki barmoq bilan yaqinlashtirish, surish, yo'l chizish
 	j = A.joriy
 	await process_frame
 	j.boshla()
 	await process_frame
+	j._sakra()
+	var th := 0.0
+	for i in 40:
+		await process_frame
+		th = maxf(th, j.th)
+	t.call(th > 0.6 and j.th == 0.0, "jangda sakrash %.2f" % th)
+	for e: Array in [[8, Vector2(900, 300), true], [9, Vector2(1000, 300), true]]:
+		var ev := InputEventScreenTouch.new()
+		ev.index = e[0]
+		ev.position = e[1]
+		ev.pressed = e[2]
+		j.hud._input(ev)
+	var sr := InputEventScreenDrag.new()
+	sr.index = 9
+	sr.position = Vector2(930, 300)
+	j.hud._input(sr)
+	t.call(j.kuz > 1.5, "ikki barmoq kamerani uzoqlashtirmadi %.2f" % j.kuz)
+	for i in [8, 9]:
+		var ev := InputEventScreenTouch.new()
+		ev.index = i
+		j.hud._input(ev)
 	j.tepadan(true)
 	var bos2 := func(i: int, p: Vector2, b: bool):
 		var e := InputEventScreenTouch.new()

@@ -4,6 +4,7 @@ extends Node3D
 const Mahalla = preload("res://kod/mahalla.gd")
 const Olam = preload("res://kod/olam.gd")
 const Yer = preload("res://kod/yer.gd")
+const Jangchilar = preload("res://kod/jangchilar.gd")
 const TOLA := {"tovuq": 0.9, "xoroz": 0.9, "it": 5.0, "sigir": 3.2, "qoy": 3.0}
 var d: Node3D # dunyo sahnasi
 var joylar := {} # nom -> {od: odamlar, top, varrak...}
@@ -210,7 +211,24 @@ func _yur(x: Dictionary, o: Dictionary, dt: float, uz: float, korin: bool, yd: f
 				o.t = randf_range(3.0, 11.0)
 				o["m"] = o.uy + Vector2.from_angle(randf() * TAU) * randf_range(0.5, 2.5 if kich else 4.0) if randf() < 0.45 else o.p
 			ist = ((o.get("m", o.p) - o.p) * 1.5).limit_length(0.55 if kich else 0.6)
-			var r := 3.2 if kich else (4.5 if o.ish == "suruv" else 0.0)
+			var r := 3.2 if kich else 0.0
+			if o.ish == "suruv": # bittasi hurksa, butun suruv bir tomonga qochadi, keyin yana to'planib o'tlaydi
+				if qoch.length() < 4.0 + d.tv.length() * 0.55: x["hurk"] = d.sek + 2.2
+				if d.sek < x.get("hurk", 0.0) and qoch.length() < 40.0:
+					var ort: Vector2 = Vector2.ZERO
+					var son := 0
+					for b: Dictionary in x.od: if b.ish == "suruv":
+						ort += b.p
+						son += 1
+					ort /= son
+					ist = ((ort - d.tp).normalized() * 3.4 + (ort - o.p) * 0.22).rotated(sin(o.u * 3.0 + d.sek * 1.3) * 0.25).limit_length(3.9 + sin(o.u) * 0.5)
+					o["m"] = o.p + ist * 0.6
+					o.uy = o.uy.lerp(o.p, 0.05)
+					tez = 7.0
+			elif not kich and qoch.length() < 5.5: # sigir shoshmay chetlanadi
+				ist = qoch.normalized() * 1.1
+				o["m"] = o.p + ist
+			elif not kich and qoch.length() < 12.0 and o.v.length() < 0.1: o.yon = lerp_angle(o.yon, atan2(qoch.x, qoch.y), 1.2 * dt) # o'tgan otliqqa qarab turadi
 			if qoch.length() < r + d.tv.length() * 0.45 and r > 0.0: # otdan qochadi
 				ist = qoch.normalized().rotated(sin(o.u + d.sek * 3.0) * 0.6) * (3.4 if kich else 3.8)
 				o["m"] = o.p + ist
@@ -239,7 +257,8 @@ func _yur(x: Dictionary, o: Dictionary, dt: float, uz: float, korin: bool, yd: f
 	o.p = d._sig(yp, o.yon, o.ish == "otla")
 	var s: float = o.v.length()
 	if s > 0.25 and o.ish != "dala": o.yon = lerp_angle(o.yon, atan2(-o.v.x, -o.v.y), minf(1.0, 7.0 * dt))
-	o.f = fmod(o.f + dt * s * (0.9 if o.ish == "don" else 0.62 if o.ish in ["it", "suruv"] else 0.21 / minf(1.0, o.bo * 1.05) if o.ish != "otla" else 0.42), 64.0)
+	var tur: String = o.tur.left(-1)
+	o.f = fmod(o.f + dt * (Jangchilar.tort(tur, s, TOLA[tur], o.bo) if TOLA.has(tur) else Jangchilar.odam(s, o.bo, 3.6 if o.bo < 0.85 else 4.4)), 64.0)
 	if uz < 25.0 and o.ish == "otla": d.katta.append([o.p, o.yon, 2.5, 1.35])
 
 func _varrak(o: Dictionary) -> void: # shamolda suzadi, ipi qo'liga tortilgan

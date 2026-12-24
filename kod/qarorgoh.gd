@@ -178,11 +178,20 @@ func _asosiy() -> void:
 	v.add_child(Ui.tugma("Yo'lga chiqish", func(): H.asosiy.och("dunyo"), 320))
 	v.add_child(Ui.tugma("Xarita", func(): H.asosiy.och("xarita"), 320))
 	v.add_child(Ui.tugma("Askar yollash", _yollash, 320))
+	var c := CheckButton.new()
+	c.text = "Katta soliq (har shahar %d+)" % H.SOLIQ
+	c.button_pressed = H.s.soliq
+	c.custom_minimum_size.y = 56
+	c.toggled.connect(func(k):
+		H.s.soliq = k
+		H.saqla()
+		_holat())
+	v.add_child(c)
 	v.add_child(Ui.tugma("Bosh menyu", orqaga, 320))
 	_holat()
 
 func _holat() -> void:
-	holat.text = "%d-kun\nOtliq: %d    Kamonchi: %d\nOltin: %d\nAskar sig'imi: %d" % [H.s.kun, H.s.otliq, H.s.kamonchi, H.s.oltin, H.sigim()]
+	holat.text = "%d-kun\nOtliq: %d    Kamonchi: %d\nOltin: %d (kuniga +%d)\nAskar sig'imi: %d" % [H.s.kun, H.s.otliq, H.s.kamonchi, H.s.oltin, H.boj(), H.sigim()]
 	if H.s.ittifoq: holat.text += "\nHusayn bilan ittifoqdasiz (ishonch: %d)" % H.s.husayn
 
 func _yollash() -> void:

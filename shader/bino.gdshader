@@ -7,10 +7,12 @@ uniform sampler2DArray mayda : filter_linear_mipmap, repeat_enable; // loy, g'is
 uniform vec4 fasl = vec4(0.0); // bahor, kuz, qish, tun
 uniform bool yogoch = false; // shimol atlasi (asbob/shimol.py)
 uniform vec3 rang = vec3(0.82, 0.8, 0.77);
+uniform vec3 yashir[3]; // Bulg'or va Sibir shaharlarida cherkovlar ko'rinmaydi: x, z, radius
 varying vec3 w;
 varying float ly;
 varying float tik;
 void vertex() {
+	if (yogoch) for (int i = 0; i < 3; i++) if (distance(VERTEX.xz, yashir[i].xy) < yashir[i].z) VERTEX = vec3(yashir[i].x, -30.0, yashir[i].y);
 	w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	ly = VERTEX.y;
 	tik = 1.0 - abs(NORMAL.y);

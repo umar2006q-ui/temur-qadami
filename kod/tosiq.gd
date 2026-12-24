@@ -16,10 +16,11 @@ func ol(c: Vector2) -> void: # markazi c dagi to'siq olinadi
 	for l: Array in kat.values():
 		for i in range(l.size() - 1, -1, -1): if l[i][0].is_equal_approx(c): l.remove_at(i)
 
-func itar(p: Vector2, r: float) -> Vector2: # p ni to'siqlardan r masofaga chiqaradi
+func itar(p: Vector2, r: float, y := -INF) -> Vector2: # y: sakragan otning tuyog'i, undan past to'siq xalaqit bermaydi; p ni to'siqlardan r masofaga chiqaradi
 	var l = kat.get(Vector2i((p / K).floor()))
 	if l == null: return p
 	for t: Array in l:
+		if y > t[5]: continue
 		var f: Vector2 = p - t[0]
 		var w: float = t[1]
 		var d: float = t[2]
@@ -41,11 +42,11 @@ func itar(p: Vector2, r: float) -> Vector2: # p ni to'siqlardan r masofaga chiqa
 		p = t[0] + Vector2(c * q.x + s * q.y, c * q.y - s * q.x)
 	return p
 
-func tana(p: Vector2, yon: float, old: float, orqa: float, r: float) -> Vector2: # uzun jism (ot): boshi ham, orqasi ham kirmaydi
+func tana(p: Vector2, yon: float, old: float, orqa: float, r: float, y := -INF) -> Vector2: # uzun jism (ot): boshi ham, orqasi ham kirmaydi
 	var f := Vector2(-sin(yon), -cos(yon))
 	for s: float in [old, -orqa]:
 		var q := p + f * s
-		p += itar(q, r) - q
+		p += itar(q, r, y) - q
 	return p
 
 func nur(a: Vector3, b: Vector3, r: float, ustunsiz := false) -> float: # a dan b ga yo'lning qancha qismi ochiq, 0..1

@@ -91,6 +91,24 @@ func _yur() -> void:
 			j.kyon += PI
 			j.kqol = 1.0
 			await _kut(12)
+		elif u == "sakra": # sakrash lahzasi, yondan
+			await _kut(60)
+			j.kyon = j.tyon + 1.1
+			j.kqol = 1e9
+			j._buyruq("sakra")
+			await _kut(8)
+		elif u == "qush": # oldida qarg'alar uchadi
+			for i in 40: if j.qush.joy == Vector2.INF or Vector2(-sin(j.tyon), -cos(j.tyon)).dot((j.qush.joy - j.tp).normalized()) < 0.96: j.qush._qon(j.tp, j.tv)
+			while j.qush.uch < 0.9: await process_frame
+		elif u == "yem": # otga o't berish
+			j.hud.joy = Vector2.ZERO
+			j._buyruq("ot")
+			await _kut(50)
+			H.s.kuch_ot = 5.0
+			j._buyruq("yem")
+			j.kyon = j.otyon + 1.2
+			j.kqol = 1e9
+			await _kut(45)
 		elif u == "jang": # yo'lda ikki davlat jangi
 			for i in 60:
 				if j.todalar.any(func(t): return t.has("raqib")): break
@@ -259,6 +277,10 @@ func _yur() -> void:
 				j.kqol = 1.0
 				await process_frame
 			if int(q[3]) < 0: j.tepadan(true)
+			if q.size() > 8: # kamera uzoqligi va qiyaligi
+				j.kuz = float(q[7])
+				j.kqiya = float(q[8])
+				j.kqol = 9.0
 			await _kut(2)
 		await _ol(faqat[0])
 		return quit()

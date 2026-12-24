@@ -20,7 +20,7 @@ with zipfile.ZipFile(sys.argv[1]) as a, zipfile.ZipFile(sys.argv[2],'w') as b:
     for i in a.infolist():
         if i.filename.startswith('META-INF/') and i.filename.endswith(('.SF','.RSA','.MF')): continue
         n=zipfile.ZipInfo(i.filename,(1980,1,1,0,0,0)); n.external_attr=i.external_attr
-        n.compress_type=zipfile.ZIP_DEFLATED if '.ctex' in i.filename else i.compress_type; b.writestr(n,a.read(i),compresslevel=9)
+        n.compress_type=zipfile.ZIP_DEFLATED if i.filename.endswith(('.ctex','.scn','.res','.bin','.json')) else i.compress_type; b.writestr(n,a.read(i),compresslevel=9)
 P
 zipalign -p -f 4 "$t/a.apk" "$t/b.apk"
 apksigner sign --ks "$TQ_KALIT/temur-qadami.keystore" --ks-key-alias temur --ks-pass "file:$TQ_KALIT/parol.txt" --min-sdk-version 24 --out "$1" "$t/b.apk"; rm -r "$t"; }

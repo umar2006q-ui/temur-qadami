@@ -5,10 +5,12 @@ const FAYL := "user://saqlov.json"
 const YANGI := {"kun": 1, "otliq": 6, "kamonchi": 2, "oltin": 60, "husayn": 50, "ittifoq": false,
 	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "titra": true, "sezgir": 1.0, "boshlangan": false, "organdi": false,
 	"egalik": {}, "kuch": {}, "munosabat": {}, "todalar": {}, "joyim": [], "nishon": "", "yol": 0.0, "soat": 8.0, "kuch_ot": 100.0, "dunyo_organdi": false,
-	"olcham": 0, "yurish": [], "xabar": [], "usul": {}} # yurish: davlatlarning yo'ldagi qo'shinlari; xabar: dunyo yangiliklari
+	"olcham": 0, "yurish": [], "xabar": [], "usul": {}, "soliq": true} # soliq: har shahar kamida SOLIQ oltin to'laydi; yurish: davlatlarning yo'ldagi qo'shinlari; xabar: dunyo yangiliklari
 const FASL := 7.0 # bir fasl necha kun
 const KUN := 600.0 # bir kecha-kunduz necha soniya
 const BOJ := 6 # kunlar uzaydi: bir kunlik boj ham shuncha barobar
+const SOLIQ := 300 # katta soliq yoqilganda har shahar kuniga kamida shuncha to'laydi
+const SHAHAR_OTLIQ := 1000 # olingan shahar beradigan otliqlar; ularni shaharning o'zi boqadi
 const NARX := {"otliq": 12, "kamonchi": 9}
 # Joylar: [uzunlik, kenglik] haqiqiy koordinata
 const JOY := {
@@ -45,18 +47,20 @@ static func garnizon(k: String) -> int:
 	if JOY.has(k): return soni(k)
 	return 0 if meniki(k) else int(s.kuch.get(k, kishi(k)))
 static func posbon(k: String) -> int: return int(kishi(k) * 0.6) # o'z shahringizdagi soqchilar
-static func shahar_boji(k: String) -> int: return int(Olam.J.joy[k].boj * BOJ * maxf(1.0, kishi(k) * 0.5 / maxf(1.0, Olam.J.joy[k].asos))) # kuniga
+static func shahar_boji(k: String) -> int: return maxi(SOLIQ if s.soliq else 0, int(Olam.J.joy[k].boj * BOJ * maxf(1.0, kishi(k) * 0.5 / maxf(1.0, Olam.J.joy[k].asos)))) # kuniga
 static func munosabat(d: String) -> int: return 100 if d == "temur" or (d == "husayn" and s.ittifoq) else int(s.munosabat.get(d, Olam.J.davlat[d].munosabat))
 static func munosabat_ozgar(d: String, n: int) -> void:
 	if d != "temur": s.munosabat[d] = clampi(munosabat(d) + n, -100, 100)
 static func dushmanmi(d: String) -> bool: return munosabat(d) < -30
 static func boj() -> int:
-	var n := 0
+	Olam.yukla()
+	var n := 0 if s.egalik.has("kesh") else shahar_boji("kesh") # uyingiz ham to'laydi
 	for k: String in s.egalik: if meniki(k): n += shahar_boji(k)
 	return n
 # Kuchi ikki yarim barobar katta qo'shinga shahar jangsiz taslim bo'lishi mumkin
 static func taslim(k: String) -> bool: return not JOY.has(k) and k != "balx" and jami() >= garnizon(k) * 2.5
 static func egalla(k: String) -> void:
+	if not meniki(k): s.otliq += SHAHAR_OTLIQ
 	s.egalik[k] = "temur"
 	s.kuch.erase(k)
 
@@ -139,9 +143,11 @@ static func yukla() -> void:
 		for k in YANGI:
 			if d.has(k) and (typeof(d[k]) == typeof(YANGI[k]) or (d[k] is float and YANGI[k] is int)):
 				s[k] = int(d[k]) if YANGI[k] is int else d[k]
-	if s.olcham < 1: # 0.10 gacha shahar qo'shinlari kichik sonlarda edi
-		s.kuch.clear()
-		s.olcham = 1
+	if s.olcham < 1: s.kuch.clear() # 0.10 gacha shahar qo'shinlari kichik sonlarda edi
+	if s.olcham < 2: # 0.14 gacha olingan shaharlar ham otliqlarini beradi
+		Olam.yukla() # ilova endi ochildi: xarita hali o'qilmagan
+		s.otliq += SHAHAR_OTLIQ * shaharlar()
+		s.olcham = 2
 
 static func saqla() -> void:
 	var f := FileAccess.open(FAYL + ".yangi", FileAccess.WRITE) # yarim yozilgan fayl eski saqlovni buzmasin
@@ -155,7 +161,7 @@ static func yangi_oyin() -> void:
 	s = YANGI.duplicate(true)
 	for k in ["ovoz", "musiqa", "grafika", "titra", "sezgir", "organdi"]: s[k] = eski[k]
 	s.boshlangan = true
-	s.olcham = 1
+	s.olcham = 2
 	saqla()
 
 static func jami() -> int: return s.otliq + s.kamonchi
@@ -163,8 +169,9 @@ static func shaharlar() -> int: return s.egalik.keys().filter(meniki).size()
 static func sigim() -> int: # har bir olingan shahar qancha katta bo'lsa, shuncha ko'p askar boqadi
 	Olam.yukla()
 	var n := 60
-	for k: String in s.egalik: if meniki(k): n += maxi(20, int(kishi(k) * 1.2))
+	for k: String in s.egalik: if meniki(k): n += SHAHAR_OTLIQ + maxi(20, int(kishi(k) * 1.2))
 	return n
+static func maosh() -> int: return maxi(0, jami() - SHAHAR_OTLIQ * shaharlar()) # shaharlar bergan otliqlarni shaharning o'zi boqadi
 static func soni(joy_: String) -> int:
 	if joy_ == "toda": return toda.n
 	if not JOY.has(joy_): return garnizon(joy_)
@@ -229,9 +236,9 @@ static func yakunla(joy_: String, n: Dictionary) -> Dictionary:
 			r.qoldi = maxi(1, q)
 	s.oltin += r.oltin
 	# maosh: oltin yetmasa, askar ketadi
-	if s.oltin >= jami(): s.oltin -= jami()
+	if s.oltin >= maosh(): s.oltin -= maosh()
 	else:
-		r.ketdi = int((jami() - s.oltin) / 4.0)
+		r.ketdi = int((maosh() - s.oltin) / 4.0)
 		s.oltin = 0
 		var k := mini(r.ketdi, s.otliq)
 		s.otliq -= k

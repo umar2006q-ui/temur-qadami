@@ -98,11 +98,11 @@ void fragment() {
 	float sv = smoothstep(0.42, 0.56, m.r + (b.r - 0.5) * 0.12), qirg = smoothstep(0.12, 0.45, m.r) * (1.0 - qor);
 	c = mix(c, c * 0.5, qirg);
 	vec2 tq = vec2(0.0);
-	if (sv > 0.0) tq = (textureGrad(sh, w.xz * 0.09 + TIME * vec2(0.021, 0.013), x1 * 0.09, x2 * 0.09).gb - textureGrad(sh, w.xz * 0.07 - TIME * vec2(0.017, 0.02), x1 * 0.07, x2 * 0.07).gb) * (1.0 - 0.75 * olis);
+	if (sv > 0.0) tq = (textureGrad(sh, w.xz * 0.31 + TIME * vec2(-0.05, 0.043), x1 * 0.31, x2 * 0.31).gb - 0.5) * 0.35 * (1.0 - uz) + (textureGrad(sh, w.xz * 0.09 + TIME * vec2(0.021, 0.013), x1 * 0.09, x2 * 0.09).gb - textureGrad(sh, w.xz * 0.07 - TIME * vec2(0.017, 0.02), x1 * 0.07, x2 * 0.07).gb) * (1.0 - 0.75 * olis);
 	float chuq = smoothstep(0.62, 1.0, m.r); // qirg'oqda och, ichkarida to'q
-	c = mix(c, mix(vec3(0.085, 0.125, 0.10), vec3(0.012, 0.055, 0.080), chuq), sv);
-	float kopik = smoothstep(0.40, 0.50, m.r) * smoothstep(0.66, 0.54, m.r + 0.05 * sin(TIME * 0.7 + a.r * 20.0)) * smoothstep(0.46, 0.60, b.b + tq.x * 0.6) * (1.0 - olis);
-	c = mix(c, vec3(0.55, 0.58, 0.56), kopik * 0.6);
+	c = mix(c, mix(mix(c * vec3(0.55, 0.62, 0.50), vec3(0.060, 0.088, 0.062), 0.55 + 0.45 * smoothstep(0.48, 0.62, m.r)), vec3(0.012, 0.055, 0.080), chuq), sv); // sayozida tubi ko'rinadi
+	float kopik = smoothstep(0.42, 0.47, m.r) * smoothstep(0.54, 0.48, m.r + 0.03 * sin(TIME * 0.7 + a.r * 20.0)) * smoothstep(0.50, 0.66, b.b + tq.x * 0.6) * (1.0 - olis);
+	c = mix(c, vec3(0.55, 0.58, 0.56), kopik * 0.4);
 	c = mix(c, vec3(0.03, 0.05, 0.045), ariq * 0.75);
 	ALBEDO = c * mix(bulut(w.xz), 1.0, sv * 0.6);
 	ROUGHNESS = mix(mix(0.95, 0.6, qor * 0.5), 0.07, max(sv, ariq * 0.9));

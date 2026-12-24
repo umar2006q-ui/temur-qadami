@@ -7,6 +7,8 @@ var joy := Vector2.ZERO
 var joy_b := -1
 var joy_m := Vector2.ZERO
 var kam_b := -1
+var kam_b2 := -1 # ikkinchi barmoq: kamerani uzoqlashtirish
+var kam_p := {} # barmoq -> joyi
 var bosilgan := {} # barmoq -> tugma
 var xab: Array = [] # [matn, vaqt, yaxshimi]
 var _tugma := {}
@@ -30,7 +32,7 @@ func _joylar() -> Dictionary: # nom -> [markaz, radius]
 	var h := size.y
 	var r := {"qilich": [Vector2(w - 128, h - 122), 82.0], "kamon": [Vector2(w - 292, h - 88), 58.0], "qalqon": [Vector2(w - 262, h - 226), 58.0],
 		"hujum": [Vector2(w - 392, 58), 36.0], "ergash": [Vector2(w - 302, 58), 36.0], "chekin": [Vector2(w - 212, 58), 36.0], "pauza": [Vector2(44, 44), 30.0],
-		"tepa": [Vector2(w - 212, 164), 36.0], "avto": [Vector2(w - 302, 164), 36.0]}
+		"tepa": [Vector2(w - 212, 164), 36.0], "avto": [Vector2(w - 302, 164), 36.0], "sakra": [Vector2(w - 128, h - 268), 42.0]}
 	if j.get("qm") and j.qm.mashina.size(): r["nishon"] = [Vector2(w - 482, 58), 36.0]
 	return r
 
@@ -50,6 +52,7 @@ func _input(e: InputEvent) -> void:
 							bosilgan.erase(e.index)
 							j.orqaga()
 						"nishon": j.nishon_qoy()
+						"sakra": j._sakra()
 						"avto" when j.get("bosqich"): j.avto_qoy(not j.avto)
 						"tepa":
 							bosilgan.erase(e.index)
@@ -59,20 +62,34 @@ func _input(e: InputEvent) -> void:
 			if p.x < size.x * 0.45 and joy_b < 0:
 				joy_b = e.index
 				joy_m = p
-			elif kam_b < 0: kam_b = e.index
+			elif kam_b < 0:
+				kam_b = e.index
+				kam_p = {e.index: e.position}
+			elif kam_b2 < 0:
+				kam_b2 = e.index
+				kam_p[e.index] = e.position
 		else:
 			if bosilgan.get(e.index) == "qalqon": j.qalqon = false
 			bosilgan.erase(e.index)
 			if e.index == joy_b:
 				joy_b = -1
 				joy = Vector2.ZERO
-			if e.index == kam_b: kam_b = -1
+			if e.index == kam_b:
+				kam_b = kam_b2
+				kam_b2 = -1
+			if e.index == kam_b2: kam_b2 = -1
 	elif e is InputEventScreenDrag:
 		if e.index == joy_b:
 			var p: Vector2 = get_global_transform_with_canvas().affine_inverse() * e.position
 			joy = ((p - joy_m) / 64.0).limit_length()
 			if p.distance_to(joy_m) > 90.0: joy_m = p.move_toward(joy_m, 90.0) # joystik barmoq ortidan ergashadi
-		elif e.index == kam_b or bosilgan.get(e.index) == "qilich": j.ksurish += e.relative # zarba berayotib ham qarash mumkin
+		elif kam_b2 >= 0 and e.index in [kam_b, kam_b2]: # chimchilash: kamera yaqin yoki uzoq
+			var bosh: Vector2 = kam_p[kam_b2 if e.index == kam_b else kam_b]
+			j.kuz = clampf(j.kuz * maxf(40.0, bosh.distance_to(kam_p[e.index])) / maxf(40.0, bosh.distance_to(e.position)), 0.8, j.KUZ)
+			kam_p[e.index] = e.position
+		elif e.index == kam_b or bosilgan.get(e.index) == "qilich": 
+			kam_p[e.index] = e.position
+			j.ksurish += e.relative # zarba berayotib ham qarash mumkin
 
 func _process(dt: float) -> void:
 	if not qatlam.draw.is_connected(_tugmalar): qatlam.draw.connect(_tugmalar)
@@ -92,6 +109,7 @@ func toxtat() -> void:
 	joy = Vector2.ZERO
 	joy_b = -1
 	kam_b = -1
+	kam_b2 = -1
 	bosilgan.clear()
 
 func _yoz(c: CanvasItem, p: Vector2, m: String, o: int, r: Color, f: Font = Ui.MATN) -> void:
@@ -136,6 +154,8 @@ func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 			_chiziq(c, m, r, [Vector2(-0.5, -0.38), Vector2(0.5, -0.38), Vector2(0.5, 0.38), Vector2(-0.5, 0.38), Vector2(-0.5, -0.38)], Ui.QOGOZ, 3.0)
 			_chiziq(c, m, r, [Vector2(-0.28, 0.2), Vector2(0.0, 0.05), Vector2(0.25, -0.18)], Ui.OLTIN, 3.0)
 			_yoz(c, m + Vector2(0, r + 20), "Tepadan", 18, Ui.QOGOZ)
+		"sakra": # to'siq ustidan yoy
+			_sakra_belgi(c, m, r)
 		"avto":
 			if j.avto: c.draw_circle(m, r - 3.0, Color(0.5, 0.36, 0.1, 0.9))
 			_yoz(c, m + Vector2(0, 8), "A", 26, Ui.OLTIN if not j.avto else Ui.QOGOZ, Ui.SARLAVHA)
@@ -148,6 +168,12 @@ func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 				"ergash": [Vector2(-0.35, 0.35), Vector2(0, -0.05), Vector2(0.35, 0.35), Vector2(0, -0.05), Vector2(0, -0.45)]}[n]
 			_chiziq(c, m, r, t)
 			_yoz(c, m + Vector2(0, r + 20), {"hujum": "Hujum", "chekin": "Chekin", "ergash": "Ergash"}[n], 18, Ui.QOGOZ)
+
+func _sakra_belgi(c: CanvasItem, m: Vector2, r: float) -> void:
+	c.draw_arc(m + Vector2(0, r * 0.28), r * 0.5, PI * 1.05, PI * 1.95, 18, Ui.QOGOZ, 4.0, true)
+	_chiziq(c, m, r, [Vector2(0.2, 0.0), Vector2(0.5, 0.2), Vector2(0.56, -0.16)], Ui.QOGOZ, 4.0)
+	_chiziq(c, m, r, [Vector2(0.0, 0.42), Vector2(0.0, 0.08)], Ui.OLTIN, 5.0)
+	_yoz(c, m + Vector2(0, r + 18), "Sakrash", 17, Ui.QOGOZ)
 
 func _joystik() -> void:
 	var jm := joy_m if joy_b >= 0 else Vector2(150, size.y - 140)

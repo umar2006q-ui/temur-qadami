@@ -29,6 +29,7 @@ var asl := Vector2.ZERO: # ochiq dunyoda sanoq boshi Temur bilan yuradi: soya an
 	set(v):
 		asl = v
 		position = Vector3(v.x, 0, v.y)
+var mat := {} # tur -> material
 var qat := {} # kalit -> [MultiMesh, bufer, soni, soya MultiMesh]
 
 static var _yur: ImageTexture
@@ -73,10 +74,11 @@ func qosh(tur: String, rang: int, sigim: int, namlik: float) -> void:
 		mm.mesh = Yer.mesh_ol(M[asli][u])
 		mm.instance_count = sigim
 		mm.visible_instance_count = 0
-		var mat := material(tur, rang, namlik)
+		var mt := material(tur, rang, namlik)
+		mat[tur] = mt
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
-		mi.material_override = mat
+		mi.material_override = mt
 		mi.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 260, 400))
 		if FUQARO.has(tur): mi.name = tur + str(u)
 		add_child(mi)
@@ -88,7 +90,7 @@ func qosh(tur: String, rang: int, sigim: int, namlik: float) -> void:
 				sy.mesh = Yer.mesh_ol(M[asli][u + 1])
 				var si := MultiMeshInstance3D.new()
 				si.multimesh = sy
-				si.material_override = mat
+				si.material_override = mt
 				si.custom_aabb = mi.custom_aabb
 				si.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 				add_child(si)
@@ -98,6 +100,14 @@ func qosh(tur: String, rang: int, sigim: int, namlik: float) -> void:
 
 static func qadam(v: float) -> float: # shu tezlikda soniyasiga necha to'liq qadam: sekin yurganda qadam qisqa
 	return v / (0.95 + 0.33 * minf(v, 12.5) + 0.14 * maxf(0.0, v - 12.5))
+
+static func odam(v: float, bo := 1.0, tola := 4.4) -> float: # piyodaning qadami: tovon sirpanmaydi (shader/jangchi.gdshader odam_oyoq)
+	var t := v / tola
+	return v / (2.0 * bo * lerpf(1.14 * clampf(0.5 + t * 1.56, 0.5, 1.0), 2.9, smoothstep(0.5, 0.75, t)))
+
+static func tort(tur: String, v: float, tola: float, bo := 1.0) -> float: # to'rt oyoqli hayvon (va tovuq) qadami
+	var s := smoothstep(0.3, 0.9, minf(1.0, v / tola))
+	return v * lerpf(0.64, 0.36, s) / (2.0 * bo * HAYVON[tur].x * sin(lerpf(0.36, 0.62, s)))
 
 static func daraja(uz: float) -> int:
 	var c: Array = CHEGARA[H.s.grafika]
