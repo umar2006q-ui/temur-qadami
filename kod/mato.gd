@@ -92,7 +92,7 @@ func _qadam(t: Transform3D, shamol: Vector3) -> void:
 				if u < 1.0: q[i] = e[0] + d / maxf(sqrt(u), 0.05) * e[1]
 	for i in q.size():
 		if i < NX: q[i] = asl[i]
-		else: # yelkadan orqada osiladi, oldinga o'tib ketmaydi
+		else: # yelkadan orqada osiladi, oldinga o'tib ketmaydi, tushayotganda bosh ustiga chiqmaydi
 			var s := (i % NX) / (NX - 1.0) * 2.0 - 1.0
-			q[i] = Vector3(q[i].x, maxf(q[i].y, 0.04), maxf(q[i].z, asl[NX / 2].z - 0.055 * s * s))
+			q[i] = Vector3(q[i].x, clampf(q[i].y, 0.04, asl[0].y - 0.04 * (i / NX)), maxf(q[i].z, asl[NX / 2].z - 0.055 * s * s))
 	p = t * q

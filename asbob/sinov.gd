@@ -305,6 +305,7 @@ func _tik(H) -> void: # tik qoyaga ot chiqmaydi, askarlar unda osilib turmaydi, 
 			if i > 100: for h in j.hamroh: if O.qiya(h[0]).length() > 1.1: osildi += 1
 			var t: Transform3D = Mato.orin(j.temur_o[0], j.tyon, j.temur_o[1], j.temur_o[2])
 			if (t * j.plash.asl[3]).distance_to(j.plash.p[3]) > 0.05: return print("XATO: plash uzildi")
+			for x in j.plash.p: if (t.affine_inverse() * x).y > j.plash.asl[3].y + 0.05: return print("XATO: plash boshga chiqdi")
 	if tikka > 5 or osildi > 60: print("XATO: tik qoya ", tikka, " ", osildi)
 	print("Qoida: tik qoya ", tikka, " ", osildi)
 
