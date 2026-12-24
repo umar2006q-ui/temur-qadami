@@ -26,7 +26,7 @@ void fragment() {
 	c *= 0.80 + 0.40 * d.b; // mayda don
 	// yaqindan: har materialning o'z bo'rtmasi, atlas katagiga mos
 	vec3 n = texture(nor, UV).rgb;
-	float yq = smoothstep(26.0, 7.0, -VERTEX.z);
+	float yq = smoothstep(26.0, 7.0, -VERTEX.z), yq2 = smoothstep(11.0, 3.0, -VERTEX.z), loyli = 0.0;
 	vec2 u = UV * 4.0, gx = dFdx(u), gy = dFdy(u);
 	if (yq > 0.0) {
 		ivec2 kt = ivec2(floor(u));
@@ -41,6 +41,7 @@ void fragment() {
 			q = c4.x + c4.y * 2 == 1 ? 1 : c4.y == 1 ? 2 : -1;
 			k = 2.0;
 		}
+		loyli = q == 0 ? 1.0 : 0.0;
 		if (q >= 0) {
 			vec3 m = textureGrad(mayda, vec3(u * k, float(q)), gx * k, gy * k).rgb;
 			n.xy = mix(n.xy, q == 1 ? m.xy : clamp(n.xy + (m.xy - 0.5) * (q == 0 ? 0.6 : 1.0), 0.0, 1.0), yq);
@@ -50,7 +51,13 @@ void fragment() {
 	if (yq > 0.0) { // oftobda qurigan loy: yoriqlar va somon izlari
 		vec2 ny = tik > 0.5 ? y : w.xz;
 		float g1 = texture(bsh, ny * vec2(0.9, 1.3)).g, g2 = texture(bsh, ny * vec2(0.33, 0.41) + 0.2).r;
-		c *= 1.0 + yq * ((g1 - 0.5) * 0.7 - 0.30 * smoothstep(0.035, 0.0, abs(g2 - 0.5)) * tik);
+		c *= 1.0 + yq * ((g1 - 0.5) * 0.7 - mix(0.30, 0.12, yq2) * smoothstep(0.035, 0.0, abs(g2 - 0.5)) * tik);
+		if (yq2 * loyli > 0.0) { // qo'l yetar masofa: suvoqning donasi, somon tolalari va ingichka yoriqlar
+			vec3 m2 = texture(mayda, vec3(ny * 0.85, 0.0)).rgb;
+			float som = texture(bsh, ny * vec2(2.3, 9.0)).r, yor = texture(bsh, ny * vec2(1.05, 0.9) + 0.6).b;
+			n.xy = clamp(n.xy + (m2.xy - 0.5) * 0.9 * yq2, 0.0, 1.0);
+			c *= 1.0 + yq2 * ((m2.z - 0.5) * 0.9 + 0.22 * smoothstep(0.60, 0.72, som) - 0.35 * smoothstep(0.018, 0.0, abs(yor - 0.5)));
+		}
 	}
 	float past = tik * smoothstep(2.6, 0.0, ly + (a.b - 0.5) * 3.0 + (d.g - 0.5) * 1.2);
 	c = mix(c, c * vec3(0.52, 0.47, 0.40), past * 0.85);

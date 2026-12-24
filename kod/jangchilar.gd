@@ -20,7 +20,8 @@ const M := {
 }
 const FUQARO := {"savdogar": "otliq", "yolovchi": "dehqon", "ayol": "ayol", "bola": "dehqon", "qiz": "ayol", "ketmonchi": "dehqon"} # qurolsiz odamlar askar modelidan: shader chopon va salla kiygizadi
 const KIM := {"ayol": 1.0, "bola": 2.0, "ketmonchi": 3.0, "qiz": 4.0}
-const HAYVON := {"sigir": Vector3(0.60, 0.52, 0.3), "it": Vector3(0.33, 0.24, 0.3), "tovuq": Vector3(0.10, 0.0, 0.3), "xoroz": Vector3(0.12, 0.0, 0.0), "tuya": Vector3(1.22, 0.77, 0.12), "qoy": Vector3(0.36, 0.35, 0.12), "echki": Vector3(0.41, 0.38, 0.25)}
+const HAYVON := {"sigir": Vector3(0.60, 0.72, 0.3), "it": Vector3(0.33, 0.24, 0.3), "tovuq": Vector3(0.10, 0.0, 0.3), "xoroz": Vector3(0.12, 0.0, 0.0), "tuya": Vector3(1.22, 0.77, 0.12), "qoy": Vector3(0.36, 0.35, 0.12), "echki": Vector3(0.41, 0.38, 0.25)}
+const DUM := {"sigir": Vector4(0.72, 1.28, 0.42, 0.92), "it": Vector4(0.29, 0.50, 0.0, 0.5), "tuya": Vector4(0.80, 1.65, 0.0, 0.45), "qoy": Vector4(0.40, 0.66, 0.35, 1.25), "echki": Vector4(0.41, 0.68, -0.5, 1.25)} # dum ildizi z va y, tabiiy osilishi, o't yeganda bo'yin egilishi
 const RANG := {0: Color(0.07, 0.16, 0.42), 1: Color(0.46, 0.07, 0.05), 2: Color(0.08, 0.3, 0.16)}
 const CHEGARA := [[6.0, 20.0, 50.0], [8.0, 26.0, 66.0], [8.5, 27.0, 72.0]] # grafika sozlamasi bo'yicha model almashadigan masofalar
 const Yer = preload("res://kod/yer.gd")
@@ -63,6 +64,7 @@ static func material(tur: String, rang: int, namlik: float) -> ShaderMaterial:
 	mat.set_shader_parameter("kim", KIM.get(tur, 0.0))
 	mat.set_shader_parameter("sovutli", 0.62 if tur in ["otliq", "piyoda"] else 0.35)
 	mat.set_shader_parameter("hayvon", HAYVON.get(tur, Vector3.ZERO))
+	mat.set_shader_parameter("dum", DUM.get(tur, Vector4.ZERO))
 	return mat
 
 func qosh(tur: String, rang: int, sigim: int, namlik: float) -> void:
@@ -108,7 +110,13 @@ static func odam(v: float, bo := 1.0, tola := 4.4) -> float: # piyodaning qadami
 
 static func tort(tur: String, v: float, tola: float, bo := 1.0) -> float: # to'rt oyoqli hayvon (va tovuq) qadami
 	var s := smoothstep(0.3, 0.9, minf(1.0, v / tola))
-	return v * lerpf(0.64, 0.36, s) / (2.0 * bo * HAYVON[tur].x * sin(lerpf(0.36, 0.62, s)))
+	return v * lerpf(0.64, 0.36, s) / (2.0 * bo * HAYVON[tur].x * tan(lerpf(0.36, 0.62, s)))
+
+static func buril(b: float, farq: float, bur: float, v: float, dt: float) -> float: # og'ir gavda birdan burilmaydi: tez chopganda burilish sekin boshlanadi va sekin tugaydi
+	return move_toward(b, clampf(farq * 5.0, -bur, bur), lerpf(14.0, 5.0, minf(1.0, v / 18.0)) * dt)
+
+static func chok(dv: float) -> float: # tezlanishdan (m/s2) gavda og'ishi: to'xtaganda orqa oyoqlariga o'tiradi, tezlanganda old tomoni ko'tariladi
+	return minf(-dv * 0.011, 0.085) if dv < 0.0 else minf(dv * 0.006, 0.03)
 
 static func daraja(uz: float) -> int:
 	var c: Array = CHEGARA[H.s.grafika]

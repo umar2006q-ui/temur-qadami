@@ -5,6 +5,9 @@ func _yur() -> void:
 	var tak := OS.get_cmdline_user_args()
 	var H = load("res://kod/holat.gd")
 	if tak[0] == "qoida": return _qoida(H)
+	if tak[0] == "ot":
+		_ot(H)
+		return
 	if tak[0] == "mahalla":
 		await _mahalla(H)
 		return
@@ -631,5 +634,66 @@ func _mahalla(H) -> void: # hovlilar yo'l, suv va qo'shni shahar ustida emas; to
 	j.tv = Vector2(0, -10)
 	j.aho._top(x, 0.05, true)
 	if x.tv.z > -6.0 or x.tv.y < 1.0: print("XATO: to'p otga javob bermadi ", x.tv)
+	var qz: Array = x.od.filter(func(o): return o.ish == "suruv" and o.tur == "qoy0") # tinchda o'tlaydi; ot kelsa bosh ko'tarib qochadi, yonlama sirg'almaydi
+	j.tp = qz[0].p + Vector2(45, 0)
+	j.tv = Vector2.ZERO
+	for i in 400: await process_frame
+	if not qz.any(func(o): return o.zb > 0.7): print("XATO: hech bir qo'y o'tlamayapti")
+	j.tp = qz[0].p + Vector2(4, 0)
+	var qoch := 0.0
+	for i in 40:
+		await process_frame
+		for o in qz:
+			qoch = maxf(qoch, o.v.length())
+			if o.v.length() > 0.3 and o.v.normalized().dot(Vector2(-sin(o.yon), -cos(o.yon))) < 0.9: print("XATO: qo'y yonlama yurdi")
+	if qoch < 2.0 or qz[0].zb > 0.3: print("XATO: suruv hurkmadi ", qoch, " ", qz[0].zb)
 	print("Qoidalar: mahalla tamom, ", j.mah.joylar.size(), " joy, ", uy, " uy, bo'sh ", bosh)
+	quit()
+
+
+func _ot(H) -> void: # ot fizikasi: og'irlik, sirpanish, to'xtash
+	H.s = H.YANGI.duplicate(true)
+	var W = load("res://kod/dunyo.gd")
+	H.s.merge({"otliq": 5, "dunyo_organdi": true, "kun": 95, "soat": 9.0}, true)
+	W.Olam.yer_yukla()
+	var c: Vector2 = W.Olam.joy("marv") + Vector2(900, 500)
+	H.s.joyim = [c.x, c.y]
+	var A = load("res://asosiy.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	A.och("dunyo")
+	var j = A.joriy
+	await process_frame
+	j.toxta = 1e9
+	j.set_process(false)
+	var dt := 1.0 / 60.0
+	var n := {}
+	for ob in ["quruq", "yomgir"]:
+		j.yer.namlik = 1.0 if ob == "yomgir" else 0.0
+		j.tp = c
+		j.tb = W.Olam.bal(c.x, c.y)
+		j.tez = 18.0
+		j.tyon = 0.0
+		j.kyon = 0.0
+		j.burt = 0.0
+		j.tv = Vector2(0, -18)
+		H.s.kuch_ot = 100.0
+		j.chop = true
+		var eski := 0.0
+		var sirg := 0.0
+		for i in 60: # chopib ketayotib yonga buriladi
+			j._ot_yur(dt, Vector2(1, 0))
+			if absf(j.burt - eski) > 0.25: print("XATO: ot bir zumda burildi ", j.burt - eski)
+			eski = j.burt
+			sirg = maxf(sirg, absf(j.tv.angle_to(Vector2(-sin(j.tyon), -cos(j.tyon)))))
+		var yol := 0.0
+		for i in 400: # qo'yib yuborilsa to'xtaydi
+			j._ot_yur(dt, Vector2.ZERO)
+			yol += j.tez * dt
+			if j.tez < 0.05: break
+		n[ob] = [sirg, yol]
+		if j.tez > 0.05 or absf(j.burt) > 0.2 or absf(j.gavda) > 0.1: print("XATO: ot to'xtamadi ", j.tez, " ", j.burt, " ", j.gavda)
+	if n.quruq[0] < 0.02 or n.quruq[0] > 0.2 or n.yomgir[0] < n.quruq[0] * 1.3 or n.yomgir[0] > 0.45: print("XATO: sirpanish ", n)
+	if n.quruq[1] < 8.0 or n.quruq[1] > 25.0 or n.yomgir[1] < n.quruq[1] * 1.15: print("XATO: to'xtash yo'li ", n)
+	print("Qoidalar: ot tamom, sirpanish va to'xtash yo'li: ", n)
 	quit()

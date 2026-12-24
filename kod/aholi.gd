@@ -5,7 +5,8 @@ const Mahalla = preload("res://kod/mahalla.gd")
 const Olam = preload("res://kod/olam.gd")
 const Yer = preload("res://kod/yer.gd")
 const Jangchilar = preload("res://kod/jangchilar.gd")
-const TOLA := {"tovuq": 0.9, "xoroz": 0.9, "it": 5.0, "sigir": 3.2, "qoy": 3.0}
+const TOLA := {"tovuq": 0.9, "xoroz": 0.9, "it": 5.0, "sigir": 3.2, "qoy": 3.0, "echki": 3.0, "tuya": 3.0}
+const CHAQQON := {"it": 6.0, "sigir": 1.3, "qoy": 3.6, "echki": 4.2, "tuya": 1.0} # burilish tezligi, rad/s: faqat bosh qaragan tomonga yuradi
 var d: Node3D # dunyo sahnasi
 var joylar := {} # nom -> {od: odamlar, top, varrak...}
 var top_m: MeshInstance3D
@@ -84,8 +85,10 @@ func _tuz(k: String) -> Dictionary: # shu joyning odamlari: har safar bir xil
 		var o: Array = dl[g.randi() % dl.size()] if not dl.is_empty() else [g.randf_range(-70, 70), g.randf_range(55, 85), 0, 6, 6]
 		qosh.call("sigir", "otla", Mahalla.dunyo(j, o[0] + o[3] + 1.8, o[1] + g.randf_range(-6, 6)), g.randf_range(0.88, 1.02))
 	var qr := Mahalla.dunyo(j, -46.0 if not katta else -30.0, 62.0 if not katta else 120.0)
-	for i in (22 if dasht else 9): qosh.call("qoy", "suruv", qr + Vector2(g.randfn(0.0, 3.5), g.randfn(0.0, 3.5)), g.randf_range(0.85, 1.05), {"cho": qr})
+	for i in (3 if dasht else 0): qosh.call("tuya", "otla", Mahalla.dunyo(j, g.randf_range(-75, 75), g.randf_range(60, 90)), g.randf_range(0.94, 1.04))
+	for i in (22 if dasht else 12): qosh.call("echki" if i % 4 == 3 else "qoy", "suruv", qr + Vector2(g.randfn(0.0, 3.5), g.randfn(0.0, 3.5)), g.randf_range(0.85, 1.05), {"cho": qr})
 	qosh.call("yolovchi", "gap", qr + Vector2(6, 2), 1.0)
+	qosh.call("it", "it", qr + Vector2(4, 4), 1.08)
 	for i in 9:
 		var t := Mahalla.dunyo(j, (-9.0 if i < 5 else 14.0) + g.randf_range(-2, 2), (18.0 if not katta else 104.0) + g.randf_range(-2, 2))
 		qosh.call("xoroz" if i % 5 == 0 else "tovuq", "don", t, g.randf_range(0.95, 1.15))
@@ -116,7 +119,7 @@ func chiz(dt: float, kp: Vector2, kf: Vector2) -> void:
 				if o.ish == "varrak" and i == 0: _varrak(o)
 			if uz < 230.0:
 				var a: String = o.tur.left(-1)
-				d._ot_chiz(o.tur, o.p, o.yon, o.r, o.f, o.v.length(), kp, kf, TOLA.get(a, 3.6 if o.bo < 0.85 else 4.4), uz > 60.0, o.zb, 0.0, o.bo)
+				d._ot_chiz(o.tur, o.p, o.yon, o.r, o.f, o.get("qad", o.v.length()), kp, kf, TOLA.get(a, 3.6 if o.bo < 0.85 else 4.4), uz > 60.0, o.zb, 0.0, o.bo)
 
 func _top(x: Dictionary, dt: float, korin: bool) -> void: # to'p fizikasi: og'irlik, sakrash, dumalash, devorga va otga urilish
 	var p: Vector3 = x.top
@@ -210,7 +213,11 @@ func _yur(x: Dictionary, o: Dictionary, dt: float, uz: float, korin: bool, yd: f
 			if o.t < 0.0:
 				o.t = randf_range(3.0, 11.0)
 				o["m"] = o.uy + Vector2.from_angle(randf() * TAU) * randf_range(0.5, 2.5 if kich else 4.0) if randf() < 0.45 else o.p
-			ist = ((o.get("m", o.p) - o.p) * 1.5).limit_length(0.55 if kich else 0.6)
+				o["ye"] = randf() < 0.75
+			ist = ((o.get("m", o.p) - o.p) * 1.5).limit_length(0.55 if kich else (0.28 if o.get("ye", true) else 0.6)) # o't yeb sekin siljiydi
+			if o.p.distance_to(o.get("m", o.p)) < 0.4 and not kich: ist = Vector2.ZERO
+			var xavotir: bool = qoch.length() < 7.0 + d.tv.length() * 1.2 # ot kelyapti: bosh ko'tarib quloq soladi
+			if not kich: o.zb = move_toward(o.zb, -1.0 if xavotir or o.v.length() > 1.5 else (1.0 if o.get("ye", true) else 0.0), (2.6 if xavotir else 0.9) * dt)
 			var r := 3.2 if kich else 0.0
 			if o.ish == "suruv": # bittasi hurksa, butun suruv bir tomonga qochadi, keyin yana to'planib o'tlaydi
 				if qoch.length() < 4.0 + d.tv.length() * 0.55: x["hurk"] = d.sek + 2.2
@@ -226,7 +233,7 @@ func _yur(x: Dictionary, o: Dictionary, dt: float, uz: float, korin: bool, yd: f
 					o.uy = o.uy.lerp(o.p, 0.05)
 					tez = 7.0
 			elif not kich and qoch.length() < 5.5: # sigir shoshmay chetlanadi
-				ist = qoch.normalized() * 1.1
+				ist = qoch.normalized() * (1.1 if d.tv.length() < 6.0 else 2.6) # chopib kelsa yo'rtib qochadi
 				o["m"] = o.p + ist
 			elif not kich and qoch.length() < 12.0 and o.v.length() < 0.1: o.yon = lerp_angle(o.yon, atan2(qoch.x, qoch.y), 1.2 * dt) # o'tgan otliqqa qarab turadi
 			if qoch.length() < r + d.tv.length() * 0.45 and r > 0.0: # otdan qochadi
@@ -243,11 +250,21 @@ func _yur(x: Dictionary, o: Dictionary, dt: float, uz: float, korin: bool, yd: f
 					o.t = randf_range(3.0, 9.0)
 					o["m"] = o.uy + Vector2.from_angle(randf() * TAU) * randf_range(0.0, 11.0)
 				ist = ((o.get("m", o.p) - o.p) * 1.2).limit_length(1.5)
+				if ist.length() < 0.4: ist = Vector2.ZERO
+			o.zb = move_toward(o.zb, 0.8 if o.v.length() < 1.6 and sin(o.u + d.sek * 0.6) > 0.35 else 0.0, 1.8 * dt) # yer hidlaydi
 	if o.bo < 0.85 or o.ish == "kocha": # tez kelayotgan otdan chetlanadi
 		var tz: float = d.tv.length()
 		if tz > 4.0 and uz < 4.0 + tz * 0.5 and qoch.dot(d.tv) > 0.0: ist = d.tv.orthogonal().normalized() * signf(d.tv.orthogonal().dot(qoch) + 0.01) * 4.0
 	if uz < 25.0 and (d.kadr + int(o.u)) % 2 == 0 and o.ish != "dala": for b: Dictionary in x.od: if b != o and absf(b.p.x - o.p.x) < 0.7 and absf(b.p.y - o.p.y) < 0.7: ist += (o.p - b.p).normalized() * 1.6
-	o.v = o.v.move_toward(ist, tez * dt)
+	var tur: String = o.tur.left(-1)
+	var buril := 0.0
+	if CHAQQON.has(tur): # to'rt oyoqli: avval buriladi, yonlama sirg'almaydi
+		var farq := wrapf(atan2(-ist.x, -ist.y) - o.yon, -PI, PI) if ist.length() > 0.15 else 0.0
+		buril = clampf(farq * 4.0, -CHAQQON[tur], CHAQQON[tur])
+		o.yon = wrapf(o.yon + buril * dt, -PI, PI)
+		o.v = Vector2(-sin(o.yon), -cos(o.yon)) * move_toward(o.v.length(), ist.length() * clampf(1.2 - absf(farq) * 0.6, 0.0, 1.0), tez * dt)
+	else: o.v = o.v.move_toward(ist, tez * dt)
+	o["qad"] = maxf(o.v.length(), absf(buril) * 0.3 * o.bo) # joyida burilganda ham oyoq almashtiradi
 	if o.ish == "gap" and o.v.length() < 0.2: o.v = Vector2.ZERO
 	var yp: Vector2 = o.p + o.v * yd
 	if Olam.tur(yp.x, yp.y).x > 0.25: # suvga kirmaydi, ortiga qaytadi
@@ -256,10 +273,9 @@ func _yur(x: Dictionary, o: Dictionary, dt: float, uz: float, korin: bool, yd: f
 		return
 	o.p = d._sig(yp, o.yon, o.ish == "otla")
 	var s: float = o.v.length()
-	if s > 0.25 and o.ish != "dala": o.yon = lerp_angle(o.yon, atan2(-o.v.x, -o.v.y), minf(1.0, 7.0 * dt))
-	var tur: String = o.tur.left(-1)
-	o.f = fmod(o.f + dt * (Jangchilar.tort(tur, s, TOLA[tur], o.bo) if TOLA.has(tur) else Jangchilar.odam(s, o.bo, 3.6 if o.bo < 0.85 else 4.4)), 64.0)
-	if uz < 25.0 and o.ish == "otla": d.katta.append([o.p, o.yon, 2.5, 1.35])
+	if s > 0.25 and o.ish != "dala" and not CHAQQON.has(tur): o.yon = lerp_angle(o.yon, atan2(-o.v.x, -o.v.y), minf(1.0, 7.0 * dt))
+	o.f = fmod(o.f + dt * (Jangchilar.tort(tur, o.qad, TOLA[tur], o.bo) if TOLA.has(tur) else Jangchilar.odam(s, o.bo, 3.6 if o.bo < 0.85 else 4.4)), 64.0)
+	if uz < 25.0 and o.ish == "otla" and tur != "tuya": d.katta.append([o.p, o.yon, 2.5, 1.35])
 
 func _varrak(o: Dictionary) -> void: # shamolda suzadi, ipi qo'liga tortilgan
 	var q := Vector3(o.p.x, Olam.bal(o.p.x, o.p.y) + 1.0, o.p.y)

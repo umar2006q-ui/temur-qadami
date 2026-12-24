@@ -25,6 +25,7 @@ class Askar:
 	var d := Vector2.ZERO # istalgan tezlik
 	var su := Vector2.ZERO # boshqa jismlar ichidan surib chiqaradigan tezlik
 	var yon := 0.0
+	var burt := 0.0 # ot burilish tezligi
 	var faza := randf()
 	var zarba := 0.0
 	var olim := -1.0 # manfiy = tirik
@@ -106,6 +107,10 @@ var lsh: Node3D # maydon atrofidagi katta saflar
 var tp := Vector2(0, 64)
 var tv := Vector2.ZERO
 var tyon := 0.0
+var burt := 0.0 # ot burilish tezligi, yonboshlashi va gavda og'ishi (kod/dunyo.gd dagidek)
+var ogish := 0.0
+var gavda := 0.0
+var tez0 := 0.0
 var tfaza := 0.0
 var th := 0.0 # sakraganda yerdan balandligi
 var thv := 0.0
@@ -1133,7 +1138,10 @@ func _askarlar(dt: float) -> void:
 				if ichda: yn = yn.clamp(-CHET, CHET)
 			a.p = yn
 			tz = a.v.length()
-			if tz > 0.7: a.yon = lerp_angle(a.yon, atan2(-a.v.x, -a.v.y), minf(1.0, 6.0 * dt))
+			if tz > 0.7 and not a.piyoda:
+				a.burt = Jangchilar.buril(a.burt, wrapf(atan2(-a.v.x, -a.v.y) - a.yon, -PI, PI), clampf(24.0 / tz, 2.4, 5.0), tz * 0.4, dt)
+				a.yon = wrapf(a.yon + a.burt * dt, -PI, PI)
+			elif tz > 0.7: a.yon = lerp_angle(a.yon, atan2(-a.v.x, -a.v.y), minf(1.0, 6.0 * dt))
 			elif a.olim < 0.0 and a.nish: a.yon = lerp_angle(a.yon, atan2(a.p.x - a.nish.p.x, a.p.y - a.nish.p.y), 4.0 * dt)
 			elif g.ust and a.olim < 0.0: a.yon = lerp_angle(a.yon, PI, 4.0 * dt)
 			if a.tom == 3: a.yon = 0.0
@@ -1155,6 +1163,10 @@ func _askarlar(dt: float) -> void:
 			if dr < 2 and a.h < 0.1:
 				qx = yer.bal(a.p.x + 1.0, a.p.y) - y
 				qz = yer.bal(a.p.x, a.p.y + 1.0) - y
+				if not a.piyoda and tz > 2.0: # burilishda ichkariga yotadi
+					var yot := clampf(a.burt * tz * 0.03, -0.18, 0.18)
+					qx += yot * cos(a.yon)
+					qz -= yot * sin(a.yon)
 			var w := maxf(0.0, a.olim)
 			if a.yiq > 0.0 and a.olim < 0.0: w = minf(minf(1.0, (1.7 - a.yiq) * 4.0 + (0.6 if a.havo else 0.0)), a.yiq * 1.8)
 			if a.tom == 3 and not a.havo: # narvonda oyoq-qo'l qimirlaydi
@@ -1176,10 +1188,11 @@ func _askarlar(dt: float) -> void:
 	ty += th - 0.12 * yer.loy(tp.x, tp.y)
 	if tolim < 0.0: # yiqilganda plash shaderning o'z hisobida qoladi
 		var tm: ShaderMaterial = jch.mat.temur
+		tm.set_shader_parameter("engash", Vector2(ogish, gavda))
 		tm.set_shader_parameter("sakra", Vector2(sakr, clampf(thv / 4.5, -1.0, 1.0)))
 		plash.yur(get_process_delta_time(), Mato.orin(Vector3(tp.x, ty, tp.y), tyon, tqx, tqz), false, tm)
 	else: jch.mat.temur.set_shader_parameter("mato_bor", 0.0)
-	jch.chiz("temur0", 0, tp.x, ty, tp.y, tyon, 1.03, tqx, tqz, 1.0, tfaza, minf(1.4, tv.length() / 7.5), tzarba, maxf(0.0, tolim))
+	jch.chiz("temur0", 0, tp.x, ty, tp.y, tyon, 1.03, tqx, tqz, 1.0, tfaza, minf(1.4, maxf(tv.length(), absf(burt) * 0.7) / 7.5), tzarba, maxf(0.0, tolim))
 	jch.tugat()
 
 func _sig(a: Askar, p: Vector2, yaqin: bool, tir: bool) -> Vector2: # tosh, burj, zina, daraxt va boshqa jismlarning ichiga kirmaydi
@@ -1405,10 +1418,12 @@ func _temur(dt: float) -> void:
 			var sr := tv.length()
 			var farq := wrapf(atan2(-ist.x, -ist.y) - tyon, -PI, PI) if ist.length() > 0.5 else 0.0
 			var bur := clampf(17.0 / maxf(sr, 0.1), 1.4, 4.2)
-			tyon = wrapf(tyon + clampf(farq * 7.0, -bur, bur) * dt, -PI, PI)
+			var loy: float = yer.loy(tp.x, tp.y)
+			burt = Jangchilar.buril(burt, farq, bur * (1.0 - 0.3 * loy), sr * 0.6, dt) # jangda ot chaqqonroq: tezligi past
+			tyon = wrapf(tyon + burt * dt, -PI, PI)
 			var ks := ist.length() * clampf(1.2 - absf(farq) * 0.45, 0.2, 1.0)
-			tv = tv.lerp(Vector2(-sin(tyon), -cos(tyon)) * sr, minf(1.0, 8.0 * dt)).limit_length(sr)
-			tv = tv.normalized() * move_toward(tv.length(), ks, (8.5 if ks > sr else 13.0) * dt) if sr > 0.2 else Vector2(-sin(tyon), -cos(tyon)) * move_toward(sr, ks, 8.5 * dt)
+			tv = tv.lerp(Vector2(-sin(tyon), -cos(tyon)) * sr, 1.0 - exp(-lerpf(10.0, 4.5, maxf(loy, 0.6 * yer.namlik)) * dt)).limit_length(sr) # loy va ho'l yerda sirpanadi
+			tv = tv.normalized() * move_toward(tv.length(), ks, (8.5 if ks > sr else 13.0 - 4.0 * yer.namlik) * dt) if sr > 0.2 else Vector2(-sin(tyon), -cos(tyon)) * move_toward(sr, ks, 8.5 * dt)
 		for a in hamma: # otlar bir-birining ichidan o'tmasin
 			if a.olim < 0.0 and absf(a.p.x - tp.x) < 1.7 and absf(a.p.y - tp.y) < 1.7:
 				if a.tom >= 2: continue
@@ -1422,6 +1437,10 @@ func _temur(dt: float) -> void:
 					ktitra = 0.3
 					O.chal("zarba", 0.6, 0.7)
 				tp += m.normalized() * (1.7 - minf(1.7, m.length())) * minf(1.0, 5.0 * dt)
+	if nishon or tolim >= 0.0: burt = 0.0
+	ogish = lerpf(ogish, clampf(atan(burt * tv.length() / 9.8) * 0.42, -0.25, 0.25), minf(1.0, 5.0 * dt))
+	gavda = lerpf(gavda, Jangchilar.chok((tv.length() - tez0) / maxf(dt, 0.001)) if th <= 0.05 else 0.0, minf(1.0, 6.0 * dt))
+	tez0 = tv.length()
 	var teski := tp
 	tp = (tp + tv * dt).clamp(-CHET, CHET)
 	var chetda := (absf(tp.x) >= CHET.x and tp.x * tv.x > 0.0) or (tp.y >= CHET.y and tv.y > 0.0) or (not qm and tp.y <= -CHET.y and tv.y < 0.0)
@@ -1444,7 +1463,7 @@ func _temur(dt: float) -> void:
 	tp = yer.tos.tana(tp, tyon, 0.8, 0.7, 0.5, yer.bal(tp.x, tp.y) + th + 0.15 if th > 0.3 else -INF)
 	if qm: tp = qm.tosiq(teski, tp)
 	var tf0 := tfaza
-	tfaza = fmod(tfaza + dt * Jangchilar.qadam(tv.length()) * (0.15 if th > 0.06 else 1.0), 64.0)
+	tfaza = fmod(tfaza + dt * Jangchilar.qadam(maxf(tv.length(), absf(burt) * 0.7)) * (0.15 if th > 0.06 else 1.0), 64.0)
 	yer.iz_oyna(tp)
 	if tv.length() > 0.5: yer.iz_bos(tp, tv)
 	if th < 0.06: O.tuyoq(tf0, tfaza, tv.length(), yer.loy(tp.x, tp.y) < 0.3, 0.75)
