@@ -125,17 +125,46 @@ func _yur() -> void:
 			await _kut(40)
 		await _ol(faqat[0])
 		return quit()
-	if faqat.size() and faqat[0].begins_with("k_"): # k_joy_model_masofa_burchak : shu joyga yaqin, shu modeldagi qishloq
+	if faqat.size() and faqat[0].begins_with("a_"): # a_joy_ish_masofa : shahar odamlari yaqindan (ish: quv, top, kocha, dala, gap, don, otla, suruv, varrak)
+		var q: PackedStringArray = faqat[0].split("_")
+		var W = load("res://kod/dunyo.gd")
+		H.s.merge({"otliq": 5, "kamonchi": 3, "dunyo_organdi": true, "kun": 95, "soat": 9.0}, true)
+		W.Olam.yer_yukla()
+		var c: Vector2 = W.Olam.joy(q[1])
+		H.s.joyim = [c.x + 120.0, c.y + 60.0]
+		A.och("dunyo")
+		var j = A.joriy
+		j.toxta = 1e9
+		j.hud.visible = false
+		for i in 60: await process_frame
+		j.tp = j.aho.joylar[q[1]].od.filter(func(o): return o.ish == q[2])[0].p + Vector2(0.75, 0.66) * (float(q[3]) + 6.0) + Vector2(4, -4)
+		for i in 40: await process_frame
+		var od: Array = j.aho.joylar[q[1]].od.filter(func(o): return o.ish == q[2])
+		var m := Vector2.ZERO
+		for o: Dictionary in od.slice(0, 7): m += o.p / mini(7, od.size())
+		if q[2] in ["kocha", "dala", "otla", "varrak"]: m = od[0].p
+		var y: float = W.Olam.bal(m.x, m.y)
+		var kj := Vector3(m.x, y + 1.7, m.y) + Vector3(0.75, 0, 0.66) * float(q[3])
+		j.set_process(false)
+		j.kam.position = Vector3(kj.x, W.Olam.bal(kj.x, kj.z) + 1.9, kj.z)
+		j.kam.look_at(Vector3(m.x, y + 0.9, m.y))
+		j._yer_tanla()
+		j._chiz(0.0)
+		await _ol(faqat[0])
+		return quit()
+	if faqat.size() and faqat[0].begins_with("k_"): # k_joy_model_masofa_burchak[_balandlik] : shu joyga yaqin, shu modeldagi qishloq (model "=": shaharning o'zi); balandlik berilsa tepadan
 		var q: PackedStringArray = faqat[0].split("_")
 		var W = load("res://kod/dunyo.gd")
 		H.s.merge({"otliq": 5, "kamonchi": 3, "dunyo_organdi": true, "kun": 95, "soat": 9.0}, true)
 		W.Olam.yer_yukla()
 		var qs := load("res://kod/dunyo.gd").new() as Node3D
+		qs.mah = load("res://kod/mahalla.gd").new()
 		qs._qishloqlar()
 		print("QISHLOQ soni ", qs.qishloqlar.size())
 		var m: Vector2 = W.Olam.joy(q[1])
 		var ro: Array = qs.qishloqlar.values().filter(func(x): return x[2] == q[2])
 		ro.sort_custom(func(a, b): return a[0].distance_to(m) < b[0].distance_to(m))
+		if q[2] == "=": ro = [[m, W.darvoza(q[1])]]
 		var c: Vector2 = ro[0][0]
 		var a: float = ro[0][1] + deg_to_rad(float(q[4]))
 		var p := c + Vector2(sin(a), cos(a)) * float(q[3])
@@ -146,6 +175,12 @@ func _yur() -> void:
 		A.joriy.kyon = a
 		A.joriy.kqiya = 0.16
 		A.joriy.kqol = 1e9
+		if q.size() > 5:
+			var km := Camera3D.new()
+			km.far = 4200.0
+			A.joriy.add_child(km)
+			km.look_at_from_position(Vector3(p.x, W.Olam.bal(p.x, p.y) + float(q[5]), p.y), Vector3(c.x, W.Olam.bal(c.x, c.y), c.y) if q[2] == "=" or float(q[5]) > 20.0 else Vector3(p.x - sin(a) * 20.0, W.Olam.bal(p.x, p.y) + float(q[5]) * 0.8, p.y - cos(a) * 20.0))
+			km.current = true
 		await _kut(60)
 		await _ol(faqat[0])
 		return quit()

@@ -26,6 +26,12 @@ Helmet - Archery: Multipainkiller_Studio, sketchfab.com/3d-models/5b082c77519345
 Horse Walk (yurish harakati): creatureanimator, sketchfab.com/3d-models/93b53ddcec414592842753d1819f3133
 Horse Trot (yo'rtish harakati): creatureanimator, sketchfab.com/3d-models/7e24b8c46d284b519d416035e6445903
 Horse Run Cycle On Place (chopish harakati): creatureanimator, sketchfab.com/3d-models/8451f03cb1564436bfaa3964dd619a86
+Sigir: "Cow", JosueBoisvert (CC BY 4.0), sketchfab.com/3d-models/99d333e3b4e4470a8d7d38436489c001
+It: "Dog rigged", Nyilonelycompany (CC BY 4.0), sketchfab.com/3d-models/c421cc55801544d1b40d30478fb9d88f
+Tovuq: "Chicken", pooiloui2 (CC BY 4.0), sketchfab.com/3d-models/98830a78e8c54354a7fbe5ca8346fbf9
+Xo'roz: "Chicken- Free -", animated3d.us (CC BY 4.0), sketchfab.com/3d-models/f0acb761248b489689ef87c726d43959
+Ro'mol: "Hijab", lam_m_zack (CC BY 4.0), sketchfab.com/3d-models/ee50e01adc864ccc880caed9b5eb3bcb
+Arava g'ildiragi va yog'ochi: "Wooden cart", JurianChibo (CC BY 4.0), sketchfab.com/3d-models/c7562b9fc670405993083c66e2657402
 creativecommons.org/licenses/by/4.0
 
 Yaqindagi o't barglari: grass_medium_02 modeli

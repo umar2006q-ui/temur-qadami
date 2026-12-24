@@ -6,6 +6,7 @@ uniform vec3 kam;
 #ifdef DUNYO
 uniform sampler2D rang_d : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2DArray tur_d : filter_linear_mipmap, repeat_disable;
+#include "dala.gdshaderinc"
 #endif
 #include "bulut.gdshaderinc"
 #include "shamol.gdshaderinc"
@@ -33,6 +34,12 @@ void vertex() {
 	float dq = step(3200.0, dp.x);
 	vec3 C = textureLod(rang_d, du, 0.0).rgb;
 	float kk = textureLod(tur_d, vec3((dp.x - dq * 3200.0 + 8.0) / 3216.0, du.y, dq), 0.0).b;
+	vec4 dlq;
+	float ya;
+	vec3 dl = dala_ol(p, 1, 0.0, vec2(0.0), vec2(0.0), dlq, ya);
+	int et = dl.g > 0.35 ? int(dl.b * 0.5) : -1;
+	kk = max(kk, ya * 0.85);
+	C = mix(C, vec3(0.20, 0.215, 0.105), max(ya * 0.7, smoothstep(0.30, 0.85, kk) * 0.6));
 	qq = clamp(1.0 - kk * 1.15 + (textureLod(sh, p * 0.008, 0.0).r - 0.5) * 0.9, 0.0, 1.0);
 	yr = mix(textureLod(maysa, p * 0.071, 5.0).rgb, textureLod(quruq, p * 0.057, 5.0).rgb, qq) * tus;
 	yr = mix(yr, C * (0.24 + dot(yr, vec3(0.3, 0.55, 0.15)) * 2.5) * mix(vec3(0.98, 0.97, 0.9), vec3(0.70, 0.78, 0.52), kk), 0.62) * (0.72 + 0.56 * textureLod(sh, p * 0.043, 0.0).r);
@@ -46,6 +53,17 @@ void vertex() {
 	float serob = clamp(kk * 0.75 + (dg.r - 0.5) * 2.0 + (n - 0.5) * 0.5 + 0.12, 0.0, 1.0);
 	float boy = mix(0.42, 1.0, serob) * mix(0.8, 1.45, smoothstep(0.56, 0.74, dg.g) * serob) * (0.75 + 0.5 * fract(o.x * 5.13 + o.y * 1.7));
 	float zich = smoothstep(-0.12, 0.12, serob + 0.22 - fract(o.x * 2.71 + o.y * 9.13)); // siyrak joyda tuplarning bir qismigina
+#ifdef DUNYO
+	zich *= 1.0 - smoothstep(0.15, 0.4, dl.r); // ko'chada o't yo'q
+	if (et >= 0) { // ekin: bir tekis va zich, qator oralig'i ochiq
+		yr = mix(yr, ekin(et, fasl) * 0.9, 0.85);
+		zich = et == 2 || et == 7 ? 0.0 : 1.0;
+		boy = (et == 0 ? 1.55 : et == 1 ? 0.95 : et == 3 ? 1.15 : et == 4 ? 0.42 : et == 6 ? 1.05 : boy * 0.8) * (0.85 + 0.3 * fract(o.x * 5.13 + o.y * 1.7));
+		if (et == 0) boy *= 1.0 - 0.75 * max(fasl.y, fasl.z);
+		if (et == 3) zich = smoothstep(-0.1, 0.35, cos((fract(dl.b * 0.5) > 0.25 ? dlq.x : dlq.y) * TAU / 1.25 + (textureLod(sh, p * 0.043, 0.0).r - 0.5) * 1.6));
+		qq = et == 0 || et == 4 ? 1.0 - fasl.x : 0.0;
+	}
+#endif
 	gul = 0.0;
 #ifdef TIG
 	float bor = ich * (0.35 + 0.65 * smoothstep(0.2, 0.6, n)) * zich;
@@ -61,6 +79,11 @@ void vertex() {
 	uch = vec3(0.9 + 0.35 * n) * (q > 0.5 ? 0.85 : 1.0);
 #endif
 #ifdef DUNYO
+	if (et >= 0 && et != 5) {
+		vec3 ec = ekin(et, fasl);
+		uch = mix(uch, ec * (1.25 + 0.5 * fract(o.x * 3.1)), 0.8);
+		gul = 0.0;
+	}
 	yr /= 1.0 + 0.9 * max(0.0, dot(yr, vec3(0.33)) - 0.22);
 #endif
 	yr *= bulut(p);

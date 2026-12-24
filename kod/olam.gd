@@ -76,6 +76,10 @@ static func tur(x: float, z: float) -> Vector3: # suv (1 dengiz, ~0.6 daryo), yo
 	var o := (j * _tw + i) * 3
 	return Vector3(_t[o], _t[o + 1], _t[o + 2]) / 255.0
 
+static func yashart(x: float, z: float, k: float) -> void: # sug'oriladigan yer (kod/mahalla.gd)
+	var o := (clampi(int((z / K + OZ) * 0.5), 0, int(B / 2.0) - 1) * _tw + clampi(int((x / K + OX) * 0.5), 0, _tw - 1)) * 3 + 2
+	if _t[o] < k * 255.0: _t[o] = int(k * 255.0)
+
 static func yol_top(a: String, b: String) -> Array: # Deykstra: joylar ro'yxati [a, ..., b]
 	var uz := {a: 0.0}
 	var ota := {}

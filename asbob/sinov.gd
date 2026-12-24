@@ -5,6 +5,9 @@ func _yur() -> void:
 	var tak := OS.get_cmdline_user_args()
 	var H = load("res://kod/holat.gd")
 	if tak[0] == "qoida": return _qoida(H)
+	if tak[0] == "mahalla":
+		await _mahalla(H)
+		return
 	if tak[0] == "tosiq":
 		await _tosiq(H, tak[1])
 		return
@@ -499,4 +502,63 @@ func _tosiq(H, joy: String) -> void: # har tomondan shaharga ot choptirib: Temur
 	if f >= 400: print("XATO: karvondan o'ta olmadi ", j.tp, m)
 	print("   to'siq ga ", joy, " ", n, " kadr, ichiga kirgan: ", xato)
 	for k in xato: if xato[k] > n * 0.01: print("XATO: ", k, " ichiga kiryapti")
+	quit()
+
+func _mahalla(H) -> void: # hovlilar yo'l, suv va qo'shni shahar ustida emas; to'p, tovuq va bolalar jonli
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"otliq": 20, "dunyo_organdi": true, "soat": 9.0, "kun": 95}, true)
+	var W = load("res://kod/dunyo.gd")
+	W.Olam.yer_yukla()
+	var c: Vector2 = W.Olam.joy("samarqand")
+	H.s.joyim = [c.x + 100.0, c.y + 100.0]
+	var A = load("res://asosiy.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	A.och("dunyo")
+	var j = A.joriy
+	await process_frame
+	j.toxta = 1e9
+	var uy := 0
+	var bosh := 0
+	for k: String in j.mah.joylar:
+		var m: Dictionary = j.mah.joylar[k]
+		if not m.tayyor: j.mah._yasa(m)
+		uy += m.uy.size()
+		if m.uy.is_empty() and m.q.uy.size(): bosh += 1
+		for u: Array in m.uy:
+			if W.Olam.tur(u[1].x, u[1].y).x > 0.1: print("XATO: uy suvda ", k)
+			for o: Dictionary in j.mah.joylar.values(): if o != m and o.c.distance_to(u[1]) < m.c.distance_to(u[1]): print("XATO: uy qo'shni joyda ", k)
+			if u[4] == "bozor": continue
+			for y: Array in W.Olam.J.yol: for i in range(3, y.size()):
+				if absf(y[i][0] - u[1].x) < 150.0 and Geometry2D.get_closest_point_to_segment(u[1], Vector2(y[i - 1][0], y[i - 1][1]), Vector2(y[i][0], y[i][1])).distance_to(u[1]) < 17.0: print("XATO: uy yo'lda ", k)
+	if uy < 5000 or bosh > j.mah.joylar.size() / 10: print("XATO: uylar kam ", uy, " bo'sh joy ", bosh)
+	j.tp = c + Vector2(110, 30).rotated(-W.darvoza("samarqand"))
+	j.todalar.clear()
+	for i in 200: await process_frame
+	var x: Dictionary = j.aho.joylar.get("samarqand", {})
+	if x.is_empty():
+		print("XATO: shahar odamlari chiqmadi")
+		quit()
+		return
+	for ish in ["dala", "otla", "gap", "varrak", "it", "suruv"]: if not x.od.any(func(o): return o.ish == ish): print("XATO: hech kim yo'q: ", ish)
+	var eski: Array = x.od.map(func(o): return o.p)
+	var top: Vector3 = x.top
+	var yurgan := {}
+	for f in 300:
+		await process_frame
+		if x.top.y < W.Olam.bal(x.top.x, x.top.z) - 0.05 or not x.top.is_finite(): print("XATO: to'p yer ostida ", x.top)
+		if x.top.distance_to(top) > 1.0: yurgan["top"] = 1
+	for i in x.od.size(): if x.od[i].p.distance_to(eski[i]) > 0.5: yurgan[x.od[i].ish] = 1
+	for k in ["top", "kocha", "quv", "don"]: if not yurgan.has(k): print("XATO: qimirlamayapti ", k)
+	var t: Dictionary = x.od.filter(func(o): return o.ish == "don")[0] # ot kelsa tovuq qochadi
+	j.tp = t.p + Vector2(1.5, 0)
+	for i in 40: await process_frame
+	if t.p.distance_to(j.tp) < 2.0: print("XATO: tovuq otdan qochmadi")
+	var g: Vector2 = j.tp + Vector2(0, -1) # ot tepgan to'p uchadi
+	x.top = Vector3(g.x, W.Olam.bal(g.x, g.y) + 0.17, g.y)
+	x.tv = Vector3.ZERO
+	j.tv = Vector2(0, -10)
+	j.aho._top(x, 0.05, true)
+	if x.tv.z > -6.0 or x.tv.y < 1.0: print("XATO: to'p otga javob bermadi ", x.tv)
+	print("Qoidalar: mahalla tamom, ", j.mah.joylar.size(), " joy, ", uy, " uy, bo'sh ", bosh)
 	quit()

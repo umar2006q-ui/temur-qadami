@@ -4,7 +4,7 @@ import sys,numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter as gf
 MM=sys.argv[2]; sys.argv=[sys.argv[0],sys.argv[1]]; from jangchi import MANBA,yukla,yoz,soddala
-MANBA.update(uylar='86153c62',gumbaz='542ce00e',ravoq='21b2aa70',dar1='736ac8cc',dar2='b2379f57',buta='7a0f2bf2',otov='30b1f49a')
+MANBA.update(uylar='86153c62',gumbaz='542ce00e',ravoq='21b2aa70',dar1='736ac8cc',dar2='b2379f57',buta='7a0f2bf2',otov='30b1f49a',arava='c7562b9f')
 r=np.random.default_rng(5); n=512
 def fbm(lo,p,ax=1.,ay=1.):
     q=np.hypot(*np.meshgrid(np.fft.fftfreq(n)*n*ax,np.fft.fftfreq(n)*n*ay)); a=np.where(q>=lo,1/np.maximum(q,1)**p,0); x=np.fft.ifft2(np.fft.fft2(r.standard_normal((n,n)))*a).real; return (x-x.mean())/x.std()
@@ -70,7 +70,7 @@ class Q: # quruvchi
         if uv is None:
             e=np.linalg.norm(P[:,1]-P[:,0],axis=1); b=np.linalg.norm(P[:,3]-P[:,0],axis=1); sx=r.random(len(P))*np.maximum(0,1-e/m); E=np.minimum(e/m,1); H=np.minimum(b/m,1); y0=P[:,0,1]/m%1; y0=np.where(y0+H>1,1-H,y0)
             uv=np.stack([np.c_[sx,1-y0],np.c_[sx+E,1-y0],np.c_[sx+E,1-y0-H],np.c_[sx,1-y0-H]],1)
-        uv=np.asarray(uv).clip(.004,.996); U=np.stack([(i%4+uv[...,0])/4,(i//4+uv[...,1])/4],-1) if i<16 else np.stack([(3+(i%2+uv[...,0])/2)/4,(3+(i//2-8+uv[...,1])/2)/4],-1); a=np.arange(len(P))[:,None]*4; s.L.append((P.reshape(-1,3),np.repeat(N,4,0),U.reshape(-1,2),np.r_[a+[0,1,2],a+[0,2,3]]))
+        uv=np.asarray(uv).clip(.004,.996); U=np.stack([(i%4+uv[...,0])/4,(i//4+uv[...,1])/4],-1) if i<16 else np.stack([((3 if i<20 else 2)+(i%2+uv[...,0])/2)/4,((3 if i<20 else 1)+(i//2%2+uv[...,1])/2)/4],-1); a=np.arange(len(P))[:,None]*4; s.L.append((P.reshape(-1,3),np.repeat(N,4,0),U.reshape(-1,2),np.r_[a+[0,1,2],a+[0,2,3]]))
     def quti(s,x,z,w,d,h,y=0.,a=0.,i=0,tom=3,m=6.,kes=0.):
         s.tos(x,z,w/2,d/2,a,y,h); c,q=np.cos(a),np.sin(a); f=lambda u,v,t:(x+c*u+q*v,t,z-q*u+c*v); b=[(-w/2,d/2),(w/2,d/2),(w/2,-d/2),(-w/2,-d/2)]
         for k in range(4):
@@ -136,6 +136,12 @@ chorak(1,np.array([126,125,120])*(1+.55*Gi+.06*fbm(2,1.4))[...,None],MK['gisht']
 us=(np.abs(X%128-64)>50); pa=(np.minimum(X%16,16-X%16)<2)|(np.minimum(Y%16,16-Y%16)<2); de=(Y>150)&(Y<400); ko=Y<60
 c=np.where(us[...,None],[142,34,24],np.where(de[...,None],np.where(pa[...,None],[104,40,26],[58,42,32]),[116,34,24])); c=np.where((ko&~us)[...,None],np.where((X//32+Y//30)[...,None]%2==0,[40,96,92],[44,70,120]),c); chorak(2,c*(1+.05*fbm(6,.9))[...,None],nor(gf(us*1.5+(pa&de)*.6,1.2),1.))
 chorak(3,np.array([138,46,34])*(1+.07*fbm(2,1.4)+.05*fbm(24,.7))[...,None],nor(fbm(24,.8)*.3,.5)); quy(15,y4,Image.fromarray(n4)); r=_r
+# 6-katak to'rtga bo'lingan: 20 somon, 21 sopol, 22 mato (yo'l-yo'l adras), 23 o'tin uchi; 7 arava
+def chorak6(i,c,m): a,b=(i//2)*256,(i%2)*256; y6[a:a+256,b:b+256]=np.asarray(Image.fromarray(np.uint8(c.clip(0,255))).resize((256,256),Image.LANCZOS)); n6[a:a+256,b:b+256]=np.asarray(Image.fromarray(m).resize((256,256),Image.LANCZOS))
+y6=np.zeros((512,512,3),'u1'); n6=np.zeros((512,512,3),'u1'); q=fbm(6,.6,.12,1.6)+.7*fbm(6,.6,1.6,.2); chorak6(0,np.array([172,138,72])*(1+.2*q)[...,None],nor(q*.5,1.2))
+q=fbm(3,1.2); chorak6(1,np.array([150,92,58])*(1+.1*q+.06*np.sin(Y/9.))[...,None],nor(q*.2+np.sin(Y/9.)*.2,.8))
+t=(X//32)%5; q=np.array([[128,32,30],[196,160,84],[30,62,96],[176,166,140],[44,88,70]])[t]; k=np.abs((Y+14*np.sin(X/10.))%128-64)<26; chorak6(2,np.where(k[...,None],q*.55+70,q)*(1+.07*fbm(8,.6))[...,None],nor(np.sin(X/5.1*np.pi)*.12+fbm(20,.7)*.12,.8))
+u_,v_=X%128-64,(Y+(X//128%2)*64)%128-64; q=np.hypot(u_,v_); chorak6(3,np.where((q<58)[...,None],np.array([168,128,84])*(1+.13*np.sin(q*.55))[...,None],[52,36,24])*(1+.1*fbm(5,.9))[...,None],nor(np.where(q<58,1.,0.)*1.5,.8)); quy(6,y6,n6)
 def tomx(s,x,z,w,d,h,y,uz,a=0.,ov=1.5): # egma sopol tom: burchaklari yuqoriga qayrilgan
     c,q=np.cos(a),np.sin(a); hw,hd=w/2+ov,d/2+ov; rx=max(hw-hd,.12*w); T=(0,.18,.45,1.) if not uz else (0,.4,1.); k=6 if not uz else 2
     def f(t,j,u):
@@ -218,7 +224,6 @@ for t in('xitoy','shahar','qala','xaroba','orda'):
     for uz in(0,1):
         s=shahar(t,uz); s.yoz(t+('_uzoq' if uz else ''))
         if not uz: TOS[t]=[k for k in s.K if t in('orda','xaroba') or (max(abs(k[0]),abs(k[1])) if t=='xitoy' else np.hypot(k[0],k[1]))+max(k[2],k[3])>{'shahar':46,'qala':30,'xitoy':41}[t]]
-A.save('rasm/qala.jpg',quality=90); B.save('rasm/qala_n.jpg',quality=90)
 # ---- daraxtlar: atlas 2048x1024: barg 512x1024, tana 512, buta 512, uzoqdagi suratlar 3x512
 T=Image.new('RGBA',(2048,1024)); D={}
 for j,k in enumerate(('dar1','dar2','buta')):
@@ -352,7 +357,7 @@ def quduq(s,x,z,uz):
     s.quti(x,z,2.1,.12,.12,2.1,i=5,tom=5,m=3.)
 def loyuy(s,x,z,a,uz,w=0,d=0,h=0):
     w,d,h=w or r.uniform(5.5,8.5),d or r.uniform(5,6.5),h or r.choice([3.1,3.4,3.7]); poy(s,x,z,w,d,a); uycha(s,x,z,w,d,h,a,r.choice([0,0,0,1]),uz)
-    if r.random()<.35: s.qoy(gum,x,z,a,.34,h-.45) if not uz else s.dum(x,z,[(1.9,h-.4),(1.4,h+.9),(.01,h+1.6)],0,8)
+    if r.random()<.35: s.dum(x,z,[(2.05,h-.45),(2.,h-.05),(1.8,h+.45),(1.35,h+.95),(.75,h+1.3),(.01,h+1.45)],0,14 if not uz else 7)
 def xuy(s,x,z,a,uz):
     w,d=r.uniform(6,8.5),r.uniform(4.6,5.8); poy(s,x,z,w,d,a); saroy(s,x,z,w,d,r.uniform(2.6,3.1),1,uz,a,0.,r.choice([17,18,19],p=[.6,.25,.15]))
 def qishloq(tur,k,uz):
@@ -388,6 +393,73 @@ def qishloq(tur,k,uz):
         for _ in range(3): s.dum(0,-20,[(rr,y-(1. if y==0 else 0)),(rr*.97,y+2.3)],18,8,3.); s.dum(0,-20,[(rr*1.45,y+2.15),(rr*1.1,y+2.5),(rr*.85,y+3.)],16,8,3.); y+=2.9; rr*=.86
         s.dum(0,-20,[(rr,y),(.2,y+1.6),(.01,y+3.4)],16,8)
     return s
+# ---- hovlilar: qishloq va shahar atrofi shulardan teriladi (asbob/mahalla.py), har biri o'z joyining balandligida turadi. Ko'cha +z tomonda, 18x16 m
+def xirmon(s,x,z,b,uz): s.dum(x,z,[(1.5*b,-.6),(1.75*b,.5*b),(1.7*b,1.1*b),(1.15*b,2.*b),(.45*b,2.7*b),(.01,2.95*b)],20,14 if not uz else 6,3.)
+def tandir(s,x,z): s.quti(x,z,1.7,1.5,1.35,-.6,i=0); s.dum(x,z,[(.62,.7),(.66,1.25),(.42,1.5),(.38,1.5),(.34,.9)],21,12,3.)
+def kuza(s,x,z,b): s.dum(x,z,[(.13*b,0),(.3*b,.3*b),(.27*b,.55*b),(.11*b,.78*b),(.15*b,.88*b),(.1*b,.88*b),(.08*b,.6*b)],21,9,1.5)
+def otin(s,x,z,a,w=2.2): s.quti(x,z,w,.8,1.05,0,a,23,5,1.6)
+def dor(s,x,z,w): # arqonda yoyilgan kirlar
+    for q in(-1,1): s.quti(x+q*w/2,z,.09,.09,2.5,-.5,i=5,tom=None)
+    s.quti(x,z,w,.03,.03,1.92,i=5,tom=5); u=-w/2+.3
+    while u<w/2-.7:
+        e=r.uniform(.5,1.1); h=r.uniform(.7,1.25); y=np.array([[x+u,1.93-h,z+.12],[x+u+e,1.93-h,z+.05],[x+u+e,1.94,z],[x+u,1.94,z]]); i=22 if r.random()<.7 else 14; s.p([y,y[[1,0,3,2]]],i,1.6); u+=e+r.uniform(.12,.5)
+def soyabon(s,x,z,w,d,h,i=20,uz=0): # to'rt ustunli bostirma
+    for p in(-1,1):
+        for q in(-1,1): uz or s.quti(x+p*w/2,z+q*d/2,.16,.16,h+.6,-.6,i=5,tom=None)
+    s.quti(x,z,w+.7,d+.7,.2,h,i=i,tom=i,m=3.)
+def sori(s,x,z,uz): # tok so'risi tagidagi supa
+    s.quti(x,z,2.6,2.2,.5,.0,i=5,tom=22,m=3.); uz or soyabon(s,x,z,3.6,3.2,2.5,20)
+def chorpoya(s,x,z,a): s.quti(x,z,2.1,.7,.45,.0,a,i=5,tom=5,m=2.5)
+ARV=kes(birlash(model('arava',{'wire_140088225':7})),2600); ARV=(ARV[0]-[(ARV[0][:,0].min()+ARV[0][:,0].max())/2,ARV[0][:,1].min(),0],*ARV[1:])
+ARU=kes(ARV,260)
+def hovdevor(s,uz,i=0,h=1.9,tom=3): # ko'cha tomonda darvozasi bor pastak devor
+    q=lambda x,z,w,d,hh=h:s.quti(x,z,w,d,hh+1.5,-1.5,i=i,tom=tom)
+    for e in(-1,1): q(e*8.9,0,.42,16)
+    q(0,-7.9,18,.42); q(-5.3,7.9,7.3,.42); q(5.9,7.9,6.2,.42)
+    if uz: return
+    for e in(-1.75,2.95): q(e,7.9,.62,.7,h+.75)
+    s.quti(.6,7.9,4.7,.8,.28,h+.7,i=5,tom=5); s.quti(-1.35,8.75,.12,1.75,2.1,0.,.18,5,None); s.quti(2.5,8.75,.12,1.75,2.1,0.,-.22,5,None)
+def hovli(k,uz):
+    s=Q()
+    if k<4:
+        hovdevor(s,uz)
+        if k==0: loyuy(s,-3.6,-4.4,0,uz,8.6,5.4,3.4); loyuy(s,5.8,-2.6,-np.pi/2,uz,7.,4.6,3.); xirmon(s,-6.2,3.6,1.,uz); uz or(tandir(s,5.9,3.9),otin(s,7.7,6.2,np.pi/2),[kuza(s,-.9+.55*j,-1.1+.2*(j%2),r.uniform(.8,1.3)) for j in range(4)],dor(s,-1.,2.4,4.6))
+        if k==1: loyuy(s,2.6,-4.6,0,uz,10.4,5.,3.7); loyuy(s,-6.2,-1.6,np.pi/2,uz,8.,4.4,3.1); sori(s,5.4,2.6,uz); s.qoy(ARV if not uz else ARU,-4.9,5.6,.12,1.); uz or(quduq(s,1.4,2.2,uz),[kuza(s,7.6,-1.6+.6*j,r.uniform(.8,1.4)) for j in range(3)],otin(s,-2.4,-1.2,0,1.8))
+        if k==2: poy(s,-3.2,-3.6,8.6,7.6,0); s.qoy(uy[1] if not uz else kes(uy[1],160),-3.2,-3.6,0,1.); loyuy(s,5.6,-4.7,0,uz,5.4,5.2,3.); soyabon(s,5.6,1.8,4.6,3.6,2.4,20,uz); xirmon(s,5.8,1.8,.62,uz); uz or(tandir(s,-6.9,3.2),dor(s,-3.2,5.4,5.),chorpoya(s,1.,-1.,.1))
+        if k==3: # badavlat xonadon: ikki qavat, naqshli peshayvon
+            poy(s,-2.6,-4.3,10.6,6.2,0); uycha(s,-2.6,-4.3,10.6,6.2,6.2,0,1,uz); loyuy(s,6.1,-1.4,-np.pi/2,uz,9.4,4.6,3.5); s.quti(-2.6,.2,10.4,2.8,.24,3.1,i=5,tom=3)
+            for e in np.linspace(-7.4,2.2,5): uz or(s.quti(e,1.4,.26,.26,3.2,-.1,i=5,tom=None),s.quti(e,1.4,.62,.4,.22,2.88,i=5,tom=None))
+            sori(s,-5.6,4.9,uz); uz or(quduq(s,3.4,4.7,uz),[kuza(s,-7.6+.6*j,.6,r.uniform(.9,1.4)) for j in range(3)])
+    elif k<6: # Xitoy hovlisi: g'isht devor, sopol tom
+        hovdevor(s,uz,17,2.2,16)
+        if k==4: saroy(s,0,-4.6,11.5,4.8,2.9,1,uz,0,0.,18); xuy(s,-6.3,1.6,np.pi/2,uz); xuy(s,6.3,1.6,-np.pi/2,uz); poy(s,0,-4.6,11.5,4.8,0)
+        else: saroy(s,-1.6,-4.4,10.,5.,2.8,2,uz,0,0.,18); poy(s,-1.6,-4.4,10.,5.,0); xuy(s,6.1,1.8,-np.pi/2,uz); s.qoy(ARV if not uz else ARU,-5.6,5.,.1,1.)
+        uz or([kuza(s,-2.4+.62*j,-1.1,r.uniform(1.,1.6)) for j in range(4)],otin(s,3.6,-1.2,0))
+    else: # ko'chmanchi xonadoni: o'tovlar, qo'ra, arava, o'choq
+        otov(s,-3.2,-2.4,1.15,.15,22 if not uz else 9); k==7 and otov(s,5.,-4.,.86,-.2,20 if not uz else 8); s.qoy(ARV if not uz else ARU,5.6 if k==6 else -6.,3.6 if k==6 else 5.6,.8,1.)
+        if not uz:
+            s.dum(1.8,3.6,[(.7,-.3),(.66,.16),(.4,.2),(.3,.05)],0,9,2.); s.dum(1.8,3.6,[(.2,.42),(.42,.58),(.46,.85),(.4,.86)],5,10,2.)
+            for q in range(3): e=q*2.09; yog(s,(1.8+np.sin(e)*.75,-.1,3.6+np.cos(e)*.75),(1.8,2.,3.6),.06)
+            dor(s,-3.4,4.4,4.2) if k==6 else chorpoya(s,2.8,.2,.4); [kuza(s,-.2+.5*j,.9,1.) for j in range(2)]
+            if k==6:
+                for q in range(12):
+                    a_,b_=[(6.2+np.sin(e)*3.4,-4.6+np.cos(e)*3.4) for e in(q*2*np.pi/13,(q+1)*2*np.pi/13)]
+                    for y in(.5,1.): yog(s,(a_[0],y,a_[1]),(b_[0],y,b_[1]),.09)
+                    s.quti(*a_,.13,.13,1.9,-.6,0,5,5,3.)
+    return s
+def bozor(uz): # shahar darvozasi oldidagi rasta
+    s=Q()
+    for j in range(3):
+        x=-6.+6.*j; soyabon(s,x,0,4.4,2.8,2.35,22,uz)
+        if uz: continue
+        s.quti(x,.7,4.,1.1,.85,0,i=5,tom=22,m=3.); [kuza(s,x-1.6+.55*e,-.7,r.uniform(.8,1.3)) for e in range(j,5)]; s.quti(x+1.2,-.8,1.1,.9,.6,0,.2,i=5,tom=20,m=2.)
+    return s
+def yolxirmon(uz): s=Q(); [xirmon(s,x,z,b,uz) for x,z,b in((-3.6,0,1.25),(1.2,1.2,1.05),(4.6,-1.4,.85))]; return s
+for nom,f in [(f'hovli{k}',lambda uz,k=k:hovli(k,uz)) for k in range(8)]+[('bozor',bozor),('xirmon',yolxirmon)]:
+    for uz in(0,1):
+        r=np.random.default_rng(90); s=f(uz); s.yoz(nom+('_uzoq' if uz else ''))
+        if not uz: TOS[nom]=s.K
+A.save('rasm/qala.jpg',quality=90); B.save('rasm/qala_n.jpg',quality=90)
 for tur,N in(('qishloq',3),('ovul',2),('xqishloq',2)):
     for k in range(N):
         for uz in(0,1):

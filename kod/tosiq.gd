@@ -48,7 +48,7 @@ func tana(p: Vector2, yon: float, old: float, orqa: float, r: float) -> Vector2:
 		p += itar(q, r) - q
 	return p
 
-func nur(a: Vector3, b: Vector3, r: float) -> float: # a dan b ga yo'lning qancha qismi ochiq, 0..1
+func nur(a: Vector3, b: Vector3, r: float, ustunsiz := false) -> float: # a dan b ga yo'lning qancha qismi ochiq, 0..1
 	var n := maxi(1, ceili(a.distance_to(b) / 0.3))
 	for i in range(1, n + 1):
 		var q := a.lerp(b, float(i) / n)
@@ -56,7 +56,7 @@ func nur(a: Vector3, b: Vector3, r: float) -> float: # a dan b ga yo'lning qanch
 		var l = kat.get(Vector2i((p / K).floor()))
 		if l == null: continue
 		for t: Array in l:
-			if q.y > t[5] + r: continue
+			if q.y > t[5] + r or (ustunsiz and t[2] <= 0.0): continue
 			var f: Vector2 = p - t[0]
 			if f.length() < t[1] + r if t[2] <= 0.0 else (absf(t[3] * f.x - t[4] * f.y) < t[1] + r and absf(t[4] * f.x + t[3] * f.y) < t[2] + r): return float(i - 1) / n
 	return 1.0

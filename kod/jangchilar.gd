@@ -8,11 +8,18 @@ const M := {
 	"tuya": [preload("res://model/tuya.glb"), preload("res://model/tuya_orta.glb"), preload("res://model/tuya_uzoq.glb"), preload("res://model/tuya_olis.glb")],
 	"qoy": [preload("res://model/qoy.glb"), preload("res://model/qoy_orta.glb"), preload("res://model/qoy_uzoq.glb"), preload("res://model/qoy_olis.glb")],
 	"echki": [preload("res://model/echki.glb"), preload("res://model/echki_orta.glb"), preload("res://model/echki_uzoq.glb"), preload("res://model/echki_olis.glb")],
+	"dehqon": [preload("res://model/dehqon.glb"), preload("res://model/dehqon_orta.glb"), preload("res://model/dehqon_uzoq.glb"), preload("res://model/dehqon_olis.glb")],
+	"ayol": [preload("res://model/ayol.glb"), preload("res://model/ayol_orta.glb"), preload("res://model/ayol_uzoq.glb"), preload("res://model/ayol_olis.glb")],
+	"sigir": [preload("res://model/sigir.glb"), preload("res://model/sigir_orta.glb"), preload("res://model/sigir_uzoq.glb"), preload("res://model/sigir_olis.glb")],
+	"it": [preload("res://model/it.glb"), preload("res://model/it_orta.glb"), preload("res://model/it_uzoq.glb"), preload("res://model/it_olis.glb")],
+	"tovuq": [preload("res://model/tovuq.glb"), preload("res://model/tovuq_orta.glb"), preload("res://model/tovuq_uzoq.glb"), preload("res://model/tovuq_olis.glb")],
+	"xoroz": [preload("res://model/xoroz.glb"), preload("res://model/xoroz_orta.glb"), preload("res://model/xoroz_uzoq.glb"), preload("res://model/xoroz_olis.glb")],
 	"temur": [preload("res://model/temur.glb")],
 	"temurp": [preload("res://model/temurp.glb")], # otdan tushgan Temur
 }
-const FUQARO := {"savdogar": "otliq", "yolovchi": "piyoda"} # qurolsiz odamlar askar modelidan: shader chopon va salla kiygizadi
-const HAYVON := {"tuya": Vector3(1.22, 0.77, 0.12), "qoy": Vector3(0.36, 0.35, 0.12), "echki": Vector3(0.41, 0.38, 0.25)}
+const FUQARO := {"savdogar": "otliq", "yolovchi": "dehqon", "ayol": "ayol", "bola": "dehqon", "qiz": "ayol", "ketmonchi": "dehqon"} # qurolsiz odamlar askar modelidan: shader chopon va salla kiygizadi
+const KIM := {"ayol": 1.0, "bola": 2.0, "ketmonchi": 3.0, "qiz": 4.0}
+const HAYVON := {"sigir": Vector3(0.60, 0.52, 0.3), "it": Vector3(0.33, 0.24, 0.3), "tovuq": Vector3(0.10, 0.0, 0.3), "xoroz": Vector3(0.12, 0.0, 0.0), "tuya": Vector3(1.22, 0.77, 0.12), "qoy": Vector3(0.36, 0.35, 0.12), "echki": Vector3(0.41, 0.38, 0.25)}
 const RANG := {0: Color(0.07, 0.16, 0.42), 1: Color(0.46, 0.07, 0.05), 2: Color(0.08, 0.3, 0.16)}
 const CHEGARA := [[6.0, 20.0, 50.0], [8.0, 26.0, 66.0], [8.5, 27.0, 72.0]] # grafika sozlamasi bo'yicha model almashadigan masofalar
 const Yer = preload("res://kod/yer.gd")
@@ -49,8 +56,9 @@ static func material(tur: String, rang: int, namlik: float) -> ShaderMaterial:
 	mat.set_shader_parameter("jamoa", RANG[rang])
 	mat.set_shader_parameter("namlik", namlik)
 	mat.set_shader_parameter("kamonchi", 1.0 if tur in ["kamonchi", "piyodak"] else 0.0)
-	mat.set_shader_parameter("piyoda", 1.0 if asli.begins_with("piyoda") or tur == "temurp" else 0.0)
-	mat.set_shader_parameter("fuqaro", 1.0 if tur != asli else 0.0)
+	mat.set_shader_parameter("piyoda", 1.0 if asli.begins_with("piyoda") or asli in ["dehqon", "ayol"] or tur == "temurp" else 0.0)
+	mat.set_shader_parameter("fuqaro", 1.0 if FUQARO.has(tur) else 0.0)
+	mat.set_shader_parameter("kim", KIM.get(tur, 0.0))
 	mat.set_shader_parameter("sovutli", 0.62 if tur in ["otliq", "piyoda"] else 0.35)
 	mat.set_shader_parameter("hayvon", HAYVON.get(tur, Vector3.ZERO))
 	return mat
@@ -97,7 +105,7 @@ static func daraja(uz: float) -> int:
 	return 0 if uz < c[0] else (1 if uz < c[1] else (2 if uz < c[2] else 3))
 
 func olka(o: float) -> void: # qurolsiz odamlar kiyimi: 0 Turon, 1 dasht, 2 janub, 3 Xitoy
-	for t: String in FUQARO: for u in 4: get_node(NodePath(t + str(u))).material_override.set_shader_parameter("olka", o)
+	for t: String in FUQARO: for u in 4: if has_node(NodePath(t + str(u))): get_node(NodePath(t + str(u))).material_override.set_shader_parameter("olka", o)
 
 func boshla() -> void:
 	for q: Array in qat.values(): q[2] = 0
