@@ -6,7 +6,7 @@ const YANGI := {"kun": 1, "otliq": 6, "kamonchi": 2, "oltin": 60, "husayn": 50, 
 	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "titra": true, "fps": false, "sezgir": 1.0, "boshlangan": false, "organdi": false,
 	"egalik": {}, "kuch": {}, "munosabat": {}, "todalar": {}, "joyim": [], "nishon": "", "yol": 0.0, "soat": 8.0, "kuch_ot": 100.0, "dunyo_organdi": false,
 	"olcham": 0, "yurish": [], "xabar": [], "usul": {}, "soliq": true,
-	"sarkarda": [], "buyruq": [], "elchi": [], "tugilgan": {}} # soliq: har shahar kamida SOLIQ oltin to'laydi; yurish: davlatlarning yo'ldagi qo'shinlari; xabar: dunyo yangiliklari
+	"sarkarda": [], "yangi_sarkarda": [], "buyruq": [], "elchi": [], "tugilgan": {}} # soliq: har shahar kamida SOLIQ oltin to'laydi; yurish: davlatlarning yo'ldagi qo'shinlari; xabar: dunyo yangiliklari
 const FASL := 7.0 # bir fasl necha kun
 const KUN := 600.0 # bir kecha-kunduz necha soniya
 const BOJ := 6 # kunlar uzaydi: bir kunlik boj ham shuncha barobar
@@ -132,7 +132,7 @@ static func _qamal(y: Dictionary) -> void: # yurish manziliga yetdi
 	if ega == y.davlat: # yo'lda ekan, shahar o'ziniki bo'lib qolgan
 		return
 	var h := posbon(g) if ega == "temur" else garnizon(g)
-	for b: Dictionary in s.buyruq: if b.ga == g and b.hol == "himoya" and ega == "temur": h += int(b.n * (1.0 + 0.1 * mahorat(b.kim)))
+	for b: Dictionary in s.buyruq: if b.ga == g and b.hol == "himoya" and ega == "temur": h += int(b.n * (1.0 + 0.1 * mahorat(int(b.kim))))
 	var nom: String = Olam.J.joy[g].nom
 	var kim: String = Olam.J.davlat[y.davlat].nom
 	if int(y.n) * randf_range(0.8, 1.2) > h * 1.1:
@@ -149,7 +149,31 @@ static func _qamal(y: Dictionary) -> void: # yurish manziliga yetdi
 const SARKARDA := [["Amir Joku Barlos", 5], ["Amir Sayfiddin", 4], ["Oqbug'o Bahodir", 4], ["Xitoy Bahodir", 5], ["Shayx Nuriddin", 6], ["Amir Shohmalik", 6]]
 const YUR_NARX := 0.5 # har askarga kuniga emas, bir yurishga ketadigan oltin
 static func sarkardalar() -> int: return mini(SARKARDA.size(), 1 + int(shaharlar() / 2.0)) if shaharlar() or jami() >= 100 else 0
-static func mahorat(i: int) -> float: return SARKARDA[i][1] + minf(4.0, float(s.sarkarda[i]) if i < s.sarkarda.size() else 0.0)
+static func sarkarda_lar() -> Array: # raqamlari: 0-5 tarixiy amirlar, 100 dan boshlab o'yinchi yaratganlari (yangi_sarkarda: [ismi, mahorati, tajribasi])
+	return range(sarkardalar()) + range(100, 100 + s.yangi_sarkarda.size())
+static func sarkarda_nomi(i: int) -> String: return SARKARDA[i][0] if i < 100 else str(s.yangi_sarkarda[i - 100][0])
+static func mahorat(i: int) -> float:
+	if i >= 100: return float(s.yangi_sarkarda[i - 100][1]) + minf(5.0, float(s.yangi_sarkarda[i - 100][2]))
+	return SARKARDA[i][1] + minf(4.0, float(s.sarkarda[i]) if i < s.sarkarda.size() else 0.0)
+static func tajriba(i: int, x: float) -> void:
+	if i >= 100: s.yangi_sarkarda[i - 100][2] = float(s.yangi_sarkarda[i - 100][2]) + x
+	else:
+		while s.sarkarda.size() < SARKARDA.size(): s.sarkarda.append(0.0)
+		s.sarkarda[i] = float(s.sarkarda[i]) + x
+const YANGI_SARKARDA := 6 # eng ko'pi
+const ISMLAR := ["Botir", "Temirtosh", "Jahongir", "Alp Arslon", "Sulton", "Qutlug'", "Bahrom", "Elchibek", "Tog'ay", "Rustam", "Siyovush", "Yodgor", "Berdibek", "Mirzo Said", "Qorabotir", "Davlatyor"]
+static func sarkarda_narxi() -> int: return 40 + 80 * s.yangi_sarkarda.size()
+static func sarkarda_yarat(ism: String) -> String: # xato bo'lsa sababi
+	ism = ism.strip_edges().left(24)
+	if ism == "": return "Sarkardaga ism qo'ying"
+	if sarkarda_lar().any(func(i): return sarkarda_nomi(i) == ism): return "Bunday ismli sarkarda bor"
+	if s.yangi_sarkarda.size() >= YANGI_SARKARDA: return "Yangi sarkardalar soni to'ldi"
+	if s.oltin < sarkarda_narxi(): return "Oltin yetmaydi: %d kerak" % sarkarda_narxi()
+	s.oltin -= sarkarda_narxi()
+	s.yangi_sarkarda.append([ism, 3.0, 0.0])
+	xabar("%s sarkarda bo'ldi." % ism)
+	saqla()
+	return ""
 static func bandmi(i: int) -> bool: return s.buyruq.any(func(b): return int(b.kim) == i)
 static func nishonlar() -> Array: # sarkarda yetib bora oladigan shaharlar: o'zimiznikiga qo'shnilar
 	var r := []
@@ -160,14 +184,14 @@ static func nishonlar() -> Array: # sarkarda yetib bora oladigan shaharlar: o'zi
 	return r
 
 static func yubor(i: int, ga: String, n: int) -> String: # sarkardani yurishga yoki o'z shahringiz himoyasiga yuboradi; xato bo'lsa sababi
-	if i >= sarkardalar() or bandmi(i): return "Bu sarkarda band"
+	if not i in sarkarda_lar() or bandmi(i): return "Bu sarkarda band"
 	if n < 20 or n > s.otliq - 3: return "Otliq yetmaydi"
 	var narx := int(n * YUR_NARX)
 	if s.oltin < narx: return "Oltin yetmaydi: %d kerak" % narx
 	s.oltin -= narx
 	s.otliq -= n
 	s.buyruq.append({"kim": i, "ga": ga, "n": n, "bosh": n, "kun": s.kun, "hol": "yol", "usul": "qurshov"})
-	xabar("%s %d otliq bilan %s tomon yo'l oldi." % [SARKARDA[i][0], n, Olam.J.joy[ga].nom])
+	xabar("%s %d otliq bilan %s tomon yo'l oldi." % [sarkarda_nomi(i), n, Olam.J.joy[ga].nom])
 	saqla()
 	return ""
 
@@ -177,9 +201,8 @@ static func qaytar(b: Dictionary) -> void: # yo'lda ikki kun
 	saqla()
 
 static func _buyruqlar() -> void: # bir kun o'tdi: har sarkarda o'z vaziyatini o'zi baholaydi
-	while s.sarkarda.size() < SARKARDA.size(): s.sarkarda.append(0.0)
 	for b: Dictionary in s.buyruq.duplicate():
-		var kim: String = SARKARDA[int(b.kim)][0]
+		var kim: String = sarkarda_nomi(int(b.kim))
 		var nom: String = Olam.J.joy[b.ga].nom
 		if b.hol == "qayt":
 			if s.kun >= int(b.kun) + YUR_KUN:
@@ -200,14 +223,14 @@ static func _buyruqlar() -> void: # bir kun o'tdi: har sarkarda o'z vaziyatini o
 			qaytar(b)
 			continue
 		var d := garnizon(b.ga)
-		var k := mahorat(b.kim) / 5.0 * randf_range(0.8, 1.2)
+		var k := mahorat(int(b.kim)) / 5.0 * randf_range(0.8, 1.2)
 		if b.n > d * 3.0: b.usul = "hamla" # ustunligi katta: sarkarda o'zi hamlaga o'tadi
 		var ham: bool = b.usul == "hamla"
 		var yoq := mini(int(b.n), int(d * (0.16 if ham else 0.04) / k)) # hamla tez, lekin qimmat; qurshov sekin va arzon
 		d -= int(b.n * (0.22 if ham else 0.07) * k) + 2
 		b.n = int(b.n) - yoq
 		if d <= int(b.n * 0.12) and b.n > 0:
-			s.sarkarda[int(b.kim)] = float(s.sarkarda[int(b.kim)]) + 0.5
+			tajriba(int(b.kim), 0.5)
 			s.oltin += int(Olam.J.joy[b.ga].boj) * 12
 			egalla(b.ga)
 			xabar("%s %sni oldi! Omon qolgan otliq: %d." % [kim, nom, b.n])

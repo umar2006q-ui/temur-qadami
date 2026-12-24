@@ -218,8 +218,9 @@ func _draw() -> void:
 		if k.is_position_behind(p): continue
 		var e: Vector2 = get_global_transform_with_canvas().affine_inverse() * k.unproject_position(p)
 		if a.sarkarda:
-			draw_colored_polygon(PackedVector2Array([e, e + Vector2(-9, -16), e + Vector2(9, -16)]), Color(1, 0.3, 0.2))
-			_shkala(Rect2(e.x - 28, e.y - 26, 56, 6), a.jon / a.toliq, Color(0.9, 0.2, 0.15))
+			draw_colored_polygon(PackedVector2Array([e, e + Vector2(-9, -16), e + Vector2(9, -16)]), Color(1, 0.3, 0.2) if a.kim < 0 else Color(0.35, 0.65, 1.0))
+			_shkala(Rect2(e.x - 28, e.y - 26, 56, 6), a.jon / a.toliq, Color(0.9, 0.2, 0.15) if a.kim < 0 else Color(0.3, 0.6, 1.0))
+			if a.kim >= 0 and a.p.distance_to(j.tp) < 60.0: _yoz(self, e - Vector2(0, 32), H.sarkarda_nomi(a.kim), 17, Ui.QOGOZ)
 		else: draw_arc(e, 13, 0, TAU, 24, Color(1, 0.85, 0.4, 0.9), 2.5, true)
 	if j.qm: # nishondagi devor va buzilayotgan darvoza holati
 		for i: int in ({8: 1, j.qm.nishon: 1} if j.qm.mashina.size() else {8: 1}):

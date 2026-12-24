@@ -55,7 +55,7 @@ void vertex() {
 	vec3 dg = textureLod(sh, p.yx * 0.0052 + 0.31, 0.0).rgb;
 	float serob = clamp(kk * 0.75 + (dg.r - 0.5) * 2.0 + (n - 0.5) * 0.5 + 0.12, 0.0, 1.0);
 	float boy = mix(0.42, 1.0, serob) * mix(0.8, 1.45, smoothstep(0.56, 0.74, dg.g) * serob) * (0.75 + 0.5 * fract(o.x * 5.13 + o.y * 1.7));
-	float zich = smoothstep(-0.12, 0.12, serob + 0.22 - fract(o.x * 2.71 + o.y * 9.13)); // siyrak joyda tuplarning bir qismigina
+	float zich = smoothstep(-0.12, 0.12, serob + 0.40 - fract(o.x * 2.71 + o.y * 9.13)); // siyrak joyda tuplarning bir qismigina
 #ifdef DUNYO
 	zich *= 1.0 - smoothstep(0.15, 0.4, dl.r); // ko'chada o't yo'q
 	if (et >= 0) { // ekin: bir tekis va zich, qator oralig'i ochiq

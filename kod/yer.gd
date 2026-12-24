@@ -454,8 +454,8 @@ func _process(dt: float) -> void:
 			var d := c + mk - kp
 			var uz := d.length()
 			var bor := c.length() < 18.6 * zich and d.dot(f) > uz * 0.42 - 3.8
-			q[1].visible = bor and uz < 9.0
-			q[2].visible = bor and uz >= 9.0
+			q[1].visible = bor and uz < 6.5
+			q[2].visible = bor and uz >= 6.5
 	if not yomgir: return
 	if k: yomgir.material_override.set_shader_parameter("kam", k.global_position)
 	chaqmoq = maxf(0.0, chaqmoq - dt * 2.5)

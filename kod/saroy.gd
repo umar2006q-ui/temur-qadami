@@ -213,7 +213,8 @@ func _odamlar() -> void:
 		odam.append(["piyoda0", Vector2(2.3 * x, ORQA + 2.2), PI, 0.72, x, false])
 		for z in 4: odam.append(["piyoda0", Vector2(11.4 * x, -9.0 + z * 4.6), PI / 2 * x, 0.0, z * 1.7 + x, false])
 	var joy := [Vector2(-3.5, 2.4), Vector2(-3.7, 0.9), Vector2(-2.6, -0.4), Vector2(-4.9, 1.7), Vector2(-4.9, -0.2), Vector2(-3.7, -1.5)]
-	for i in H.sarkardalar(): if not H.bandmi(i): _qosh(["amir0"], joy[i], i)
+	var bosh: Array = H.sarkarda_lar().filter(func(x): return not H.bandmi(x)).slice(0, joy.size()) # shortcut: zalda olti kishilik joy bor, qolgani faqat ro'yxatda
+	for i in bosh.size(): _qosh(["amir0"], joy[i], bosh[i])
 	_qosh(["vazir0"], Vector2(1.5, -0.4), 1)
 	_qosh(["olim0"], Vector2(3.4, -0.7), 2)
 	for i in H.s.elchi.size():
@@ -293,13 +294,14 @@ func _sarkardalar() -> void:
 		o[0].queue_free()
 		_yangila()
 		_sarkardalar()
-	if H.sarkardalar() == 0: v.add_child(Ui.matn("Sarkarda uchun kamida 100 askar yoki bitta shahar kerak.", 800))
-	for i in H.sarkardalar():
+	_yaratish(v, qayta)
+	if H.sarkardalar() == 0: v.add_child(Ui.matn("Mashhur amirlar 100 askaringiz yoki bitta shahringiz bo'lganda o'zi keladi.", 800, 20))
+	for i: int in H.sarkarda_lar():
 		var q := Ui.qator()
 		q.alignment = BoxContainer.ALIGNMENT_BEGIN
 		v.add_child(q)
 		var b: Array = H.s.buyruq.filter(func(x): return int(x.kim) == i)
-		var m := "%s   mahorat %.1f\n" % [H.SARKARDA[i][0], H.mahorat(i)]
+		var m := "%s   mahorat %.1f\n" % [H.sarkarda_nomi(i), H.mahorat(i)]
 		if b.is_empty():
 			q.add_child(Ui.matn(m + "Saroyda, buyrug'ingizni kutyapti", 520, 21))
 			q.add_child(Ui.tugma("Yurishga", func():
@@ -322,8 +324,31 @@ func _sarkardalar() -> void:
 			H.qaytar(y)
 			qayta.call(), 170))
 
+func _yaratish(v: VBoxContainer, qayta: Callable) -> void: # o'yinchi o'z sarkardasini yaratadi
+	if H.s.yangi_sarkarda.size() >= H.YANGI_SARKARDA: return
+	v.add_child(Ui.matn("Yangi sarkarda: jangda guruh boshida turadi, siz yiqilsangiz qo'shinni ushlab qoladi. G'alabalar bilan mahorati o'sadi.", 800, 20))
+	var q := Ui.qator()
+	q.alignment = BoxContainer.ALIGNMENT_BEGIN
+	v.add_child(q)
+	var bor: Array = H.sarkarda_lar().map(func(i): return H.sarkarda_nomi(i))
+	var ism := LineEdit.new()
+	ism.text = H.ISMLAR.filter(func(x): return not "Amir " + x in bor).map(func(x): return "Amir " + x).pick_random()
+	ism.max_length = 24
+	ism.custom_minimum_size = Vector2(400, 56)
+	ism.add_theme_font_size_override("font_size", 24)
+	q.add_child(ism)
+	var b := Ui.tugma("Yaratish  (%d oltin)" % H.sarkarda_narxi(), func():
+		var x: String = H.sarkarda_yarat(ism.text)
+		if x != "":
+			_xat(x)
+			return
+		O.chal("karnay", 0.6)
+		qayta.call(), 370)
+	b.disabled = H.s.oltin < H.sarkarda_narxi()
+	q.add_child(b)
+
 func _nishon(i: int) -> void:
-	var o := _royxat(H.SARKARDA[i][0] + " qayerga borsin?")
+	var o := _royxat(H.sarkarda_nomi(i) + " qayerga borsin?")
 	var v: VBoxContainer = o[1]
 	var meni: Array = H.Olam.J.joy.keys().filter(func(k): return H.meniki(k) and k != "kesh")
 	for k: String in H.nishonlar().slice(0, 14) + meni:

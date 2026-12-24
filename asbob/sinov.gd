@@ -8,6 +8,12 @@ func _yur() -> void:
 	if tak[0] == "ot":
 		_ot(H)
 		return
+	if tak[0] == "sarkarda":
+		await _sarkarda(H)
+		return
+	if tak[0] == "hamroh":
+		await _hamroh(H)
+		return
 	if tak[0] == "yuklash":
 		await _yuklash(H)
 		return
@@ -333,7 +339,7 @@ func _tik(H) -> void: # tik qoyaga ot chiqmaydi, askarlar unda osilib turmaydi
 			var e: Vector2 = j.tp
 			await process_frame
 			if O.qiya(j.tp).length() > 0.95 and O.bal(j.tp.x, j.tp.y) > O.bal(e.x, e.y) + 0.05: tikka += 1
-			if i > 100: for h in j.hamroh: if O.qiya(h[0]).length() > 1.1: osildi += 1
+			if i > 100: for h in j.hamroh: if O.qiya(h[0]).length() > 1.1 and h[1].length() < 1.5: osildi += 1 # Temur bilan qiyalikdan o'tayotgani osilgan emas
 	if tikka > 5 or osildi > 60: print("XATO: tik qoya ", tikka, " ", osildi)
 	print("Qoida: tik qoya ", tikka, " ", osildi)
 
@@ -608,6 +614,106 @@ func _uchrashuv(H) -> void: # yo'ldagi hujum -> to'lov, qochish, jang -> dunyoga
 func _ichida(l: Array, p: Vector2, y: float) -> bool: # p birorta to'siqning ichidami (5 sm aniqlikda)
 	for t in l: if t and t.itar(p, -0.05).distance_to(p) > 0.02 and t.nur(Vector3(p.x, y, p.y), Vector3(p.x, y, p.y), -0.05) < 1.0: return true
 	return false
+
+func _sarkarda(H) -> void: # yaratish, saqlash va jang: Temur yiqilganda sarkardalar qo'shinni ushlab turadi
+	H.s = H.YANGI.duplicate(true)
+	H.s.oltin = 130
+	if H.sarkarda_yarat("  ") == "" or H.sarkarda_yarat("Amir Botir") != "" or H.s.oltin != 90: print("XATO: sarkarda yaratish")
+	if H.sarkarda_yarat("Amir Botir") == "" or H.sarkarda_yarat("Amir Rustam") == "": print("XATO: bir xil ism yoki oltinsiz yaratildi")
+	H.tajriba(100, 0.5)
+	H.s = JSON.parse_string(JSON.stringify(H.s)) # saqlangan o'yin sonlarni kasr qilib qaytaradi
+	if H.sarkarda_lar() != [100] or H.sarkarda_nomi(100) != "Amir Botir" or absf(H.mahorat(100) - 3.5) > 0.01: print("XATO: sarkarda saqlanmadi ", H.sarkarda_lar())
+	var A = load("res://oyin.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	var natija := []
+	for bor in 2:
+		var ruh := 0.0
+		var qoch := 0
+		var kim := 0
+		for urug in 3:
+			seed(urug + 5)
+			H.s = H.YANGI.duplicate(true)
+			H.s.merge({"otliq": 900, "kamonchi": 300, "oltin": 5000}, true)
+			if bor: for x in ["Amir Botir", "Amir Rustam", "Amir Tog'ay", "Amir Bahrom"]: H.sarkarda_yarat(x)
+			else: H.s.buyruq = [{"kim": 0, "ga": "hirot", "n": 1, "bosh": 1, "kun": 1, "hol": "himoya", "usul": "qurshov"}] # yagona tarixiy amir yurishda
+			A.och("jang", {"joy": "ilyos"})
+			var j = A.joriy
+			await process_frame
+			j.boshla()
+			for n in 60 * 20:
+				if j.guruh.any(func(g): return g.tomon == 0 and g.hol == "hujum"): break
+				await process_frame
+			j.tjon = 1.0
+			j.qalqon = false
+			j._temur_zarar(50.0, j.tp + Vector2(0, 5))
+			if j.tolim < 0.0: print("XATO: Temur yiqilmadi")
+			for n in 12 * 20: await process_frame
+			var b: Array = j.guruh.filter(func(g): return g.tomon == 0 and g.tirik > 0)
+			for g in b:
+				ruh += g.ruh / b.size() / 3.0
+				if g.hol == "qoch": qoch += 1
+			kim += j.guruh.filter(func(g): return g.a[0].kim >= 0).size()
+			if bor and j.tolim >= 1.0 and j._boshliq(j.kuzat) and j.kuzat.distance_to(j._boshliq(j.kuzat).p) > 30.0: print("XATO: kamera sarkardaga o'tmadi")
+		natija.append([ruh, qoch, kim])
+		print("Sarkarda ga %s: Temur yiqilgach 12 s da o'rtacha ruh %.0f, qochgan guruh %d, sarkardali guruh %d" % ["bor" if bor else "yo'q", ruh, qoch, kim])
+	if natija[0][2] != 0 or natija[1][2] < 12: print("XATO: jangda sarkardalar soni")
+	if natija[1][0] < natija[0][0] + 10.0 or natija[1][1] > natija[0][1]: print("XATO: sarkardalar qo'shinni ushlamadi")
+	quit()
+
+func _hamroh(H) -> void: # hamrohlar Temurni takrorlamasin: har birining yurishi, to'xtashi va qadami boshqacha; ko'pi kamerada; dunyoda rasm-askar yo'q
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"otliq": 400, "dunyo_organdi": true, "grafika": 1}, true)
+	var W = load("res://kod/dunyo.gd")
+	W.Olam.yer_yukla()
+	var c: Vector2 = W.Olam.joy("samarqand") + Vector2(900, 700)
+	H.s.joyim = [c.x, c.y]
+	var A = load("res://oyin.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	A.och("dunyo")
+	var j = A.joriy
+	await process_frame
+	j.toxta = 1e9
+	j.todalar.clear()
+	for f in 100: await process_frame
+	var n: int = j.hamroh.size()
+	var bosh := []
+	var tur := []
+	bosh.resize(n)
+	tur.resize(n)
+	var kor := 0
+	var bir := 0
+	var juft := 0
+	for f in 500: # 14 s yo'l, keyin to'xtash
+		H.s.kuch_ot = 100.0
+		j.hud.joy = Vector2(0, -1) if f < 280 else Vector2.ZERO
+		await process_frame
+		var kf := Vector2(-sin(j.kam.rotation.y), -cos(j.kam.rotation.y))
+		for i in n:
+			var h: Array = j.hamroh[i]
+			if bosh[i] == null and h[1].length() > 1.5: bosh[i] = f
+			if f >= 280 and tur[i] == null and h[1].length() < 0.3: tur[i] = f
+			if f > 140 and f < 280:
+				var u: Vector2 = h[0] - Vector2(j.kam.position.x, j.kam.position.z)
+				if u.length() > 3.4 and absf(u.angle_to(kf)) < 0.75: kor += 1
+				juft += 1 # Temur bilan bir vaqtda, bir xil tezlikda va bir xil qadamdami
+				if absf(h[1].length() - j.tv.length()) < 0.1 and absf(fposmod(h[3] - j.tfaza + 0.5, 1.0) - 0.5) < 0.05: bir += 1
+	var bx := bosh.filter(func(x): return x != null)
+	var tx := tur.filter(func(x): return x != null)
+	bx.sort()
+	tx.sort()
+	var olis := 0.0
+	for h in j.hamroh: olis = maxf(olis, h[0].distance_to(j.tp))
+	print("Hamroh ga %d: qo'zg'alish %.1f-%.1f s, to'xtash %.1f-%.1f s, kamerada o'rtacha %.1f, Temurni takrorlash %.1f%%, eng olisi %.0f m" % [n, bx[0] / 20.0, bx[-1] / 20.0, (tx[0] - 280) / 20.0 if tx else -1.0, (tx[-1] - 280) / 20.0 if tx else -1.0, kor / 139.0, 100.0 * bir / juft, olis])
+	if bx.size() < n or tx.size() < n: print("XATO: %d hamroh qo'zg'almadi, %d tasi to'xtamadi" % [n - bx.size(), n - tx.size()])
+	for i in n: if tur[i] == null: print("   ga to'xtamagan %d: tezligi %.1f, joyidan %.1f m, Temurdan %.1f m" % [i, j.hamroh[i][1].length(), (j._saf(i, j.hamroh[i][8]) + j.tp).distance_to(j.hamroh[i][0]), j.hamroh[i][0].distance_to(j.tp)])
+	if bx[-1] - bx[0] < 12 or (tx and tx[-1] - tx[0] < 20): print("XATO: hamrohlar baravar harakatlanyapti")
+	if kor / 139.0 < 12.0: print("XATO: kamerada kam otliq")
+	if bir > juft * 0.03: print("XATO: hamrohlar Temurning harakatini takrorlayapti")
+	if olis > 60.0: print("XATO: hamroh ortda qoldi")
+	for m in j.find_children("*", "MultiMeshInstance3D", true, false): if m.material_override is ShaderMaterial and m.material_override.shader and m.material_override.shader.resource_path.ends_with("lashkar.gdshader"): print("XATO: dunyoda rasm-askar bor")
+	quit()
 
 func _tosiq(H, joy: String) -> void: # har tomondan shaharga ot choptirib: Temur, hamrohlar va kamera devor, uy, daraxt ichiga kirmasin
 	H.s = H.YANGI.duplicate(true)

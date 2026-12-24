@@ -116,7 +116,7 @@ void vertex() {
 	if (ot > 0.5) { // to'riq, saman, jiyron, qora, bo'z
 		float z = ts(71.3);
 		tus = temur > 0.5 || z < 0.38 ? vec3(-1.0) : z < 0.58 ? vec3(0.42, 0.20, 0.085) : z < 0.74 ? vec3(0.075, 0.055, 0.045) : z < 0.88 ? vec3(0.50, 0.36, 0.19) : vec3(0.52, 0.51, 0.49);
-	} else tus = jam < 0.5 ? vec3(0.07, 0.16, 0.42) : jam < 1.5 ? vec3(0.46, 0.07, 0.05) : vec3(0.08, 0.30, 0.16);
+	} else tus = jam < 0.5 ? vec3(0.58, 0.97, 1.94) : jam < 1.5 ? vec3(2.3, 0.47, 0.37) : vec3(0.54, 1.3, 0.72); // yorqinligi 1: mato o'z soyasi va naqshini saqlaydi
 }
 vec3 tusla(vec3 c, float a) { // bo'yoq tusini aylantirish
 	vec3 o = vec3(0.57735);
@@ -132,7 +132,7 @@ void fragment() {
 		teri = (1.0 - mt) * step(0.127, UV.y);
 		if (fuqaro > 0.5) {
 			c = mix(c, tusla(c, (ts(17.3) - 0.5) * 1.5 + olka * 0.35) * (0.72 + 0.5 * ts(29.1)), mt * smoothstep(0.02, 0.10, max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b))) * 0.85);
-		} else c = mix(c, tus * clamp(l * 5.5, 0.25, 2.6), o.r * mt * 0.8);
+		} else c = mix(c, tus * l, o.r * mt * 0.85);
 		c *= 0.86 + 0.24 * ts(11.3);
 	}
 	float loy = smoothstep(0.55, 0.05, joy.y + sin(joy.z * 31.0) * 0.05 + sin(joy.x * 47.0) * 0.04) * (0.22 + 0.6 * namlik);
@@ -141,9 +141,9 @@ void fragment() {
 	ROUGHNESS = mix(clamp(o.g, 0.22, 1.0), o.g * 0.6 + 0.08, namlik * (1.0 - loy * 0.5));
 	METALLIC = o.b * (1.0 - loy) * 0.85;
 	SPECULAR = 0.4;
-	BACKLIGHT = vec3(0.16, 0.06, 0.035) * teri; // yorug'lik teridan o'tadi
+	BACKLIGHT = vec3(0.07, 0.025, 0.014) * teri; // yorug'lik teridan o'tadi
 	NORMAL_MAP = texture(qiya, UV).rgb;
 	NORMAL_MAP_DEPTH = 1.0;
 	if (!FRONT_FACING) NORMAL = -NORMAL;
-	EMISSION = c * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0) * 0.22;
+	EMISSION = c * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0) * mix(0.22, 0.06, teri);
 }
