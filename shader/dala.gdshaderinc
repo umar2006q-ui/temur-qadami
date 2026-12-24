@@ -22,7 +22,8 @@ vec3 dala_ol(vec2 p, int n, float lod, vec2 px, vec2 py, out vec4 q, out float y
 	return vec3(0.0);
 }
 vec3 ekin(int t, vec4 fasl) { // ekin rangi: bahorda ko'karadi, yozda pishadi
-	return t == 0 ? mix(vec3(0.40, 0.31, 0.135), vec3(0.12, 0.19, 0.045), fasl.x) : t == 1 ? vec3(0.085, 0.165, 0.04) : t == 2 ? vec3(0.135, 0.088, 0.055) : t == 3 ? vec3(0.09, 0.15, 0.045) : t == 4 ? vec3(0.33, 0.25, 0.12) : t == 5 ? vec3(0.105, 0.14, 0.05) : t == 6 ? vec3(0.13, 0.22, 0.05) : vec3(0.03, 0.045, 0.04);
+	vec3 c = t == 0 ? mix(vec3(0.40, 0.31, 0.135), vec3(0.12, 0.19, 0.045), fasl.x) : t == 1 ? vec3(0.085, 0.165, 0.04) : t == 2 ? vec3(0.135, 0.088, 0.055) : t == 3 ? vec3(0.09, 0.15, 0.045) : t == 4 ? vec3(0.33, 0.25, 0.12) : t == 5 ? vec3(0.105, 0.14, 0.05) : t == 6 ? vec3(0.13, 0.22, 0.05) : vec3(0.03, 0.045, 0.04);
+	return mix(vec3(dot(c, vec3(0.45, 0.45, 0.10))), c, 0.68); // neon yashil emas
 }
 
 float bahor_kk(float kk, vec3 C, float bahor, vec2 p) { // bahorda dasht ko'karadi; sahro (xaritada och rang) yalangligicha qoladi

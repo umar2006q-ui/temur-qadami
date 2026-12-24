@@ -342,7 +342,7 @@ func _daraxt_tayyorla() -> void:
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
 			mm.mesh = Yer.mesh_ol(DARAXT[t][u])
-			mm.instance_count = [[34, 1100], [34, 1100], [70, 900], [26, 900], [40, 160], [40, 160], [34, 900], [30, 2600], [26, 1800], [30, 2600]][t][u]
+			mm.instance_count = [[22, 1100], [22, 1100], [70, 900], [22, 900], [40, 160], [40, 160], [22, 900], [24, 2600], [21, 1800], [24, 2600]][t][u]
 			var mi := MultiMeshInstance3D.new()
 			mi.multimesh = mm
 			mi.material_override = tm
@@ -425,7 +425,7 @@ func _daraxt(nechta: int) -> void:
 				daraxt_mm[o].set_instance_transform(n[o], d[1])
 				n[o] += 1
 	for i in n.size(): daraxt_mm[i].visible_instance_count = n[i]
-	dar_r = clampf(dar_r * (0.8 if zich else 1.08), 500.0, 3000.0)
+	dar_r = clampf(dar_r * (0.8 if zich else 1.08), 500.0, 2300.0) # uzoq surat tabiiy: 48 m dan almashadi
 
 # ---------- Shaharlar ----------
 static func qolip(k: String) -> String: # shahar modeli: Xitoy shaharlari o'z me'morchiligida
