@@ -109,6 +109,16 @@ void vertex() {
 		if (tinch > 0.5 && (g == 15 || g == 16)) kor = false;
 		if (!kor || (tashlagan && g >= 15 && g <= 18)) VERTEX = vec3(0.0, 1.0, 0.0);
 	}
+	COLOR.r = q == 0 ? 1.0 - 0.28 * smoothstep(1.485, 1.56, joy.y - 0.7165 * (1.0 - piyoda)) : 1.0; // bo'yin iyak soyasida
+	if (q == 10 && UV2.y > 0.0 && VERTEX == joy) { // ko'z: pirpiraydi, u yoq-bu yoqqa qaraydi, o'lganda yumiladi; markazi w da (asbob/jangchi.py qovoq)
+		vec3 o = vec3(sign(joy.x) * w.z * 0.1, 1.6435 + 0.7165 * (1.0 - piyoda) + w.x * 0.1, 0.22 * (1.0 - piyoda) - w.y * 0.1);
+		if (UV2.y < 1.5) ayl(VERTEX, NORMAL, TANGENT, o.y, o.z, -UV2.y * 0.72 * max(step(0.01, k.w), smoothstep(0.022, 0.006, abs(fract(TIME * 0.21 + xos * 17.0) - 0.5))));
+		else {
+			float a = 0.28 * sin(floor(TIME * 0.55 + xos * 40.0) * 2.4 + xos * 60.0) * step(0.3, fract(xos * 77.0 + floor(TIME * 0.55 + xos * 40.0) * 0.37)), c = cos(a), s = sin(a);
+			VERTEX.xz = o.xz + mat2(vec2(c, s), vec2(-s, c)) * (VERTEX.xz - o.xz);
+			NORMAL.xz = mat2(vec2(c, s), vec2(-s, c)) * NORMAL.xz;
+		}
+	}
 	if ((kim == 2.0 || kim == 4.0) && (q == 10 || q == 11 || (g >= 10 && g <= 12) || g == 24 || g == 27)) VERTEX = vec3(0.0, 1.43, 0.0) + (VERTEX - vec3(0.0, 1.43, 0.0)) * 1.22 - vec3(0.0, 0.072, 0.0); // bolaning boshi tanasiga nisbatan katta
 	tur = 0.0;
 	tus = vec3(1.0);
@@ -144,7 +154,7 @@ void vertex() {
 		else tus2 = kim == 1.0 || kim == 4.0 ? mix(tus, mato(ts(31.1)) * 1.2, 0.55) : ts(11.9) < 0.5 || (olka > 1.5 && fuqaro > 0.5) ? tus : mato(ts(31.1)) * 1.1;
 	} else if (tur == 4.0) tus = ts(59.3) < 0.5 || fuqaro > 0.5 && ts(59.3) < 0.7 ? vec3(0.62, 0.59, 0.52) : mix(mato(ts(23.3)), jamoa * 0.8, 1.0 - fuqaro);
 	if (tur == 3.0 || (tur == 4.0 && fuqaro > 0.5)) { tus = mix(vec3(dot(tus, vec3(0.35, 0.5, 0.15))), tus, 0.72); tus2 = mix(vec3(dot(tus2, vec3(0.35, 0.5, 0.15))), tus2, 0.72); }
-	if (tur == 5.0) tus = temur > 0.5 ? vec3(1.0) : mix(vec3(0.66, 0.56, 0.48), vec3(1.12, 1.03, 0.94), ts(23.1)) * (fuqaro > 0.5 && olka > 1.5 && olka < 2.5 ? vec3(0.68, 0.6, 0.55) : vec3(1.0));
+	if (tur == 5.0) tus = temur > 0.5 ? vec3(0.94, 0.85, 0.77) : mix(vec3(0.66, 0.56, 0.48), vec3(1.12, 1.03, 0.94), ts(23.1)) * (fuqaro > 0.5 && olka > 1.5 && olka < 2.5 ? vec3(0.68, 0.6, 0.55) : vec3(1.0));
 	if (tur == 5.0) tus2 = sc;
 	if (tur == 5.0 && g == 14) { tur = 8.0; tus *= vec3(0.80, 1.08, 1.22); } // qo'l: soch niqobi yo'q, tusi yuznikiga yaqin
 	if (g == 24) tur = 7.0;
@@ -234,6 +244,7 @@ void vertex() {
 			d.z += old * (0.013 * exp(-pow(d.x / 0.016, 2.0) - pow((d.y + 0.008) / 0.026, 2.0)) + 0.008 * exp(-pow((d.y - 0.040) / 0.014, 2.0)) + 0.010 * exp(-pow((d.y + 0.090) / 0.024, 2.0)));
 		}
 		d.y += p * e * 0.022 * smoothstep(0.0, -0.09, d.y);
+		if (q == 10) COLOR.r = (1.0 - 0.45 * smoothstep(0.045, 0.078, d.y)) * (1.0 - 0.4 * smoothstep(-0.085, -0.115, d.y)); // bosh kiyim va iyak ostidagi soya
 		VERTEX = m + d;
 	} else if (q == 7 && kamonchi < 0.5) {
 		if (piyoda > 0.5 && (tinch > 0.5 || (fuqaro > 0.5 && qoli > 0.5))) ayl(VERTEX, NORMAL, TANGENT, 1.88 - el.x, 0.23 - el.y, w.y * 1.1 * yug * qd);
@@ -343,6 +354,7 @@ void fragment() {
 		float l = dot(c, vec3(0.333));
 		c = mix(c, (ts(23.9) < 0.5 ? vec3(0.62, 0.53, 0.40) : vec3(0.46, 0.30, 0.16)) * (0.45 + 1.7 * l), 0.8);
 	}
+	if (tur == 5.0) c *= COLOR.r;
 	float silliq = tur == 7.0 ? 0.3 : 1.1;
 	float yaqin = smoothstep(9.0, 3.0, -VERTEX.z);
 	if ((tur == 6.0 || tur == 1.0) && yaqin > 0.0) { // yung tolalari

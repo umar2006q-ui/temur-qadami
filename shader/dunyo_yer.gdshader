@@ -13,13 +13,16 @@ uniform sampler2DArray yer_n : repeat_enable, filter_linear_mipmap; // maysa, sh
 uniform vec3 kam;
 uniform vec4 fasl = vec4(0.0); // bahor, kuz, qish, tun (kod/yer.gd fasl_qoy)
 varying vec3 w;
+varying vec2 qiya; // balandlikning aniq qiyaligi
 void vertex() {
 	float s = MODEL_MATRIX[0].x;
 	vec2 g = VERTEX.xz, p = MODEL_MATRIX[3].xz + g * s;
 	float k = clamp((distance(p, kam.xz) / INSTANCE_CUSTOM.x - 0.66) * 3.4, 0.0, 1.0);
 	g -= fract(g * 0.5) * 2.0 * k; // chetida yirik katakka silliq o'tadi: yoriq bo'lmaydi
 	p = MODEL_MATRIX[3].xz + g * s;
-	float y = dbal(p).x;
+	vec3 by = dbal(p);
+	float y = by.x;
+	qiya = by.yz;
 	VERTEX = vec3(g.x, y / MODEL_MATRIX[1].y, g.y);
 	w = vec3(p.x, y, p.y);
 	NORMAL = vec3(0.0, 1.0, 0.0);
@@ -34,10 +37,11 @@ void fragment() {
 	vec3 dl = dala_ol(w.xz, 6, -1.0, dFdx(w.xz), dFdy(w.xz), dq, ya);
 	int et = int(dl.b * 0.5);
 	ya *= 1.0 - smoothstep(0.05, 0.3, m.r);
-	m.b = max(m.b, ya * 0.85);
+	m.b = max(bahor_kk(m.b, C, fasl.x, w.xz), ya * 0.85);
 	C = mix(C, vec3(0.20, 0.215, 0.105), max(ya * 0.7, smoothstep(0.30, 0.85, m.b) * 0.6)); // voha yam-yashil
 	vec3 n = vec3(t.r * 2.0 - 1.0, 0.0, t.g * 2.0 - 1.0);
 	n.y = sqrt(max(0.02, 1.0 - dot(n.xz, n.xz)));
+	n = normalize(mix(normalize(vec3(-qiya.x, 1.0, -qiya.y)), n, smoothstep(50.0, 160.0, d))); // yaqinda rasm kataklari yo'l-yo'l ko'rinmaydi
 	vec3 a = texture(sh, w.xz * 0.008).rgb, b = texture(sh, w.xz * 0.043).rgb, kt = texture(sh, w.xz * 0.0011).rgb;
 	vec3 g1 = mix(texture(yer_r, vec3(w.xz * 0.38, 0.0)).rgb, texture(yer_r, vec3(w.zx * 0.071, 0.0)).rgb, 0.12 + 0.73 * uz);
 	vec3 g2 = mix(texture(yer_r, vec3(w.xz * 0.31, 1.0)).rgb, texture(yer_r, vec3(w.zx * 0.057, 1.0)).rgb, 0.12 + 0.73 * uz);
@@ -65,6 +69,9 @@ void fragment() {
 	o = mix(o, o * mix(vec3(0.52, 0.60, 0.50), vec3(1.30, 1.18, 1.02), smoothstep(0.34, 0.66, e.g * 0.55 + b.b * 0.45)), 0.35 + 0.45 * uz);
 	o = tabiiy(o);
 	o /= 1.0 + 1.9 * max(0.0, dot(o, vec3(0.33)) - 0.19); // cho'l qumi oqarib ketmasin
+	o *= mix(vec3(1.0), vec3(1.30, 1.55, 0.95), fasl.x * smoothstep(0.35, 0.8, m.b) * uz); // o't tugagan joyda yer ham o'tdek yashil
+	float lola = fasl.x * smoothstep(0.35, 0.7, m.b) * smoothstep(0.54, 0.66, texture(sh, w.zx * 0.0052 + 0.31).b) * smoothstep(0.50, 0.64, e.b * 0.5 + b.g * 0.5) * smoothstep(10.0, 40.0, d); // lolazor uzoqdan qizarib ko'rinadi (yaqinda gullarning o'zi: ot.gdshaderinc)
+	o = mix(o, vec3(0.30, 0.035, 0.02), lola * 0.42);
 	// dalalar: egatlar, ekin rangi, ariq suvi
 	float ek = dl.g * smoothstep(0.88, 0.95, n.y) * (1.0 - smoothstep(0.05, 0.3, m.r)) * (1.0 - smoothstep(0.15, 0.4, m.g)), eg = 0.0, ariq = 0.0;
 	vec2 eyo = vec2(0.0);

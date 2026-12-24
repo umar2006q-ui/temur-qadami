@@ -24,3 +24,8 @@ vec3 dala_ol(vec2 p, int n, float lod, vec2 px, vec2 py, out vec4 q, out float y
 vec3 ekin(int t, vec4 fasl) { // ekin rangi: bahorda ko'karadi, yozda pishadi
 	return t == 0 ? mix(vec3(0.40, 0.31, 0.135), vec3(0.12, 0.19, 0.045), fasl.x) : t == 1 ? vec3(0.085, 0.165, 0.04) : t == 2 ? vec3(0.135, 0.088, 0.055) : t == 3 ? vec3(0.09, 0.15, 0.045) : t == 4 ? vec3(0.33, 0.25, 0.12) : t == 5 ? vec3(0.105, 0.14, 0.05) : t == 6 ? vec3(0.13, 0.22, 0.05) : vec3(0.03, 0.045, 0.04);
 }
+
+float bahor_kk(float kk, vec3 C, float bahor, vec2 p) { // bahorda dasht ko'karadi; sahro (xaritada och rang) yalangligicha qoladi
+	float ch = mix(0.76, 0.42, smoothstep(0.67, 0.84, p.y * 0.0000732 + 0.6874)); // janubga borgan sari sahro ko'payadi
+	return max(kk, bahor * smoothstep(ch, ch - 0.15, C.r) * (0.70 + 0.28 * smoothstep(0.35, 0.60, textureLod(sh, p * 0.0021, 0.0).g)));
+}

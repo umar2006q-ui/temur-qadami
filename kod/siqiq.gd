@@ -32,7 +32,7 @@ static func _och(nom: String) -> Array[Image]: # sarlavha: eni, bo'yi, format, q
 		else: for i in t.get_layers(): l.append(t.get_layer_data(i))
 		return l
 	var b := FileAccess.get_file_as_bytes(yol)
-	var x := b.slice(20).decompress(b.decode_u32(16), FileAccess.COMPRESSION_DEFLATE)
+	var x := b.slice(20).decompress(b.decode_u32(16), FileAccess.COMPRESSION_BROTLI)
 	var n := b.decode_u32(12)
 	var h := x.size() / n
 	for i in n: l.append(Image.create_from_data(b.decode_u32(0), b.decode_u32(4), true, b.decode_u32(8), x.slice(i * h, (i + 1) * h)))
