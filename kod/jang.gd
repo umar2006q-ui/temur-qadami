@@ -218,6 +218,7 @@ func _ready() -> void:
 		if a.kal != y: soni[y] = soni.get(y, 0) + 1
 	for k: String in soni: jch.qosh(k.left(-1), int(k.right(1)), soni[k], yer.namlik)
 	jch.qosh("temur", 0, 1, yer.namlik)
+	if qm: for k: String in ["yolovchi", "ayol"]: jch.qosh(k, 0, 8, yer.namlik)
 	await H.asosiy.qadam(0.7, "Qurol-yarog'")
 	jsm = Jism.new()
 	jsm.yer = yer
@@ -1349,6 +1350,9 @@ func _askarlar(dt: float) -> void:
 		jch.odam_amal = ["otsakra", jch.ot_amal[1], sakr]
 	if qalqon and tzarba <= 0.0: jch.odam_amal = ["qalqon", 0.5, 1.0]
 	jch.chiz("temur0", 0, tp.x, ty, tp.y, tyon, 1.03, tqx, tqz, 1.0, tfaza, minf(1.4, maxf(tv.length(), absf(burt) * 0.7) / 7.5), tzarba, maxf(0.0, tolim))
+	if qm:
+		qm.xalq_yur(dt, kadr)
+		qm.xalq_chiz(jch, kam.position)
 	jch.tugat()
 
 func _sig(a: Askar, p: Vector2, yaqin: bool, tir: bool) -> Vector2: # tosh, burj, zina, daraxt va boshqa jismlarning ichiga kirmaydi

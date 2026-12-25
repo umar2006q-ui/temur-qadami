@@ -138,6 +138,8 @@ func _mat() -> ShaderMaterial:
 	m.set_shader_parameter("tus", tus)
 	m.set_shader_parameter("quruqlik", quruqlik)
 	m.set_shader_parameter("namlik", namlik)
+	m.set_shader_parameter("shagal", Siqiq.rasm("yer_shagal.jpg"))
+	if devor < INF: m.set_shader_parameter("devor", devor)
 	return m
 
 func _mesh() -> void:

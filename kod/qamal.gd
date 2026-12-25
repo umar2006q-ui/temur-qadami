@@ -30,6 +30,7 @@ var narvonlar: Array = [] # [x, navbat]
 var tosh: Array = [] # uchayotgan: [bosh, tezlik, t, davom, bo'lak yoki -1]
 var yogoch: ShaderMaterial
 var tosh_mm: MultiMesh
+var xalq: Array = [] # maydondagi shaharliklar: {p, uy, qoch, yon, f, v, t, r, kal}
 var uslub := "" # "x": Xitoy shahri, "r": shimol shahri
 var zina: Array[Node3D] = []
 
@@ -82,6 +83,7 @@ func qur() -> void:
 		for u: MeshInstance3D in [sh] + sh.get_parent().find_children("*", "MeshInstance3D", false, false).filter(func(m): return m.mesh == Yer.mesh_ol(load("res://model/qamalr_shahar_uzoq.glb"))): u.material_override = mt
 		Dunyo._masjid(self, Vector3(-30, 0, -121), 1.25)
 	_bozor()
+	_xalq()
 	tosh_mm = _toshlar(6)
 
 func _bozor() -> void: # shahar maydonining chetidagi rastalar: tosiq() dagi yuriladigan joydan tashqarida, jangga xalaqit bermaydi
@@ -102,6 +104,33 @@ func _bozor() -> void: # shahar maydonining chetidagi rastalar: tosiq() dagi yur
 		o.material_override = Dunyo._shahar_mat()
 		o.visibility_range_end = 190.0
 		add_child(o)
+
+func _xalq() -> void: # rasta oldida mol yig'ishtirayotgan shaharliklar; askar yaqinlashsa uylariga qochadi, ularga hech kim tegmaydi
+	for i in 14:
+		var q := -1.0 if i % 2 else 1.0
+		var p := Vector2(q * randf_range(43.0, 46.0), -66.0 - int(i / 2.0) * 4.6 + randf_range(-1.2, 1.2))
+		xalq.append({"p": p, "uy": Vector2(q * 53.0, p.y - 2.6), "qoch": false, "yon": -q * PI / 2.0 + randf_range(-0.7, 0.7), "f": randf() * 9.0, "v": 0.0, "t": randf() * 9.0, "r": randf_range(0.72, 1.15), "kal": "ayol0" if i % 5 == 2 else "yolovchi0"})
+
+func xalq_yur(dt: float, kadr: int) -> void:
+	for i in range(xalq.size() - 1, -1, -1):
+		var o: Dictionary = xalq[i]
+		o.t += dt
+		if not o.qoch and kadr % 14 == i: o.qoch = j.tp.distance_to(o.p) < 24.0 or j.hamma.any(func(a): return a.g.tomon == 0 and a.olim < 0.0 and a.p.distance_squared_to(o.p) < 576.0)
+		var ist := 3.9 if o.qoch else 0.0
+		o.v = move_toward(o.v, ist, 5.0 * dt)
+		if o.v > 0.05:
+			var f: Vector2 = o.uy - o.p
+			if f.length() < 0.5:
+				xalq.remove_at(i)
+				continue
+			o.yon = lerp_angle(o.yon, atan2(-f.x, -f.y), minf(1.0, 8.0 * dt))
+			o.p += f.normalized() * o.v * dt
+			o.f = fmod(o.f + dt * Dunyo.Jangchilar.odam(o.v), 64.0)
+
+func xalq_chiz(jch: Node3D, kp: Vector3) -> void:
+	for o: Dictionary in xalq:
+		if o.v < 0.1: jch.odam_amal = ["gap" if o.r > 0.9 else "ish", fmod(o.t * (0.2 if o.r > 0.9 else 0.4), 1.0), 1.0]
+		jch.chiz(o.kal, Dunyo.Jangchilar.daraja(kp.distance_to(Vector3(o.p.x, 0, o.p.y))), o.p.x, yer.bal(o.p.x, o.p.y), o.p.y, o.yon, 1.0, 0.0, 0.0, o.r, o.f, o.v / 4.4, 0.0, 0.0)
 
 func _toshlar(n: int) -> MultiMesh:
 	var m := MultiMesh.new()

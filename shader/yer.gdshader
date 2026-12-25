@@ -4,7 +4,9 @@ shader_type spatial;
 uniform sampler2D maysa_n : repeat_enable, filter_linear_mipmap;
 uniform sampler2D loy_r : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D loy_n : repeat_enable, filter_linear_mipmap;
+uniform sampler2D shagal : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float namlik = 0.0;
+uniform float devor = -1e6; // qamal: devor o'qi, undan narisi shahar
 varying vec3 w;
 varying vec3 wn;
 void vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = NORMAL; }
@@ -20,6 +22,20 @@ void fragment() {
 	float yq = 1.0 - smoothstep(9.0, 30.0, -VERTEX.z); // oyoq ostida mayda barg va kesaklar
 	vec2 px = dFdx(w.xz), py = dFdy(w.xz);
 	if (yq > 0.0) o *= mix(1.0, clamp(mix(dot(textureGrad(maysa, w.zx * 1.31, px.yx * 1.31, py.yx * 1.31).rgb, vec3(2.3)) - 0.42, dot(textureGrad(quruq, w.xz * 1.17, px * 1.17, py * 1.17).rgb, vec3(0.9)), qt), 0.4, 1.6), yq);
+	if (w.z < devor + 14.0) { // shahar ichi: darvoza ko'chasi va maydon yassi tosh, qolgani bosilgan tuproq (shader/dunyo_yer.gdshader dagidek)
+		float ich = smoothstep(devor + 9.0, devor - 3.0, w.z + (b.g - 0.5) * 9.0), ch = (b.g - 0.5) * 2.6, k1 = dot(textureGrad(shagal, w.zx * 0.35, px.yx * 0.35, py.yx * 0.35).rgb, vec3(1.15));
+		vec3 tp = mix(texture(quruq, w.xz * 0.23).rgb, texture(quruq, w.zx * 0.061).rgb, 0.45) * vec3(0.80, 0.69, 0.57) * (0.66 + 0.5 * b.r) * mix(1.0, clamp(k1, 0.6, 1.4), 0.55 * (1.0 - 0.6 * uz));
+		o = mix(o, tp, ich * 0.92);
+		vec2 mq = abs(vec2(w.x, w.z - devor + 37.5)) - vec2(33.0, 14.5);
+		float yo = max(smoothstep(5.0, 4.2, abs(w.x) + ch) * step(w.z, devor + 6.0), smoothstep(0.8, -0.4, max(mq.x, mq.y) + ch * 1.4)) * ich;
+		vec2 u = w.xz / vec2(1.05, 0.68);
+		float qr = floor(u.y);
+		u.x += fract(sin(qr * 12.9898) * 43758.5);
+		vec2 fr = fract(u), c2 = min(fr, 1.0 - fr) * vec2(1.05, 0.68);
+		float h = fract(sin(dot(floor(u), vec2(12.9898, 78.233))) * 43758.5), p1 = max(length(px), length(py)), jo = smoothstep(0.012, 0.045 + p1, min(c2.x, c2.y) + (b.r - 0.5) * 0.02);
+		vec3 t1 = mix(vec3(0.215, 0.183, 0.142), vec3(0.275, 0.242, 0.195), h) * clamp(k1, 0.55, 1.45) * mix(mix(0.62, 0.92, smoothstep(0.03, 0.3, p1)), 1.0, jo);
+		o = mix(o, mix(t1, o, smoothstep(0.42, 0.72, a.g * 0.5 + b.r * 0.5) * 0.7), yo * 0.94);
+	}
 	o *= 1.0 - 0.30 * namlik; // ho'l yer to'qroq
 	vec3 l = mix(texture(loy_r, w.xz * 0.27).rgb, texture(loy_r, w.zx * 0.06).rgb, 0.3 + 0.4 * uz) * vec3(0.82, 0.7, 0.58);
 	float loy = clamp(smoothstep(0.38, 0.62, COLOR.r + (b.r - 0.5) * 0.6 + (l.g - 0.2) * 0.5) + smoothstep(0.60, 0.72, a.g * 0.5 + b.g * 0.5) * (0.25 + 0.6 * namlik), 0.0, 1.0);
