@@ -783,7 +783,7 @@ func _yigish() -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = m
 		mi.material_override = _material(n[1])
-		mi.layers = 2 if XONA.has(n[0]) else 1 # quyosh xonalarga tegmaydi (kod/saroy.gd), soyasi esa odamlarni to'sadi
+		mi.layers = 2 if XONA.has(n[0]) or n[0] == "uy" else 1 # quyosh xonalarga tegmaydi (kod/saroy.gd), soyasi esa odamlarni to'sadi
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 		if n[1] in ["nur", "oyna", "gilam"] or n[0] == "yolak" and n[1] == "oddiy": mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		ich[n[0]].add_child(mi)

@@ -129,7 +129,7 @@ var tjon := 100.0
 var tzarba := 0.0
 var tzarba_kut := 0.0
 var tkamon_kut := 0.0
-var toq := 24
+var toq: int = 24 + H.s.oq
 var tolim := -1.0
 var kuzat := Vector2.ZERO # kamera kuzatayotgan joy
 var nishon: Askar # qilich nishoni: Temur unga o'zi buriladi
@@ -1495,6 +1495,7 @@ func _temur_zarar(z: float, dan: Vector2) -> void:
 		O.chal("qilich", 0.5, 0.7)
 		z *= 0.2
 	else: O.chal("zarba", 0.8)
+	z *= 1.0 - 0.1 * H.s.sovut
 	tjon -= z
 	ktitra = minf(1.0, ktitra + z * 0.05)
 	if H.s.titra and OS.has_feature("mobile"): Input.vibrate_handheld(40)

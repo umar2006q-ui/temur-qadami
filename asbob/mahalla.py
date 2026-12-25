@@ -86,6 +86,9 @@ def shahar(nom,ds,ichki,modul,aylana,ulush,R,urug,**k): # devor atrofida halqa k
             if any(abs((t-u+np.pi)%(2*np.pi)-np.pi)*q<(14.5 if u else 19) for u in nur) or r.random()>ulush*(1 if q<150 else .8): continue
             U.append([modul(r),np.sin(t)*q,np.cos(t)*q,t+(np.pi if y<0 else 0)])
     for e in(-1,1): U.append(['bozor',e*13.,ds+30.,-e*np.pi/2])
+    bk=min([a for a,_ in aylana if _==0],default=ds+33) # bozor halqa ko'chaning narigi tomonida davom etadi
+    for q in(14,31):
+        for e in(-1,1): U.append(['bozor',e*13.,bk+q,-e*np.pi/2])
     qosh(nom,R,doira(ds+4),U,Kc,k.pop('tur',TUR),urug+1,**k)
 for i in(0,1):
     r=np.random.default_rng(90+i); U,Kc=qator(r,lambda:f'hovli{r.choice([8,9,10],p=[.42,.38,.2])}',36 if i==0 else 33,3,3.); Kc.append([[0.,0.],[0.,92.]]); qosh(f'rqishloq{i}',128.,togri(36,17) if i==0 else togri(29,27),U,Kc,RTUR,100+i)

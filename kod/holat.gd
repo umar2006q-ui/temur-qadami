@@ -5,6 +5,7 @@ const FAYL := "user://saqlov.json"
 const YANGI := {"kun": 1, "otliq": 6, "kamonchi": 2, "oltin": 60, "husayn": 50, "ittifoq": false,
 	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "titra": true, "fps": false, "sezgir": 1.0, "boshlangan": false, "organdi": false,
 	"egalik": {}, "kuch": {}, "munosabat": {}, "todalar": {}, "joyim": [], "nishon": "", "yol": 0.0, "soat": 8.0, "kuch_ot": 100.0, "dunyo_organdi": false,
+	"uylar": {}, "mol": {}, "sovut": 0, "oq": 0, # xonadonlar (kod/oila.gd), bozordan olingan mol, sovut darajasi va qo'shimcha o'q (kod/bozor.gd)
 	"olcham": 0, "yurish": [], "xabar": [], "usul": {}, "soliq": true,
 	"sarkarda": [], "yangi_sarkarda": [], "ketgan": [], "jasur": [], "ziyofat": -99, "aytilgan": {}, "buyruq": [], "elchi": [], "tugilgan": {}, "qissa": {"ochiq": [], "bolgan": {}, "ahd": [], "solnoma": []}} # soliq: har shahar kamida SOLIQ oltin to'laydi; yurish: davlatlarning yo'ldagi qo'shinlari; xabar: dunyo yangiliklari
 const FASL := 7.0 # bir fasl necha kun

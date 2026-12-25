@@ -70,10 +70,11 @@ def soch(d,nom,EH,EW,uvq,maxT,JB): # tolalar: qobiq va ustidan siyrak tolalar. u
     return np.concatenate(P),np.concatenate(K)
 def og4(w,p=None): # eng katta 4 ta
     i=np.argsort(-w,1)[:,:4]; v=np.take_along_axis(w,i,1); v[:,p or 4:]=0; v[v<.04]=0; v/=v.sum(1,keepdims=True)+1e-9; b=np.floor(v*255+.5).astype(int); b[:,0]+=255-b.sum(1); i=np.where(b>0,i,0); return i.astype('u1'),b.astype('u1')
-def soch_qism(S,C,uvq,bogla,ntola,kenglik,qb,vx=.006,bosq=.35,kes=4): # -> qobiq, tolalar
+def soch_qism(S,C,uvq,bogla,ntola,kenglik,qb,vx=.006,bosq=.35,kes=4,uvf=None,uz=11): # -> qobiq, tolalar
     u0,v0,u1,v1=uvq; c=S.reshape(-1,3).mean(0); k=S.shape[1]//2; O=(S[:,:k]+S[:,k:][:, ::1])/2 if 0 else None
     A=S[:,0::2]; B=S[:,1::2]; mid=(A+B)/2 # tasma: juft/toq nuqtalar ikki cheti
-    ts=np.linspace(0,1,14); j=ts*(mid.shape[1]-1); a=np.floor(j).astype(int).clip(0,mid.shape[1]-2); f=(j-a)[None,:,None]; pts=(mid[:,a]*(1-f)+mid[:,a+1]*f)[:,:11].reshape(-1,3); vq,fq,nq=qobiq(pts,vx,1.2,bosq); an=np.arctan2(vq[:,0]-c[0],vq[:,1]-c[1])/np.pi*.5+.5; uv=np.c_[u0+(u1-u0)*((an*3)%1*.94+.03),v0+(v1-v0)*((vq[:,2]*2.2)%1*.94+.03)]
+    ts=np.linspace(0,1,14); j=ts*(mid.shape[1]-1); a=np.floor(j).astype(int).clip(0,mid.shape[1]-2); f=(j-a)[None,:,None]; pts=(mid[:,a]*(1-f)+mid[:,a+1]*f)[:,:uz].reshape(-1,3); vq,fq,nq=qobiq(pts,vx,1.2,bosq); an=np.arctan2(vq[:,0]-c[0],vq[:,1]-c[1])/np.pi*.5+.5; uv=np.c_[u0+(u1-u0)*((an*3)%1*.94+.03),v0+(v1-v0)*((vq[:,2]*2.2)%1*.94+.03)]
+    if uvf is not None: g_=uvf(vq); uv=np.c_[u0+(u1-u0)*(g_[:,0]%1*.94+.03),v0+(v1-v0)*(g_[:,1]%1*.94+.03)]
     # uv choklari: burchakda uzilsa, uchburchak bir joyga yig'iladi
     U=uv[fq]; r=U.max(1)-U.min(1); bad=(r[:,0]>.3*(u1-u0)); U[bad,:,0]=U[bad,:1,0]; bad=(r[:,1]>.3*(v1-v0)); U[bad,:,1]=U[bad,:1,1]; e1=vq[fq[:,1]]-vq[fq[:,0]]; e2=vq[fq[:,2]]-vq[fq[:,0]]; fn=np.cross(e1,e2)
     if (fn*nq[fq[:,0]]).sum()<0: fq=fq[:,::-1]; U=U[:,::-1]

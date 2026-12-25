@@ -7,7 +7,7 @@ uniform sampler2D qiya : hint_normal, filter_linear_mipmap;
 uniform sampler2D orm : filter_linear_mipmap; // r: odamda jamoa rangi niqobi, otda yung; g g'adir-budir, b metall
 uniform sampler2D suyak : filter_linear, repeat_disable; // qator: suyak x 2 (burilish, joy); ustun: harakat x 33 faza
 uniform vec3 asos[32]; // suyaklarning tinch holatdagi bo'g'imi
-uniform int klip[20]; // umumiy harakat raqami -> shu modeldagi ustun
+uniform int klip[24]; // umumiy harakat raqami -> shu modeldagi ustun
 uniform vec2 olch = vec2(627.0, 56.0);
 uniform float ot = 0.0;
 uniform float fuqaro = 0.0;
@@ -18,6 +18,7 @@ varying float xos;
 varying vec3 joy;
 varying flat vec3 tus;
 varying flat float jam;
+varying flat float qinda; // tig' ustidagi charm qin
 float ts(float k) { return fract(xos * k); }
 void ol(int b, int c, float f, float w, inout vec4 q, inout vec3 t) {
 	vec2 u = vec2((float(klip[c] * 33) + 0.5 + f * 32.0) / olch.x, (float(b * 2) + 0.5) / olch.y);
@@ -49,7 +50,7 @@ void vertex() {
 		h = int(COLOR.r + 0.5) - 1;
 		hf = COLOR.g;
 		hw = kuch;
-		ustki = ot < 0.5 && ((h >= 5 && h <= 7) || h == 12 || h == 17);
+		ustki = ot < 0.5 && ((h >= 5 && h <= 7) || h == 12 || h == 17 || h == 19);
 	}
 	if (k.z > 0.0 && ot < 0.5) {
 		h = otda ? 12 : ts(37.0) < 0.5 ? 5 : 6;
@@ -73,12 +74,14 @@ void vertex() {
 		ol(1, h, hf, 1.0, q1, t1);
 		sur = t0 - t1;
 	}
+	qinda = 0.0;
 	ivec4 ib = ivec4(CUSTOM0 * 255.0 + 0.5);
 	vec3 p = vec3(0.0), n = vec3(0.0), tg = vec3(0.0);
 	for (int i = 0; i < 4; i++) {
 		float w = CUSTOM1[i];
 		if (w < 0.004) break; // kattadan kichikka tartiblangan
-		int s = ib[i];
+		int s = ib[i], s0 = s;
+		if (temur > 0.5 && ot < 0.5 && yashir && s == 15) s = 27; // qilich qinda: tos bilan yuradi
 		bool ust = (s >= 1 && s <= 8) || (s >= 15 && s <= 18);
 		float g = ust ? hw : past;
 		vec4 q = vec4(0.0, 0.0, 0.0, 1e-4);
@@ -97,6 +100,10 @@ void vertex() {
 		} else if (g > 0.0) t /= 1.0 - g;
 		q = normalize(q);
 		vec3 v = VERTEX - asos[s];
+		if (s != s0 && length(v) > 0.13) {
+			v += NORMAL * 0.009;
+			qinda = 1.0;
+		}
 		if (ot < 0.5) {
 			if (yashir && (s == 15 || s == 16)) v *= 0.0;
 			if (s == 17 || s == 18) { // plash shabadada
@@ -108,7 +115,7 @@ void vertex() {
 		n += w * bur(q, NORMAL);
 		tg += w * bur(q, TANGENT);
 	}
-	if (k.w > 0.0) p.y = max(p.y, 0.02); // yotganda kiyim yerga botmaydi
+	if (ot < 0.5 && !otda) p.y = max(p.y, 0.02); // yotganda va o'tirganda kiyim yerga botmaydi
 	VERTEX = p;
 	NORMAL = normalize(n);
 	TANGENT = normalize(tg);
@@ -134,6 +141,10 @@ void fragment() {
 			c = mix(c, tusla(c, (ts(17.3) - 0.5) * 1.5 + olka * 0.35) * (0.72 + 0.5 * ts(29.1)), mt * smoothstep(0.02, 0.10, max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b))) * 0.85);
 		} else c = mix(c, tus * l, o.r * mt * 0.85);
 		c *= 0.86 + 0.24 * ts(11.3);
+	}
+	if (qinda > 0.5) {
+		c = vec3(0.045, 0.02, 0.012);
+		o = vec3(0.0, 0.55, 0.0);
 	}
 	float loy = smoothstep(0.55, 0.05, joy.y + sin(joy.z * 31.0) * 0.05 + sin(joy.x * 47.0) * 0.04) * (0.22 + 0.6 * namlik);
 	c = mix(c, vec3(0.06, 0.043, 0.03), loy);

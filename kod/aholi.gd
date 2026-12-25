@@ -140,7 +140,7 @@ func chiz(dt: float, kp: Vector2, kf: Vector2) -> void:
 			elif uz < 170.0: # uzoqdagisi to'rt kadrda bir o'ylaydi, orada to'g'ri yuradi
 				if o.ish != "varrak" and o.ish != "dala": o.p += o.v * dt
 				if o.ish == "varrak" and i == 0: _varrak(o)
-			if uz < 230.0:
+			if uz < 230.0 and (uz < 16.0 or (o.p - kp).dot(kf) > (o.p - kp).length() * 0.4): # kadrda bo'lsagina
 				var a: String = o.tur.left(-1)
 				if o.get("hol", "") == "otir" or o.get("orom", false): d.jch.odam_amal = ["otir", 1.0, clampf(minf(o.t, 1.0), 0.0, 1.0)]
 				elif o.ish == "dala" or o.get("hol", "") == "ish": d.jch.odam_amal = ["ish", o.zb, 1.0]

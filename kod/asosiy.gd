@@ -20,8 +20,10 @@ var yiqildi := "" # o'tgan safar shu ekran ochilayotganda ilova yopilgan
 var _vaqt := 0.0
 var _kadr := 0
 var _past := 0 # aniqlik eng past bo'lsa ham ulgurmagan soniyalar
-var _shift := {} # ekran nomi -> kadr maqsadi: telefon ulgurmagan ekranda pastroq, lekin tiniq va tekis
+var _shift := {} # ekran nomi -> kadr maqsadi: 120 ga ulgurmagan ekranda 60
 var _ekran := ""
+var _yengil := 0 # hamma sozlama to'liq bo'lib, maqsadga ulgurayotgan soniyalar
+var _sabr := 60
 var _kut := 0 # aniqlik pasaygach shuncha soniya qayta oshirilmaydi: miltillamaydi
 var fps_y: Label # Sozlamalarda yoqiladi
 
@@ -99,10 +101,16 @@ func och(nom: String, param := {}) -> void:
 		joriy.param = param
 		add_child(joriy)
 		return
+	if nom == "uy":
+		_uyga(param)
+		return
 	if ostki:
 		joriy.queue_free()
 		joriy = ostki
-		_qoplam(false)
+		if ostki.is_inside_tree(): _qoplam(false)
+		else: # uydan chiqildi
+			add_child(ostki)
+			_vaqt = -1.0
 		ostki = null
 		if nom == "dunyo" and joriy.qaytdi(): return
 	if yuk:
@@ -110,6 +118,23 @@ func och(nom: String, param := {}) -> void:
 		return
 	if joriy: joriy.queue_free()
 	_yangi(nom, param)
+
+func _uyga(param: Dictionary) -> void: # uy ichi: dunyo daraxtdan olinadi, lekin yo'qolmaydi. Chiqilganda darrov qaytadi
+	band = true
+	if yuk:
+		yuk.ochil("Uyga kiryapmiz")
+		for i in 2: await get_tree().process_frame
+	ostki = joriy
+	remove_child(ostki)
+	joriy = load("res://kod/uy.gd").new()
+	joriy.param = param
+	add_child(joriy)
+	if yuk: # shaderlar birinchi marta parda ortida yig'iladi
+		yuk.qoy(1.0, "")
+		for i in 3: await get_tree().process_frame
+		await yuk.yop()
+	band = false
+	_vaqt = -2.0
 
 func _och_sekin(nom: String, param: Dictionary) -> void:
 	band = true
@@ -166,25 +191,24 @@ func _process(dt: float) -> void:
 	_kadr = 0
 	_moslash(fps, maqsad())
 
-func _moslash(fps: float, m: int, hz := DisplayServer.screen_get_refresh_rate()) -> void: # avval uzoqdagilar yengillashadi, keyin kadr maqsadi tushadi: tasvir xiralashmasin
+func _moslash(fps: float, m: int, hz := DisplayServer.screen_get_refresh_rate()) -> void: # avval uzoqdagilar, keyin aniqlik yengillashadi. Maqsad 60 dan pastga tushmaydi, yengil joyda hammasi qaytib ko'tariladi
 	var v := get_viewport()
 	var g: int = H.s.grafika
-	var yuqori: float = [0.75, 0.9, 1.0][g]
-	var past := PAST if m < 32 else [PAST, 0.75, 0.9][g] as float # faqat 30 kadrga ham ulgurmasa 60% gacha
+	var tk := minf(1.0, 1080.0 / maxf(720.0, minf(v.size.x, v.size.y))) # 1440p ekranda ham 3D 1080p dan oshmaydi
+	var yuqori: float = [0.75, 0.9, 1.0][g] * tk
+	var past := yuqori - 0.1 if m > 61 else PAST * tk # 120 uchun tasvir xiralashtirilmaydi: 60 ga tushiladi
 	Engine.max_fps = m
 	if fps_y: fps_y.text = "%d / %d FPS   tiniqlik %d%%   uzoqdagilar %d%%" % [roundi(fps), m, roundi(v.scaling_3d_scale * 100.0), roundi(Jangchilar.lod * 100.0)] if H.s.fps else ""
 	_kut = maxi(0, _kut - 1)
 	if fps < m * 0.92:
 		_kut = 20
+		_yengil = 0
 		if Jangchilar.lod > 0.61: Jangchilar.lod = maxf(0.6, Jangchilar.lod - 0.15)
 		elif v.scaling_3d_scale > past + 0.01: v.scaling_3d_scale = maxf(past, v.scaling_3d_scale - 0.08)
 		else:
 			_past += 1
-			if _past >= 2 and m > 31: # ekran tezligiga bo'linadigan eng yaqin maqsad: kadrlar tekis chiqadi
-				hz = 60.0 if hz < 1.0 else minf(hz, 120.0)
-				var k := 2.0
-				while hz / k > maxf(fps, 31.0) or hz / k >= m: k += 1.0
-				_shift[_ekran] = maxf(30.0, hz / k)
+			if _past >= 2 and m > 61:
+				_shift[_ekran] = 60.0
 				_past = 0
 				_kut = 0
 				v.scaling_3d_scale = yuqori
@@ -193,9 +217,16 @@ func _moslash(fps: float, m: int, hz := DisplayServer.screen_get_refresh_rate())
 		_past = 0
 		if _kut == 0:
 			if v.scaling_3d_scale < yuqori: v.scaling_3d_scale += 0.02
-			else: Jangchilar.lod = minf(1.0, Jangchilar.lod + 0.05)
+			elif Jangchilar.lod < 1.0: Jangchilar.lod = minf(1.0, Jangchilar.lod + 0.05)
+			else: _yengil += 1
+		if _yengil >= _sabr and _shift.erase(_ekran): # uzoq vaqt bemalol: yuqori tezlik yana sinab ko'riladi
+			_yengil = 0
+			_sabr *= 2 # har safar kamroq: sakrab turmaydi
 	v.scaling_3d_scale = clampf(v.scaling_3d_scale, past, yuqori)
 	Jangchilar.Yer.zich = Jangchilar.lod
+
+func _exit_tree() -> void:
+	if is_instance_valid(ostki) and not ostki.is_inside_tree(): ostki.free()
 
 func _notification(n: int) -> void:
 	if n == NOTIFICATION_WM_GO_BACK_REQUEST and not band and joriy and joriy.has_method("orqaga"): joriy.orqaga()

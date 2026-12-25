@@ -126,6 +126,7 @@ func _chiziq(c: CanvasItem, m: Vector2, s: float, n: Array, r := Ui.QOGOZ, q := 
 func _tugmalar() -> void:
 	var c: CanvasItem = qatlam
 	for n: String in _tugma:
+		if n == "xarita": continue # kichik xaritaning o'zi
 		var m: Vector2 = _tugma[n][0]
 		var r: float = _tugma[n][1]
 		var bos: bool = n in bosilgan.values()

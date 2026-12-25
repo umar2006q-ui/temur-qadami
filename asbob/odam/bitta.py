@@ -2,13 +2,13 @@ import sys; from rig import *
 nom=sys.argv[1]; d=np.load(f'x/{nom}.npz',allow_pickle=True)
 yur=json.load(open('/home/user/temur-qadami/malumot/yurish.json')); JO=dict(boyin=(1.42,-.42),bosh=(1.92,-.62),dum1=(1.42,.88),dum2=(1.20,1.02))
 OLD=[(1.02,-.26),(.60,-.27),(.30,-.28),(.085,-.29)]; ORQ=[(1.16,.62),(.90,.55),(.56,.86),(.26,.86),(.085,.82)]
-def egar(): return np.array([0,.02,1.42]) # tos markazi (metr), egar ustida
+def egar(h): return np.array([0,.17,1.565+.105*h]) # tos markazi (metr): egar o'rindig'i 1.565 m, dumba shundan .105*h yuqorida tugaydi
 if nom=='ot':
     JO.update({'o1':OLD[0],'o2':OLD[1],'o3':OLD[2],'h1':ORQ[0],'h2':ORQ[1],'h3':ORQ[2],'h4':ORQ[3]}); C,OH=H.ot_kinem(yur,JO); O=H.OS; no=len(O)
     def og(p): # ot tanasi
         x,y,z=p.T; w=np.zeros((len(p),no),'f'); ta=O.index('tana')
         # bo'yin va bosh: bo'yin o'qi bo'ylab
-        a=np.array([-.36,1.34]); b=np.array([-.62,1.92]); q=np.c_[y,z]; t=((q-a)@(b-a))/((b-a)@(b-a)); m=(y<-.30)&(z>1.10); nb=np.where(m,ss(-.15,.55,t)*ss(-.30,-.46,y),0); u=(q-a)@np.array([-.912,-.410]); bo=np.where(m&(y<-.5),np.maximum(ss(.86,1.04,t),ss(.17,.29,u)*ss(.30,.45,t)),0)*nb; w[:,O.index('bosh')]=bo; w[:,O.index('boyin')]=nb-bo; qol=1-nb
+        a=np.array([-.36,1.34]); b=np.array([-.62,1.92]); q=np.c_[y,z]; t=((q-a)@(b-a))/((b-a)@(b-a)); m=(y<-.12)&(z>1.10); nb=np.where(m,ss(-.15,.55,t)*ss(-.12,-.50,y),0); u=(q-a)@np.array([-.912,-.410]); bo=np.where(m&(y<-.5),np.maximum(ss(.86,1.04,t),ss(.17,.29,u)*ss(.30,.45,t)),0)*nb; w[:,O.index('bosh')]=bo; w[:,O.index('boyin')]=nb-bo; qol=1-nb
         for nm,J,yy in(('o',OLD,y<.2),('h',ORQ,y>=.2)):
             for k,sd in(('L',x>=0),('R',x<0)):
                 m=yy&sd; oz=np.zeros(len(p)); R_=[]; 
@@ -24,7 +24,7 @@ if nom=='ot':
     for src,ar in(('ot',(0,S_-kt,kt,S_)),('ota',(0,0,S_,S_-kt))):
         for D_,f in((R,'r'),(N,'n'),(OR,'o')): D_[ar[1]:ar[3],ar[0]:ar[2]]=cv2.resize(rd(f't/{src}_{f}.jpg'),(ar[2]-ar[0],ar[3]-ar[1]),interpolation=cv2.INTER_AREA)
     OR[...,0]=0; OR[S_-kt:,:kt,0]=255 # r: yung (rangi o'zgaradi)
-    S,Cc=soch(d,'ot',0,0,0,0,0)[:2]; im,x=soch_rasm(Cc,kt,S_-kt); R[S_-kt:,kt:]=im; OR[S_-kt:,kt:]=(128,140,0); g=np.gradient(gaussian_filter(x,(2,.6)),axis=1); N[S_-kt:,kt:,0]=(127.5-g/g.std()*28).clip(20,235)
+    S,Cc=soch(d,'ot',0,0,0,0,0)[:2]; im,x=soch_rasm(Cc,kt,S_-kt); im=im*np.clip(1+.42*x,.3,2.1)[...,None]; R[S_-kt:,kt:]=im; OR[S_-kt:,kt:]=(128,215,0); g=np.gradient(gaussian_filter(x,(2,.6)),axis=1); N[S_-kt:,kt:,0]=(127.5-g/g.std()*28).clip(20,235)
     ko=(kt+8)/S_; uk=(1-6/S_,3/S_)
     R[-14:,-14:]=(6,4,4); OR[-14:,-14:]=(0,20,0); N[-14:,-14:]=(127.5,127.5,255) # ko'z
     U1=fr(d['tana|u'].astype(float),0,0,kt/S_,kt/S_); T0=payvand(tp,d['tana|n'],U1,wt,tt); ap=d['anjom|p']; tr=cKDTree(tp[::3]); wa=wt[::3][tr.query(ap)[1]]; 
@@ -32,8 +32,11 @@ if nom=='ot':
     k=(ap[:,1]>-.30)|(ap[:,2]<1.25); wa[k]=0; wa[k,0]=1
     A0=payvand(ap,d['anjom|n'],fr(d['anjom|u'].astype(float),0,kt/S_,1,1),wa,d['anjom|t'])
     def bog(p):
-        w=wt[::3][tr.query(p)[1]].copy(); dm=(p[:,1]>.80)&(np.abs(p[:,0])<.25); s=ss(1.30,.95,p[:,2]); w[dm]=0; w[dm,O.index('dum1')]=(1-s)[dm]; w[dm,O.index('dum2')]=s[dm]; m=~dm; w[m]=0; t=ss(-.52,-.60,p[:,1])*ss(1.84,1.96,p[:,2]); w[m,O.index('bosh')]=t[m]; w[m,O.index('boyin')]=1-t[m]; q=m&(p[:,1]>-.42); f=ss(-.42,-.22,p[:,1]); w[q]*=(1-f[q])[:,None]; w[q,0]+=f[q]; return w
-    uv=((kt+16)/S_,.02,1-20/S_,kt/S_-.01); QO,TO=soch_qism(S,Cc,uv,bog,900,5.,1500,vx=.010,bosq=.18,kes=5); ko_=[payvand(d[n+'|p'],d[n+'|n'],np.full((len(d[n+'|t']),3,2),1-6/S_),np.eye(no,dtype='f')[np.full(len(d[n+'|p']),O.index('bosh'))],d[n+'|t']) for n in('otkoz','otkoz.001')]; ko_=[(a[0],a[1],np.tile([1-6/S_,6/S_],(len(a[0]),1)).astype('f'),a[3],a[4]) for a in ko_]
+        w=wt[::3][tr.query(p)[1]].copy(); dm=(p[:,1]>.80)&(np.abs(p[:,0])<.25); s=ss(1.30,.95,p[:,2]); w[dm]=0; w[dm,O.index('dum1')]=(1-s)[dm]; w[dm,O.index('dum2')]=s[dm]; m=~dm; w[m]=0; t=ss(-.52,-.60,p[:,1])*ss(1.84,1.96,p[:,2]); w[m,O.index('bosh')]=t[m]; w[m,O.index('boyin')]=1-t[m]; q=m&(p[:,1]>-.50); f=1-ss(-.12,-.50,p[:,1]); w[q]*=(1-f[q])[:,None]; w[q,0]+=f[q]; return w
+    def yol_uv(p): # yolda tola yelkadan yonga, kokilda peshonadan pastga, dumda pastga tushadi: kenglik tolaga ko'ndalang
+        x,y,z=p.T; s=(np.c_[y,z]-[-.36,1.34])@np.array([-.409,.912]); kk=(y<-.66)&(z>1.9); dm=y>.6
+        return np.c_[np.where(dm,np.arctan2(x,y-.98)/np.pi*1.5,np.where(kk,x/.22,s/.24)),np.where(dm,z*2.2,np.where(kk,z*2.6,np.abs(x)*2.2+z*.35))]
+    uv=((kt+16)/S_,.02,1-20/S_,kt/S_-.01); QO,TO=soch_qism(S,Cc,uv,bog,1250,5.,1300,vx=.010,bosq=.18,kes=5,uvf=yol_uv,uz=10); ko_=[payvand(d[n+'|p'],d[n+'|n'],np.full((len(d[n+'|t']),3,2),1-6/S_),np.eye(no,dtype='f')[np.full(len(d[n+'|p']),O.index('bosh'))],d[n+'|t']) for n in('otkoz','otkoz.001')]; ko_=[(a[0],a[1],np.tile([1-6/S_,6/S_],(len(a[0]),1)).astype('f'),a[3],a[4]) for a in ko_]
     # uzoqroq modellarda dum soddalashtirilganda uzilib konusga aylanardi: o'rniga dum bo'ylab naycha
     dq=(QO[0][:,1]>.80)&(np.abs(QO[0][:,0])<.25); yo=QO[:4]+(QO[4][~dq[QO[4]].all(1)],); DP=np.concatenate([QO[0][dq],TO[0][(TO[0][:,1]>.80)&(np.abs(TO[0][:,0])<.25)]])
     def dum(q,k): # q halqa, k qirra
@@ -65,6 +68,8 @@ else:
             elif n=='kokrak':
                 a=np.zeros((len(p),no),'f'); mi=np.flatnonzero(m); pp=p[mi]; w[mi]=tana_og(pp,J,bel)
                 for k,sg in(('L',1),('R',-1)): o=(pp[:,0]*sg>.150)&((pp[:,2]<1.40)|(pp[:,0]*sg>.18)); f=ss(.135,.20,pp[:,0]*sg)[:,None]; ww=qol_og(pp,J,k); w[mi]=np.where((pp[:,0]*sg>.135)[:,None],w[mi]*(1-f)+ww*f,w[mi])
+        # plash yelkada yengga ergashadi, aks holda qo'l oldinga uzatilganda yeng matoni teshib chiqadi
+        yp=np.isin(nm[q],['yopinchiq','yophosh'])|((nm[q]=='chet')&(hi[q][:,2]-lo[q][:,2]>1.)); yi=np.flatnonzero(yp&(p[:,2]>1.02)); ki=np.flatnonzero(nm[q]=='kokrak'); uz_,kn_=cKDTree(p[ki]).query(p[yi],6); g=(ss(.14,.05,uz_[:,0])*ss(.10,.0,p[yi,1])*ss(1.02,1.12,p[yi,2]))[:,None]; w[yi]=w[yi]*(1-g)+w[ki][kn_].mean(1)*g; print('plash',len(yi),g.mean(),p[yi].min(0),p[yi].max(0))
         yo=~np.isin(nm[q][d['tana|t'][:,0]],['yopich','ichhosh']); T=d['tana|t'][yo]; U=d['tana|u'][yo].astype(float); W_=1800; U=U*W_/S_; M0=payvand(p,d['tana|n'],U,w,T); tnq=nm[q][T[:,0]]; bs=np.isin(tnq,['bosh','koz']); ic=np.isin(tnq,['astar','yoqaich','ichhosh']); QB=[payvand(p,d['tana|n'],U[bs],w,T[bs]),payvand(p,d['tana|n'],U[~bs&~ic],w,T[~bs&~ic])]
         R=np.zeros((S_,S_,3),'f'); N=np.full_like(R,127.5); N[...,2]=255; OR=np.zeros_like(R)
         for D_,f in((R,'r'),(N,'n'),(OR,'o')): D_[S_-W_:,:W_]=cv2.resize(rd(f't/temur_{f}.png'),(W_,W_),interpolation=cv2.INTER_AREA)
@@ -171,7 +176,8 @@ else:
                 M=np.zeros((1024,W_),'u1'); y=[i for i in range(len(d['lv'])) if d['nm'][i]=='yop']; us=uK[np.isin(q[d['kiyim|t'][:,0]],y)]; cv2.fillPoly(M,list((np.stack([us[...,0]*S_,(1-us[...,1])*1024],-1)).round().astype('i4')),255) if len(us) else 0; mk=np.maximum(mk,(M>0)*ss(60,30,c.max(2)))
             OR[:,:W_,0]=mk*255; print('jamoa',nom,round(float(mk.mean()),3))
     OD=H.Odam(J,set(TUT.get(nom,'')),qR,qL); OD.tur=tur; 
-    _,OH=H.ot_kinem(yur,dict(JO,o1=(1,0),o2=(1,0),o3=(1,0),h1=(1,0),h2=(1,0),h3=(1,0),h4=(1,0))); e=egar(); C=H.odam_klip(OD,OH,e)
-    jang=nom in('nayza','qilich','bahodir','kamon','chavandoz','temur','amir'); kl=[k for k in H.KLIP if jang or k in('tik','yur','yugur','yiqil','ish','gap','otir','ottik','otyur','otyort','otchop')]
+    if nom=='temur': g_,u_=qR; r0=H.ram(u_-g_,[0,0,1.]); dq=H.birlik([.26,.60,-.75]); OD.qin=(H.ram(dq,[0,.78,.62])@r0.T,np.array([.15,-.15,1.0]))
+    _,OH=H.ot_kinem(yur,dict(JO,o1=(1,0),o2=(1,0),o3=(1,0),h1=(1,0),h2=(1,0),h3=(1,0),h4=(1,0))); e=egar(h); C=H.odam_klip(OD,OH,e)
+    jang=nom in('nayza','qilich','bahodir','kamon','chavandoz','temur','amir'); kl=[k for k in H.KLIP if k in C and (jang or k in('tik','yur','yugur','yiqil','ish','gap','otir','ottik','otyur','otyort','otchop'))]
     A=H.tekstura(C,kl); saqla_r(nom,R,N,OR); yoz(nom,LO,A,J,kl)
 print(nom,'uchburchak',[len(m[4]) for m in LO],'nuqta',[len(m[0]) for m in LO],'A',A[0].shape)

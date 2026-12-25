@@ -16,6 +16,9 @@ func _yur() -> void:
 	if tak[0] == "saroy":
 		await _saroy(H)
 		return
+	if tak[0] == "uy":
+		await _uy(H)
+		return
 	if tak[0] == "hamroh":
 		await _hamroh(H)
 		return
@@ -377,17 +380,17 @@ func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosi
 	if A.maqsad(120.0) != 120 or A.maqsad(90.0) != 90 or A.maqsad(-1.0) != 60 or A.maqsad(144.0) != 120: print("XATO: kadr maqsadi")
 	for i in 5: A._moslash(119.0, A.maqsad(120.0), 120.0)
 	if A._shift or root.scaling_3d_scale < 0.99: print("XATO: ulgurayotgan telefonda grafika pasaydi")
-	for q: Array in [[120.0, 80.0, 60], [120.0, 47.0, 40], [120.0, 20.0, 30], [90.0, 50.0, 45], [90.0, 38.0, 30], [60.0, 48.0, 30], [60.0, 12.0, 30]]: # ekran, telefon kuchi, kutilgan maqsad
+	for q: Array in [[120.0, 80.0], [120.0, 47.0], [120.0, 20.0], [90.0, 50.0], [60.0, 48.0], [60.0, 12.0]]: # ekran, telefon kuchi
 		A._shift.clear()
+		A._sabr = 60
 		A.Jangchilar.lod = 1.0
 		root.scaling_3d_scale = 1.0
-		for i in 12:
-			A._moslash(minf(q[1], A.maqsad(q[0])), A.maqsad(q[0]), q[0])
-			if A.maqsad(q[0]) > 31 and root.scaling_3d_scale < 0.89: print("XATO: tasvir xiralashdi ", q)
-		if A.maqsad(q[0]) != q[2]: print("XATO: kadr maqsadi ", q, " ", A.maqsad(q[0]))
-		if q[1] > 31.0 and root.scaling_3d_scale < 0.99: print("XATO: aniqlik qaytmadi ", q, " ", root.scaling_3d_scale)
 		for i in 60: A._moslash(minf(q[1], A.maqsad(q[0])), A.maqsad(q[0]), q[0])
+		if A.maqsad(q[0]) != 60: print("XATO: kadr maqsadi 60 emas ", q, " ", A.maqsad(q[0]))
 		if root.scaling_3d_scale < 0.59: print("XATO: aniqlik 60% dan past ", q)
+		if q[1] < 59.0 and A.Jangchilar.lod > 0.61: print("XATO: ulgurmayotgan telefonda uzoqdagilar yengillashmadi ", q)
+		for i in 200: A._moslash(A.maqsad(q[0]), A.maqsad(q[0]), q[0]) # yuk yengillashdi: hammasi qaytadi
+		if A.maqsad(q[0]) != roundi(q[0]) or root.scaling_3d_scale < 0.99 or A.Jangchilar.lod < 0.99: print("XATO: grafika qaytib ko'tarilmadi ", q, " ", A.maqsad(q[0]), " ", root.scaling_3d_scale)
 	A._shift.clear()
 	A.Jangchilar.lod = 1.0
 	root.scaling_3d_scale = 1.0
@@ -733,6 +736,75 @@ func _maslahat(H) -> void: # vazirlar gapi holatdan chiqadi, takrorlanmaydi; bo'
 	print("Qoidalar: maslahat tamom, nomzodlik yo'li %s" % [unvon])
 	quit()
 
+func _uy(H) -> void: # olingan shaharda har xil uylarga kiradi, hamma bilan gaplashadi, eshikdan chiqib o'sha dunyoga qaytadi; bozorda savdo
+	var A = load("res://oyin.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	H.s = H.YANGI.duplicate(true)
+	H.Olam.yer_yukla()
+	var c: Vector2 = H.Olam.joy("samarqand")
+	H.s.merge({"boshlangan": true, "dunyo_organdi": true, "otliq": 60, "oltin": 900, "kun": 20, "soat": 10.0, "joyim": [c.x + 6.0, c.y + 118.0]}, true)
+	A.och("dunyo")
+	var d = A.joriy
+	await process_frame
+	for i in 25: await process_frame
+	var rl: Array = d.mah.joylar.samarqand.uy.filter(func(h): return h[4] == "bozor")
+	if rl.size() < 4: print("XATO: Samarqand bozorida rasta kam ", rl.size())
+	d.tp = rl[0][1] + Vector2(0, 3).rotated(-rl[0][2])
+	d._yaqin_uylar()
+	if not d.yaqin_rasta or d.rastalar.size() < 3: print("XATO: rasta oldida savdo tugmasi yo'q")
+	if d.yaqin_uy: print("XATO: olinmagan shaharda uyga kirsa bo'ladi")
+	H.s.egalik.samarqand = "temur"
+	var Oila = d.Oila
+	var turlar := {}
+	var gaplar := 0
+	for i in d.mah.joylar.samarqand.uy.size():
+		var h: Array = d.mah.joylar.samarqand.uy[i]
+		if h[4] == "bozor": continue
+		var u: Dictionary = Oila.tuz("samarqand", i, h[4])
+		if str(u) != str(Oila.tuz("samarqand", i, h[4])): print("XATO: oila har safar boshqa")
+		if turlar.has(u.kasb): continue
+		turlar[u.kasb] = 1
+		if turlar.size() == 2: u.tur = 3 # o'tov ham sinaladi
+		d.tp = h[1]
+		d.piyoda = true
+		d._yaqin_uylar()
+		if not d.yaqin_uy or d.yaqin_uy[1] != i: print("XATO: uy topilmadi ", u.nom)
+		d.och("uy", {"uy": u})
+		var j = A.joriy
+		await process_frame
+		if j == d or not j.tayyor or d.is_inside_tree(): print("XATO: uyga kirilmadi")
+		for q in 200: # odamlar yuradi, hech kim devor ichida emas
+			j._process(0.1)
+			for o: Dictionary in j.odam: if o.v > 0.3 and j.tos.itar(o.p, 0.2).distance_to(o.p) > 0.05: print("XATO: uyda odam to'siq ichida ", o.nom, o.p)
+		for r: Rect2 in j.bino.xonalar(): if not j._ochiqmi(j.tp, r.get_center()) and j.yol(j.tp, r.get_center()).size() < 2: print("XATO: xonaga yo'l yo'q ", u.nom)
+		for o: Dictionary in j.odam.duplicate():
+			j._suhbat(o)
+			for x: Array in j._tugma(o).slice(0, 2):
+				x[1].call()
+				gaplar += 1
+			j._suhbat_tugat()
+		j.tp = j.bino.eshigi() - Vector2(0, 0.7)
+		j.yaqin = {}
+		j._yaqinlar()
+		if not j.yaqin_ish: print("XATO: eshikda chiqish tugmasi yo'q ", u.nom)
+		else: j.bajar()
+		await process_frame
+		if A.joriy != d or not d.is_inside_tree() or not d.kam.current: print("XATO: uydan chiqib dunyoga qaytmadi")
+	if turlar.size() < 6: print("XATO: uylar bir xil ", turlar)
+	var B = d.Bozor
+	for k: String in H.Olam.J.joy: for m: String in B.MOL:
+		H.s.oltin = 1000
+		B.ol(k, m, 10)
+		B.sot(k, m)
+		if H.s.oltin >= 1000 or H.s.oltin < 0: print("XATO: shu joyda olib sotib foyda ", k, m, H.s.oltin)
+	var foyda := []
+	for m: String in B.MOL: foyda.append(B.sotish(B.qayerda("samarqand", m), m) - B.narx("samarqand", m))
+	if foyda.max() <= 0: print("XATO: savdodan foyda yo'q ", foyda)
+	for t in 4: B.oyna(d, "samarqand", t)
+	print("Qoidalar: uy tamom, %d xil uy, %d gap, foyda %s" % [turlar.size(), gaplar, foyda])
+	quit()
+
 func _saroy(H) -> void: # Temur hamma xonaga yurib kiradi, hamma bilan gaplashadi, xona ishlari ochiladi
 	var A = load("res://oyin.tscn").instantiate()
 	root.add_child(A)
@@ -855,8 +927,9 @@ func _hamroh(H) -> void: # hamrohlar Temurni takrorlamasin: har birining yurishi
 	print("Hamroh ga %d: qo'zg'alish %.1f-%.1f s, to'xtash %.1f-%.1f s, kamerada o'rtacha %.1f, Temurni takrorlash %.1f%%, eng olisi %.0f m" % [n, bx[0] / 20.0, bx[-1] / 20.0, (tx[0] - 280) / 20.0 if tx else -1.0, (tx[-1] - 280) / 20.0 if tx else -1.0, kor / 139.0, 100.0 * bir / juft, olis])
 	if bx.size() < n or tx.size() < n: print("XATO: %d hamroh qo'zg'almadi, %d tasi to'xtamadi" % [n - bx.size(), n - tx.size()])
 	for i in n: if tur[i] == null: print("   ga to'xtamagan %d: tezligi %.1f, joyidan %.1f m, Temurdan %.1f m" % [i, j.hamroh[i][1].length(), (j._saf(i, j.hamroh[i][8]) + j.tp).distance_to(j.hamroh[i][0]), j.hamroh[i][0].distance_to(j.tp)])
-	if bx[-1] - bx[0] < 12 or (tx and tx[-1] - tx[0] < 20): print("XATO: hamrohlar baravar harakatlanyapti")
-	if kor / 139.0 < 12.0: print("XATO: kamerada kam otliq")
+	if n != 5: print("XATO: safarda 5 otliq emas, ", n)
+	if bx[-1] - bx[0] < 6 or (tx and tx[-1] - tx[0] < 8): print("XATO: hamrohlar baravar harakatlanyapti")
+	if kor / 139.0 < 2.0: print("XATO: kamerada kam otliq")
 	if bir > juft * 0.03: print("XATO: hamrohlar Temurning harakatini takrorlayapti")
 	if olis > 60.0: print("XATO: hamroh ortda qoldi")
 	for m in j.find_children("*", "MultiMeshInstance3D", true, false): if m.material_override is ShaderMaterial and m.material_override.shader and m.material_override.shader.resource_path.ends_with("lashkar.gdshader"): print("XATO: dunyoda rasm-askar bor")

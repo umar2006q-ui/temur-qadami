@@ -5,7 +5,7 @@ const H = preload("res://kod/holat.gd")
 const Olam = preload("res://kod/olam.gd")
 const MUHLAT := 9 # shuncha kun kutadi, keyin voqea o'zi o'tib ketadi
 const ENG_KOP := 3 # bir vaqtda ochiq voqealar
-const TAKROR := {"nola": 14, "karvonboshi": 10, "qahat": 21, "sulhchi": 15, "ona": 25} # qaytalanadigan voqealar orasidagi kunlar
+const TAKROR := {"nola": 14, "karvonboshi": 10, "qahat": 21, "sulhchi": 15, "ona": 25, "tanga": 20, "safdosh": 16} # qaytalanadigan voqealar orasidagi kunlar
 
 static func _nom(k: String) -> String: return Olam.J.joy[k].nom
 static func _dnom(d: String) -> String: return Olam.J.davlat[d].nom
@@ -54,6 +54,15 @@ static func mumkin() -> Array:
 	if sh >= 8 and H.meniki("samarqand") and s.oltin > 2500: q.call("memor", 10.0, "samarqand")
 	if sh >= 10 and H.davlat_shaharlari("usmonli") > 0: q.call("rum", 10.0, ozim("sivas"))
 	if sh >= 14 and H.meniki("otror") and not H.meniki("xonbaliq") and H.fasl_nomi() == "qish": q.call("qish", 30.0, "otror")
+	if sh >= 4 and not H.husayn_tirik(): q.call("qurultoy", 30.0, "samarqand" if H.meniki("samarqand") else "kesh")
+	if sh >= 5: q.call("shohruh", 9.0, "samarqand" if H.meniki("samarqand") else "kesh")
+	if sh >= 3 and H.egasi("urganch") == "xorazm" and H.munosabat("xorazm") > -20: q.call("xonzoda", 14.0, "kesh")
+	if boldi("xonzoda", 0) and _otdi("xonzoda") >= 14: q.call("jahongir", 30.0, "samarqand" if H.meniki("samarqand") else "kesh")
+	if H.meniki("isfahon") and s.soliq: q.call("isfahon", 40.0, "isfahon")
+	if H.egasi("tiflis") == "gurjiston" and sh >= 6 and (H.meniki("tabriz") or H.meniki("sultoniya") or H.meniki("bagdod")): q.call("bagrat", 14.0, ozim("tiflis"))
+	if H.meniki("samarqand") and ["dimashq", "dehli", "tabriz", "bagdod", "urganch"].any(H.meniki): q.call("hunarmand", 16.0, "samarqand")
+	if s.uylar.values().any(func(u): return u.get("askar", false)): q.call("safdosh", 10.0, ozim("samarqand"))
+	if sh >= 1 and s.oltin > 60: q.call("tanga", 6.0, ozim("samarqand"))
 	# takrorlanadigan: har safar boshqa shahar va boshqa odamlar
 	var meni: Array = Olam.J.joy.keys().filter(func(k): return H.meniki(k) and k != "kesh")
 	if meni: q.call("nola", 6.0, meni.pick_random())
@@ -96,7 +105,7 @@ static func yaroqli(o: Dictionary) -> bool: # voqeaning sababi yo'qolgan bo'lsa,
 		"yakkama": return H.egasi("urganch") == "xorazm"
 		"quda": return H.s.ittifoq
 		"fil": return H.egasi("dehli") == "dehli"
-		"nola", "memor", "klavixo", "saroymulk", "hofiz", "xaldun", "sarbador2", "qish": return H.meniki(o.joy)
+		"nola", "memor", "klavixo", "hunarmand", "isfahon", "saroymulk", "hofiz", "xaldun", "sarbador2", "qish": return H.meniki(o.joy)
 		"sulhchi": return H.s.yurish.any(func(y): return y.dan == o.d.dan and y.ga == o.d.ga)
 	return true
 
@@ -114,6 +123,49 @@ static func tarif(o: Dictionary) -> Dictionary:
 			["Qolaman. Xon bilan o'zim gaplashaman", {"mun": {"mogul": 45}, "otliq": 8}, "Xon yosh amirning dadilligini yoqtirdi. Yurtda qolgan yigitlar sizga qo'shildi."],
 			["Siz bilan Xurosonga ketaman", {"mun": {"kart": 25, "jovun": 15}, "otliq": 4, "oltin": 40}, "Hoji Barlos yo'l xarajatini berdi. Xurosonda sizni endi taniydilar."],
 			["Hech qayerga ketmayman, xonga ham bosh egmayman", {"mun": {"mogul": -40}, "otliq": 16}, "Mag'rur so'zingiz ovulma-ovul tarqaldi. Botirlar kelyapti, mo'g'ullar esa eslab qoldi."]]}
+		"qurultoy": return {"nom": "Qurultoy: xon kim bo'ladi?", "kal": "yolovchi0", "m": "Beklar oq kigiz atrofida yig'ildi. Chingizxon yasosiga ko'ra xon faqat uning avlodidan bo'ladi. Siz esa barlossiz.\n\n«Amirim, qilich sizda. Lekin taxtga kimni o'tqazamiz?»",
+			"asl": "Tarixda 1370-yil qurultoyida Suyurg'atmish xon qilib ko'tarilgan, Temur esa butun umr amir unvonida qolgan.", "t": [
+			["Suyurg'atmish xon bo'lsin, ishni men yuritaman", {"mun": {"mogul": 20, "oqorda": 20, "duglat": 15, "oltin": 15}, "otliq": 180}, "Xon oq kigizda ko'tarildi. Farmonlar uning nomidan, qarorlar esa sizdan chiqadi."],
+			["Xon kerak emas. Men o'zim hukmdorman", {"mun": {"mogul": -30, "oqorda": -25, "oltin": -20}, "otliq": 420}, "Bir nechta bek indamay chiqib ketdi. Yoshlar esa ismingizni osmonga ko'tardi."],
+			["Har yurt o'z kengashini tuzsin", {"oltin": -b, "mun": {"sarbador": 30, "badaxshon": 15, "xuttalon": 15, "hisor": 15}}, "Qo'shnilar hayron: bunday amirni hali ko'rmagan edilar."]]}
+		"shohruh": return {"nom": "Shatranj ustidagi xushxabar", "kal": "yolovchi0", "m": "Shatranjda shohga rux bilan kisht berib turganingizda chopar yugurib kirdi.\n\n«Amirim, suyunchi! O'g'il ko'rdingiz!»",
+			"asl": "Rivoyatga ko'ra, Shohruhning ismi 1377-yilda aynan shu shatranj o'yinidan kelib chiqqan: shoh va rux.", "t": [
+			["Ismi Shohruh bo'lsin. Shaharga osh tortilsin", {"oltin": -b, "otliq": 90, "mun": {"kart": 10}}, "Uch kun qozon tushmadi. Raqibingiz ham o'yinni durang deb topdi."],
+			["Uning nomidan madrasaga yer ajrataman", {"oltin": -b * 2, "mun": {"buxoro": 25, "termiz": 25, "misr": 10}}, "Ulamolar bolaga uzoq umr tilab duo qildi."],
+			["Suyunchini choparga bering, o'yinni tugataman", {"oltin": -20, "dam": 3}, "O'yinni yutdingiz. Chopar esa bir umr shu kunni gapirib yurdi."]]}
+		"xonzoda": return {"nom": "Xorazm malikasi", "kal": "savdogar0", "m": "Beklar maslahat beryapti: So'fiylar xonadonidan Xonzodabegimni katta o'g'lingiz Jahongirga so'rasak, urushsiz qarindosh bo'lamiz.\n\nYusuf So'fining elchisi ham javob kutyapti.",
+			"asl": "Tarixda Xonzodabegim 1374-yil atrofida Jahongirga uzatilgan. Uning karvoni Samarqandga misli ko'rilmagan sovg'alar bilan kirgan.", "t": [
+			["Sovchi yuboramiz, to'y katta bo'lsin", {"oltin": -b * 2, "mun": {"xorazm": 60, "oqorda": 10}}, "Kelin karvoni oq tuyalarda keldi. Xorazm bilan chegara tinchidi."],
+			["Qiz bilan birga Kat shahrini ham so'raymiz", {"kuch": {"urganch": 0.75}, "mun": {"xorazm": -20}}, "So'fiy rad etdi, lekin beklarining yarmi sizni haq deb bildi.", 0.6, {"mun": {"xorazm": -45}}, "So'fiy elchingizni zindonga tashladi. Endi gapni qilich hal qiladi."],
+			["Hozir to'y vaqti emas", {"mun": {"xorazm": -5}}, "Elchi sovg'asini qaytarib oldi va jo'nab ketdi."]]}
+		"jahongir": return {"nom": "Shahzoda Jahongir og'ir yotibdi", "kal": "yolovchi0", "m": "Tabib ko'zingizga qaray olmayapti. Yigirma yoshli o'g'lingiz necha kundan beri isitmada.\n\n«Amirim, qo'limdan kelgani shu. Qolgani Allohdan.»",
+			"asl": "Tarixda Jahongir 1376-yil atrofida, taxminan yigirma yoshida vafot etgan. Temur uni Keshda, Dorussaodatda dafn ettirgan.", "t": [
+			["Yurishlarni to'xtataman, yonida bo'laman", {"dam": 72, "oltin": -b, "mun": {"xorazm": 10}}, "Uch kechani uning yonida o'tkazdingiz. Tong otganda qo'lingizni qisib, suv so'radi.", 0.4, {"dam": 72, "foiz": 2}, "Tongga yaqin nafasi tindi. Butun saroy qora kiydi, siz esa bir kun hech kim bilan gaplashmadingiz."],
+			["Eng yaxshi tabiblarni chaqiring", {"oltin": -b * 3}, "Hirotdan kelgan tabib isitmani tushirdi. Shahzoda sekin-asta oyoqqa turyapti.", 0.55, {"oltin": -b * 3, "foiz": 2}, "Tabib yo'lda kechikdi. Keshda yangi maqbaraga poydevor qo'yildi."],
+			["Lashkar kutmaydi. Meni xabardor qilib turinglar", {"otliq": 40, "foiz": 5}, "Yo'lda qora xabar yetdi. Lashkar jim yurdi, ba'zilar uyiga qaytib ketdi."]]}
+		"isfahon": return {"nom": "Isfahonda soliq g'alayoni", "kal": "yolovchi0", "m": "Kechasi nog'ora chalindi va shahar ko'chaga chiqdi. Boj yig'uvchilar o'ldirilgan, darvoza yopilgan.\n\nSarkardalar bir ovozdan jazo so'rayapti. Imom esa omonlik.",
+			"asl": "Tarixda 1387-yilda Isfahon qo'zg'olonidan keyin Temur shahar ahlini qirg'in qildirgan. Bu uning eng qora sahifalaridan biri.", "t": [
+			["Aybdorlarni sud qilaman, shaharga tegilmasin", {"oltin": -H.shahar_boji("isfahon") * 2, "mun": {"muzaffar": 35, "jaloiriy": 15}}, "Besh kishi jazolandi, bozor ertasiga ochildi. Fors shaharlari buni eshitdi."],
+			["Isfahondan bir yil katta soliq olinmaydi", {"oltin": -H.shahar_boji("isfahon") * 5, "otliq": 260, "mun": {"muzaffar": 25}}, "Shahar o'zi darvozani ochdi. Yigitlar safingizga yozildi."],
+			["Shahar jazosini olsin", {"oltin": H.shahar_boji("isfahon") * 4, "mun": {"muzaffar": -60, "jaloiriy": -40, "misr": -30, "kart": -20}}, "Shahar jim bo'ldi. Endi har bir qal'a sizga oxirigacha qarshilik qiladi."]]}
+		"bagrat": return {"nom": "Gurjiston shohi Bagrat", "kal": "savdogar0", "m": "Tog'dan Bagrat V ning elchisi tushdi, qo'lida eski zirh.\n\n«Shohim deydi: bu zirhni Dovud payg'ambar yasagan ekan. Do'stga sovg'a, yovga esa ko'rsatib qo'yamiz.»",
+			"asl": "Tarixda Temur 1386-yilda Tiflisni olib, Bagratni asir qilgan. Shoh dinini o'zgartirganini aytib qutulgan va keyin yana isyon ko'targan.", "t": [
+			["Zirhni olaman. Tog' yo'llari ochiq bo'lsin", {"mun": {"gurjiston": 45, "trabzon": 15}, "oltin": -b}, "Dovonlarda karvonlaringizni endi gurji soqchilar kuzatyapti."],
+			["Zirhni emas, qal'a kalitini keltirsin", {"mun": {"gurjiston": -40}, "kuch": {"tiflis": 0.8}, "otliq": 80}, "Elchi rangini yo'qotdi. Tiflisda knyazlar ikkiga bo'lindi."],
+			["Yig'im to'lasa, tegmayman", {"oltin": b * 2, "mun": {"gurjiston": 5}}, "Shoh rozi bo'ldi. Lekin tog'liklar buni uzoq eslaydi."]]}
+		"hunarmand": return {"nom": "Olingan shaharlar ustalari", "kal": "yolovchi0", "m": "Zabt etilgan yurtlardan yuzlab usta yig'ildi: shishagar, zargar, qurolsoz, koshinkor. Mulozimlar hammasini Samarqandga ko'chirmoqchi.\n\nBir keksa shishagar: «Amirim, qo'lim yuradi, lekin yuragim o'sha yerda qoldi», dedi.",
+			"asl": "Tarixda Temur Dimashq, Dehli va boshqa shaharlardan minglab ustani Samarqandga ko'chirgan.", "t": [
+			["Oilasi bilan kelsin, uy va haq beraman", {"oltin": -b * 3, "mun": {"misr": 15, "jaloiriy": 10}, "ahd": {"tur": "kut", "kun": 8, "m": "Ustalar mahallasi ishga tushishini kutish", "yutuq": {"oltin": b * 6}}}, "Samarqandda yangi mahallalar paydo bo'ldi. Bozorda endi yetti yurt tilida savdolashadilar."],
+			["Kim xohlasa qoladi, qolgani uyiga qaytsin", {"mun": {"misr": 30, "jaloiriy": 25, "dehli": 20, "arab": 15}, "oltin": -b}, "Yarmi qoldi. Qolganlar yurtiga borib, sizning adolatingizni gapirdi."],
+			["Hammasi ko'chirilsin, savol yo'q", {"oltin": b * 2, "mun": {"misr": -25, "jaloiriy": -20, "dehli": -15}}, "Ustaxonalar kechayu kunduz ishlayapti. Ustalar esa derazadan g'arbga qaraydi."]]}
+		"safdosh": return {"nom": "Safdagi o'g'ildan xat", "kal": "ayol0", "m": "Uyida mehmon bo'lganingiz oiladan ona keldi. O'g'li safingizga qo'shilgan edi.\n\n«Xati kelmay qoldi, amirim. Tirikmi? Bitta so'z aytsangiz bas.»", "t": [
+			["Uni chaqirtiraman, uch kun uyida bo'lsin", {"dam": 6, "otliq": 12}, "Yigit onasining bo'yniga osildi. Uch kundan keyin o'zi bilan mahalladoshlarini ham olib keldi."],
+			["Maoshini oldindan beraman", {"oltin": -40, "otliq": 4}, "Ona tangalarni ro'moliga tugdi. Ko'chada sizni duo qilib ketdi."],
+			["Askarning onasi sabr qiladi", {"foiz": 1}, "Ona ketdi. Shu gapni eshitgan bir necha askar kechasi postini tashlab ketdi."]]}
+		"tanga": return {"nom": "%s bozorida soxta tanga" % _nom(o.joy), "kal": "savdogar0", "m": "Savdogar ikki tangani tishlab ko'rsatdi: biri kumush, biri ustidan oqartirilgan mis.\n\n«Bir hafta bo'ldi, amirim. Yana bir hafta shunday bo'lsa, hech kim hech kimga ishonmay qo'yadi.»", "t": [
+			["Soxta tangani asliga almashtirib beraman", {"oltin": -mini(b, maxi(40, int(s.oltin * 0.25))), "otliq": 30, "mun": {"buxoro": 12}}, "Navbat ikki kun tugamadi. Bozor esa ertasiga gavjum bo'ldi."],
+			["Muhrni o'zgartiramiz, uch halqa zarb qilinsin", {"oltin": -30}, "Yangi tangadagi uch halqani soxtalashtirish qiyin ekan. Boj ham to'liq tusha boshladi.", 0.7, {"oltin": -60}, "Soxtakorlar bir haftada yangisini ham o'rgandi. Bozor hanuz notinch."],
+			["Soxtakorni topgan odamga mukofot", {"oltin": 60 + int(b / 2.0)}, "Uni o'z shogirdi ushlab berdi. Yerto'lasidan bir xum kumush chiqdi.", 0.55, {"oltin": -50, "mun": {"buxoro": -6}}, "Begunoh zargarni tutib kelishdi. Xatoni bilguncha bozor ikki kun yopildi."]]}
 		"hoji2": return {"nom": "Hoji Barlos qaytdi", "kal": "yolovchi0", "m": "Xavf o'tgach, Hoji Barlos Xurosondan qaytdi. Barlos beklari ikkiga bo'lindi: kimdir unga, kimdir sizga ergashyapti.\n\n«Yurtning kattasi menman. Joyimni bo'shat.»",
 			"asl": "Tarixda beklar Hoji Barlos tomonga o'tib ketgan va Temur bir muddat unga bo'ysunishga majbur bo'lgan.", "t": [
 			["Kattaligingizni tan olaman", {"foiz": 20, "oltin": 120, "mun": {"kart": 10}}, "Beklarning bir qismi unga o'tdi, evaziga xazinadan ulush oldingiz. Hozircha."],

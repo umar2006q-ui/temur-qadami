@@ -248,7 +248,7 @@ func _odam_chiz(o: Dictionary) -> void:
 				var kuch := smoothstep(0.1, 0.6, sin(sek * 0.45 + o.r * 6.0))
 				if kuch > 0.0: jch.odam_amal = ["gap", fposmod(sek * 0.16 + o.r, 1.0), kuch]
 				break
-	jch.chiz(o.tur, Jangchilar.daraja(uz), o.p.x, o.h * otir, o.p.y, o.yon + sin(sek * 0.31 + o.r * 9.0) * 0.04, 1.0, 0.0, 0.0, o.r, o.faza + (sek * 0.1 if o.v < 0.1 else 0.0), o.v / 4.4, zarba, 0.0)
+	jch.chiz(o.tur, Jangchilar.daraja(uz), o.p.x, o.h * otir, o.p.y, o.yon + sin(sek * 0.31 + o.r * 9.0) * 0.04, o.get("bo", 1.0), 0.0, 0.0, o.r, o.faza + (sek * 0.1 if o.v < 0.1 else 0.0), o.v / 4.4, zarba, 0.0)
 
 # ---------- Temur va kamera ----------
 func _temur(dt: float) -> void:
@@ -348,6 +348,7 @@ func _process(dt: float) -> void:
 	for o: Dictionary in odam: _odam_chiz(o)
 	if taxtda > 0.0: jch.odam_amal = ["otir", fposmod(sek * 0.1, 1.0), taxtda]
 	elif suhbat and gap_t <= 0.0 and _men_t > sek: jch.odam_amal = ["gap", fposmod(sek * 0.2, 1.0), 1.0]
+	jch.yashir = true # saroyda qilich qinida
 	if taxtda > 0.0: jch.chiz("temurp0", 0, 0.0, 1.46, -44.75, PI, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0)
 	else: jch.chiz("temurp0", 0, tp.x, _tb, tp.y, tyon, 1.0, 0.0, 0.0, 1.0, tfaza if tv.length() > 0.05 else sek * 0.1, tv.length() / 4.4, 0.0, 0.0)
 	jch.tugat()
@@ -483,6 +484,7 @@ func _taxt_kadr(v: Control) -> void: # taxtda o'tirganda kamera oldindan qaraydi
 			_odam_yur(o, dt)
 			_odam_chiz(o)
 		jch.odam_amal = ["otir", fposmod(sek * 0.1, 1.0), 1.0]
+		jch.yashir = true
 		jch.chiz("temurp0", 0, 0.0, 1.46, -44.75, PI, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0)
 		jch.tugat()
 		await get_tree().process_frame

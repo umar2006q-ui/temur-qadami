@@ -1,8 +1,8 @@
 # Temur qadami: ish holati
 Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtiring, birinchi tugamagan bosqichdan davom eting.
 
-- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.24 (24.12.2026). Undan oldingi qaytish nuqtasi: 0.23, `234a4dc`.
-- Hajm qoidasi: 97 MB dan katta fayl egasining ruxsatisiz chiqmaydi (`asbob/chiqar.sh` tekshiradi). `oyin.pck` hozir 92,2 MB (`rasm/jangchi*` dagi eski askar bo'laklari bo'shatildi, uni faqat hayvonlar ishlatadi).
+- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.26 (25.12.2026). Undan oldingi qaytish nuqtasi: 0.25, `3a95856`.
+- Hajm qoidasi: 97 MB dan katta fayl egasining ruxsatisiz chiqmaydi (`asbob/chiqar.sh` tekshiradi). `oyin.pck` hozir 92,4 MB (`rasm/jangchi*` dagi eski askar bo'laklari bo'shatildi, uni faqat hayvonlar ishlatadi).
 - APK 97 MB ga sig'maydi: 0.20 APK qoldi, yangi o'rnatgan odam ilova ichida yangilaydi.
 
 ## Bosqichlar
@@ -21,6 +21,9 @@ Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtirin
 - [x] Ochiq dunyo ranglari, adirdagi buta va qoya, uzoqdagi ot dumi (soddalashtirilganda uzilib konusga aylanardi: `asbob/odam/bitta.py dum`), tungi osmon.
 - [x] Sujet (0.25): `kod/qissa.gd` 23 xil voqea. Ssenariy yo'q: `mumkin()` hozirgi holatdan voqea tanlaydi, `tarif()` matn va tanlovlar, `_ber()` oqibat, `ahd` muddatli va'da. Odami shahar darvozasi oldida turadi (`kod/dunyo.gd _qissalar`), oynalari `kod/solnoma.gd`. Tarixiy izohi `asl` da; rivoyatlar shunday deb belgilangan. Sinov: `qissa`.
 - [x] Xarita (0.25): davlat nomlari, sarkardalar yo'li, voqea va manzil belgisi, Siyosat/Boj/Qo'shin ko'rinishi, izohlar, kattalashtirish tugmalari (`kod/xarita.gd`, `shader/xarita.gdshader`).
+- [x] 0.26: Temur egarda o'tiradi (`asbob/odam/bitta.py egar`), plash yengga ergashadi, ot yoli va bo'yin egilishi; qilichni qinga solish, yurish, yugurish, sakrash, cho'kish (`asbob/odam/harakat.py`).
+- [x] 0.26: kichik xarita (`kod/kichik_xarita.gd`), safarda 5 otliq (`kod/dunyo.gd HAMROH`), bozor (`kod/bozor.gd`), uylar va oilalar (`kod/uy.gd`, `kod/uy_bino.gd`, `kod/oila.gd`; sinov `uy`), sujetga 9 voqea (`kod/qissa.gd`).
+- [x] 0.26: 30 FPS qulfi olindi: `kod/asosiy.gd _moslash` endi kadr chegarasini emas, avval model aniqligini, keyin 3D tiniqlikni pasaytiradi (sinov `jism`). Telefonda o'lchanmagan.
 4. [ ] Harakatlar: burilish, to'xtash, zarba, oyoq sirpanishi. (O'tlash 0.25 da tuzatildi: tumshuq bo'yinga emas, boshga bog'landi, `asbob/odam/bitta.py`.)
 5. [ ] Shaharlar va tabiat.
 6. [ ] Yorug'lik: soya, chang, kechqurun.
@@ -32,6 +35,9 @@ Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtirin
 - Ochiq dunyoda bir kadrda ~0,8-1,15 mln uchburchak (0.23 da Samarqand yonida: past grafikada 0,76 dan 0,81 ga, yuqorida 0,96 dan 1,15 mln ga oshdi); eng og'iri yaqin odam va otlar.
 
 - O'zi yurayotgan ot karvon yonidagi uy va daraxt orasida tiqilib qolishi 0.25 da tuzatildi (`_berkdan_chiq`: 1 m li ikkinchi izlash, `qisil`). Ikki uy orasidagi juda tor joyda hali ham qolib ketishi mumkin.
+
+## Sinov natijasi (0.26)
+To'liq to'plam (yangi `uy` sinovi bilan) xatosiz tugadi, karvon sinovi 14 dan 14. To'plam boshlangach faqat ot modelining bo'yin vaznlari yumshatildi, ekranda ko'rildi. Yig'ilgan paketdan menyu, saroy, dunyo, uy va uydan dunyoga qaytish ochildi. `oyin.pck` 92,4 MB, APK sig'madi (0.20 APK qoldi). Telefonda FPS o'lchanmagan.
 
 ## Sinov natijasi (0.25)
 To'liq to'plam xatosiz tugadi. Undan keyin faqat bitta narsa o'zgardi: hamrohlar kutayotgan voqea odamiga joy beradi (`kod/dunyo.gd`); shundan so'ng `hamroh`, `qissa`, `tosiq samarqand` qayta o'tdi. Karvon sinovi 14 dan 14. Yig'ilgan paketdan menyu, saroy va dunyo ochildi. Ot tumshug'i o'tlaganda yerdan ~0,2 m (oldin 1,25 m). Telefonda o'lchanmagan.
@@ -46,4 +52,4 @@ To'liq to'plam o'tdi, faqat karvon sinovi bir joyda yiqildi (yuqoridagi ma'lum k
 To'liq to'plam o'tdi, faqat yuqoridagi karvon sinovi bir joyda (suchjou) yiqildi. Paket ichidan dunyo, jang va saroy ochildi. Buyruqlar: `asbob/sinov.sh`, `TQ_KALIT=<kalit papkasi> asbob/chiqar.sh`.
 
 ## Keyingi qadam
-Egasidan 0.25 bo'yicha telefon natijasini (FPS, tiniqlik foizi, telefon modeli) olish, 3-bosqichning qolgani, keyin 4-bosqich.
+Egasidan 0.26 bo'yicha telefon natijasini (S20 Ultra 5G: FPS, tiniqlik foizi, grafika darajasi) olish, 3-bosqichning qolgani, keyin 4-bosqich.
