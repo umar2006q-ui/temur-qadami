@@ -8,6 +8,8 @@ var urug := 0
 var oila := "" # yuqorida yoziladigan nom
 var bola_bor := false
 var chiroq: Array[OmniLight3D] = []
+var ostona: MeshInstance3D
+var kun := 1.0
 var _g := RandomNumberGenerator.new()
 
 func qayerda(_p: Vector2) -> String: return "uy"
@@ -78,9 +80,11 @@ func _devorlar(r: Rect2, h: float, es: Array) -> void:
 		yuz(Vector3(o.x, 0, o.y), Vector3(t.x, 0, t.y), w, h, "ganch", op, 0.0, 0.0, "yogoch" if tur == 2 else "")
 		devor(o + tash * 0.2, o + tash * 0.2 + t * w, 0.4, h + 2.0, ochiq)
 
-func _eshik(c: Vector2) -> void: # yopiq tashqi eshik: yoniga borilsa, chiqish tugmasi chiqadi
-	for x: float in [-0.31, 0.31]: quti("yogoch", Vector3(c.x + x, 0, c.y), Vector3(0.6, 2.15, 0.07))
-	quti("zar", Vector3(c.x - 0.08, 1.0, c.y - 0.05), Vector3(0.05, 0.14, 0.04))
+func _eshik(c: Vector2) -> void: # tashqi eshik: yoniga borilsa, chiqish tugmasi chiqadi
+	ostona = preload("res://kod/ostona.gd").new(1.24, 2.2, kun, true, true)
+	add_child(ostona)
+	ostona.position = Vector3(c.x, 0, c.y - 0.06)
+	ostona.rotation.y = PI
 	tos.qosh(c, 0.7, 0.15, 0.0, 3.0)
 
 func _otov() -> void: # yog'och kerega, namat, tepada chang'aroq

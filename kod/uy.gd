@@ -4,6 +4,7 @@ extends "res://kod/saroy.gd"
 const UyBino = preload("res://kod/uy_bino.gd")
 const Oila = preload("res://kod/oila.gd")
 var u: Dictionary
+var chiqyapti := false
 
 func qadam(_f: float, _m: String) -> void: pass
 
@@ -23,6 +24,7 @@ func _ready() -> void:
 	bino.urug = u.urug
 	bino.oila = u.nom
 	bino.bola_bor = u.beshik
+	bino.kun = 1.0 - yer.tun
 	add_child(bino)
 	bino.qur(self)
 	tos = bino.tos
@@ -42,18 +44,29 @@ func _ready() -> void:
 	hud.j = self
 	ui.add_child(hud)
 	xona = "uy"
-	tp = bino.eshigi() - Vector2(0, 1.9)
+	tp = bino.eshigi() - Vector2(0, 0.6)
+	tv = Vector2(0, -1.4)
+	ozi = [bino.eshigi() - Vector2(0, 2.5)]
 	kuz = 0.8 # xona kichik: kamera yaqinroq
 	_odamlar()
 	_kamera(1.0)
 	bino.yangila(tp, tp, 1.0 - yer.tun, 9.0)
 	_koz(9.0)
 	_fon()
-	O.chal("eshik", 0.5)
+	parda = ColorRect.new()
+	parda.color = Color.BLACK
+	parda.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	parda.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(parda)
+	var tw := create_tween()
+	tw.tween_interval(0.06) # shaderlar birinchi marta parda ortida yig'iladi
+	tw.tween_property(parda, "color:a", 0.0, 0.5)
+	tw.tween_callback(bino.ostona.bur.bind(false))
 	hud.xabar("%s. Uydagilar bilan gaplashing" % u.nom, true)
 	tayyor = true
 
 func _kamera(dt: float) -> void:
+	if chiqyapti: kyon = lerp_angle(kyon, PI, 1.0 - exp(-4.0 * dt)) # eshikka qaraydi
 	super(dt)
 	if u.tur == 3: kam.position.y = minf(kam.position.y, 1.5 + (3.9 - Vector2(kam.position.x, kam.position.z).length()) * 0.515) # o'tov tomi chetda past
 
@@ -136,7 +149,24 @@ func orqaga() -> void:
 	if suhbat: _suhbat_tugat()
 	else: _chiq()
 
-func _chiq() -> void: H.asosiy.och("dunyo")
+func _chiq() -> void: # eshikka borib, uni ochib chiqadi
+	if chiqyapti: return
+	chiqyapti = true
+	var e: Vector2 = bino.eshigi()
+	var yo := yol(tp, e - Vector2(0, 0.8))
+	ozi = yo if yo.size() else PackedVector2Array([e - Vector2(0, 0.8)])
+	var kut := 0.0
+	while ozi and tp.distance_to(ozi[-1]) > 0.3 and kut < 8.0:
+		await get_tree().process_frame
+		kut += get_process_delta_time()
+	if not ozi and tp.distance_to(e) > 1.3: # o'yinchi fikridan qaytdi
+		chiqyapti = false
+		return
+	ozi.clear()
+	await bino.ostona.bur(true).finished
+	ozi = [e + Vector2(0, 3.0)]
+	await create_tween().tween_property(parda, "color:a", 1.0, 0.4).finished
+	H.asosiy.och("dunyo")
 
 # ---------- Suhbat ----------
 func _salom(o: Dictionary) -> void:

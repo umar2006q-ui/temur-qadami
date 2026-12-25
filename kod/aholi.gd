@@ -13,6 +13,7 @@ const TOLA := {"tovuq": 0.9, "xoroz": 0.9, "it": 5.0, "sigir": 3.2, "qoy": 3.0, 
 const CHAQQON := {"it": 6.0, "sigir": 1.3, "qoy": 3.6, "echki": 4.2, "tuya": 1.0} # burilish tezligi, rad/s: faqat bosh qaragan tomonga yuradi
 var d: Node3D # dunyo sahnasi
 var joylar := {} # nom -> {od: odamlar, top, varrak...}
+var tov_t := 3.0 # navbatdagi jonivor ovozigacha, soniya
 var top_m: MeshInstance3D
 var var_m: MeshInstance3D
 var ip_m: MeshInstance3D
@@ -222,7 +223,7 @@ func _ichkilar(x: Dictionary, k: String, g: RandomNumberGenerator, qosh: Callabl
 		var ay: bool = i >= sot.size() and i % 3 == 1
 		var p: Vector2 = a.get_point_position(g.randi() % q.nuqta.size())
 		var o: Dictionary = qosh.call("ayol" if ay else "yolovchi", "ichki", p, g.randf_range(0.9, 0.96) if ay else g.randf_range(0.95, 1.06))
-		var oi: Dictionary = x.oila.get_or_add(1000 + ei, Oila.tuz(k, 1000 + ei, {"xitoy": "hovli4", "rus": "hovli8"}.get(j.tur, "hovli0")))
+		var oi: Dictionary = x.oila.get_or_add(1000 + ei, Oila.tuz(k, 1000 + ei, Mahalla.ICH_UY.get(j.tur, "hovli0")))
 		o.merge({"uy_i": 1000 + ei, "eshik": Mahalla.dunyo(j, e[0], e[1]), "azo": oi.azo[1 if ay else 0], "kech": g.randf() * 1.2, "ibodatli": false}, true)
 		if i < sot.size():
 			var s := Mahalla.dunyo(j, sot[i][0], sot[i][1])
@@ -423,6 +424,7 @@ func _amal(x: Dictionary, o: Dictionary) -> Array: # [harakat, fazasi, kuchi]
 
 func chiz(dt: float, kp: Vector2, kf: Vector2) -> void:
 	d.yaqin_aholi = {}
+	_tovush(dt)
 	var eng := 3.6
 	var kerak := []
 	for k: String in d.mah.yaqin.slice(0, 2):
@@ -475,6 +477,17 @@ func chiz(dt: float, kp: Vector2, kf: Vector2) -> void:
 					var am := _amal(x, o)
 					d.jch.odam_amal = Jangchilar.silliq(o.am, am[0], am[1], am[2], dt, 3.5)
 				d._ot_chiz(o.tur, o.p, o.yk, o.r, o.f, o.get("qad", o.v.length()), kp, kf, TOLA.get(a, 3.6 if o.bo < 0.85 else 4.4), uz > 60.0, o.zb if TOLA.has(a) else 0.0, 0.0, o.bo)
+
+func _tovush(dt: float) -> void: # atrofdagi jonivorlar: xo'roz tongda ko'p qichqiradi, qo'y va echkilar ma'raydi
+	tov_t -= dt
+	if tov_t > 0.0: return
+	tov_t = randf_range(2.0, 6.0)
+	var bor := []
+	for k: String in joylar: for o: Dictionary in joylar[k].od:
+		if o.tur in ["qoy", "echki", "xoroz"] and o.p.distance_squared_to(d.tp) < 4900.0 and (o.tur != "xoroz" or (H.s.soat > 4.0 and H.s.soat < 8.0) or randf() < 0.15): bor.append(o)
+	if bor.is_empty(): return
+	var q: Dictionary = bor.pick_random()
+	d.O.joyda("xoroz" if q.tur == "xoroz" else "qoy", Vector3(q.p.x, d.tb + 0.8, q.p.y), 0.6, 1.12 if q.tur == "echki" else 1.0)
 
 func _top(x: Dictionary, dt: float, korin: bool) -> void: # to'p fizikasi: og'irlik, sakrash, dumalash, devorga va otga urilish
 	var p: Vector3 = x.top

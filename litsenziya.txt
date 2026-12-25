@@ -47,7 +47,11 @@ Yer relyefi: NASA SRTM, GEBCO; sun'iy yo'ldosh ranglari: NASA Blue Marble
 Daryo va ko'llar: Natural Earth (ommaviy mulk)
 Dengiz qirg'oqlari: GSHHG, Paul Wessel va Walter H. F. Smith (LGPL), soest.hawaii.edu/pwessel/gshhg
 
-Suhbat ovozlari, musiqa, tuyoq va tabiat tovushlari: ElevenLabs (elevenlabs.io), bepul tarif: notijorat foydalanish
+Jang, ot, qurol, olomon, eshik, qadam, suv va ob-havo tovushlari (hammasi CC0):
+BigSoundBank, Joseph Sardin, bigsoundbank.com
+OpenGameArt, opengameart.org: StarNinjas (qilich, tosh), Jan Schupke (Weapons and Apparel SFX Library), qubodup (eshik, siltash), Kenney (RPG sounds), independent.nu (Hits and punches, Wood crack), rubberduck (RPG SFX, Breaking and falling), Fantozzi (qadam), Nenad Simic (portlash), William Hector (Horde war drums), "War horns", "Male grunt/yelling sounds", "Grunts male death and pain"
+
+Suhbat ovozlari, musiqa va qush sayrashi: ElevenLabs (elevenlabs.io), bepul tarif: notijorat foydalanish
 
 Odam tanasi va teri asosi: MakeHuman jamoasi (CC0), makehumancommunity.org
 Yer va osmon suratlari: Poly Haven (CC0)

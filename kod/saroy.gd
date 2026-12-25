@@ -42,6 +42,7 @@ var kuz := 1.0
 var ksurish := Vector2.ZERO
 var kqol := 0.0
 var taxtda := 0.0 # 1: taxtda o'tiribdi
+var ozi := PackedVector2Array() # shu nuqtalardan o'zi yuradi: eshikdan kirib kelish va chiqib ketish
 var xona := "zal"
 var odam: Array = [] # {tur, nom, kim, p, uy, yon, qara, amal, h, yol, kut, faza, v, r}
 var yaqin := {} # yonidagi odam
@@ -89,6 +90,9 @@ func _ready() -> void:
 	parda.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	parda.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(parda)
+	tp = Vector2(0, -19.5) # taxt zaliga eshikdan o'zi kirib boradi
+	xona = bino.qayerda(tp)
+	ozi = [Vector2(0, -26), Vector2(0, -31)]
 	_odamlar()
 	_kamera(1.0)
 	bino.yangila(tp, tp, 1.0 - yer.tun, 9.0)
@@ -262,6 +266,11 @@ func _temur(dt: float) -> void:
 	var ist := Vector2.ZERO
 	if j.length() > 0.12: ist = j.rotated(-kyon).normalized() * (4.6 if chop else lerpf(0.9, 2.6, clampf((j.length() - 0.12) / 0.8, 0.0, 1.0)))
 	else: chop = false
+	if ozi:
+		if j.length() > 0.12: ozi.clear()
+		else:
+			while ozi and ozi[0].distance_to(tp) < 0.3: ozi.remove_at(0)
+			if ozi: ist = (ozi[0] - tp).normalized() * 1.5
 	tv = tv.lerp(ist, 1.0 - exp(-(7.0 if ist.length() > tv.length() else 11.0) * dt))
 	if ist == Vector2.ZERO and tv.length() < 0.08: tv = Vector2.ZERO
 	var tez := tv.length()
@@ -283,8 +292,8 @@ func _temur(dt: float) -> void:
 func _qadam_ovoz() -> void:
 	var g := false # gilam ustida bo'g'iq
 	for r: Rect2 in [Rect2(-4, -36, 8, 13), Rect2(-9.5, -37.5, 3.6, 9), Rect2(5.9, -37.5, 3.6, 9), Rect2(-29.6, -17.5, 6.6, 10), Rect2(-29, -0.5, 5.4, 8), Rect2(23, -17.5, 6.6, 10), Rect2(23, -1.5, 6.6, 10), Rect2(23.2, 15, 5.6, 9), Rect2(-22.5, -35, 8, 8), Rect2(13.3, -35.1, 17, 11)]: if r.has_point(tp): g = true
-	if xona == "bog" or xona == "maydon": O.chal("o%d" % (randi() % 4), 0.2 + tv.length() * 0.03, 1.35)
-	else: O.chal("%s%d" % ["qg" if g else "qt", randi() % 3], (0.16 if g else 0.24) + tv.length() * 0.05)
+	if xona == "bog" or xona == "maydon": O.chal("qy", 0.35 + tv.length() * 0.04)
+	else: O.chal("qg" if g else "qt", (0.16 if g else 0.24) + tv.length() * 0.05)
 
 func _balandlik(p: Vector2) -> float: # taxt supasi zinalari
 	if absf(p.x) > 4.2 or p.y > -40.5 or p.y < -46.0: return 0.0
@@ -384,7 +393,7 @@ func _fon() -> void: # har joyning o'z ovozi
 	if xona == "ziyofat" and H.ziyofatda():
 		d.kuy = 0.9
 		d.dam = 0.0
-		d.olomon = 0.18
+		d.bozor = 0.25
 	if xona == "qurol": d.gulxan = 0.35
 	O.fonlar(d)
 

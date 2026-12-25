@@ -455,6 +455,13 @@ func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosi
 	for i in 140: await process_frame
 	t.call(not j.piyoda, "otga minmadi")
 	var O = load("res://kod/ovoz.gd")
+	for n: String in O.F: # har ovoz bor, varianti ketma-ket qaytmaydi
+		var old: AudioStream = null
+		for i in 12:
+			var yn: AudioStream = O._ol(n, 0.0)
+			if not yn or yn.get_length() < 0.1 or (O.F[n] is Array and O.F[n].size() > 1 and yn == old): t.call(false, "ovoz %s" % n)
+			old = yn
+	t.call(O._ol("qilich", 5.0) == null, "gavjum jangda bir xil ovozlar siyraklashmadi")
 	var yoq := []
 	var kerak := [["temur", ["Olg'a! Hujum!", "To'xtang! Turib himoyalaning!", "Ortimdan yuring!", "Chekinamiz!", "Shu yerda dam olamiz.", "Qani, ketdik!"]], ["chopon", ["Qo'y boqib yuribman, amir."]]]
 	for k: String in H.Olam.J.joy: if k not in ["qaroqchi", "soliqchi", "ilyos"]: kerak.append(["savdogar", ["%s tomon ketyapmiz." % H.Olam.J.joy[k].nom]])
@@ -785,7 +792,20 @@ func _uy(H) -> void: # olingan shaharda har xil uylarga kiradi, hamma bilan gapl
 		d.piyoda = true
 		d._yaqin_uylar()
 		if not d.yaqin_uy or d.yaqin_uy[1] != i: print("XATO: uy topilmadi ", u.nom)
-		d.och("uy", {"uy": u})
+		if turlar.size() <= 3: # eshikkacha o'zi yuradi, eshik ochiladi, keyin ichkarida
+			d.otp = h[1] + Vector2(60, 60)
+			d.tp = h[1] + Vector2(0.6, 9.4).rotated(-h[2])
+			d.yaqin_uy = [d.yaqin_uy[0], i, h[4], u, d.yaqin_uy[4]]
+			d._uyga()
+			var es: Vector2 = d.yaqin_uy[4].p if d.yaqin_uy else d.kir.e.p if d.kir else Vector2.INF
+			var kd := 0
+			while A.joriy == d and kd < 500:
+				var e0: Vector2 = d.tp
+				await process_frame
+				if A.joriy == d and d.tp.distance_to(e0) > 0.6: print("XATO: eshik oldida sakrab ketdi ", d.tp.distance_to(e0))
+				kd += 1
+			if A.joriy == d or d.tp.distance_to(es) > 1.3: print("XATO: eshikdan kirolmadi ", h[4], " ", d.tp.distance_to(es))
+		else: d.och("uy", {"uy": u})
 		var j = A.joriy
 		await process_frame
 		if j == d or not j.tayyor or d.is_inside_tree(): print("XATO: uyga kirilmadi")
@@ -804,7 +824,10 @@ func _uy(H) -> void: # olingan shaharda har xil uylarga kiradi, hamma bilan gapl
 		j._yaqinlar()
 		if not j.yaqin_ish: print("XATO: eshikda chiqish tugmasi yo'q ", u.nom)
 		else: j.bajar()
-		await process_frame
+		for q in 400: if A.joriy == j: await process_frame
+		if turlar.size() <= 3:
+			for q in 90: await process_frame
+			if d.kir or d.parda.color.a > 0.05: print("XATO: uydan chiqish tugamadi")
 		if A.joriy != d or not d.is_inside_tree() or not d.kam.current: print("XATO: uydan chiqib dunyoga qaytmadi")
 	if turlar.size() < 6: print("XATO: uylar bir xil ", turlar)
 	var B = d.Bozor

@@ -193,7 +193,8 @@ func zarar(i: int, k: float) -> void:
 		j.jsm.quti("", Vector3(x_ol(i), 0.0, ZD), Vector3(6.8, 1.3, 5.0)) # uyum
 		for n in 26: _bol(Vector3(x_ol(i) + randf_range(-4, 4), yer.bal(x_ol(i), ZD) + randf_range(1, HD), ZD + randf_range(-1, 1.5)), Vector3(randf_range(-4, 4), randf_range(0, 6), randf_range(-5, 9)), randf_range(0.3, 1.0))
 		j._tutun(Vector2(x_ol(i), ZD), 3.0)
-		O.chal("momaqaldiroq", 1.0, 1.5)
+		O.chal("tosh", 1.0, 0.75)
+		O.chal("sur", 0.8)
 		j.yorildi(i)
 	elif hol[i] == 0 and jon[i] < 55.0:
 		hol[i] = 1
@@ -212,7 +213,8 @@ func darvoza_och(sindi: bool) -> void:
 			j.jsm.tashla("taxta", tx, Vector3(randf_range(-1.5, 1.5), randf_range(0, 2.5), randf_range(-7, -2)), Vector3(randf_range(-4, 1), randf_range(-1, 1), randf_range(-1.5, 1.5)))
 	if sindi:
 		j._tutun(Vector2(0, ZD), 2.0)
-		O.chal("zarba", 1.0, 0.4)
+		O.chal("taran", 1.0, 0.8)
+		O.chal("sur", 0.8)
 	j.yorildi(DAR)
 
 func ichkari(n: int, dt: float) -> void: # narvondan tushganlar darvozani ichkaridan ochadi
@@ -268,13 +270,13 @@ func _otish(m: Array) -> void:
 	var b := Vector3(t.x, yer.bal(t.x, t.y) + (randf_range(2.0, 6.5) if i >= 0 else 0.4), t.y)
 	var d := a.distance_to(b) / 27.0
 	tosh.append([a, (b - a) / d + Vector3.UP * OGIR * d / 2.0, 0.0, d, i])
-	O.chal("siltash", 0.9, 0.5)
+	O.joyda("manjaniq", a, 1.0)
 
 func _tushdi(q: Array) -> void:
 	var p: Vector3 = q[0] + q[1] * q[3] + Vector3.DOWN * OGIR * q[3] * q[3] / 2.0
 	var v: Vector3 = q[1] + Vector3.DOWN * OGIR * q[3]
 	var yaqin := clampf(1.3 - p.distance_to(j.kam.position) / 110.0, 0.15, 1.0)
-	O.chal("zarba", yaqin, 0.35)
+	O.chal("tosh", yaqin)
 	j.ktitra = minf(1.0, j.ktitra + yaqin * 0.5)
 	j._tutun(Vector2(p.x, p.z), 1.6, p.y)
 	if q[4] >= 0:

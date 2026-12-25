@@ -120,20 +120,11 @@ func och(nom: String, param := {}) -> void:
 	_yangi(nom, param)
 
 func _uyga(param: Dictionary) -> void: # uy ichi: dunyo daraxtdan olinadi, lekin yo'qolmaydi. Chiqilganda darrov qaytadi
-	band = true
-	if yuk:
-		yuk.ochil("Uyga kiryapmiz")
-		for i in 2: await get_tree().process_frame
 	ostki = joriy
 	remove_child(ostki)
 	joriy = load("res://kod/uy.gd").new()
 	joriy.param = param
 	add_child(joriy)
-	if yuk: # shaderlar birinchi marta parda ortida yig'iladi
-		yuk.qoy(1.0, "")
-		for i in 3: await get_tree().process_frame
-		await yuk.yop()
-	band = false
 	_vaqt = -2.0
 
 func _och_sekin(nom: String, param: Dictionary) -> void:

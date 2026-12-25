@@ -8,6 +8,13 @@ const NOM := ["hovli0", "hovli1", "hovli2", "hovli3", "hovli4", "hovli5", "hovli
 const BUYUM := ["buyum0", "buyum1", "buyum2", "buyum3", "buyum4", "chiroq", "buyum5",
 	"rasta", "hauz", "fasad0", "fasad1", "fasad2", "fasadd", "fasadx", "fasadr", "kema", "kir", "chigir_g", "chigir"] # qal'a ichi va daryo bo'yi (asbob/ichkari.py); ko'cha buyumlari: faqat yaqinda chiziladi
 const B_UZOQ := 85.0
+const ESHIK := { # uy eshigining yuzi: x, z, burchak, eni, bo'yi, pasti (modellar: asbob/qala.py, asbob/shimol.py, asbob/ichkari.py)
+	"hovli0": [-3.6, -1.585, 0.0, 1.25, 2.15, 0.0], "hovli1": [2.6, -1.985, 0.0, 1.25, 2.15, 0.0], "hovli2": [5.6, -1.985, 0.0, 1.25, 2.15, 0.0], "hovli3": [-2.6, -1.085, 0.0, 1.25, 2.15, 0.0],
+	"hovli4": [1.2, -2.065, 0.0, 1.7, 2.2, 0.1], "hovli5": [1.2, -1.765, 0.0, 1.7, 2.2, 0.1], "hovli6": [-2.665, 1.135, 0.15, 1.26, 1.84, 0.0], "hovli7": [-2.665, 1.135, 0.15, 1.26, 1.84, 0.0],
+	"hovli8": [-7.65, 0.524, -PI / 2.0, 1.15, 1.95, 0.35], "hovli9": [1.15, 0.232, -PI / 2.0, 1.15, 1.95, 0.35], "hovli10": [-3.4, 3.28, 0.0, 1.2, 2.0, 0.2],
+	"fasad0": [0.0, 0.115, 0.0, 1.25, 2.15, 0.0], "fasad1": [-0.7, 0.115, 0.0, 1.25, 2.15, 0.0], "fasad2": [0.8, 0.115, 0.0, 1.5, 2.35, 0.0], "fasadx": [0.0, 0.135, 0.0, 1.7, 2.2, 0.1], "fasadr": [0.0, 0.18, 0.0, 1.2, 2.0, 0.2]}
+const FASAD := {"hovli4": ["fasadx", 1.2, -2.2, 0.0], "hovli5": ["fasadx", 1.2, -1.9, 0.0], "hovli10": ["fasadr", -3.4, 3.1, 0.0]} # modelida eshigi yo'q hovlilarga
+const ICH_UY := {"xitoy": "hovli4", "rus": "hovli8"} # qal'a ichidagi uyda kim yashaydi (Oila.tuz)
 const Jangchilar = preload("res://kod/jangchilar.gd")
 const N := 6 # shader bir vaqtda ko'radigan joylar
 static var J: Dictionary
@@ -67,7 +74,7 @@ func boshla(mat: Material, rus: Material) -> void:
 
 func qosh(nom: String, tur: String, c: Vector2, a: float) -> void:
 	if not J.has(tur): return
-	joylar[nom] = {"c": c, "a": a, "q": J[tur], "uy": [], "by": [], "kat": {}, "tayyor": false, "tur": tur, "ib": []}
+	joylar[nom] = {"c": c, "a": a, "q": J[tur], "uy": [], "by": [], "ich": [], "kat": {}, "tayyor": false, "tur": tur, "ib": []}
 	var R: float = J[tur].R # atrofi sug'oriladi: o't va daraxt ko'proq o'sadi
 	var k := Olam.K * 2.0
 	for z in range(int(-R / k), int(R / k) + 1):
@@ -76,6 +83,10 @@ func qosh(nom: String, tur: String, c: Vector2, a: float) -> void:
 			Olam.yashart(p.x, p.y, 0.85 * smoothstep(R, R * 0.62, c.distance_to(p)))
 
 static func dunyo(j: Dictionary, x: float, z: float) -> Vector2: return j.c + Vector2(x, z).rotated(-j.a)
+
+static func eshik(m: String, p: Vector2, a: float, y: float) -> Dictionary: # p - eshik yuzining markazi, t - tashqariga yo'nalish
+	var e: Array = ESHIK[m]
+	return {"p": p + Vector2(e[0], e[1]).rotated(-a), "a": a + e[2], "t": Vector2(sin(a + e[2]), cos(a + e[2])), "en": e[3], "b": e[4], "y": y + e[5]}
 
 func _yasa(j: Dictionary) -> void:
 	j.tayyor = true
@@ -99,6 +110,9 @@ func _yasa(j: Dictionary) -> void:
 		if tepa - past > (1.3 if u[0] in ["hovli6", "hovli7"] else 2.5): continue
 		j.uy.append([NOM.find(u[0]), p, j.a + u[3], (past + tepa) / 2.0 - (0.2 if tepa - past > 0.3 else 0.02), u[0]])
 		_buyumlar(j, j.uy[-1])
+		if FASAD.has(u[0]):
+			var f: Array = FASAD[u[0]]
+			j.by.append([BUYUM.find(f[0]), p + Vector2(f[1], f[2]).rotated(-j.uy[-1][2]), j.uy[-1][2] + f[3], j.uy[-1][3], f[0], p])
 	for b: Array in j.by.duplicate(): # qo'shni hovlining devori ichiga tushgani olinadi
 		if j.uy.any(func(u):
 			var l: Vector2 = (b[1] - u[1]).rotated(u[2])
@@ -152,6 +166,9 @@ func _ichkari(j: Dictionary) -> void: # devor ichi: shahar modeli tekis, shuning
 		var y := Olam.bal(p.x, p.y)
 		var devorda: bool = b[0].begins_with("fasad") or b[0] == "chiroq"
 		if devorda and absf(y - y0) > 1.1 or Olam.tur(p.x, p.y).x > 0.08: continue
+		if ESHIK.has(b[0]): # raqami kod/aholi.gd dagi uy raqami bilan bir xil: ichkari.json da har eshikka bitta fasad
+			var i: int = q.eshik.find_custom(func(e): return absf(e[0] - 0.9 * sin(e[2]) - b[1]) + absf(e[1] - 0.9 * cos(e[2]) - b[2]) < 0.05)
+			j.ich.append([1000 + i, eshik(b[0], p, j.a + b[3], y0)])
 		j.by.append([BUYUM.find(b[0]), p, j.a + b[3], y0 + (b[4] if b.size() > 4 else 0.0) if devorda else y - 0.03, b[0], p])
 	for d: Array in q.dar:
 		var p := dunyo(j, d[1], d[2])

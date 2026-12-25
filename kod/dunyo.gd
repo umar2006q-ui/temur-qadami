@@ -16,6 +16,7 @@ const Karvon = preload("res://kod/karvon.gd")
 const Jangchilar = preload("res://kod/jangchilar.gd")
 const Hud = preload("res://kod/dunyo_hud.gd")
 const Mahalla = preload("res://kod/mahalla.gd")
+const Ostona = preload("res://kod/ostona.gd")
 const Aholi = preload("res://kod/aholi.gd")
 const DARAJA := 7 # bo'lak kattaligi 32 m dan 2048 m gacha
 const XITOY := Olam.XITOY
@@ -85,6 +86,9 @@ const MIN_T := 1.35 # otga chiqish yoki tushish, soniya
 const EGAR := 0.82 # Temur otning chap yonida shuncha narida turib minadi
 var minish := 0.0 # 0 yerda .. 1 egarda
 var qin := 0.0 # qilich: 0 qo'lida .. 1 qinida; orasida qinga solyapti yoki sug'uryapti
+var sandon := Vector2.INF # bozordagi temirchi bolg'asi eshitiladigan joy
+var sandon_t := 0.0
+var sandon_n := 0
 var qin_m := 0.0 # qilich qayerda bo'lishi kerak
 const HAMROH := 5
 var min_y := 0 # 1 minyapti, -1 tushyapti
@@ -131,7 +135,8 @@ var odamlar: Array = [] # yo'ldagi odamlar: {tur, p, v, yon, faza, hol, yol, u, 
 var yaqin_odam := {}
 var qissalar: Array = [] # shahar darvozasi oldida Temurni kutayotganlar: [voqea, joyi, yoni]
 var yaqin_qissa := {}
-var yaqin_uy: Array = [] # o'z shahrimizdagi yonimizdagi hovli: [joy yoki qishloq kaliti, raqami, modeli, oila]
+var yaqin_uy: Array = [] # o'z shahrimizdagi yonimizdagi hovli: [joy yoki qishloq kaliti, raqami, modeli, oila, eshigi]
+var kir := {} # uyga kirish: {e: eshik, uy: oila, q: Ostona, yol: eshikkacha yo'l, hol: bor | ochil | kir | chiq, t: qolgan vaqt}
 var yaqin_rasta: Array = [] # yonimizdagi bozor rastasi: [shahar, Bozor.RASTA raqami]
 var rastalar: Array = [] # atrofdagi rastalar: [joyi, burchagi, shahar, turi]
 var yaqin := "" # yonidagi joy
@@ -1335,6 +1340,7 @@ func _piyoda_yur(dt: float, j: Vector2) -> void:
 		ist = j.rotated(-kyon).normalized() * (5.6 if chop else _boshqar(j.length(), [0.9, 1.5, 2.1, 3.4]))
 		ist *= _tezlik(tp, ist)
 	else: chop = false
+	if kir: ist = _ostonadan(dt, j, ist)
 	if oldiga > 0.0: # otning chap yoniga borib, unga yuzlanadi
 		oldiga -= dt
 		var q := _egar_yoni()
@@ -1362,7 +1368,7 @@ func _piyoda_yur(dt: float, j: Vector2) -> void:
 	else: burt = 0.0
 	var f0 := tfaza
 	tfaza = fmod(tfaza + dt * Jangchilar.odam(tez), 64.0)
-	if floorf(f0 * 2.0) != floorf(tfaza * 2.0) and tez > 0.5 and sakr < 0.3: O.chal("o%d" % (randi() % 4), 0.16 + tez * 0.03, 1.35)
+	if floorf(f0 * 2.0) != floorf(tfaza * 2.0) and tez > 0.5 and sakr < 0.3: O.chal("qy" if Olam.tur(tp.x, tp.y).y < 0.35 else "qt", 0.3 + tez * 0.05)
 
 func _egar_yoni() -> Vector2: return otp + Vector2(-sin(otyon), -cos(otyon)).orthogonal() * EGAR
 
@@ -1388,7 +1394,7 @@ func _min_yur(dt: float) -> void: # Temur ot yonidan egarga o'tadi yoki tushadi:
 		tyon = otyon - 1.36
 		tfaza = 0.0
 		qin_m = 1.0 # yerga tushdi: qilichini qiniga soladi
-		O.chal("o0", 0.4, 0.8)
+		O.chal("qy", 0.8, 0.8)
 
 func _ot_ozi(dt: float) -> void: # egasiz otning o'z hayoti: o'tlaydi, joyini almashtiradi, egasi uzoqlashsa ortidan yuradi
 	H.s.kuch_ot = minf(100.0, H.s.kuch_ot + dt * (18.0 if yeydi and bosh_e > 0.8 else 3.0)) # o'zi o'tlasa sekin, o't berilsa tez dam oladi
@@ -1447,7 +1453,7 @@ func _balandlik(dt: float) -> void: # do'ng ustidan tez o'tganda ot havoga ko'ta
 	tvy -= (12.0 if uchdi else 34.0) * dt # o'zi sakramagan bo'lsa, qiyalikda yerga yopishib chopadi
 	tb += tvy * dt
 	if tb <= g:
-		if tvy < -3.0: O.chal("zarba", 0.35, 0.6)
+		if tvy < -3.0: O.chal("o", 0.8, 0.7)
 		if sakr > 0.3: yer.iz_bos(tp, tv, 1.4, 2)
 		tb = g
 		tvy = 0.0
@@ -1503,7 +1509,7 @@ func _holat(dt: float) -> void: # sakrash, o'tlash, o'tirish: harakatlar bir-bir
 	if otir < 1.0: otir_b = sek
 	var qe := qin
 	if not min_y and tb <= g + 0.05: qin = move_toward(qin, qin_m, dt / 1.7)
-	if (qe - 0.62) * (qin - 0.62) < 0.0: O.chal("qilich", 0.3, 0.7)
+	if (qe - 0.62) * (qin - 0.62) < 0.0: O.chal("qinol" if qin_m < 0.5 else "qinsol", 0.6)
 	otir = move_toward(otir, 1.0 if tur_t > 1.5 and olov and tp.distance_to(Vector2(olov.position.x, olov.position.z)) < 4.0 else 0.0, 0.9 * dt)
 	var h := Vector3(tp.x, tb - (0.5 if piyoda else 0.7) * smoothstep(0.3, 0.55, Olam.tur(tp.x, tp.y).x), tp.y)
 	var qx := 0.0 if piyoda else (Olam.bal(tp.x + 1.0, tp.y) - g) * (1.0 - sakr)
@@ -1539,7 +1545,7 @@ func _min() -> void:
 	ot_man = Vector2.INF
 	minish = 0.0
 	min_y = 1
-	O.chal("o1", 0.4, 0.8)
+	O.chal("qy", 0.6, 0.9)
 
 # ---------- Gulxan va dam olish ----------
 func _gulxan_yoq() -> void:
@@ -1582,6 +1588,9 @@ func _vaqt(dt: float) -> void: # 24 soat = 10 daqiqa
 		yer.fasl_qoy()
 		O.fon("kunduz", 0.5 * (1.0 - yer.tun))
 		O.fon("tun", 0.55 * yer.tun)
+		var sv := 0.0 # daryo shovqini: atrofdagi suvga qarab
+		for i in 13: sv = maxf(sv, smoothstep(0.12, 0.3, Olam.suv(tp.x + cos(i * 1.05) * 9.0 * ceilf(i / 6.0), tp.y + sin(i * 1.05) * 9.0 * ceilf(i / 6.0))) * (1.0 - 0.36 * ceilf(i / 6.0)))
+		O.fon("daryo", 0.6 * sv)
 		var c := Vector2.INF # eng yaqin cho'pon tunda gulxan yoqadi
 		for o: Dictionary in odamlar: if o.tur == "chopon" and o.p.distance_to(tp) < minf(240.0, c.distance_to(tp)): c = o.uy
 		for o: Dictionary in odamlar: if o.get("dam", 0.0) > 0.6 and o.p.distance_to(tp) < minf(240.0, c.distance_to(tp)): c = _gulxani(o) - Vector2(2.5, 1.0)
@@ -1589,6 +1598,10 @@ func _vaqt(dt: float) -> void: # 24 soat = 10 daqiqa
 		elif olov2 and (yer.tun < 0.3 or tp.distance_to(Vector2(olov2.position.x, olov2.position.z)) > 260.0):
 			olov2.queue_free()
 			olov2 = null
+	if sandon != Vector2.INF and sek > sandon_t: # temirchilar rastasi: to'rt zarbdan keyin tanaffus
+		sandon_n = (sandon_n + 1) % 4
+		sandon_t = sek + (randf_range(0.58, 0.66) if sandon_n else randf_range(3.0, 8.0))
+		O.joyda("sandon", Vector3(sandon.x, tb + 1.0, sandon.y), 0.55)
 	var eng := 40.0
 	for n: Node3D in [olov, olov2]:
 		if not n: continue
@@ -1815,7 +1828,7 @@ func _kamera(dt: float) -> void:
 	if kqol < 0.0:
 		kqiya = lerpf(kqiya, 0.05, minf(1.0, 0.8 * dt))
 		var fr := wrapf(tyon - kyon, -PI, PI)
-		if tv.length() > (0.8 if piyoda else 2.0) and absf(fr) < 2.2: kyon += fr * minf(1.0, (0.7 if piyoda else 1.5) * dt)
+		if tv.length() > (0.8 if piyoda else 2.0) and absf(fr) < 2.2: kyon += fr * minf(1.0, (2.4 if kir and kir.hol != "chiq" else 0.7 if piyoda else 1.5) * dt)
 	ksurish -= bu
 	var f := Vector2(-sin(kyon), -cos(kyon))
 	oyoq = move_toward(oyoq, 1.0 if piyoda else 0.0, 1.6 * dt)
@@ -1931,8 +1944,17 @@ func _yaqin_uylar() -> void: # uylarga faqat o'zimiz olgan joyda kiriladi, bozor
 				n += 1
 			elif uz < eng and h[4].begins_with("hovli") and H.meniki(sh) and tez < 3.0:
 				eng = uz
-				yaqin_uy = [k, i, h[4], Oila.tuz(k, i, h[4])]
-	O.fon("olomon", 0.3 * clampf(1.0 - yaqin_bozor / 60.0, 0.0, 1.0) if _bozor_ochiq() else 0.0) # bozor g'ovuri
+				yaqin_uy = [k, i, h[4], {}, Mahalla.eshik(h[4], h[1], h[2], h[3])]
+		if H.meniki(sh) and tez < 3.0: for h: Array in m.ich: # qal'a ichidagi uylar
+			var uz: float = h[1].p.distance_to(tp)
+			if uz < minf(eng, 6.0):
+				eng = uz
+				yaqin_uy = [k, h[0], Mahalla.ICH_UY.get(m.tur, "hovli0"), {}, h[1]]
+	if kir: yaqin_uy = []
+	if yaqin_uy: yaqin_uy[3] = Oila.tuz(yaqin_uy[0], yaqin_uy[1], yaqin_uy[2])
+	var bz := clampf(1.0 - yaqin_bozor / 60.0, 0.0, 1.0) if _bozor_ochiq() else 0.0
+	O.fon("bozor", 0.5 * bz) # bozor g'ovuri
+	sandon = rastalar[rastalar.size() - 1][0] if bz > 0.2 and rastalar else Vector2.INF
 
 func _aholi_oldin() -> bool: # odam eshikdan yaqinroq bo'lsa, tugma suhbatni ochadi
 	return not yaqin_aholi.is_empty() and (yaqin_uy.is_empty() or yaqin_aholi.o.p.distance_to(tp) < 2.4)
@@ -1969,10 +1991,82 @@ func _aholi_oyna() -> void: # qishloq odami bilan suhbat: ismi, uyi, dini, dalas
 	v.add_child(Ui.tugma("Omon bo'ling", func(): _yop(ol), 640))
 
 func _uyga() -> void:
-	if piyoda: och("uy", {"uy": yaqin_uy[3]})
+	if piyoda:
+		var e: Dictionary = yaqin_uy[4]
+		var yol := _yoya(tp, e.p + e.t * 0.95)
+		if yol.is_empty():
+			hud.xabar("Eshik oldi to'silgan: yaqinroq boring", true)
+			return
+		var q := Ostona.new(e.en, e.b, 1.0 - yer.tun)
+		add_child(q)
+		q.position = Vector3(e.p.x, e.y, e.p.y)
+		q.rotation.y = e.a
+		kir = {"e": e, "uy": yaqin_uy[3], "q": q, "yol": yol, "hol": "bor", "t": 4.0 + yol.size() * 0.5}
+		yaqin_uy = []
+		oldiga = 0.0
+		chaqirdi = false
 	elif not min_y:
 		tushyapti = true
 		hud.xabar("Otdan tushyapsiz. Keyin yana bosing: uyga kirasiz", true)
+
+func _ostonadan(dt: float, j: Vector2, ist: Vector2) -> Vector2: # Temur eshikkacha o'zi yuradi, eshik ochiladi, ostonadan ichkariga (yoki tashqariga) o'tadi
+	var e: Dictionary = kir.e
+	kir.t -= dt
+	match kir.hol:
+		"bor":
+			if j.length() > 0.12 or kir.t < 0.0: # o'yinchi boshqa yoqqa ketdi
+				_ostona_yop(false)
+				return ist
+			while kir.yol.size() and kir.yol[0].distance_to(tp) < (0.45 if kir.yol.size() > 1 else 0.18): kir.yol.remove_at(0)
+			if kir.yol.size(): return (kir.yol[0] - tp).normalized() * minf(2.6, 0.5 + 2.5 * tp.distance_to(kir.yol[-1]))
+			kir.hol = "ochil"
+			kir.t = 0.6
+			kir.q.bur(true)
+		"ochil":
+			tyon = lerp_angle(tyon, e.a, minf(1.0, 9.0 * dt))
+			if kir.t < 0.0:
+				kir.hol = "kir"
+				create_tween().tween_property(parda, "color:a", 1.0, 0.42).set_delay(0.12)
+				kir.t = 0.62
+		"kir":
+			if kir.t < 0.0:
+				kir.hol = "ichkarida"
+				och.call_deferred("uy", {"uy": kir.uy})
+			return -e.t * 1.2
+		"chiq":
+			if kir.t < 0.0 or kir.t < 0.9 and j.length() > 0.12:
+				_ostona_yop(true)
+				return ist
+			return e.t * 1.4
+	return Vector2.ZERO
+
+func _ostona_yop(ochiq: bool) -> void:
+	var q: Node3D = kir.q
+	kir = {}
+	if ochiq: q.bur(false).tween_callback(q.queue_free)
+	else: q.queue_free()
+
+func _yoya(a: Vector2, b: Vector2) -> PackedVector2Array: # yaqin joyga to'siqlarni aylanib piyoda yo'l
+	const KT := 0.5
+	var o := Rect2(a, Vector2.ZERO).expand(b).grow(9.0)
+	var g := AStarGrid2D.new()
+	g.region = Rect2i(0, 0, ceili(o.size.x / KT), ceili(o.size.y / KT))
+	g.cell_size = Vector2(KT, KT)
+	g.offset = o.position
+	g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	g.update()
+	for x in g.region.size.x:
+		for z in g.region.size.y:
+			var p := o.position + Vector2(x, z) * KT
+			for t in [tos, kat_t.get(Vector2i((p / 64.0).floor()))]: if t and t.itar(p, 0.42) != p: g.set_point_solid(Vector2i(x, z))
+			if Yer.Tosiq.ajrat(p, otp, otyon, 1.7, 0.95) != p: g.set_point_solid(Vector2i(x, z))
+	var i := Vector2i(((a - o.position) / KT).round())
+	var k := Vector2i(((b - o.position) / KT).round())
+	g.set_point_solid(i, false)
+	g.set_point_solid(k, false)
+	var r := g.get_point_path(i, k)
+	if r.size(): r[-1] = b
+	return r
 
 func _sotuvchilar(kp: Vector2, kf: Vector2) -> void: # har rastada uch sotuvchi va xaridorlar, kechasi bozor yopiq
 	if not _bozor_ochiq(): return
@@ -1994,6 +2088,19 @@ func qaytdi() -> bool: # xaritadan qaytish; boshqa shaharga ko'chilgan bo'lsa fa
 	O.fonlar({"kuy": 0.6, "dam": 38.0})
 	_nishon_yol()
 	toxta = maxf(toxta, 2.0)
+	if kir: # uydan chiqib kelyapti: eshik hali ochiq
+		var e: Dictionary = kir.e
+		tp = e.p + e.t * 0.45
+		tyon = e.a + PI
+		tv = e.t * 1.4
+		kyon = tyon + 2.0 # kamera eshikdan chiqayotgan Temurni yondan ko'radi
+		kqis = 1.0
+		kqol = 1.5
+		kam.position.y = tb + 2.0
+		kir.hol = "chiq"
+		kir.t = 1.6
+		parda.color.a = 1.0
+		create_tween().tween_property(parda, "color:a", 0.0, 0.45)
 	return true
 
 func och(nom: String, p := {}) -> void:

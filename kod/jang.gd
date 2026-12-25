@@ -242,7 +242,7 @@ func _ready() -> void:
 	ui = Ui.ildiz(self)
 	_reja_ui()
 	_reja_kamera()
-	O.fonlar({"yomgir": 0.55 if joy.ob == "yomgir" else 0.0, "jang": 0.4})
+	O.fonlar({"yomgir": 0.3 if joy.ob == "yomgir" else 0.0, "jang": 0.4})
 	tayyor = true
 
 # ---------- Qo'shinlar ----------
@@ -574,7 +574,7 @@ func boshla() -> void:
 	ui.add_child(hud)
 	if odat != "" and not qm: hud.xabar({"hujum": "Ayg'oqchi: dushman birdaniga hujum qilishingizni biladi, o'rnida kutadi", "kut": "Ayg'oqchi: dushman himoyada turishingizni biladi, yondan aylanadi", "kamon": "Ayg'oqchi: dushman kamonchilaringizga birinchi hujum qiladi"}[odat], false)
 	O.chal("karnay", 0.9)
-	O.fonlar({"yomgir": 0.5 if joy.ob == "yomgir" else 0.0, "jang": 0.8, "olomon": 0.25})
+	O.fonlar({"yomgir": 0.2 if joy.ob == "yomgir" else 0.0, "nogora": 0.32, "olomon": 0.45})
 
 func _belgilar(c: Control) -> void: # rejada guruhlar ustidagi nom va son
 	if qm and jihoz.manjaniq: # manjaniq nishoni
@@ -808,7 +808,8 @@ func _yaqin_guruh(g: Guruh) -> Guruh:
 	return r
 
 func _buyruq(hol: String, faqat: Guruh = null) -> void: # faqat: bitta guruhga, bo'lmasa hammaga
-	O.chal("karnay", 0.6, 1.25 if hol == "hujum" else 0.9)
+	O.chal("karnay", 0.6, 1.12 if hol == "hujum" else 0.94)
+	if hol == "hujum": O.chal("sur", 0.7)
 	O.gap("temur", [{"hujum": "Olg'a! Hujum!", "kut": "To'xtang! Turib himoyalaning!", "ergash": "Ortimdan yuring!", "chekin": "Chekinamiz!"}.get(hol, "")])
 	if avto and not faqat: avto_qoy(false)
 	for g in guruh:
@@ -1134,7 +1135,8 @@ func _toqnash(a: Askar, b: Askar) -> void: # a otda: tezligi va og'irligi bilan 
 		b.v = b.v.lerp(o, 0.7)
 		if yaq > 11.0 and randf() < 0.18 and not b.sarkarda: _yiqit(b, nv * 0.35, 2.4)
 		_zarar(b, yaq * 0.25, a.p, a)
-	if b.p.distance_to(tp) < 25.0: O.chal("zarba", 0.4, 0.8)
+	_ov("tan", b, 0.7)
+	if randf() < 0.25: _ov("kishna", b, 0.6, 1.0, 0.8)
 
 func _otdan_tush(a: Askar) -> void: # ot egasiz qoladi va chetga qochadi
 	if a.piyoda: return
@@ -1201,6 +1203,9 @@ func _qurol_tushdi(a: Askar) -> void: # yaqinda o'lsa, quroli qo'lidan otilib, y
 	var o := Vector3(a.p.x, yer.bal(a.p.x, a.p.y) + a.h + (0.0 if a.piyoda else 0.72), a.p.y)
 	jsm.tashla("qilich" if a.kal.begins_with("sarkarda") else jch.kim(a.kal, a.rang), Transform3D(b, o + b * Vector3(0.35, 1.5, -0.4)), Vector3(a.v.x, 1.5, a.v.y) + Vector3(randf_range(-2, 2), randf() * 2.0, randf_range(-2, 2)), Vector3(randf_range(-7, 7), randf_range(-3, 3), randf_range(-7, 7)))
 
+func _ov(n: String, a: Askar, kuch: float, baland := 1.0, zich := 0.05) -> void: # jangchining turgan joyidan eshitiladi
+	if a.p.distance_squared_to(tp) < 8100.0: O.joyda(n, Vector3(a.p.x, 1.2 + a.h, a.p.y), kuch, baland, zich)
+
 func _hissa(a: Askar, ball: float, m := "") -> void: # jasorat hisobga olinadi: faqat o'z oddiy askarlarimiz
 	if not a or a.g.tomon != 0 or a.g.husayn or a.kim >= 0 or a.olim >= 0.0: return
 	a.hissa += ball
@@ -1229,7 +1234,9 @@ func _zarar(a: Askar, z: float, dan: Vector2, urgan: Askar = null) -> void:
 	if a.piyoda: _yiqit(a, a.v + it * 2.2, maxf(a.vh, 1.4))
 	elif randf() < 0.6: _yiqit(a, a.v * 0.7 + it * 2.5, 2.6) # chavandoz otdan uchib tushadi, ot qochadi
 	a.g.ruh -= 50.0 / a.g.hajm
-	if a.p.distance_to(tp) < 40.0: O.chal("zarba", 0.35)
+	_ov("tan", a, 0.7)
+	if randf() < 0.6: _ov("dod", a, 0.75, randf_range(0.9, 1.1), 0.25)
+	if not a.piyoda and randf() < 0.3: _ov("kishna", a, 0.7, 0.95, 0.8)
 	if a.kim >= 0: # o'lmaydi: yaralanib safdan chiqadi, keyingi jangda yana bor
 		var qoldi := _boshliq(a.p)
 		hud.xabar("%s yaralanib safdan chiqdi%s" % [H.sarkarda_nomi(a.kim), "" if qoldi or tolim < 0.0 else "! Qo'shin boshsiz qoldi"], false)
@@ -1399,14 +1406,14 @@ func _urush(a: Askar, _dt: float) -> void:
 				return _oq(a.p, tp + tv * tt * 0.7 + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * (0.4 + tt), tt, 30.0, 1, false, a.h)
 			var t := a.p.distance_to(b.p) / 32.0
 			_oq(a.p, b.p + b.v * t * 0.8 + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * (0.6 + t), t, 9.0 if not (g.ust or b.g.ust) else 11.0, g.tomon, false, a.h, b.h, a)
-			if a.p.distance_to(tp) < 30.0 and randf() < 0.3: O.chal("kamon", 0.25)
+			if randf() < 0.5: _ov("kamon", a, 0.45, 1.0, 0.09)
 			return
 	if qm and g.tomon == 0 and a.tom == 1 and g.hol == "hujum" and g.tur == "otliq" and not a.nish and not qm.yol_bor() and absf(a.p.x) < 4.2 and a.p.y < Qamal.ZD + Qamal.T + 3.4:
 		a.kut = randf_range(1.1, 1.6) # darvozani bolta va gurzi bilan urish
 		a.zarba = 0.01
 		_hissa(a, 0.25, "darvozani buzishda oldinda turdi")
 		qm.zarar(Qamal.DAR, 0.9) # eshik oldiga 14 kishi sig'adi
-		if randf() < 0.4 and a.p.distance_to(tp) < 40.0: O.chal("zarba", 0.4, 0.6)
+		if randf() < 0.4: _ov("qalqon", a, 0.9, 0.7, 0.15)
 	elif g.tomon == 1 and tolim < 0.0 and a.p.distance_squared_to(tp) < 7.3 and _kor(a, _ttom(), tp):
 		a.kut = randf_range(1.1, 1.6)
 		a.zarba = 0.01
@@ -1417,10 +1424,11 @@ func _urush(a: Askar, _dt: float) -> void:
 		var b := a.nish
 		if b.yiq <= 0.0 and randf() < QAYTAR and Vector2(-sin(b.yon), -cos(b.yon)).dot((a.p - b.p).normalized()) > 0.1:
 			if b.zarba <= 0.0: b.zarba = 0.01
-			if a.p.distance_to(tp) < 26.0: O.chal("qilich", 0.3, randf_range(1.0, 1.4))
+			_ov("qalqon" if b.g.tur != "kamonchi" and randf() < 0.4 else "qilich", b, 0.7)
 			return
 		_zarar(a.nish, ZARBA[g.tur] * (0.8 if a.piyoda else 1.0) * (0.75 + a.v.length() * 0.11), a.p, a) # tez kelgan otliq kuchliroq uradi
-		if a.p.distance_to(tp) < 22.0 and randf() < 0.4: O.chal("qilich", 0.22, randf_range(0.8, 1.2))
+		_ov("tan" if randf() < 0.55 else "qilich", a.nish, 0.6)
+		if randf() < 0.07: _ov("nara", a, 0.6, randf_range(0.9, 1.1), 0.5)
 
 # ---------- O'qlar ----------
 func _oq_tayyorla() -> void:
@@ -1473,6 +1481,8 @@ func _oq_joy(o: Array, t: float) -> Vector3:
 
 func _tegdi(o: Array) -> void:
 	var b: Vector2 = o[1]
+	var ot := b.distance_squared_to(tp)
+	if ot < 3600.0: O.joyda("oqv" if ot < 49.0 and randf() < 0.6 else "oq", Vector3(b.x, 1.0 + o[8], b.y), 0.6, 1.0, 0.07)
 	if o[4] <= 0.0: return
 	if o[5] == 1 and o[8] < 2.0 and tolim < 0.0 and tp.distance_to(b) < 1.4: return _temur_zarar(9.0, o[0])
 	var eng: Askar
@@ -1492,9 +1502,9 @@ func _temur_zarar(z: float, dan: Vector2) -> void:
 	if tolim >= 0.0 or bosqich != "jang": return
 	var old := Vector2(-sin(tyon), -cos(tyon))
 	if qalqon and old.dot((dan - tp).normalized()) > -0.3:
-		O.chal("qilich", 0.5, 0.7)
+		O.chal("qalqon", 0.9)
 		z *= 0.2
-	else: O.chal("zarba", 0.8)
+	else: O.chal("tan", 0.9)
 	z *= 1.0 - 0.1 * H.s.sovut
 	tjon -= z
 	ktitra = minf(1.0, ktitra + z * 0.05)
@@ -1515,7 +1525,7 @@ func zarba_ber() -> void:
 	tzarba_kut = 0.55
 	nishon = _eng_yaqin(9.0)
 	turgan = false
-	O.chal("siltash", 0.6)
+	O.chal("siltash", 0.8)
 
 func kamon_ot() -> void:
 	if tkamon_kut > 0.0 or tolim >= 0.0 or toq <= 0: return
@@ -1553,7 +1563,7 @@ func _temur(dt: float) -> void:
 						_zarar(a, 42.0 + tv.length() * 3.0, tp)
 						_sochil(a.p)
 			if n:
-				O.chal("qilich", 0.8)
+				O.chal("tan" if n > 1 or randf() < 0.6 else "qilich", 0.9)
 				ktitra = 0.25
 		if tzarba >= 1.0: tzarba = 0.0
 	if tolim >= 0.0:
@@ -1592,7 +1602,7 @@ func _temur(dt: float) -> void:
 					_zarar(a, yaq * 2.0, tp)
 					tv *= 0.75
 					ktitra = 0.3
-					O.chal("zarba", 0.6, 0.7)
+					O.chal("tan", 0.8, 0.8)
 				tp += m.normalized() * (1.7 - minf(1.7, m.length())) * minf(1.0, 5.0 * dt)
 	if nishon or tolim >= 0.0: burt = 0.0
 	ogish = lerpf(ogish, clampf(atan(burt * tv.length() / 9.8) * 0.42, -0.25, 0.25), minf(1.0, 5.0 * dt))
@@ -1614,7 +1624,7 @@ func _temur(dt: float) -> void:
 		if th == 0.0:
 			thv = 0.0
 			ktitra = 0.2
-			O.chal("zarba", 0.35, 0.6)
+			O.chal("o", 0.8, 0.7)
 			for i in 3: _sochil(tp + Vector2(randf_range(-0.6, 0.6), randf_range(-0.6, 0.6)), true)
 	sakr = move_toward(sakr, 1.0 if th > 0.08 else 0.0, (9.0 if th > 0.08 else 6.0) * dt)
 	tp = yer.tos.tana(tp, tyon, 0.8, 0.7, 0.5, yer.bal(tp.x, tp.y) + th + 0.15 if th > 0.3 else -INF)
@@ -1986,8 +1996,9 @@ func tamom(galaba: bool) -> void:
 	qalqon = false
 	hud.joy = Vector2.ZERO
 	hud.hide()
-	O.chal("karnay", 0.9, 1.2 if galaba else 0.7)
-	O.fonlar({"yomgir": 0.4 if joy.ob == "yomgir" else 0.0, "kuy": 0.8})
+	O.chal("karnay", 0.9, 1.1 if galaba else 0.8)
+	if galaba: O.chal("sur", 0.9)
+	O.fonlar({"yomgir": 0.25 if joy.ob == "yomgir" else 0.0, "kuy": 0.8})
 	var n := {"galaba": galaba, "otliq": 0, "kamonchi": 0, "yaralandi": tolim >= 0.0, "dushman": 0}
 	for g in guruh:
 		var ul := g.bosh / float(g.hajm) # to'ldiruvchilar bilan birga hisoblangan ulush
