@@ -1,13 +1,17 @@
 extends RefCounted
 # Katta teksturalar paketda siqilgan holda turadi (siqiq/*.z, asbob/siq.py): GitHub 100 MiB dan katta faylni olmaydi. Kompyuterda oddiy fayl o'qiladi
 static var bor := {}
+static var yarim := false # Tejamkor grafika: tekstura yarim o'lchamda, xotirasi 4 barobar kam (kod/asosiy.gd _yangi)
+const TOLIQ := ["dunyo_n.png", "dunyo_m.png", "dunyo_r.jpg"] # rasm emas, dunyo ma'lumoti: kichraymaydi
 
 static func rasm(nom: String) -> Texture:
 	if not bor.has(nom):
 		if FileAccess.file_exists("res://siqiq/%s.z" % nom):
 			var l := _och(nom)
 			bor[nom] = ImageTexture.create_from_image(l[0]) if l.size() == 1 else _massiv(l)
-		else: bor[nom] = load("res://rasm/" + nom)
+		else:
+			bor[nom] = load("res://rasm/" + nom)
+			if yarim and bor[nom] is Texture2D and not bor[nom].get_image().is_compressed(): bor[nom] = ImageTexture.create_from_image(_kichik(bor[nom].get_image()))
 	return bor[nom]
 
 static func qavat(nomlar: Array) -> Texture2DArray: # bir o'lchamdagi rasmlar bitta teksturada: shader kamroq tekstura band qiladi
@@ -17,6 +21,14 @@ static func qavat(nomlar: Array) -> Texture2DArray: # bir o'lchamdagi rasmlar bi
 		for n: String in nomlar: l.append_array(_och(n))
 		bor[k] = _massiv(l)
 	return bor[k]
+
+static func tozala() -> void: # hozirgi sahnada ishlatilmayotgan teksturalar xotiradan chiqadi
+	for k: String in bor.keys(): if not "+" in k and bor[k].get_reference_count() <= 2: bor.erase(k) # 2: lug'at va shu ifodaning o'zi. Qavatlar (dunyo xaritasi) qoladi: qayta ochish yarim soniya
+
+static func _kichik(i: Image) -> Image:
+	if i.has_mipmaps(): return Image.create_from_data(i.get_width() / 2, i.get_height() / 2, true, i.get_format(), i.get_data().slice(i.get_mipmap_offset(1))) # tayyor ikkinchi mip: qayta siqilmaydi
+	i.shrink_x2()
+	return i
 
 static func json(nom: String) -> Variant: # malumot/*.json
 	var yol := "res://siqiq/%s.z" % nom
@@ -42,4 +54,5 @@ static func _och(nom: String) -> Array[Image]: # sarlavha: eni, bo'yi, format, q
 	var n := b.decode_u32(12)
 	var h := x.size() / n
 	for i in n: l.append(Image.create_from_data(b.decode_u32(0), b.decode_u32(4), true, b.decode_u32(8), x.slice(i * h, (i + 1) * h)))
+	if yarim and not nom in TOLIQ: l.assign(l.map(_kichik))
 	return l

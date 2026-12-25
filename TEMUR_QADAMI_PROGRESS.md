@@ -1,7 +1,7 @@
 # Temur qadami: ish holati
 Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtiring, birinchi tugamagan bosqichdan davom eting.
 
-- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.34 (25.12.2026). Undan oldingi qaytish nuqtasi: 0.33, `44a4d5b`.
+- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.35 (25.12.2026). Undan oldingi qaytish nuqtasi: 0.34, `b8c6456`.
 - Hajm qoidasi (egasi 25.12.2026 da aniqlashtirdi): o'yinning umumiy hajmi muhim emas (1 GB ham mayli), HAR BIR YANGILANISH 97 MB dan oshmasin.
 - Yangilanish tizimi (0.32 dan): `yangilanish/oyin.pck` (0.32, 96,76 MB) asos bo'lib qoladi va O'ZGARTIRILMAYDI, `versiya.json` ham (0.31 va eskilar shu orqali 0.32 ga o'tadi). Keyingi versiyalar: `bash asbob/chiqar.sh` -> `yangilanish/q<versiya>.pck`, faqat o'zgargan fayllar (`godot --export-patch`), ro'yxati `qismlar.json`. Telefonda `kod/qismlar.gd` ularni ketma-ket ulaydi; ikki marta ochilmagan oxirgi qism o'zi olib tashlanadi. Versiya raqami har safar aniq 1 ga oshadi. `asosiy.tscn`, `kod/qismlar.gd`, `yuklovchi.gd` ni qism bilan yangilab bo'lmaydi.
 - Ehtiyot: `.godot` papkasi yo'qolsa va hamma narsa qayta import qilinsa, o'zgarmagan modellar ham qismga tushib, hajmni oshirishi mumkin. Tayyor qism ichini ko'rib chiqing.
@@ -50,6 +50,7 @@ Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtirin
    - Faqat harakatni yangilash: `KLIP=<papka>` bilan `rig.py`, keyin `asbob/odam/klip.gd` modelga yozadi (mesh va rasmga tegmaydi).
    - Burilish: `jch.boyin` (ot bo'yni, chavandoz gavdasi), to'xtash: `toxta`, `ottoxta` kliplari, zarba: `otzarba`, `otzarba2`, `otzarba3`; Temurda zarba navbati (`tnavbat`) va tig' tekkanda 0,07 s ushlanish (`tushla`).
    - Sinov: `harakat`.
+- [x] 0.35: grafika darajalari va xotira (`kod/asosiy.gd`, `kod/siqiq.gd`). Pastdagi "Grafika darajalari" va "O'zgarishlar (0.35)" ga qarang. Sinov: `sozlama`.
 5. [ ] Shaharlar va tabiat.
 6. [ ] Yorug'lik: soya, chang, kechqurun.
 7. [ ] Tugmalar va kamera.
@@ -69,6 +70,48 @@ Tezlashtirish rasmni ham, o'yinni ham o'zgartirmaydi. Biror narsani kamaytirish 
 - `shader/ot.gdshaderinc`: ko'rinmaydigan o't erta to'xtaydi. `bor` ning ko'paytirish tartibi o'zgarmasin: yaxlitlash farqidan ingichka barg siljiydi.
 - Odam modeli yig'ilgach `asbob/odam/kesh.gd` yursin (`oyinga.sh` o'zi chaqiradi): har nuqta kamroq marta hisoblanadi.
 - Isbot tartibi: eski va yangi kod bir xil urug' bilan yuritiladi, holat satrlari va rasm piksellari solishtiriladi, vaqt navbatma-navbat kamida 2 martadan o'lchanadi.
+
+## Grafika darajalari (0.35)
+| | Tejamkor (0) | O'rta (1) | Yuqori (2) |
+|---|---|---|---|
+| 3D tiniqligi, eng ko'pi (1080p ga nisbatan) | 75% | 90% | 100% |
+| Tekstura | yarim o'lcham | to'liq | to'liq |
+| Soya xaritasi, masofasi | 1024, 60% | loyiha sozlamasi, 100% | loyiha sozlamasi, 100% |
+| MSAA, nur yog'dusi | yo'q | bor | bor |
+| Yaqin o't, daraxt radiusi, ko'rinish masofasi | eng kam | o'rtacha | to'liq |
+| Bozor xaridorlari | 12 | 18 | 26 |
+| Yomg'ir tomchisi | 550 | 1100 | 1100 |
+| Dunyo ochilganda boshqa sahna teksturalari | chiqariladi | chiqariladi | saqlanadi |
+| Eng past kadr maqsadi | 30 (ulgurmasa) | 60 | 60 |
+
+- Askar, uy, shahar, hayvon turlari va soni daraja bilan O'ZGARMAYDI (bozordagi xaridorlar sonidan tashqari, u oldin ham shunday edi).
+- Avto (`H.s.avto`): yangi o'rnatilganda yoqiq. `daraja(xotira, videokarta nomi)` tanlaydi, `_moslash` haqiqiy tezlikka qarab har sahnada ko'pi bilan bir pog'ona pasaytiradi. Eski saqlovda o'chiq: o'yinchi tanlagani qoladi.
+- Batareyani tejash (`H.s.tejash`): hamma darajada 30 kadr.
+- Yangi sozlama kaliti `kod/holat.gd` da ikki joyga yoziladi: `YANGI` va `yangi_oyin()` ro'yxati.
+- Katta tekstura faqat `Siqiq.rasm()` orqali olinsin: `preload` qilinsa, xotirada doim qoladi va Tejamkorda kichraymaydi.
+
+## O'zgarishlar (0.35)
+- `kod/jang.gd _exit_tree`: askar va guruh bir-birini ushlab turardi, har jangdan keyin ~211 obyekt (~0,34 MB) xotirada qolardi. Endi qolmaydi.
+- `kod/yer.gd`, `kod/xarita.gd`, `kod/kichik_xarita.gd`, `kod/saroy_bino.gd`: osmon rasmlari va dunyo xaritasi (siqilmagan, jami 75 MB) endi doim emas, kerak bo'lganda yuklanadi.
+- `kod/siqiq.gd`: `yarim` (Tejamkor teksturasi tayyor ikkinchi mipdan, qayta siqilmaydi), `tozala()`.
+- `kod/asosiy.gd`: `daraja()`, `telefon()`, avto pasayish, Tejamkorda tekis 30, soya xaritasi o'lchami.
+- `kod/qarorgoh.gd`: Sozlamalarda "Avto" va "Batareyani tejash (30 FPS)".
+- `asbob/sinov.gd`: `sozlama` sinovi; `mahalla` dagi suruv tekshiruvi chegara masofasida (4 m) edi, 3 m ga olindi.
+
+## Tekshirildi, o'zgartirish kerak bo'lmadi (0.35)
+Chizish buyrug'i 53-161 (juda kam), shu sababli HLOD va to'siq ortini kesish foyda bermaydi. LOD, MultiMesh, ETC2 siqish, 64 m bo'lakli dunyo, fonda yuklash, shaderni oldindan qizdirish, navbatlab o'ylaydigan askarlar oldin ham bor edi. 30 000 kishilik jangda skript kadrga o'rtacha 3,8-6,0 ms (serverda, o'lchagich bilan), fizika 0,8 ms dan kam.
+
+## Qolgan og'ir joylar
+- Haqiqiy telefonda FPS, qizish va batareya hali o'lchanmagan: hamma son serverdan.
+- Uchburchak: dunyoda Yuqori 0,85-0,90 mln, Tejamkor 0,64-0,70 mln. Eng ko'pi yaqin odam va otlar, keyin yaqin o't. Kamaytirish ko'rinishga ta'sir qiladi: egasidan so'raladi.
+- Balandlik xaritasi va uning nusxasi ~46 MB operativ xotira (`kod/olam.gd yer_yukla`): har kadr kerak.
+- Dunyo birinchi ochilishi serverda ~4 soniya, ko'pi teksturani ochishga ketadi.
+- Videokartani nomidan tanish taxminiy; xatosini `_moslash` tuzatadi, lekin faqat pastga.
+
+## Sinov natijasi (0.35)
+To'liq to'plam: yo'llar 16 dan 16, janglar va qamallar joyida. Bitta qator chiqdi, "suruv hurkmadi": sinovning o'zi chegarada edi (0.34 kodida ham 20 dan 2). To'plam ketgandan keyin `kod/asosiy.gd` da ikki joy (bir sahnada bir pog'ona, tozalash faqat dunyoda) o'zgardi; `sozlama`, `yuklash`, `jism` qayta o'tdi.
+Yuqori daraja 0.34 bilan bir xil: 5 sahnada 0 piksel farq (telefondagi siqilgan teksturalar bilan), holat izlari teng (Samarqand, Ilyos jangi). Uch aylanish (dunyo, xarita, uy, jang, saroy, qarorgoh): obyekt va xotira o'smadi.
+Videoxotira, serverda, siqilgan teksturalar bilan (0.34 -> 0.35), yolg'iz ochilganda: Tejamkor dunyo 272 -> 149 MB, jang 224 -> 101, saroy 252 -> 119, menyu 142 -> 106. O'rta va Yuqori dunyo 273 -> 265, menyu 142 -> 106. Ketma-ket o'ynaganda teksturalarning eng ko'pi: Tejamkor 265 -> 124 MB, O'rta 268 -> 235, Yuqori 268 -> 267. Ochilish vaqti deyarli o'zgarmadi.
 
 ## Sinov natijasi (0.34)
 To'liq to'plam yakuniy skriptlarda: yo'llar 16 dan 16, janglar va qamallar joyida; "karvondan o'ta olmadi" bir marta chiqdi, 2 marta qayta yurgizilganda takrorlanmadi (tasodifiy, oldin ham bo'lgan). To'plam ketayotganda faqat o't shaderi o'zgardi (hisob tartibi), u rasm bilan tekshirildi.
@@ -113,4 +156,4 @@ To'liq to'plam o'tdi, faqat karvon sinovi bir joyda yiqildi (yuqoridagi ma'lum k
 To'liq to'plam o'tdi, faqat yuqoridagi karvon sinovi bir joyda (suchjou) yiqildi. Paket ichidan dunyo, jang va saroy ochildi. Buyruqlar: `asbob/sinov.sh`, `TQ_KALIT=<kalit papkasi> asbob/chiqar.sh`.
 
 ## Keyingi qadam
-Egasidan telefon natijasini (S20 Ultra 5G: FPS, tiniqlik foizi) olish: 0.34 tezlashtirishi faqat serverda o'lchangan. Keyin 3-bosqichning qolgani (yuz shakllari, qo'l, poyabzal), so'ng 6-bosqich (yorug'lik).
+Egasidan telefon natijasini (S20 Ultra 5G: FPS, tiniqlik foizi) olish: 0.34 va 0.35 faqat serverda o'lchangan. Keyin 3-bosqichning qolgani (yuz shakllari, qo'l, poyabzal), so'ng 6-bosqich (yorug'lik).

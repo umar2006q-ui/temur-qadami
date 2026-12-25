@@ -1964,6 +1964,13 @@ func _kamera(dt: float) -> void:
 	kam.v_offset = randf_range(-1, 1) * ktitra * 0.12 + sin(tfaza * TAU) * 0.02 * minf(1.0, tv.length() / 8.0)
 
 # ---------- Asosiy sikl ----------
+func _exit_tree() -> void: # askar va guruh bir-birini ushlab turadi: uzilmasa, har jangdan keyin hammasi xotirada qolib ketadi
+	for a in hamma: a.nish = null
+	for g in guruh:
+		g.nish = null
+		g.nishon = null
+		g.a.clear()
+
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.05)
 	kadr += 1

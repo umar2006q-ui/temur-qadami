@@ -20,7 +20,7 @@ func _ready() -> void:
 	q.size = size
 	q.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(q)
-	_x.texture = preload("res://rasm/dunyo_x.jpg")
+	_x.texture = Olam.Siqiq.rasm("dunyo_x.jpg")
 	_x.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_x.size = Olam.CHEKKA.size * EN / (YARIM * 2.0)
 	_x.mouse_filter = MOUSE_FILTER_IGNORE

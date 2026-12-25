@@ -253,28 +253,32 @@ func _sozlama() -> void:
 	var q := Ui.qator()
 	q.add_child(Ui.yozuv("Grafika"))
 	var tg: Array[Button] = []
-	for i in 3:
-		var b := Ui.tugma(["Tejamkor", "O'rta", "Yuqori"][i], func():
-			H.s.grafika = i
-			for k in 3: tg[k].modulate = Color.WHITE if k == i else Color(0.6, 0.6, 0.6), 145)
-		b.modulate = Color.WHITE if i == H.s.grafika else Color(0.6, 0.6, 0.6)
-		tg.append(b)
-		q.add_child(b)
+	var rang := func() -> void: # Avto yoqiq bo'lsa u ham, tanlagan darajasi ham yonadi
+		for k in 4: tg[k].modulate = Color.WHITE if k == H.s.grafika or k == 3 and H.s.avto else Color(0.6, 0.6, 0.6)
+	for i in 4:
+		tg.append(Ui.tugma(["Tejamkor", "O'rta", "Yuqori", "Avto"][i], func():
+			H.s.avto = i == 3
+			H.s.grafika = H.asosiy.telefon() if i == 3 else i
+			rang.call(), 125))
+		q.add_child(tg[i])
+	rang.call()
 	v.add_child(q)
-	for x: Array in [["Zarbada tebranish", "titra"], ["FPS va tiniqlikni ko'rsatish", "fps"]]:
+	for x: Array in [["Batareyani tejash (30 FPS)", "tejash"], ["Zarbada tebranish", "titra"], ["FPS va tiniqlikni ko'rsatish", "fps"]]:
 		var c := CheckButton.new()
 		c.text = x[0]
 		c.button_pressed = H.s[x[1]]
 		c.custom_minimum_size.y = 56
 		c.toggled.connect(func(k): H.s[x[1]] = k)
 		v.add_child(c)
-	v.add_child(Ui.tugma("Mualliflar", func():
+	var oxir := Ui.qator()
+	v.add_child(oxir)
+	oxir.add_child(Ui.tugma("Mualliflar", func():
 		var m := Ui.oyna(ui, "Mualliflar")
 		m[1].add_child(Ui.matn(FileAccess.get_file_as_string("res://litsenziya.txt"), 860, 15))
-		m[1].add_child(Ui.tugma("Yopish", func(): m[0].queue_free(), 860)), 560))
-	v.add_child(Ui.tugma("Saqlash", func():
+		m[1].add_child(Ui.tugma("Yopish", func(): m[0].queue_free(), 860)), 270))
+	oxir.add_child(Ui.tugma("Saqlash", func():
 		H.saqla()
-		o[0].queue_free(), 560))
+		o[0].queue_free(), 270))
 
 func _asosiy() -> void:
 	var v := _yon()

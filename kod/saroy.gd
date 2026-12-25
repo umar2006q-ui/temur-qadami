@@ -63,7 +63,7 @@ func _ready() -> void:
 	yer.atrof = 1.25
 	yer._osmon("kunduz")
 	yer.quyosh.light_cull_mask = ~2 # xonalarni chiroq va deraza yoritadi
-	yer.quyosh.directional_shadow_max_distance = 48.0
+	yer.quyosh.directional_shadow_max_distance = Yer.soya(48.0)
 	yer.muhit.tonemap_exposure = lerpf(2.1, 2.9, yer.tun)
 	await qadam(0.2, "Devorlar")
 	bino = Bino.new()

@@ -837,7 +837,7 @@ func qur(ota: Object) -> void: # ota.qadam bilan bosqichma-bosqich
 	var kx := PlaneMesh.new() # taxt zalidagi dunyo xaritasi
 	kx.size = Vector2(4.6, 2.05)
 	var xm := StandardMaterial3D.new()
-	xm.albedo_texture = load("res://rasm/dunyo_x.jpg")
+	xm.albedo_texture = Siqiq.rasm("dunyo_x.jpg")
 	xm.albedo_color = Color(0.8, 0.72, 0.58)
 	xm.roughness = 0.95
 	var xi := MeshInstance3D.new()

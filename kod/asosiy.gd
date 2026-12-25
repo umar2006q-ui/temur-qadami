@@ -10,6 +10,7 @@ const EKRAN := {"saroy": preload("res://kod/saroy.gd"),
 	"jang": preload("res://kod/jang.gd"),
 }
 const NOM := {"saroy": "Saroyga kiryapmiz", "qarorgoh": "Qarorgohga qaytyapmiz", "xarita": "Xarita ochilmoqda", "dunyo": "Yo'lga chiqyapmiz", "jang": "Jangga tayyorlanyapmiz"}
+const Siqiq = preload("res://kod/siqiq.gd")
 const PAST := 0.6 # 3D tasvir hech qachon bundan xira bo'lmaydi
 const BELGI := "user://yuklash.belgi" # yuklash boshlanib tugamasa fayl qoladi: keyingi safar yengil sozlama bilan ochiladi
 var joriy: Node
@@ -22,6 +23,7 @@ var _kadr := 0
 var _past := 0 # aniqlik eng past bo'lsa ham ulgurmagan soniyalar
 var _shift := {} # ekran nomi -> kadr maqsadi: 120 ga ulgurmagan ekranda 60
 var _ekran := ""
+var _tushdi := false # shu sahnada daraja pasaydi: yangisi keyingi sahnada sinaladi, bir yo'la ikki pog'ona tushmaydi
 var _yengil := 0 # hamma sozlama to'liq bo'lib, maqsadga ulgurayotgan soniyalar
 var _sabr := 60
 var _kut := 0 # aniqlik pasaygach shuncha soniya qayta oshirilmaydi: miltillamaydi
@@ -30,6 +32,9 @@ var fps_y: Label # Sozlamalarda yoqiladi
 func _ready() -> void:
 	H.yukla()
 	H.asosiy = self
+	if yuk and not FileAccess.file_exists(H.FAYL): # ilk ochilish: telefonga qarab. Eski saqlovda o'yinchi tanlagani qoladi
+		H.s.avto = true
+		H.s.grafika = telefon()
 	add_child(O.new())
 	var q := CanvasLayer.new()
 	q.layer = 90
@@ -60,8 +65,25 @@ func _ekran_tez() -> void: # Android ilovaga ko'pincha 60 Hz beradi: ekranning e
 		l.preferredRefreshRate = hz
 		oy.setAttributes(l)))
 
+static func telefon() -> int: return daraja(OS.get_memory_info().physical / 1048576.0, RenderingServer.get_video_adapter_name())
+
+static func daraja(mb: float, gpu: String) -> int: # 0 Tejamkor, 1 O'rta, 2 Yuqori. shortcut: nomiga qarab taxmin, xatosini _moslash haqiqiy kadr tezligidan tuzatadi
+	var r := RegEx.create_from_string("(Adreno|Mali-G|Mali-T|Mali-4|Immortalis|Xclipse|PowerVR|IMG)\\D*(\\d*)").search(gpu)
+	var t := r.get_string(1) if r else ""
+	var n := int(r.get_string(2)) if r else 0
+	var u := 1
+	match t:
+		"Adreno": u = 2 if n >= 630 and n % 100 >= 25 else 1 if n >= 620 and n % 100 >= 10 or n >= 530 and n < 600 else 0
+		"Mali-G": u = 2 if n in [76, 77, 78] or n >= 610 else 1 if n in [57, 68, 71, 72] else 0
+		"Mali-T", "Mali-4": u = 0
+		"PowerVR": u = 0 if gpu.contains("Rogue") else 1
+		"Immortalis", "Xclipse": u = 2
+	if mb <= 0.0: return u # xotira noma'lum
+	return 0 if mb < 3400.0 else mini(u, 1) if mb < 5400.0 else u # 4 va 6 GB li telefon tizimga shundan sal kam ko'rsatadi
+
 func maqsad(hz := DisplayServer.screen_get_refresh_rate()) -> int: # shu ekranda nechta kadr kerak
 	hz = 60.0 if hz < 1.0 else minf(hz, 120.0)
+	if H.s.tejash: hz = minf(hz, 30.0)
 	return roundi(minf(hz, _shift.get(_ekran, hz)))
 
 func sabab() -> String: # Android ilova nega yopilganini aytadi (Android 11 dan boshlab)
@@ -151,6 +173,7 @@ func _och_sekin(nom: String, param: Dictionary) -> void:
 	for i in g.size():
 		if is_instance_valid(g[i]): g[i].layers = q[i]
 		if i % bir == bir - 1: await qadam(0.8 + 0.2 * i / g.size(), "Manzara")
+	if nom == "dunyo" and H.s.grafika < 2: Siqiq.tozala() # eng ko'p xotira dunyoda ketadi: jang va saroyniki chiqadi. Dunyoniki jangda qoladi, qaytish tez
 	yuk.qoy(1.0, "")
 	for i in 3: await get_tree().process_frame
 	await yuk.yop()
@@ -160,13 +183,20 @@ func _och_sekin(nom: String, param: Dictionary) -> void:
 	DirAccess.remove_absolute(BELGI)
 
 func _yangi(nom: String, param: Dictionary) -> void:
-	get_viewport().msaa_3d = Viewport.MSAA_2X if H.s.grafika > 0 else Viewport.MSAA_DISABLED
+	var g: int = H.s.grafika
+	get_viewport().msaa_3d = Viewport.MSAA_2X if g else Viewport.MSAA_DISABLED
+	RenderingServer.directional_shadow_atlas_set_size(ProjectSettings.get_setting_with_override("rendering/lights_and_shadows/directional_shadow/size") if g else 1024, true)
+	if g < 2 or Siqiq.yarim: EKRAN.dunyo._sm.clear() # keshdagi material eski teksturani ushlab turmasin
+	if Siqiq.yarim != (g == 0):
+		Siqiq.yarim = g == 0
+		Siqiq.bor.clear()
 	joriy = EKRAN[nom].new()
 	joriy.set("param", param)
 	add_child(joriy)
 	_vaqt = -2.0
 	_kadr = 0
 	_past = 0
+	_tushdi = false
 	_kut = 0
 	_ekran = nom
 	Engine.max_fps = maqsad()
@@ -203,6 +233,16 @@ func _moslash(fps: float, m: int, hz := DisplayServer.screen_get_refresh_rate())
 				_past = 0
 				_kut = 0
 				v.scaling_3d_scale = yuqori
+				Engine.max_fps = maqsad(hz)
+			elif _tushdi: pass
+			elif _past >= 8 and g and H.s.avto: # shu sahnada hammasi eng yengil, baribir ulgurmayapti: keyingi sahna bir daraja past ochiladi
+				H.s.grafika = g - 1
+				_tushdi = true
+				_past = 0
+			elif _past >= 8 and not g and m > 31 and fps < 50.0: # faqat Tejamkorda: sakrab turgan 40 dan tekis 30 yaxshi
+				_shift[_ekran] = 30.0
+				_past = 0
+				_kut = 0
 				Engine.max_fps = maqsad(hz)
 	elif fps > m * 0.975:
 		_past = 0

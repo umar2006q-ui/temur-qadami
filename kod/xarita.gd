@@ -9,7 +9,6 @@ const Solnoma = preload("res://kod/solnoma.gd")
 const Bozor = preload("res://kod/bozor.gd")
 const Karvon = preload("res://kod/karvon.gd")
 const Dunyo = preload("res://kod/dunyo.gd")
-const RASM = preload("res://rasm/dunyo_x.jpg")
 var param := {}
 var ui: Control
 var x: TextureRect
@@ -37,7 +36,7 @@ func _ready() -> void:
 	tp = Vector2(H.s.joyim[0], H.s.joyim[1]) if H.s.joyim.size() == 2 else Olam.joy("kesh")
 	ui = Ui.ildiz(self)
 	x = TextureRect.new()
-	x.texture = RASM
+	x.texture = Olam.Siqiq.rasm("dunyo_x.jpg")
 	x.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	x.mouse_filter = MOUSE_FILTER_IGNORE
 	x.material = ShaderMaterial.new()

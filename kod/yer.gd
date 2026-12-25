@@ -36,7 +36,7 @@ var olam := {} # ochiq dunyoda o't shaderiga qo'shimcha parametrlar (kod/dunyo.g
 const H = preload("res://kod/holat.gd")
 const Tosiq = preload("res://kod/tosiq.gd")
 var tos := Tosiq.new() # daraxt, tosh va qamal qismlari
-static var YER_R := {"maysa": Siqiq.rasm("yer_maysa.jpg"), "maysa_n": Siqiq.rasm("yer_maysa_n.jpg"), "quruq": Siqiq.rasm("yer_quruq.jpg"),
+static func yer_r() -> Dictionary: return {"maysa": Siqiq.rasm("yer_maysa.jpg"), "maysa_n": Siqiq.rasm("yer_maysa_n.jpg"), "quruq": Siqiq.rasm("yer_quruq.jpg"),
 	"loy_r": Siqiq.rasm("yer_loy.jpg"), "loy_n": Siqiq.rasm("yer_loy_n.jpg")}
 const CHEKSIZ := AABB(Vector3(-15000, -100, -12000), Vector3(38000, 500, 21000))
 const SHOVQIN = preload("res://rasm/shovqin.png")
@@ -134,7 +134,8 @@ func _mat() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shader/yer.gdshader")
 	m.set_shader_parameter("sh", SHOVQIN)
-	for k in YER_R: m.set_shader_parameter(k, YER_R[k])
+	var yr := yer_r()
+	for k in yr: m.set_shader_parameter(k, yr[k])
 	m.set_shader_parameter("tus", tus)
 	m.set_shader_parameter("quruqlik", quruqlik)
 	m.set_shader_parameter("namlik", namlik)
@@ -163,7 +164,7 @@ func _mesh() -> void:
 func _tog(urug: int) -> void: # uzoq tog'lar: har jangda boshqa tomoni ko'rinadi
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shader/tog.gdshader")
-	for k: Array in [["sh", SHOVQIN], ["maysa", YER_R.maysa], ["quruq", YER_R.quruq], ["qoya", Siqiq.rasm("yer_qoya.jpg")], ["tog_n", Siqiq.rasm("tog_n.png")], ["tus", tus], ["quruqlik", quruqlik], ["namlik", namlik]]: m.set_shader_parameter(k[0], k[1])
+	for k: Array in [["sh", SHOVQIN], ["maysa", Siqiq.rasm("yer_maysa.jpg")], ["quruq", Siqiq.rasm("yer_quruq.jpg")], ["qoya", Siqiq.rasm("yer_qoya.jpg")], ["tog_n", Siqiq.rasm("tog_n.png")], ["tus", tus], ["quruqlik", quruqlik], ["namlik", namlik]]: m.set_shader_parameter(k[0], k[1])
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh_ol(preload("res://model/tog.glb"))
 	mi.material_override = m
@@ -210,7 +211,7 @@ func _ot(urug: int) -> void:
 		var om := ShaderMaterial.new()
 		om.shader = ([preload("res://shader/ot.gdshader"), preload("res://shader/ot_tig.gdshader")] if olam.is_empty() else [preload("res://shader/ot_d.gdshader"), preload("res://shader/ot_tig_d.gdshader")])[tur]
 		var may: float = [70.0, 30.0][tur]
-		for k: Array in [["rasm", Siqiq.rasm("ot.png")], ["bal", bt], ["sh", SHOVQIN], ["maysa", YER_R.maysa], ["quruq", YER_R.quruq], ["tus", tus], ["quruqlik", quruqlik], ["maydon", may], ["shsh", SHOVQIN]]: om.set_shader_parameter(k[0], k[1])
+		for k: Array in [["rasm", Siqiq.rasm("ot.png")], ["bal", bt], ["sh", SHOVQIN], ["maysa", Siqiq.rasm("yer_maysa.jpg")], ["quruq", Siqiq.rasm("yer_quruq.jpg")], ["tus", tus], ["quruqlik", quruqlik], ["maydon", may], ["shsh", SHOVQIN]]: om.set_shader_parameter(k[0], k[1])
 		for k: String in olam: om.set_shader_parameter(k, olam[k])
 		ot_mat.append(om)
 		var ts: Array[Transform3D] = []
@@ -298,20 +299,22 @@ func _mm(mesh: Mesh, mat: Material, ts: Array[Transform3D], uzoq: float) -> Mult
 	add_child(mi)
 	return mi
 
+static func soya(m: float) -> float: return m if H.s.grafika else m * 0.6 # Tejamkor: soya xaritasi yarim (kod/asosiy.gd), yaqinda bir xil aniq
+
 func _osmon(ob: String) -> void:
 	var sky := Sky.new()
 	muhit = Environment.new()
 	if ob == "yomgir": # bulutli kun: quyosh ko'rinmaydi, vaqt sezilmaydi
 		var sm := ShaderMaterial.new()
 		sm.shader = preload("res://shader/osmon_y.gdshader")
-		sm.set_shader_parameter("rasm", preload("res://rasm/osmon_yomgir.webp"))
+		sm.set_shader_parameter("rasm", Siqiq.rasm("osmon_yomgir.webp"))
 		sky.sky_material = sm
 		sky.radiance_size = Sky.RADIANCE_SIZE_128
 	else:
 		osmon_m = ShaderMaterial.new()
 		osmon_m.shader = preload("res://shader/osmon.gdshader")
-		osmon_m.set_shader_parameter("kunduz", preload("res://rasm/osmon_kunduz.webp"))
-		osmon_m.set_shader_parameter("shomi", preload("res://rasm/osmon_shom.webp"))
+		osmon_m.set_shader_parameter("kunduz", Siqiq.rasm("osmon_kunduz.webp"))
+		osmon_m.set_shader_parameter("shomi", Siqiq.rasm("osmon_shom.webp"))
 		sky.sky_material = osmon_m
 		sky.radiance_size = Sky.RADIANCE_SIZE_64
 		sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL # yorug'lik har kadrda bo'lakma-bo'lak yangilanadi
@@ -343,7 +346,7 @@ func _osmon(ob: String) -> void:
 	quyosh.rotation_degrees = Vector3(-50.0, 145.0, 0)
 	quyosh.shadow_enabled = true
 	quyosh.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	quyosh.directional_shadow_max_distance = 42.0
+	quyosh.directional_shadow_max_distance = soya(42.0)
 	quyosh.shadow_opacity = 0.7 if ob == "yomgir" else 0.82
 	if ob == "yomgir": # og'ir bulut: yaqini aniq va to'q, uzog'i ko'kimtir pardada
 		muhit.tonemap_exposure = 1.12
@@ -434,7 +437,7 @@ func _yomgir(qormi := false) -> MultiMeshInstance3D:
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = q
-	mm.instance_count = 1100
+	mm.instance_count = 1100 if H.s.grafika else 550
 	for i in mm.instance_count:
 		mm.set_instance_transform(i, Transform3D.IDENTITY)
 		mm.set_instance_custom_data(i, Color(randf(), randf(), randf()))

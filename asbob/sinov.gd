@@ -43,6 +43,9 @@ func _yur() -> void:
 	if tak[0] == "tosiq":
 		await _tosiq(H, tak[1])
 		return
+	if tak[0] == "sozlama":
+		await _sozlama(H)
+		return
 	if tak[0] == "tik":
 		await _tik(H)
 		return quit()
@@ -425,6 +428,53 @@ func _musiqa(H) -> void: # qaysi joyda qaysi kuy: menyu, saroy, safar, reja, jan
 		xato += 1
 		print("XATO: tungi kuy chalinmadi")
 	print("Qoidalar: musiqa tamom, xato %d, dasht %.0f s, yurish %.0f s" % [xato, O.F.dasht.get_length(), O.F.yurish.get_length()])
+	quit()
+
+func _sozlama(H) -> void: # grafika darajasi: telefonni tanish, avto pasayish, tekis 30, yarim tekstura, jangdan keyin xotira tozaligi
+	var A = load("res://oyin.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	var x := func(b: bool, m: String) -> void: if not b: print("XATO: sozlama ", m)
+	for q: Array in [[11000, "Adreno (TM) 650", 2], [11000, "Mali-G77 MC11", 2], [7600, "Samsung Xclipse 920", 2], [7600, "Mali-G715-Immortalis MC11", 2], [5600, "Adreno (TM) 619", 0],
+			[3700, "Mali-G57 MC2", 1], [5600, "Adreno (TM) 710", 1], [3700, "Mali-G76", 1], [2800, "Mali-G76", 0], [2800, "PowerVR Rogue GE8320", 0], [7600, "?", 1], [-1, "Adreno (TM) 740", 2]]:
+		x.call(A.daraja(q[0], q[1]) == q[2], "daraja %s" % [q])
+	var yur := func(fps: float, n: int) -> void: for i in n: A._moslash(minf(fps, A.maqsad(60.0)), A.maqsad(60.0), 60.0)
+	for avto: bool in [false, true]:
+		H.s = H.YANGI.duplicate(true)
+		H.s.avto = avto
+		for k: Array in [[1, 60], [0, 60], [0, 30]]: # har sahnada ko'pi bilan bir pog'ona, 30 ga faqat Tejamkor ham sinab ko'rilgach
+			A._tushdi = false
+			yur.call(20.0, 90)
+			x.call([H.s.grafika, A.maqsad(60.0)] == (k if avto else [2, 60]), "avto %s %s: %d, %d" % [avto, k, H.s.grafika, A.maqsad(60.0)])
+		A._shift.clear()
+	H.s = H.YANGI.duplicate(true)
+	H.s.tejash = true
+	x.call(A.maqsad(120.0) == 30, "batareya tejash")
+	var S: GDScript = A.Siqiq
+	var olch := []
+	for g: int in [2, 0, 2]: # daraja almashsa tekstura ham almashadi, dunyo ma'lumoti esa to'liq qoladi
+		H.s = H.YANGI.duplicate(true)
+		H.s.merge({"grafika": g, "dunyo_organdi": true}, true)
+		A.och("dunyo")
+		await process_frame
+		olch.append([S.rasm("dunyo_x.jpg").get_width(), S.qavat(["dunyo_n.png", "dunyo_m.png"]).get_width()])
+	x.call(olch[0] == olch[2] and olch[1][0] * 2 == olch[0][0] and olch[1][1] == olch[0][1], "tekstura %s" % [olch])
+	A.och("qarorgoh")
+	for i in 4: await process_frame
+	S.rasm("lashkar.png")
+	S.tozala()
+	x.call(not S.bor.has("lashkar.png") and S.bor.has("o_temur.jpg"), "tozalash: ishlatilayotgani qolsin, keraksizi chiqsin")
+	var ob := []
+	for k in 4:
+		A.och("jang", {"joy": "ilyos"})
+		await process_frame
+		A.joriy.boshla()
+		for i in 30: A.joriy._process(0.05)
+		A.och("qarorgoh")
+		for i in 6: await process_frame
+		ob.append(int(Performance.get_monitor(Performance.OBJECT_COUNT)))
+	x.call(ob[3] - ob[1] < 20, "jangdan keyin obyektlar qolib ketdi %s" % [ob])
+	print("Qoidalar: sozlama tamom, obyektlar %s" % [ob])
 	quit()
 
 func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosilgan o't, ovoz fayllari
@@ -1358,7 +1408,7 @@ func _mahalla(H) -> void: # hovlilar yo'l, suv va qo'shni shahar ustida emas; to
 	j.tv = Vector2.ZERO
 	for i in 400: await process_frame
 	if not qz.any(func(o): return o.zb > 0.7): print("XATO: hech bir qo'y o'tlamayapti")
-	j.tp = qz[0].p + Vector2(4, 0)
+	j.tp = qz[0].p + Vector2(3, 0) # hurkish chegarasi 4 m: aynan 4 da natija tasodifiy edi
 	var qoch := 0.0
 	for i in 40:
 		await process_frame

@@ -261,7 +261,7 @@ func _yer() -> void:
 	yer.muhit.tonemap_agx_contrast = 1.32
 	yer.muhit.fog_aerial_perspective = 0.55
 	yer.muhit.fog_sun_scatter = 0.18
-	yer.quyosh.directional_shadow_max_distance = 55.0
+	yer.quyosh.directional_shadow_max_distance = Yer.soya(55.0)
 	await H.asosiy.qadam(0.35, "Yer")
 	yer_mat = ShaderMaterial.new()
 	yer_mat.shader = preload("res://shader/dunyo_yer.gdshader")
