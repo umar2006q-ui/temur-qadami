@@ -290,6 +290,13 @@ func _qoida(H) -> void:
 	H.yukla()
 	var Y = load("res://kod/yangilash.gd")
 	t.call(not Y.yaroqli({"versiya": 9}) and not Y.yaroqli(null), "chala yangilanish rad etiladi")
+	var Q = load("res://kod/qismlar.gd")
+	var v0 := int(Y.joriy().versiya)
+	var royxat := func(l: Array) -> Dictionary: return {"versiya": l[-1], "nomi": "", "apk": 2, "yangilik": "", "qismlar": l.map(func(v): return {"v": v, "hajm": 5, "sha256": "0".repeat(64)})}
+	t.call(Y.yaroqli(royxat.call([v0 + 1, v0 + 2])) and not Y.yaroqli(royxat.call([v0 + 2])), "orada qism tushib qolgan yangilanish rad etiladi")
+	Q.saqla([{"v": v0, "hajm": 5}, {"v": v0 + 1, "hajm": 5}])
+	for v: int in [v0, v0 + 1]: FileAccess.open(Q.fayl(v), FileAccess.WRITE).store_string("abc")
+	t.call(Q.ula() == v0 and Q.royxat().is_empty() and not FileAccess.file_exists(Q.fayl(v0)) and not FileAccess.file_exists(Q.fayl(v0 + 1)), "eski va chala qismlar olib tashlanadi")
 	print("Qoidalar: tamom")
 	quit()
 

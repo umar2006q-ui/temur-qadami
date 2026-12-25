@@ -1,5 +1,7 @@
 #!/bin/bash
-# Yangi versiya: versiya.json ni o'zgartiring, keyin shuni ishga tushiring.
+# Yangi versiya: versiya.json ni o'zgartiring (versiya har safar 1 ga oshadi), keyin shuni ishga tushiring.
+# bash asbob/chiqar.sh       : odatdagi yangilanish. yangilanish/q<versiya>.pck: faqat o'zgargan va yangi fayllar, telefonda to'liq o'yin ustiga ulanadi (kod/qismlar.gd)
+# bash asbob/chiqar.sh asos  : to'liq oyin.pck va APK. Faqat 0.31 va undan eski ilovalar shuni yuklaydi. Chiqqan oyin.pck va q*.pck keyin O'ZGARTIRILMAYDI: keyingi qismlar ularga tayanadi
 # apk raqami faqat dvijok yoki ruxsatlar o'zgarganda oshadi; qolgan hollarda ilova pck ni o'zi yuklaydi.
 # Kalit repoda EMAS: TQ_KALIT papkasida temur-qadami.keystore va parol.txt
 set -euo pipefail
@@ -10,6 +12,26 @@ export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$TQ_KALIT/temur-qadami.keystore" GOD
 godot --headless --import >/dev/null 2>&1
 # GitHub 100 MiB dan katta faylni olmaydi: eski (32-bit) telefonlar uchun APK alohida
 python3 asbob/siq.py
+if [ "${1:-qism}" != asos ]; then
+  v=$(q versiya); Q=yangilanish/q$v.pck; rm -f "$Q"
+  oldin=$(python3 - <<'P'
+import json
+v=json.load(open('versiya.json'))['versiya']; a=json.load(open('yangilanish/versiya.json'))['versiya']; L=[q['v'] for q in json.load(open('yangilanish/qismlar.json'))['qismlar'] if q['v']<v]
+assert [a]+L==list(range(a,v)),f'versiya uzluksiz oshishi kerak: asos {a}, qismlar {L}, yangisi {v}'
+print(','.join(['yangilanish/oyin.pck']+[f'yangilanish/q{n}.pck' for n in L]))
+P
+)
+  godot --headless --export-patch Android "$Q" --patches "$oldin"
+  rm -rf siqiq
+  # egasining qoidasi: har yangilanish 97 MB dan oshmaydi
+  [ "$(stat -c %s "$Q")" -le 97000000 ] || { echo "$Q 97 MB dan katta: avval egasidan ruxsat oling" >&2; exit 1; }
+  python3 - "$Q" <<'P'
+import json,hashlib,sys
+v=json.load(open('versiya.json')); b=open(sys.argv[1],'rb').read(); f='yangilanish/qismlar.json'; L=[q for q in json.load(open(f))['qismlar'] if q['v']<v['versiya']]
+json.dump({**v,'qismlar':L+[dict(v=v['versiya'],hajm=len(b),sha256=hashlib.sha256(b).hexdigest())]},open(f,'w'),ensure_ascii=False)
+P
+  ls -l yangilanish; exit 0
+fi
 godot --headless --export-release Android yangilanish/temur-qadami.apk
 godot --headless --export-release Android32 yangilanish/temur-qadami-32bit.apk
 godot --headless --export-pack Android yangilanish/oyin.pck
@@ -30,6 +52,7 @@ for a in yangilanish/*.apk; do apksigner verify --min-sdk-version 24 "$a"; done
 python3 - <<'P'
 import json,hashlib
 v=json.load(open('versiya.json')); b=open('yangilanish/oyin.pck','rb').read()
+json.dump({**v,'qismlar':[]},open('yangilanish/qismlar.json','w'),ensure_ascii=False)
 v.update(sha256=hashlib.sha256(b).hexdigest(),hajm=len(b)); json.dump(v,open('yangilanish/versiya.json','w'),ensure_ascii=False)
 P
 # APK sig'masa eskisi qoladi: yangi o'rnatgan odam ilova ichida shu pck ni yuklab oladi

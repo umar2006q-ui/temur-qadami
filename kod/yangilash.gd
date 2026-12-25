@@ -1,7 +1,9 @@
 extends Node
-# Ilova ichidan yangilanish: GitHub'dagi versiya.json bilan solishtiradi, oyin.pck ni yuklab, SHA-256 bilan tekshiradi
+# Ilova ichidan yangilanish: GitHub'dagi qismlar.json bilan solishtiradi, yetishmagan qismlarni (faqat o'zgargan fayllar) yuklab, SHA-256 bilan tekshiradi.
+# Ularni keyingi ochilishda kod/qismlar.gd ulaydi. versiya.json va oyin.pck 0.31 gacha bo'lgan ilovalar uchun turadi: ular avval to'liq o'yinni yuklaydi
 const Ui = preload("res://kod/ui.gd")
-const MANBA := "https://raw.githubusercontent.com/umar2006q-ui/temur-qadami/main/yangilanish/"
+const Qismlar = preload("res://kod/qismlar.gd")
+static var manba := "https://raw.githubusercontent.com/umar2006q-ui/temur-qadami/main/yangilanish/"
 static func apk_url() -> String: return "https://github.com/umar2006q-ui/temur-qadami/raw/main/yangilanish/temur-qadami%s.apk" % ("-32bit" if Engine.get_architecture_name() == "arm32" else "")
 const VAQTINCHA := "user://yangilanish.yuklanmoqda"
 
@@ -22,7 +24,7 @@ static func och(ui: Control) -> void:
 	if m.is_empty(): l.text = "Internet yo'q yoki server javob bermadi. O'yin internetsiz ham ishlayveradi."
 	elif int(m.versiya) <= int(joriy().versiya): l.text = "Sizda eng yangi versiya: %s" % joriy().nomi
 	else:
-		l.text = "Yangi versiya: %s\n%s\n\nHajmi: %.1f MB" % [m.nomi, m.yangilik, m.hajm / 1048576.0]
+		l.text = "Yangi versiya: %s\n%s\n\nHajmi: %.1f MB" % [m.nomi, m.yangilik, maxf(0.1, _hajm(kerak(m)) / 1e6)]
 		b.show()
 		if int(m.apk) > int(joriy().apk): # dvijok o'zgargan: butun APK kerak
 			b.text = "Yangi APK ni yuklash"
@@ -41,13 +43,23 @@ static func jim_tekshir(ui: Control) -> void:
 	ui.add_child(b)
 
 static func yaroqli(m) -> bool:
-	return m is Dictionary and m.has_all(["versiya", "nomi", "apk", "yangilik", "sha256", "hajm"]) and str(m.sha256).length() == 64
+	if not (m is Dictionary and m.has_all(["versiya", "nomi", "apk", "yangilik", "qismlar"]) and m.qismlar is Array): return false
+	for q in m.qismlar: if not (q is Dictionary and q.has_all(["v", "hajm", "sha256"]) and str(q.sha256).length() == 64): return false
+	var k := kerak(m)
+	return int(m.versiya) <= int(joriy().versiya) or int(m.apk) > int(joriy().apk) or (k.size() == int(m.versiya) - int(joriy().versiya) and int(k[-1].v) == int(m.versiya)) # orada qism tushib qolmagan
+
+static func kerak(m: Dictionary) -> Array: # telefonda yo'q qismlar, eskisidan yangisiga
+	var k: Array = m.qismlar.filter(func(q): return int(q.v) > int(joriy().versiya))
+	k.sort_custom(func(a, b): return int(a.v) < int(b.v))
+	return k
+
+static func _hajm(k: Array) -> int: return k.reduce(func(j, q): return j + int(q.hajm), 0)
 
 func _malumot() -> Dictionary:
 	var h := HTTPRequest.new()
 	h.timeout = 12.0
 	add_child(h)
-	if h.request(MANBA + "versiya.json") != OK: return {}
+	if h.request(manba + "qismlar.json") != OK: return {}
 	var r: Array = await h.request_completed
 	h.queue_free()
 	if r[0] != HTTPRequest.RESULT_SUCCESS or r[1] != 200: return {}
@@ -56,26 +68,35 @@ func _malumot() -> Dictionary:
 
 func _yukla(m: Dictionary, l: Label, b: Button) -> void:
 	b.disabled = true
-	var h := HTTPRequest.new()
-	h.download_file = VAQTINCHA
-	h.use_threads = true
-	add_child(h)
-	h.request(MANBA + "oyin.pck")
-	var t := Timer.new()
-	add_child(t)
-	t.timeout.connect(func(): l.text = "Yuklanyapti: %d%%" % int(100.0 * h.get_downloaded_bytes() / maxf(1.0, m.hajm)))
-	t.start(0.3)
-	var r: Array = await h.request_completed
-	t.stop()
-	if r[0] != HTTPRequest.RESULT_SUCCESS or r[1] != 200 or FileAccess.get_sha256(VAQTINCHA) != m.sha256:
-		DirAccess.remove_absolute(VAQTINCHA)
-		l.text = "Yuklab bo'lmadi, hech narsa o'zgarmadi. Birozdan keyin qayta urinib ko'ring."
-		return
-	DirAccess.remove_absolute("user://yangilanish.pck")
-	DirAccess.rename_absolute(VAQTINCHA, "user://yangilanish.pck")
-	var f := FileAccess.open("user://yangilanish.json", FileAccess.WRITE)
-	f.store_string(JSON.stringify({"versiya": m.versiya}))
-	f.close()
+	var k := kerak(m)
+	var tayyor := 0
+	for q: Dictionary in k:
+		if FileAccess.file_exists(Qismlar.fayl(int(q.v))) and FileAccess.get_sha256(Qismlar.fayl(int(q.v))) == q.sha256: # oldingi urinishda yuklangan
+			Qismlar.qosh(int(q.v), int(q.hajm))
+			tayyor += int(q.hajm)
+			continue
+		var h := HTTPRequest.new()
+		h.download_file = VAQTINCHA
+		h.use_threads = true
+		add_child(h)
+		var t := Timer.new()
+		add_child(t)
+		t.timeout.connect(func(): l.text = "Yuklanyapti: %d%%" % int(100.0 * (tayyor + h.get_downloaded_bytes()) / maxf(1.0, _hajm(k))))
+		t.start(0.3)
+		var r: Array = [h.request(manba + "q%d.pck" % int(q.v)), 0]
+		if r[0] == OK: r = await h.request_completed
+		t.queue_free()
+		h.queue_free()
+		if r[0] != HTTPRequest.RESULT_SUCCESS or r[1] != 200 or FileAccess.get_sha256(VAQTINCHA) != q.sha256:
+			DirAccess.remove_absolute(VAQTINCHA)
+			l.text = "Yuklab bo'lmadi, o'yiningiz joyida. Birozdan keyin qayta urinib ko'ring."
+			b.disabled = false
+			b.pressed.connect(func(): _yukla(m, l, b), CONNECT_ONE_SHOT)
+			return
+		DirAccess.remove_absolute(Qismlar.fayl(int(q.v)))
+		DirAccess.rename_absolute(VAQTINCHA, Qismlar.fayl(int(q.v)))
+		Qismlar.qosh(int(q.v), int(q.hajm))
+		tayyor += int(q.hajm)
 	l.text = "Tayyor! O'yinni yopib, qayta oching. Saqlangan o'yiningiz joyida qoladi."
 	b.text = "O'yinni yopish"
 	b.disabled = false

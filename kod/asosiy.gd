@@ -44,7 +44,7 @@ func _ready() -> void:
 	och("qarorgoh", {"menyu": true})
 	_ekran_tez()
 	for i in 40: await get_tree().process_frame # menyu 40 kadr chizildi: yangilanish sog'lom (sekin telefonda ham tez o'chadi)
-	DirAccess.remove_absolute("user://sinov.belgi")
+	for f in ["user://sinov.belgi", "user://qism.belgi"]: DirAccess.remove_absolute(f)
 
 func _ekran_tez() -> void: # Android ilovaga ko'pincha 60 Hz beradi: ekranning eng yuqori tezligini so'raymiz
 	if not Engine.has_singleton("AndroidRuntime"): return
