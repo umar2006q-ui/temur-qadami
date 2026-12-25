@@ -19,6 +19,7 @@ varying vec3 joy;
 varying flat vec3 tus;
 varying flat float jam;
 varying flat float qinda; // tig' ustidagi charm qin
+varying float orqa; // otning old va orqaga qaragan terisi: yon rasm bu yerda cho'zilib ketadi
 float ts(float k) { return fract(xos * k); }
 void ol(int b, int c, float f, float w, inout vec4 q, inout vec3 t) {
 	vec2 u = vec2((float(klip[c] * 33) + 0.5 + f * 32.0) / olch.x, (float(b * 2) + 0.5) / olch.y);
@@ -30,6 +31,7 @@ vec3 bur(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w *
 void vertex() {
 	xos = COLOR.a;
 	joy = VERTEX;
+	orqa = ot * smoothstep(0.55, 0.85, abs(NORMAL.z)) * smoothstep(0.35, 0.6, VERTEX.y) * step(-0.4, VERTEX.z);
 	vec4 k = INSTANCE_CUSTOM;
 	int bl = int(COLOR.b);
 	float kuch = min(fract(COLOR.b) * 1.02, 1.0);
@@ -42,7 +44,8 @@ void vertex() {
 		int o = otda ? 8 : 0;
 		if (y < 0.42) { a = o; b = o + 1; fa = tin; m = smoothstep(0.0, 0.05, y) * min(0.71 + 1.86 * y, 1.0); }
 		else if (y < 0.8) { a = o + 1; b = o + 2; m = smoothstep(0.42, 0.62, y); }
-		else { a = o + 2; b = o + 3; m = smoothstep(0.98, 1.22, y); }
+		else if (y < 1.3) { a = o + 2; b = o + 3; m = smoothstep(0.98, 1.22, y); }
+		else { a = o + 3; b = otda ? 21 : 8; m = smoothstep(1.3, 1.9, y); } // yeldirish
 	} else if (y < 0.4) { a = 0; b = 1; fa = tin; m = clamp(y / 0.28, 0.0, 1.0); }
 	else { a = 1; b = 2; m = smoothstep(0.45, 0.70, y); }
 	bool ustki = false; // faqat gavda va qo'llar: oyoqlar yurishda davom etadi
@@ -77,10 +80,10 @@ void vertex() {
 	qinda = 0.0;
 	ivec4 ib = ivec4(CUSTOM0 * 255.0 + 0.5);
 	vec3 p = vec3(0.0), n = vec3(0.0), tg = vec3(0.0);
-	for (int i = 0; i < 4; i++) {
-		float w = CUSTOM1[i];
-		if (w < 0.004) break; // kattadan kichikka tartiblangan
-		int s = ib[i], s0 = s;
+	for (int i = 0; i < 5; i++) {
+		float w = i < 4 ? CUSTOM1[i] : 0.0;
+		if (w < 0.004 && (i < 4 || !otda || ot > 0.5)) continue;
+		int s = i < 4 ? ib[i] : 28, s0 = s; // 28: ostidagi otning tanasi
 		if (temur > 0.5 && ot < 0.5 && yashir && s == 15) s = 27; // qilich qinda: tos bilan yuradi
 		bool ust = (s >= 1 && s <= 8) || (s >= 15 && s <= 18);
 		float g = ust ? hw : past;
@@ -99,6 +102,15 @@ void vertex() {
 			if (g >= 0.99) t /= g;
 		} else if (g > 0.0) t /= 1.0 - g;
 		q = normalize(q);
+		if (i == 4) { // kiyim va plash ot tanasiga (ellips) kirmaydi, ustida yotadi; ichki qavat ichkarida qoladi
+			vec3 l = bur(vec4(-q.xyz, q.w), p - t) + asos[28];
+			float ch = clamp(l.z > 0.62 ? (l.z - 0.62) / 0.42 : (-0.2 - l.z) / 0.5, 0.0, 1.0);
+			vec2 e = vec2(0.36, 0.575 + 0.13 * exp(-pow((l.z - 0.42) / 0.12, 2.0))) * sqrt(1.0 - ch * ch) + 1e-3, u = (l.xy - vec2(0.0, 1.02)) / e;
+			float r = max(length(u), 1e-3), y1 = mix(max(r, 1.0 + 0.07 * r), r, smoothstep(0.9, 1.0, ch));
+			l.xy = vec2(0.0, 1.02) + u / r * y1 * e;
+			p = bur(q, l - asos[28]) + t;
+			break;
+		}
 		vec3 v = VERTEX - asos[s];
 		if (s != s0 && length(v) > 0.13) {
 			v += NORMAL * 0.009;
@@ -107,8 +119,11 @@ void vertex() {
 		if (ot < 0.5) {
 			if (yashir && (s == 15 || s == 16)) v *= 0.0;
 			if (s == 17 || s == 18) { // plash shabadada
-				float e = (0.45 + 0.55 * sin(TIME * 0.9 + xos * 9.0)) * (0.5 + min(y, 1.4)) * smoothstep(0.0, 0.9, 1.45 - VERTEX.y);
+				float d = smoothstep(0.0, 0.9, 1.45 - VERTEX.y), e = (0.45 + 0.55 * sin(TIME * 0.9 + xos * 9.0)) * (0.5 + min(y, 1.4)) * d;
 				v += vec3(sin(TIME * 2.6 + VERTEX.y * 4.0 + xos * 20.0) * 0.045, 0.0, 0.03 + sin(TIME * 3.7 + VERTEX.x * 9.0 + VERTEX.y * 5.0) * 0.045) * e;
+				float tz = smoothstep(0.7, 1.7, y); // tezlikda to'lqin yelkadan etakka yuguradi, mato yig'iladi
+				v.z += tz * d * (0.10 * sin(TIME * 11.0 + VERTEX.y * 7.5 + VERTEX.x * 3.0 + xos * 20.0) + 0.045 * sin(TIME * 17.0 + VERTEX.y * 12.0 - VERTEX.x * 8.0));
+				v.x *= 1.0 - 0.30 * tz * d + 0.10 * tz * d * sin(TIME * 7.0 + VERTEX.y * 5.0);
 			}
 		} else if (s == 4) v.x += sin(TIME * 2.1 + xos * 9.0 + VERTEX.y * 3.0) * 0.05 * max(0.0, 1.2 - VERTEX.y);
 		p += w * (bur(q, v) + t);
@@ -133,6 +148,7 @@ void fragment() {
 	vec3 c = texture(rasm, UV).rgb, o = texture(orm, UV).rgb;
 	float l = dot(c, vec3(0.3, 0.55, 0.15)), teri = 0.0;
 	if (ot > 0.5) {
+		if (o.r > 0.7) c = mix(c, min(textureLod(rasm, UV, 5.0).rgb, vec3(0.12, 0.048, 0.022)), orqa);
 		if (tus.x >= 0.0) c = mix(c, tus * clamp(0.25 + l * 7.0, 0.3, 2.2), o.r * 0.92 * smoothstep(0.30, 0.16, l));
 	} else if (temur < 0.5) {
 		float mt = step(UV.x, 0.75); // kiyim bo'lagi; o'ngda yuz, soch va qo'l

@@ -1693,7 +1693,7 @@ func _chiz(dt: float) -> void:
 			jch.yot = Vector2(ogish, gavda)
 			jch.chiz("temurp0", 0, tp.x, temur_o[0].y, tp.y, tyon, 1.03, 0.0, 0.0, 1.0, tfaza, minf(1.3, tez / 4.4), 0.0, 0.0)
 		if bosh_e > 0.0: jch.ot_amal = ["otla", fmod(sek * 0.21, 1.0), smoothstep(0.0, 1.0, bosh_e)]
-		jch.chiz("temur0", 0, otp.x, oy, otp.y, otyon, 1.03, oqx, oqz, 1.0, otfaza, minf(1.4, maxf(ot_tez, absf(ot_bur) * 0.7) / 7.5), 0.0, 0.0 if min_y else -1.0)
+		jch.chiz("temur0", 0, otp.x, oy, otp.y, otyon, 1.03, oqx, oqz, 1.0, otfaza, minf(2.4, maxf(ot_tez, absf(ot_bur) * 0.7) / 7.5), 0.0, 0.0 if min_y else -1.0)
 	else:
 		if sakr > 0.0:
 			jch.ot_amal = ["sakra", clampf(0.5 - tvy / 11.0, 0.0, 1.0), sakr]
@@ -1702,7 +1702,7 @@ func _chiz(dt: float) -> void:
 		else: jch.odam_amal = Jangchilar.silliq(amal_t, "", 0.0, 0.0, dt, 9.0)
 		jch.yashir = qin > 0.75
 		jch.yot = Vector2(ogish, gavda)
-		jch.chiz("temur0", 0, tp.x, temur_o[0].y, tp.y, tyon, 1.03, temur_o[1], temur_o[2], 1.0, tfaza, minf(1.4, maxf(tez, absf(burt) * 0.7) / 7.5), 0.0, 0.0)
+		jch.chiz("temur0", 0, tp.x, temur_o[0].y, tp.y, tyon, 1.03, temur_o[1], temur_o[2], 1.0, tfaza, minf(2.4, maxf(tez, absf(burt) * 0.7) / 7.5), 0.0, 0.0)
 	if not piyoda: saf_v += dt * minf(1.0, tv.length() / 3.0)
 	for i in hamroh.size():
 		var h: Array = hamroh[i]
@@ -1804,7 +1804,7 @@ func _ot_chiz(kal: String, p: Vector2, yon: float, rang: float, faza: float, tz:
 	qx *= tk
 	qz *= tk
 	jch.yot.x = yot
-	jch.chiz(kal, dr, p.x, y - 0.7 * smoothstep(0.3, 0.55, Olam.tur(p.x, p.y).x), p.y, yon, bo, qx, qz, rang, faza, minf(1.4 if tola > 6.0 else 1.0, tz / tola), zarba, olim)
+	jch.chiz(kal, dr, p.x, y - 0.7 * smoothstep(0.3, 0.55, Olam.tur(p.x, p.y).x), p.y, yon, bo, qx, qz, rang, faza, minf(2.4 if tola > 6.0 else 1.0, tz / tola), zarba, olim)
 
 func _kamera(dt: float) -> void:
 	var sez: float = 0.004 * H.s.sezgir

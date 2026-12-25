@@ -8,6 +8,13 @@ for o in O:
     if o.name=='patpoya' or o.name=='patsop' or o.name.split('.')[0] in SO: continue
     # qism raqami: nom bo'yicha
 R=[o for o in O if not(o.name.split('.')[0] in SO)]; nomlar=[]; tt=[]
+for o in R: # ko'z ustidagi shaffof parda qora bo'lib pishardi; chakka sochi rasmdagidek tojdan soqolgacha tushadi
+    me=o.data
+    if o.name=='koz':
+        bm=bmesh.new(); bm.from_mesh(me); l=bm.loops.layers.uv.active; bmesh.ops.delete(bm,geom=[f for f in bm.faces if sum(z[l].uv.x for z in f.loops)>.8*len(f.loops) and sum(z[l].uv.y for z in f.loops)<.2*len(f.loops)],context='FACES'); bm.to_mesh(me); bm.free()
+    if o.name=='bosh':
+        p=np.zeros(len(me.vertices)*3); me.vertices.foreach_get('co',p); x,y,z=p.reshape(-1,3).T; x=abs(x); print('bosh',x.max(),y.min(),y.max(),z.min(),z.max(),list(me.color_attributes.keys()),flush=True)
+        q=me.color_attributes.get('Col'); c=np.zeros(len(x)*4); q.data.foreach_get('color',c); c=c.reshape(-1,4); s=lambda a,b,v:np.clip((v-a)/(b-a),0,1); w=s(.060,.067,x+np.random.default_rng(1).normal(0,.0012,len(x)))*s(-.088,-.080,y)*np.where(z>.757,s(.02,.0,y),s(-.053,-.059,y))*s(.700,.725,z); c[:,:3]*=1-w[:,None]*np.array([.84,.86,.86]); q.data.foreach_set('color',c.ravel())
 for i,o in enumerate(R):
     nomlar.append(o.name); a=o.data.attributes.new('qid','INT','POINT'); a.data.foreach_set('value',[i]*len(o.data.vertices))
     if o.data.uv_layers: o.data.uv_layers[0].name='UV'
@@ -20,7 +27,7 @@ bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); 
 # yuz va qo'l teksturada kattaroq joy oladi, ko'rinmaydigan ich tomoni kichik
 u=np.zeros(len(me.loops)*2); me.uv_layers['A'].data.foreach_get('uv',u); u=u.reshape(-1,2); li=np.zeros(len(me.loops),int); me.loops.foreach_get('vertex_index',li); nm=np.array([n.split('.')[0] for n in nomlar])[qid[li]]; p=np.zeros(len(me.vertices)*3); me.vertices.foreach_get('co',p); p=p.reshape(-1,3)[li]
 import collections
-k=np.ones(len(li)); k[(nm=='bosh')&(p[:,1]<-.06)]=3.2; k[nm=='koz']=3; k[np.isin(nm,['yopich','ichhosh','yoqaich','taglik'])]=.35; k[nm=='ichetak']=.5; k[np.isin(nm,['gumbaz','barg','halqa','tugma','disk'])]=1.7
+k=np.ones(len(li)); k[nm=='bosh']=1.6; k[(nm=='bosh')&(p[:,1]<-.06)]=4.6; k[nm=='koz']=5; k[nm=='yopinchiq']=1.25; k[nm=='qollar']=1.6; k[np.isin(nm,['chet','barg_chet','qovurga','patpoya','patsop','xanjar_chet'])]=.12; k[np.isin(nm,['yopich','ichhosh','yoqaich','taglik'])]=.35; k[nm=='ichetak']=.5; k[np.isin(nm,['gumbaz','barg','halqa','tugma','disk'])]=2.4
 # har orol o'z markazi atrofida o'zgaradi
 bm=bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); ul=bm.loops.layers.uv['A']; seen=np.zeros(len(bm.faces),bool); isl=np.zeros(len(li),int); c=0
 for f0 in bm.faces:
@@ -36,9 +43,9 @@ for f0 in bm.faces:
     c+=1
 bm.free(); n=np.bincount(isl); cu=np.stack([np.bincount(isl,u[:,i])/n for i in(0,1)],1); km=np.maximum.reduceat(k[np.argsort(isl,kind='stable')],np.r_[0,np.cumsum(n)[:-1]]); u=cu[isl]+(u-cu[isl])*km[isl][:,None]; me.uv_layers['A'].data.foreach_set('uv',u.ravel()); print('orol',c,time.time()-t0)
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=False,margin=.0012,shape_method='AABB',scale=True); bpy.ops.object.mode_set(mode='OBJECT'); print('joylandi',time.time()-t0)
-sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.samples=1; sc.cycles.use_denoising=False; sc.render.bake.margin=6; sc.render.bake.use_clear=True
+sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.samples=1; sc.cycles.use_denoising=False; sc.render.bake.margin=8; sc.render.bake.use_clear=True
 def pishir(nom,tur,ulash=None):
-    im=bpy.data.images.new(nom,2048,2048); im.colorspace_settings.name='sRGB' if nom=='r' else 'Non-Color'; q=[]
+    im=bpy.data.images.new(nom,4096,4096); im.colorspace_settings.name='sRGB' if nom=='r' else 'Non-Color'; q=[]
     for m in {s.material for s in o.material_slots}:
         t=m.node_tree; x=t.nodes.new('ShaderNodeTexImage'); x.image=im; t.nodes.active=x
         b=next(z for z in t.nodes if z.type=='BSDF_PRINCIPLED'); ou=next(z for z in t.nodes if z.type=='OUTPUT_MATERIAL')

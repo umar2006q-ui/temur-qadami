@@ -2,7 +2,7 @@
 import numpy as np,json
 FZ=32; ss=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((np.asarray(v,float)-a)/(b-a),0,1)); lin=lambda x,X,Y:np.interp(x,X,Y)
 SU=['tos','tana','bosh','yelkaL','bilakL','qolL','yelkaR','bilakR','qolR','sonL','boldirL','oyoqL','sonR','boldirR','oyoqR','qurolR','qurolL','plash1','plash2','eOL','eOL2','eOR','eOR2','eBL','eBL2','eBR','eBR2','-']
-KLIP=['tik','yur','yugur','sakra','yiqil','zarba1','zarba2','qalqon','ottik','otyur','otyort','otchop','otzarba','otsakra','min','otyiqil','ish','gap','otir','qin','chok']
+KLIP=['tik','yur','yugur','sakra','yiqil','zarba1','zarba2','qalqon','ottik','otyur','otyort','otchop','otzarba','otsakra','min','otyiqil','ish','gap','otir','qin','chok','otyel']
 def birlik(v): v=np.asarray(v,float); return v/(np.linalg.norm(v)+1e-12)
 def ayl(o,a): # o'q atrofida
     o=birlik(o); K=np.array([[0,-o[2],o[1]],[o[2],0,-o[0]],[-o[1],o[0],0]]); return np.eye(3)+np.sin(a)*K+(1-np.cos(a))*K@K
@@ -112,16 +112,16 @@ def odam_klip(O,H,E): # H: ot harakati (faza -> ko'tarilish, engashish), E: egar
     # --- otda
     e=np.array(E,float); of=J['topiqL']; UZ=np.array([.345,.085,.945]); l=np.linalg.norm(J['tizzaL']-J['sonL'])+np.linalg.norm(J['topiqL']-J['tizzaL'])
     def ot(p,f,eg=0,qoy=None,ko=0,**k): # f: 0 tik 1 qadam 2 yo'rtish 3 chopish
-        b=H(f,p) if f is not None else (0,0); a=b[1]; ez=e+[0,0,b[0]*.55*(1)]; Rh=ayl(X,-a); O_=np.array([0,.2,1.]); sd=lambda q:O_+Rh@(np.asarray(q,float)-O_)+[0,0,b[0]]
-        tosz=sd(e+[0,0,ko])-J['tos']; yb=np.array([0,0,0.]); pt=UZ; ol=(sd(pt),-14,6); or_=(sd(pt*[-1,1,1]),-14,-6); s4=np.sin(4*np.pi*p); s2=np.sin(2*np.pi*p); w=[0,.4,.5,1][f or 0]
-        d=dict(et=(58,24,48),pel=tosz,pr=eyl(0,np.degrees(-a)*.5-6+eg*.35,0),tr=eyl(0,7+eg*.65+w*2.5*s2-np.degrees(-a)*.6,0),br=eyl(0,-4-eg*.75-w*1.5*s2,0),oyL=ol,oyR=or_,tiz=dict(L=np.array([.62,-1,.25]),R=np.array([-.62,-1,.25])),qL=oz('L',(yon_(22+3*w*s2,8,1),yon_(64+4*w*s2,-18,1))),qR=oz('R',(yon_(20+3*w*s2,9,-1),yon_(70+5*w*s2,-14,-1))) if tur is None or tur=='kamon' else (yon_(6+3*w*s2,16,-1),yon_(62+5*w*s2,2,-1)),quR=None if tur is None else birlik([-.10,-.35,1]) if tur!='nayza' else birlik([-.05,-.22,1]),pl=[(20,40),(22,42),(30,52+4*s4),(50+4*s2,76+8*s2)][f or 0])
+        b=H(f,p) if f is not None else (0,k.pop('te',0)); a=b[1]; ez=e+[0,0,b[0]*.55*(1)]; Rh=ayl(X,-a); O_=np.array([0,.2,1.]); sd=lambda q:O_+Rh@(np.asarray(q,float)-O_)+[0,0,b[0]]
+        tosz=sd(e+[0,0,ko])-J['tos']; yb=np.array([0,0,0.]); pt=UZ; ol=(sd(pt),-14,6); or_=(sd(pt*[-1,1,1]),-14,-6); s4=np.sin(4*np.pi*p); s2=np.sin(2*np.pi*p); w=[0,.4,.5,1,1.2][f or 0]
+        d=dict(et=(58,24,48),pel=tosz,pr=eyl(0,np.degrees(-a)*.5-6+eg*.35,0),tr=eyl(0,7+eg*.65+w*2.5*s2-np.degrees(-a)*.6,0),br=eyl(0,-4-eg*.75-w*1.5*s2,0),oyL=ol,oyR=or_,tiz=dict(L=np.array([.62,-1,.25]),R=np.array([-.62,-1,.25])),qL=oz('L',(yon_(22+3*w*s2,8,1),yon_(64+4*w*s2,-18,1))),qR=oz('R',(yon_(20+3*w*s2,9,-1),yon_(70+5*w*s2,-14,-1))) if tur is None or tur=='kamon' else (yon_(6+3*w*s2,16,-1),yon_(62+5*w*s2,2,-1)),quR=None if tur is None else birlik([-.10,-.35,1]) if tur!='nayza' else birlik([-.05,-.22,1]),pl=[(20,40),(22,42),(30,52+4*s4),(50+4*s2,76+8*s2),(58+5*s2,84+9*s2)][f or 0])
         if 'qL' in k or 'qR' in k or 'quR' in k: pass
-        d.update(k); return O.poza(**d)
-    C['ottik']=sil(lambda p:ot(p,0,br=eyl(7*np.sin(2*np.pi*p),-4,0))); C['otyur']=sil(lambda p:ot(p,1)); C['otyort']=sil(lambda p:ot(p,2,ko=.03*(.5+.5*np.cos(4*np.pi*p)))); C['otchop']=sil(lambda p:ot(p,3,eg=16))
+        d.update(k); return O.poza(**d)+[(Rh,O_+[0,0,b[0]],O_)] # 28-suyak: ot tanasi, kiyim uning ustida sirpanadi (shader/odam.gdshader)
+    C['ottik']=sil(lambda p:ot(p,0,br=eyl(7*np.sin(2*np.pi*p),-4,0))); C['otyur']=sil(lambda p:ot(p,1)); C['otyort']=sil(lambda p:ot(p,2,ko=.03*(.5+.5*np.cos(4*np.pi*p)))); C['otchop']=sil(lambda p:ot(p,3,eg=16)); C['otyel']=sil(lambda p:ot(p,4,eg=36,ko=.06+.02*np.sin(2*np.pi*p)))
     def oz_(p):
         d,_=zarb(p,1,0); d.pop('pel',None); return ot(p,0,eg=4,**d)
     C['otzarba']=sil(oz_)
-    C['otsakra']=sil(lambda p:ot(0,None,eg=34*(1-p)-14*p,ko=.07,pl=(30+30*p,40+45*p)))
+    C['otsakra']=sil(lambda p:ot(0,None,te=.30*(1-2*p),eg=34*(1-p)-14*p-np.degrees(.3)*(1-2*p)*.5,ko=.07,pl=(30+30*p,40+45*p)))
     def minish(p): # yerdan (chap yonda) egarga
         k=[0,.16,.34,.56,.76,1.]; sd=lambda *v:np.array([lin(p,k,np.array(v,float)[:,i]) for i in range(3)]); from scipy.interpolate import PchipInterpolator as PC; sd=lambda *v:PC(k,np.array(v,float))(p); tz=J['tos'][2]; q=ot(0,0); x0=.80
         pel=sd((x0,-.05,tz-.01),(x0-.08,-.04,tz-.05),(x0-.16,-.02,tz+.12),(.40,.02,e[2]+.02),(.16,.10,e[2]+.14),tuple(e)); uzL=UZ+[.03,0,0]; uzR=uzL*[-1,1,1]
@@ -157,9 +157,9 @@ def odam_klip(O,H,E): # H: ot harakati (faza -> ko'tarilish, engashish), E: egar
         C['chok']=sil(chok)
     return C
 # --- ot: malumot/yurish.json dagi haqiqiy burchaklar
-OS=['tana','boyin','bosh','dum1','dum2','oL1','oL2','oL3','oR1','oR2','oR3','hL1','hL2','hL3','hL4','hR1','hR2','hR3','hR4','-']; OK=['tik','qadam','yort','chop','sakra','yiqil','otla','sapchi']
+OS=['tana','boyin','bosh','dum1','dum2','oL1','oL2','oL3','oR1','oR2','oR3','hL1','hL2','hL3','hL4','hR1','hR2','hR3','hR4','-']; OK=['tik','qadam','yort','chop','sakra','yiqil','otla','sapchi','yeldir']
 def ot_kinem(yurish,J):
-    G=[None]+[np.array(yurish[k],float) for k in('qadam','yort','chop')]
+    G=[None]+[np.array(yurish[k],float) for k in('qadam','yort','chop','yel')]
     def H(f,p):
         if not f: return (.004*np.sin(2*np.pi*p),0)
         t=np.array([x for x in G[f][4]]); i=p%1*FZ; a=int(i)%FZ; k=i-int(i); r=t[a]*(1-k)+t[(a+1)%FZ]*k; return r[0],r[1]
@@ -172,12 +172,13 @@ def ot_kinem(yurish,J):
         o['bosh']=A(o['boyin'],J['bosh'],bo); o['dum1']=A(o['tana'],J['dum1'],du[0]); R0,t0=o['dum1']; pv=np.array([0,J['dum1'][1],J['dum1'][0]]); W=ayl(Y,duy); o['dum1']=(R0@W,t0+R0@pv-R0@W@pv); o['dum2']=A(o['dum1'],J['dum2'],du[1])
         for n,q,k in(('oL',0,3),('oR',1,3),('hL',2,4),('hR',3,4)):
             ota=o['tana']
+            if b is not None and k==3 and b[q][3]: ota=(ota[0],ota[1]+ota[0]@np.array([0,b[q][3],0])) # kurak sirpanishi (yeldirish)
             for i in range(k): ota=A(ota,J[n[0]+str(i+1)],(-b[q][i] if b is not None else 0)); o[n+str(i+1)]=ota
         o['-']=(np.eye(3),np.zeros(3)); PV={'tana':np.array([0,.2,1.])}; PV.update({n:np.array([0,J[n][1],J[n][0]]) for n in('boyin','bosh','dum1','dum2')}); PV.update({n:np.array([0,J[n[0]+n[2]][1],J[n[0]+n[2]][0]]) for n in OS if n[1:2] in 'LR' and n!='-'}); return [(o[n][0],o[n][0]@PV.get(n,np.zeros(3))+o[n][1],PV.get(n,np.zeros(3))) for n in OS]
     C={}; sil=lambda f:[f(i/FZ) for i in range(FZ+1)]
     C['tik']=sil(lambda p:poza(ty=.004*np.sin(2*np.pi*p),by=.05*np.sin(2*np.pi*p),bo=.05*np.sin(4*np.pi*p+1),bw=.10*np.sin(2*np.pi*p+.7),du=(0,.03),duy=.22*np.sin(4*np.pi*p)*ss(.1,.4,p)*(1-ss(.5,.8,p)))) 
-    for k,f,d in(('qadam',1,.10),('yort',2,.35),('chop',3,.75)):
-        def g(p,f=f,d=d): t=B(f,4,p); return poza([B(f,q,p) for q in range(4)],ty=t[0],te=t[1],by=-t[2]+[0,0,-.06,-.22][f],bo=[0,.02,.06,.20][f]+t[2]*.4,du=(d+.08*np.sin(2*np.pi*p),-.25*d),duy=[0,.05,.05,.03][f]*np.sin(2*np.pi*p))
+    for k,f,d in(('qadam',1,.10),('yort',2,.35),('chop',3,.75),('yeldir',4,1.05)):
+        def g(p,f=f,d=d): t=B(f,4,p); return poza([B(f,q,p) for q in range(4)],ty=t[0],te=t[1],by=-t[2]+[0,0,-.06,-.22,.50][f],bo=[0,.02,.06,.20,-.30][f]+t[2]*.4,du=(d+.08*np.sin(2*np.pi*p),-.25*d),duy=[0,.05,.05,.03,.02][f]*np.sin(2*np.pi*p))
         C[k]=sil(g)
     def sk(p): # 0 ko'tarilish: old oyoqlar yig'iladi, orqasi itaradi; 1 tushish: old oyoqlar cho'ziladi
         u=1-ss(.1,.9,p); a=np.array([1.05,-1.75,-.6,0])*u+np.array([.75,-.25,0,0])*(1-u); h=np.array([-.75,.25,.1,-.5])*u+np.array([.35,-.75,.95,-.4])*(1-u); return poza([a+[.1,.1,0,0],a-[.05,.05,0,0],h+[.1,0,0,0],h-[.05,0,0,0]],te=.30*(1-2*p),by=-.25*(1-2*p),bo=.1,du=(.6,-.1))
@@ -192,6 +193,7 @@ def ot_kinem(yurish,J):
     return C,H
 def tekstura(C,nomlar,G=np.array([[-1,0,0],[0,0,1.],[0,1,0]])): # (bo'yi = suyak*2, eni = klip*33, 4): kvaternion va siljish, o'yin sanog'ida
     from scipy.spatial.transform import Rotation as Ro
+    if len(C[nomlar[0]][0])==len(SU): O_=np.array([0,.2,1.]); C={n:[f+[(np.eye(3),O_,O_)] if len(f)==len(SU) else f for f in C[n]] for n in nomlar}
     A=np.zeros((len(C[nomlar[0]][0])*2,len(nomlar)*33,4),'f')
     for c,n in enumerate(nomlar):
         P=C[n]; q=np.array([[Ro.from_matrix(G@R@G.T).as_quat() for R,_,_ in f] for f in P]); t=np.array([[G@t for _,t,_ in f] for f in P])

@@ -22,8 +22,8 @@ const ODAM := {
 }
 const FUQARO := ["savdogar", "dehqon", "temirchi", "bobo", "chopon", "ona", "qiz", "bola"]
 const RANG := {0: Color(0.07, 0.16, 0.42), 1: Color(0.46, 0.07, 0.05), 2: Color(0.08, 0.3, 0.16)}
-const KLIP := ["tik", "yur", "yugur", "sakra", "yiqil", "zarba1", "zarba2", "qalqon", "ottik", "otyur", "otyort", "otchop", "otzarba", "otsakra", "min", "otyiqil", "ish", "gap", "otir", "qin", "chok"]
-const KLIP_OT := ["tik", "qadam", "yort", "chop", "sakra", "yiqil", "otla", "sapchi"]
+const KLIP := ["tik", "yur", "yugur", "sakra", "yiqil", "zarba1", "zarba2", "qalqon", "ottik", "otyur", "otyort", "otchop", "otzarba", "otsakra", "min", "otyiqil", "ish", "gap", "otir", "qin", "chok", "otyel"]
+const KLIP_OT := ["tik", "qadam", "yort", "chop", "sakra", "yiqil", "otla", "sapchi", "yeldir"]
 const HAYVON := {"sigir": Vector3(0.60, 0.72, 0.3), "it": Vector3(0.33, 0.24, 0.3), "tovuq": Vector3(0.10, 0.0, 0.3), "xoroz": Vector3(0.12, 0.0, 0.0), "tuya": Vector3(1.22, 0.77, 0.12), "qoy": Vector3(0.36, 0.35, 0.12), "echki": Vector3(0.41, 0.38, 0.25)}
 const DUM := {"sigir": Vector4(0.72, 1.28, 0.42, 0.92), "it": Vector4(0.29, 0.50, 0.0, 0.5), "tuya": Vector4(0.80, 1.65, 0.0, 0.45), "qoy": Vector4(0.40, 0.66, 0.35, 1.25), "echki": Vector4(0.41, 0.68, -0.5, 1.25)} # dum ildizi z va y, tabiiy osilishi, o't yeganda bo'yin egilishi
 const CHEGARA := [[4.0, 15.0, 40.0], [5.5, 19.0, 52.0], [7.0, 24.0, 64.0]] # grafika sozlamasi bo'yicha model almashadigan masofalar

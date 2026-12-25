@@ -8,10 +8,10 @@ MO=ctypes.CDLL('./libmo.so'); MO.meshopt_simplifyWithAttributes.restype=MO.mesho
 ss=H.ss; G=np.array([[-1,0,0],[0,0,1.],[0,1,0]]); os.makedirs('g',exist_ok=True); rn=np.random.default_rng(5)
 def payvand(p,n,uv,w,t): # burchak ma'lumotidan yagona nuqtalar
     k=np.round(np.c_[p[t.ravel()],uv.reshape(-1,2)*4],5).astype('f'); _,i,inv=np.unique(k.view('V20').ravel(),return_index=True,return_inverse=True); v=t.ravel()[i]; return p[v],n[v],uv.reshape(-1,2)[i],w[v],inv.reshape(-1,3).astype('u4')
-def yengil(M,soni,xato=1.,sloppy=False): # M=(p,n,uv,w,t)
+def yengil(M,soni,xato=1.,sloppy=False,mato=0): # M=(p,n,uv,w,t); mato: tekis matoda ham nuqtalar bir tekis qoladi (soddalashtirgich ko'radigan soxta to'lqin, m)
     p,n,u,w,t=M; soni=int(soni)
     if len(t)<=soni: return M
-    d=np.zeros(t.size,'u4'); P=lambda a:np.ascontiguousarray(a).ctypes.data_as(ctypes.c_void_p); p_=np.ascontiguousarray(p,'f'); a_=np.ascontiguousarray(np.c_[n,u],'f'); aw=np.array([.25,.25,.25,.6,.6],'f'); e=ctypes.c_float(); t_=np.ascontiguousarray(t,'u4')
+    d=np.zeros(t.size,'u4'); P=lambda a:np.ascontiguousarray(a).ctypes.data_as(ctypes.c_void_p); p_=np.ascontiguousarray(p+mato*np.c_[np.sin(p[:,2]*34+1),np.sin(p[:,2]*46+p[:,0]*17)+np.sin(p[:,0]*41),0*p[:,0]],'f'); a_=np.ascontiguousarray(np.c_[n,u],'f'); aw=np.array([.25,.25,.25,.6,.6],'f'); e=ctypes.c_float(); t_=np.ascontiguousarray(t,'u4')
     r=MO.meshopt_simplifyWithAttributes(P(d),P(t_),ctypes.c_size_t(t.size),P(p_),ctypes.c_size_t(len(p)),ctypes.c_size_t(12),P(a_),ctypes.c_size_t(20),P(aw),ctypes.c_size_t(5),None,ctypes.c_size_t(soni*3),ctypes.c_float(xato),ctypes.c_uint(8|16 if 0 else 8),ctypes.byref(e))
     if r>soni*3*1.35: r=MO.meshopt_simplifySloppy(P(d),P(t_),ctypes.c_size_t(t.size),P(p_),ctypes.c_size_t(len(p)),ctypes.c_size_t(12),None,ctypes.c_size_t(soni*3),ctypes.c_float(1.),ctypes.byref(e))
     f=d[:r].reshape(-1,3); v,i=np.unique(f,return_inverse=True); return p[v],n[v],u[v],w[v],i.reshape(-1,3).astype('u4')
