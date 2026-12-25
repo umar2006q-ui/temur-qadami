@@ -248,6 +248,9 @@ func _odam_chiz(o: Dictionary) -> void:
 				var kuch := smoothstep(0.1, 0.6, sin(sek * 0.45 + o.r * 6.0))
 				if kuch > 0.0: jch.odam_amal = ["gap", fposmod(sek * 0.16 + o.r, 1.0), kuch]
 				break
+	if o.amal != "otir": # o'tirish kuchi balandligi bilan birga o'zgaradi, u o'zi silliq
+		var am: Array = jch.odam_amal
+		jch.odam_amal = Jangchilar.silliq(o.get_or_add("am", ["", 0.0, 0.0]), am[0], am[1], am[2] if am[0] else 0.0, minf(get_process_delta_time(), 0.1), 4.5)
 	jch.chiz(o.tur, Jangchilar.daraja(uz), o.p.x, o.h * otir, o.p.y, o.yon + sin(sek * 0.31 + o.r * 9.0) * 0.04, o.get("bo", 1.0), 0.0, 0.0, o.r, o.faza + (sek * 0.1 if o.v < 0.1 else 0.0), o.v / 4.4, zarba, 0.0)
 
 # ---------- Temur va kamera ----------

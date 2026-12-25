@@ -139,3 +139,48 @@ static func yaqin_joy(p: Vector2) -> String:
 			d = u
 			r = k
 	return r
+
+# ---------- Shaharlar shakli va darvozasi ----------
+const XITOY := ["yuan", "shensi", "gansu", "sya", "min", "chjan"]
+const RUS := ["moskva", "suzdal", "tver", "ryazan", "yelets", "smolensk", "novgorod", "pskov", "livon", "litva"] # yog'och shaharlar
+const SHIMOL := ["bulgor", "sibir"] # bular ham yog'ochdan quradi, lekin cherkov o'rnida masjid
+const DEVOR := {"xitoy": 62.0, "rus": 56.0, "shahar": 56.0, "qala": 39.0, "orda": 0.0, "xaroba": 0.0}
+static func qolip(k: String) -> String: # shahar modeli: Xitoy shaharlari o'z me'morchiligida
+	var j: Dictionary = J.joy[k]
+	if not j.tur in ["shahar", "qala"]: return j.tur
+	return "xitoy" if j.davlat in XITOY else "rus" if j.davlat in RUS + SHIMOL else j.tur
+
+static func darvoza(k: String) -> float: # darvoza eng yaqin yo'lga qaraydi
+	for y: Array in J.yol:
+		var i := 2 if y[0] == k else (y.size() - 1 if y[1] == k else -1)
+		if i < 0: continue
+		var p := joy(k)
+		for s in range(1, y.size() - 2):
+			var q: Array = y[i + (s if i == 2 else -s)]
+			var f := Vector2(q[0], q[1]) - p
+			if f.length() > 70.0: return atan2(f.x, f.y)
+	return 0.0
+
+static func eshik(k: String) -> Vector2: # shahar darvozasi oldi
+	var a := darvoza(k)
+	return joy(k) + Vector2(sin(a), cos(a)) * (DEVOR[qolip(k)] + 24.0 if DEVOR[qolip(k)] > 0.0 else 62.0)
+
+static func aylan(l: PackedVector2Array, n: String, bosh: Vector2, oxiri: bool) -> PackedVector2Array: # shahar ichidan o'tgan yo'l devorni aylanib o'tadi, manzilda darvozaga boradi
+	var c := joy(n)
+	var tur := qolip(n)
+	var r: float = {"orda": 42.0, "xaroba": 50.0}.get(tur, DEVOR[tur]) + 12.0
+	var a := -1
+	var b := -1
+	for i in l.size():
+		if l[i].distance_to(c) < r:
+			if a < 0: a = i
+			b = i
+	if a < 0: return l
+	var k0 := ((l[a - 1] if a > 0 else bosh) - c).angle()
+	var k1 := PI / 2 - darvoza(n) if oxiri else (l[mini(b + 1, l.size() - 1)] - c).angle()
+	var y := l.slice(0, a)
+	var f := wrapf(k1 - k0, -PI, PI)
+	var son := maxi(1, int(absf(f) / 0.35))
+	for i in son + 1: y.append(c + Vector2.from_angle(k0 + f * i / son) * r)
+	if not oxiri: y.append_array(l.slice(b + 1))
+	return y

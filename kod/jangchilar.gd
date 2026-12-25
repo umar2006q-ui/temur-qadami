@@ -142,6 +142,12 @@ static func buril(b: float, farq: float, bur: float, v: float, dt: float) -> flo
 static func chok(dv: float) -> float: # tezlanishdan (m/s2) gavda og'ishi: to'xtaganda orqa oyoqlariga o'tiradi, tezlanganda old tomoni ko'tariladi
 	return minf(-dv * 0.011, 0.085) if dv < 0.0 else minf(dv * 0.006, 0.03)
 
+static func silliq(h: Array, nom: String, faza: float, kuch: float, dt: float, tez := 5.0) -> Array: # h: [nomi, fazasi, kuchi] odamning o'zida saqlanadi. Yangi harakat eskisi so'ngandan keyin boshlanadi: gavda sakrab qolmaydi
+	if h[0] != nom and (h[2] <= 0.0 or h[0] in ["chok", "otir"] and nom in ["chok", "otir"]): h[0] = nom
+	if h[0] == nom: h[1] = faza
+	h[2] = move_toward(h[2], kuch if h[0] == nom else 0.0, tez * dt)
+	return h.duplicate() # amal_och() nusxani o'chiradi, odamniki qoladi
+
 static func daraja(uz: float) -> int:
 	var c: Array = CHEGARA[H.s.grafika]
 	uz /= lod
@@ -184,9 +190,11 @@ func chiz(kalit: String, daraja_: int, x: float, y: float, z: float, yon: float,
 	if not ot: # odam qiyalikda ham tik turadi
 		qx = 0.0
 		qz = 0.0
+	var oldga := 0.0 if ot else yot.y # piyoda tezlansa oldinga, to'xtasa orqaga engashadi
+	if not ot: yot.y = 0.0
 	var c := cos(yon) * olcham
 	var s := sin(yon) * olcham
-	var tr := PackedFloat32Array([c, -yot.x * c, s, x - asl.x, c * qx - s * qz, olcham, s * qx + c * qz - yot.y * olcham, y - yot.y * 0.2, -s, yot.x * s, c, z - asl.y])
+	var tr := PackedFloat32Array([c, -yot.x * c - oldga * s, s, x - asl.x, c * qx - s * qz, olcham, s * qx + c * qz - yot.y * olcham, y - yot.y * 0.2, -s, yot.x * s - oldga * c, c, z - asl.y])
 	if o.is_empty(): return _yoz(kalit.left(-1) + str(daraja_), tr, 1.0, 1.0, 1.0, rang, faza, tez, zarba, olim)
 	var m := kim(kalit, rang)
 	var bl := float(k[1])

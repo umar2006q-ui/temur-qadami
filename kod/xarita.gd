@@ -6,6 +6,8 @@ const Ui = preload("res://kod/ui.gd")
 const Olam = preload("res://kod/olam.gd")
 const Qissa = preload("res://kod/qissa.gd")
 const Solnoma = preload("res://kod/solnoma.gd")
+const Bozor = preload("res://kod/bozor.gd")
+const Karvon = preload("res://kod/karvon.gd")
 const Dunyo = preload("res://kod/dunyo.gd")
 const RASM = preload("res://rasm/dunyo_x.jpg")
 var param := {}
@@ -23,10 +25,14 @@ var tp := Vector2.ZERO
 var yol := PackedVector2Array()
 var korinish := 0 # 0 siyosat, 1 boj, 2 qo'shin
 var davlat_joy := {} # davlat -> [markazi, shaharlari soni]: katta nomlar uchun
-const KORINISH := ["Siyosat", "Boj", "Qo'shin"]
+const KORINISH := ["Siyosat", "Boj", "Qo'shin", "Karvonlar"]
+var kq: Control # karvonlar qatlami: o'zi jonlanadi, shahar nomlari qayta chizilmaydi
+var sek := 0.0
+var tan_kv := {}
 
 func _ready() -> void:
 	Olam.yukla()
+	Karvon.boshla()
 	O.fonlar({"kuy": 0.8})
 	tp = Vector2(H.s.joyim[0], H.s.joyim[1]) if H.s.joyim.size() == 2 else Olam.joy("kesh")
 	ui = Ui.ildiz(self)
@@ -38,6 +44,11 @@ func _ready() -> void:
 	x.material.shader = preload("res://shader/xarita.gdshader")
 	x.material.set_shader_parameter("viloyat", preload("res://rasm/viloyat.png"))
 	ui.add_child(x)
+	kq = Control.new()
+	kq.set_anchors_preset(PRESET_FULL_RECT)
+	kq.mouse_filter = MOUSE_FILTER_IGNORE
+	kq.draw.connect(_karvon_chiz)
+	ui.add_child(kq)
 	u = Control.new()
 	u.set_anchors_preset(PRESET_FULL_RECT)
 	u.mouse_filter = MOUSE_FILTER_IGNORE
@@ -71,10 +82,11 @@ func _ready() -> void:
 	w.position = Vector2(24, 68)
 	var kb := Ui.tugma("Siyosat", func(): pass, 128)
 	kb.pressed.connect(func():
-		korinish = (korinish + 1) % 3
+		korinish = (korinish + 1) % KORINISH.size()
 		kb.text = KORINISH[korinish]
+		_yop()
 		_ranglar()
-		u.queue_redraw())
+		kq.queue_redraw())
 	w.add_child(kb)
 	for t: Array in [["+", func(): _kat(1.5)], ["−", func(): _kat(1.0 / 1.5)], ["Temur", func():
 		m = tp
@@ -130,6 +142,7 @@ func _joyla() -> void:
 	m = m.clamp(Olam.CHEKKA.position + e * 0.5 / k, Olam.CHEKKA.end - e * 0.5 / k)
 	x.size = Olam.CHEKKA.size * k
 	x.position = _e(Olam.CHEKKA.position)
+	kq.queue_redraw()
 	u.queue_redraw()
 
 func _e(p: Vector2) -> Vector2: return (p - m) * k + get_viewport_rect().size * 0.5
@@ -158,6 +171,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_joyla()
 
 func _bos(p: Vector2) -> void:
+	if korinish == 3: # avval karvon
+		var yq := {}
+		for kv: Dictionary in H.s.karvon: if _e(Karvon.joyi(kv)).distance_to(p) < minf(34.0, _e(Karvon.joyi(yq)).distance_to(p) if yq else INF): yq = kv
+		if yq: return _karvon_tanla(yq)
 	var eng := 52.0
 	var r := ""
 	for n: String in Olam.J.joy:
@@ -228,7 +245,7 @@ func _chiz() -> void:
 		u.draw_colored_polygon(s, c)
 		s.append(s[0])
 		u.draw_polyline(s, Color(0.08, 0.05, 0.02), 2.0, true)
-		var nom: String = Olam.J.joy[n].nom + ("" if korinish == 0 or Olam.J.joy[n].asos <= 0 else "  %d" % (H.shahar_boji(n) if korinish == 1 else (H.posbon(n) if H.meniki(n) else H.garnizon(n))))
+		var nom: String = Olam.J.joy[n].nom + ("" if korinish in [0, 3] or Olam.J.joy[n].asos <= 0 else "  %d" % (H.shahar_boji(n) if korinish == 1 else (H.posbon(n) if H.meniki(n) else H.garnizon(n))))
 		var o := 19 if Olam.J.joy[n].asos >= 60 or n == tan else 16
 		var w := f.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, o).x
 		var j := Rect2(p.x - w * 0.5 - 4, p.y + r + 2, w + 8, o + 6)
@@ -280,7 +297,7 @@ func _yoz(p: Vector2, s: String, o: int, c: Color, chet := 6) -> void:
 func _izohlar(e: Vector2) -> void: # pastda, o'ngda: belgilar nimani bildiradi
 	if panel: return
 	var l: Array = [[[Color(0.25, 0.5, 1.0), "sizniki"], [Color(0.35, 0.8, 0.4), "do'st"], [Ui.QOGOZ, "betaraf"], [Color(0.9, 0.25, 0.18), "dushman"], [Color(1.0, 0.8, 0.2), "voqea"]],
-		[[Color(0.85, 0.5, 0.0), "boji ko'p"], [Color(0.75, 0.68, 0.5), "boji kam"]], [[Color(0.2, 0.62, 0.25), "kuchim yetadi"], [Color(0.75, 0.14, 0.08), "kuchi ustun"]]][korinish]
+		[[Color(0.85, 0.5, 0.0), "boji ko'p"], [Color(0.75, 0.68, 0.5), "boji kam"]], [[Color(0.2, 0.62, 0.25), "kuchim yetadi"], [Color(0.75, 0.14, 0.08), "kuchi ustun"]], [[Color(1.0, 0.72, 0.2), "karvon"], [Color(0.45, 0.75, 1.0), "sizniki"]]][korinish]
 	var w := 150.0
 	var r := Rect2(e.x - w - 20, e.y - l.size() * 25 - 34, w, l.size() * 25 + 14)
 	u.draw_rect(r, Color(0.03, 0.06, 0.14, 0.82))
@@ -294,21 +311,65 @@ func _yol(n: String) -> void:
 	var a := Olam.yaqin_joy(tp)
 	yol = Olam.yol_chiziq(Olam.yol_top(a, n))
 
+const TUYA := [Vector2(-1.0, 0.9), Vector2(-0.95, -0.1), Vector2(-0.6, -0.35), Vector2(-0.35, -0.95), Vector2(-0.1, -0.35), Vector2(0.2, -0.95), Vector2(0.45, -0.3), Vector2(0.75, -0.25), Vector2(0.9, -1.0), Vector2(1.35, -1.05), Vector2(1.35, -0.75), Vector2(1.1, -0.7), Vector2(1.0, 0.1), Vector2(0.7, 0.25), Vector2(0.65, 0.9), Vector2(0.4, 0.9), Vector2(0.35, 0.3), Vector2(-0.55, 0.3), Vector2(-0.7, 0.9)]
+func _process(dt: float) -> void:
+	sek += dt
+	if korinish == 3 and Engine.get_process_frames() % 3 == 0: kq.queue_redraw()
+
+func _karvon_chiz() -> void: # Ipak yo'li: har karvonning yo'li bo'ylab mol oqadi, tuya belgisi hozirgi joyida
+	var oyna := get_viewport_rect().grow(30.0)
+	for kv: Dictionary in H.s.karvon:
+		var c := Color(0.45, 0.75, 1.0) if int(kv.ozim) or int(kv.soq) else Color(1.0, 0.72, 0.2)
+		var p := _e(Karvon.joyi(kv))
+		if korinish == 3:
+			var ch := Karvon.chiziq(kv)
+			var l := PackedVector2Array()
+			for q: Vector2 in ch[1]: l.append(_e(q))
+			var men: bool = tan_kv == kv
+			kq.draw_polyline(l, Color(0.2, 0.08, 0.02, 0.75 if men else 0.4), 6.0 if men else 4.0)
+			kq.draw_polyline(l, Color(c, 0.95 if men else 0.5), 3.0 if men else 2.0)
+			if kv.hol == "yol": # oldinda oqayotgan nuqtalar
+				var qd := 26.0 / k
+				var s: float = kv.u + fposmod(sek * 16.0 / k, qd)
+				var i := 1
+				for _n in 40:
+					while i < ch[2].size() - 1 and ch[2][i] < s: i += 1
+					if s >= ch[2][-1]: break
+					var q: Vector2 = _e(ch[1][i - 1].lerp(ch[1][i], clampf((s - ch[2][i - 1]) / maxf(0.01, ch[2][i] - ch[2][i - 1]), 0.0, 1.0)))
+					if oyna.has_point(q): kq.draw_circle(q, 2.6, Color(1.0, 0.95, 0.75))
+					s += qd
+		elif k < kamk * 2.0 and not (int(kv.ozim) or int(kv.soq)): continue
+		if not oyna.has_point(p): continue
+		var r := 11.0 if korinish == 3 else 7.0
+		var t := PackedVector2Array()
+		var chap: float = -1.0 if Karvon.chiziq(kv)[1][-1].x < Karvon.joyi(kv).x else 1.0
+		for q: Vector2 in TUYA: t.append(p + q * Vector2(chap, 1.0) * r)
+		kq.draw_circle(p, r * 1.75, Color(0.12, 0.05, 0.02, 0.6))
+		kq.draw_colored_polygon(t, c)
+
+func _karvon_tanla(kv: Dictionary) -> void:
+	_yop()
+	tan_kv = kv
+	var v := _panel()
+	v.add_child(Ui.yozuv("Karvon: %d tuya" % kv.son, 30, Ui.OLTIN, true))
+	v.add_child(Ui.matn("%s: %sdan %sga" % [Bozor.MOL[kv.m][0], Olam.J.joy[kv.dan].nom, Olam.J.joy[kv.ga].nom], 400, 22))
+	v.add_child(Ui.matn("Yetib keldi, yuk tushiryapti va yangi mol yig'yapti." if kv.hol == "tur" else "Yo'lda, taxminan %d kunda yetadi.%s" % [Karvon.kun_qoldi(kv), " Hozir tunash uchun to'xtagan." if Karvon.kechami() else ""], 400, 20))
+	v.add_child(Ui.matn("Narxi: %sda %d, %sda %d oltin." % [Olam.J.joy[kv.dan].nom, Bozor.narx(kv.dan, kv.m), Olam.J.joy[kv.ga].nom, Bozor.narx(kv.ga, kv.m)], 400, 20))
+	if int(kv.ozim): v.add_child(Ui.matn("Bu sizning molingiz: %d dona, %d soqchi bilan." % [kv.ozim, kv.soq], 400, 20))
+	elif int(kv.soq): v.add_child(Ui.matn("Siz bergan %d soqchi qo'riqlayapti." % kv.soq, 400, 20))
+	v.add_child(Ui.matn("Talanish xavfi: %s" % ("past" if Karvon.xavf(kv) < 0.008 else "o'rtacha" if Karvon.xavf(kv) < 0.02 else "yuqori"), 400, 20))
+	u.queue_redraw()
+
 func _yop() -> void:
 	tan = ""
+	tan_kv = {}
 	if panel: panel.queue_free()
 	panel = null
 	yol.clear()
 	if H.s.nishon != "": _yol(H.s.nishon)
 	u.queue_redraw()
 
-func _tanla(n: String) -> void:
-	if panel: panel.queue_free()
-	tan = n
-	_yol(n)
-	var j: Dictionary = Olam.J.joy[n]
-	var d := H.egasi(n)
-	var dn: Dictionary = Olam.J.davlat[d]
+func _panel() -> VBoxContainer:
 	panel = PanelContainer.new()
 	panel.set_anchors_and_offsets_preset(PRESET_CENTER_RIGHT, PRESET_MODE_MINSIZE, 16)
 	panel.grow_horizontal = GROW_DIRECTION_BEGIN
@@ -316,6 +377,16 @@ func _tanla(n: String) -> void:
 	ui.add_child(panel)
 	var v := Ui.ustun(9)
 	panel.add_child(v)
+	return v
+
+func _tanla(n: String) -> void:
+	_yop()
+	tan = n
+	_yol(n)
+	var j: Dictionary = Olam.J.joy[n]
+	var d := H.egasi(n)
+	var dn: Dictionary = Olam.J.davlat[d]
+	var v := _panel()
 	v.add_child(Ui.yozuv(j.nom, 30, Ui.OLTIN, true))
 	v.add_child(Ui.matn(j.izoh, 400, 19))
 	var vq := Qissa.joyda(n)

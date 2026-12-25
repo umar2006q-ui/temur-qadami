@@ -89,6 +89,9 @@ func _belgilar() -> void:
 	for q: Array in j.qissalar:
 		var e := _e(q[1]).clamp(Vector2(7, 9), size - Vector2(7, 9)) # chetdan tashqarida bo'lsa, tomonini ko'rsatadi
 		_u.draw_colored_polygon(PackedVector2Array([e + Vector2(0, -8), e + Vector2(6, 0), e + Vector2(0, 8), e + Vector2(-6, 0)]), Color(1.0, 0.82, 0.25))
+	for t: Dictionary in H.s.karvon: # karvonlar: uchta mayda nuqta qator
+		var p := H.karvon().joyi(t) as Vector2
+		if oyna.has_point(p): for i: float in [-5.0, 0.0, 5.0]: _u.draw_circle(_e(p) + Vector2(i, 0), 2.2, Color(1.0, 0.72, 0.2))
 	for t: Dictionary in j.todalar:
 		if oyna.has_point(t.p): _u.draw_circle(_e(t.p), 4.0, Color(0.95, 0.2, 0.15) if _yov(t.davlat) else Color(0.45, 0.85, 0.5))
 	if j.piyoda: _u.draw_circle(_e(j.otp), 3.5, Color(0.6, 0.35, 0.15))

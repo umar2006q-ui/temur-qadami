@@ -3,7 +3,8 @@ extends Node3D
 # Hovlilar o'z joyining balandligida turadi, katta yo'l va suv ustiga tushgani qo'yilmaydi. Dalani yer va o't shaderi chizadi (shader/dala.gdshaderinc)
 const Olam = preload("res://kod/olam.gd")
 const Yer = preload("res://kod/yer.gd")
-const NOM := ["hovli0", "hovli1", "hovli2", "hovli3", "hovli4", "hovli5", "hovli6", "hovli7", "bozor", "xirmon", "hovli8", "hovli9", "hovli10"]
+const Din = preload("res://kod/din.gd")
+const NOM := ["hovli0", "hovli1", "hovli2", "hovli3", "hovli4", "hovli5", "hovli6", "hovli7", "bozor", "xirmon", "hovli8", "hovli9", "hovli10", "masjidcha", "butxona", "cherkovcha", "cherkovx"]
 const Jangchilar = preload("res://kod/jangchilar.gd")
 const N := 6 # shader bir vaqtda ko'radigan joylar
 static var J: Dictionary
@@ -29,7 +30,7 @@ func boshla(mat: Material, rus: Material) -> void:
 			m.visible_instance_count = 0
 			var i := MultiMeshInstance3D.new()
 			i.multimesh = m
-			i.material_override = rus if nom in ["hovli8", "hovli9", "hovli10"] else mat
+			i.material_override = rus if nom in ["hovli8", "hovli9", "hovli10", "cherkovx"] else mat
 			i.custom_aabb = Yer.CHEKSIZ
 			if u: i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(i)
@@ -38,7 +39,7 @@ func boshla(mat: Material, rus: Material) -> void:
 
 func qosh(nom: String, tur: String, c: Vector2, a: float) -> void:
 	if not J.has(tur): return
-	joylar[nom] = {"c": c, "a": a, "q": J[tur], "uy": [], "kat": {}, "tayyor": false}
+	joylar[nom] = {"c": c, "a": a, "q": J[tur], "uy": [], "kat": {}, "tayyor": false, "tur": tur, "ib": []}
 	var R: float = J[tur].R # atrofi sug'oriladi: o't va daraxt ko'proq o'sadi
 	var k := Olam.K * 2.0
 	for z in range(int(-R / k), int(R / k) + 1):
@@ -69,10 +70,51 @@ func _yasa(j: Dictionary) -> void:
 			tepa = maxf(tepa, h)
 		if tepa - past > (1.3 if u[0] in ["hovli6", "hovli7"] else 2.5): continue
 		j.uy.append([NOM.find(u[0]), p, j.a + u[3], (past + tepa) / 2.0 - (0.2 if tepa - past > 0.3 else 0.02), u[0]])
+	_ibodatxona(j, yl, qosh_)
 	for d: Array in j.q.dar:
 		var p := dunyo(j, d[1], d[2])
+		if j.ib.any(func(b): return b[0].distance_to(p) < 14.0): continue # ibodat maydonida daraxt bo'lmaydi
 		if not qosh_.any(func(o): return o.c.distance_to(p) < j.c.distance_to(p)) and not yl.any(func(s): return Geometry2D.get_closest_point_to_segment(p, s[0], s[1]).distance_to(p) < 6.0):
 			j.kat.get_or_add(Vector2i((p / 64.0).floor()), []).append([int(d[0]), p, d[3]])
+
+func _ibodatxona(j: Dictionary, yl: Array, qosh_: Array) -> void: # ko'chaga yaqin bo'sh joyga quriladi; yonida saf tortiladigan maydoni bor
+	var sh: String = Olam.yaqin_joy(j.c)
+	var n: String = Din.din(sh)
+	j["din"] = n
+	var b := Din.bino(n, j.tur)
+	if b == "": return
+	var katta: bool = j.q.R > 150.0
+	var yon := Din.yon(n, j.c)
+	if j.tur in ["qishloq1", "rqishloq1", "xqishloq1"]: # bu qishloq modelining o'zida bor
+		j.ib.append([dunyo(j, 0.0, -8.0), yon])
+		return
+	var old := Vector2(sin(yon), cos(yon)) # eshik tomoni
+	for i in 520:
+		var r: float = lerpf(76.0 if katta else 30.0, j.q.R * 0.72, fposmod(i * 0.618, 1.0) * minf(1.0, 0.3 + i / 120.0))
+		var a := i * 2.4
+		var l := Vector2(sin(a), cos(a)) * r
+		var p := dunyo(j, l.x, l.y)
+		var m: Vector2 = p + old * (Din.JOYI[b] + 1.0)
+		if not katta and absf(l.x) < 47.0 and absf(l.y) < 38.0: continue
+		if j.ib.any(func(q): return q[0].distance_to(p) < 150.0): continue
+		if Olam.tur(p.x, p.y).x > 0.05 or Olam.tur(m.x, m.y).x > 0.05: continue
+		if qosh_.any(func(o): return o.c.distance_to(p) < j.c.distance_to(p) + 12.0): continue
+		if j.uy.any(func(u): return u[1].distance_to(p) < (18.5 if i < 340 else 16.0) or u[1].distance_to(m) < 13.5): continue
+		if yl.any(func(s): return Geometry2D.get_closest_point_to_segment(p, s[0], s[1]).distance_to(p) < 17.0): continue
+		var kd := 1e9
+		var ml: Vector2 = (m - j.c).rotated(j.a)
+		for k: Array in j.q.kocha: for e in range(1, k.size()):
+			var x := Vector2(k[e - 1][0], k[e - 1][1])
+			var y := Vector2(k[e][0], k[e][1])
+			kd = minf(kd, minf(Geometry2D.get_closest_point_to_segment(l, x, y).distance_to(l), Geometry2D.get_closest_point_to_segment(ml, x, y).distance_to(ml) + 5.0))
+		if kd < 10.5 or kd > (30.0 if i < 160 else 60.0): continue
+		var h := PackedFloat32Array()
+		for e: Vector2 in [Vector2(-7, -7), Vector2(7, -7), Vector2(7, 7), Vector2(-7, 7), Vector2(0, 11)]: h.append(Olam.bal((p + e.rotated(-yon)).x, (p + e.rotated(-yon)).y))
+		var s := Array(h)
+		if s.max() - s.min() > (1.3 if i < 200 else 2.0 if i < 340 else 2.8): continue
+		j.uy.append([NOM.find(b), p, yon, (s.max() + s.min()) / 2.0 + 0.1, b])
+		j.ib.append([p + old * Din.JOYI[b], yon])
+		if not katta or j.ib.size() > 1: return
 
 func katakda(k: Vector2i) -> Array: # shu katakka tegadigan joylar
 	var o := Vector2(k) * 64.0 + Vector2(32, 32)

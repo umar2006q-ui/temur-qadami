@@ -24,6 +24,10 @@ Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtirin
 - [x] 0.26: Temur egarda o'tiradi (`asbob/odam/bitta.py egar`), plash yengga ergashadi, ot yoli va bo'yin egilishi; qilichni qinga solish, yurish, yugurish, sakrash, cho'kish (`asbob/odam/harakat.py`).
 - [x] 0.26: kichik xarita (`kod/kichik_xarita.gd`), safarda 5 otliq (`kod/dunyo.gd HAMROH`), bozor (`kod/bozor.gd`), uylar va oilalar (`kod/uy.gd`, `kod/uy_bino.gd`, `kod/oila.gd`; sinov `uy`), sujetga 9 voqea (`kod/qissa.gd`).
 - [x] 0.26: 30 FPS qulfi olindi: `kod/asosiy.gd _moslash` endi kadr chegarasini emas, avval model aniqligini, keyin 3D tiniqlikni pasaytiradi (sinov `jism`). Telefonda o'lchanmagan.
+- [x] 0.27: aholi hayoti (`kod/aholi.gd`): har odamning uyi, oilasi (`kod/oila.gd`), dalasi, dini (`kod/din.gd`); ko'chalar tarmog'i bo'ylab yuradi (AStar2D), ibodat, bozor xaridorlari, oshiq o'ynagan bolalar, to'y, tungi qorovul, suhbat (`kod/dunyo.gd _aholi_oyna`). Mahalla ibodatxonalari `asbob/ibodat.py`. Sinov: `aholi`.
+- [x] 0.27: Ipak yo'li (`kod/karvon.gd`): 26 karvon haqiqiy yo'lda yuradi, ombor va narxga ta'sir qiladi, talanadi; xaritada "Karvonlar" ko'rinishi; o'z molini jo'natish. Yangi mol: don. Sinov: `karvon`.
+- [x] 0.27: sujetga 7 voqea: talon, hosil, suv, ibodat, yorliq, uzoq, vabo (jami 40 xil, sababi dunyo holatida).
+- [x] 0.27: harakat almashishi silliq (`kod/jangchilar.gd silliq`): Temur, aholi, saroy odamlari. Sajda harakati yo'q: ibodatda tik turish va o'tirish bor, xolos.
 4. [ ] Harakatlar: burilish, to'xtash, zarba, oyoq sirpanishi. (O'tlash 0.25 da tuzatildi: tumshuq bo'yinga emas, boshga bog'landi, `asbob/odam/bitta.py`.)
 5. [ ] Shaharlar va tabiat.
 6. [ ] Yorug'lik: soya, chang, kechqurun.
@@ -35,6 +39,9 @@ Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtirin
 - Ochiq dunyoda bir kadrda ~0,8-1,15 mln uchburchak (0.23 da Samarqand yonida: past grafikada 0,76 dan 0,81 ga, yuqorida 0,96 dan 1,15 mln ga oshdi); eng og'iri yaqin odam va otlar.
 
 - O'zi yurayotgan ot karvon yonidagi uy va daraxt orasida tiqilib qolishi 0.25 da tuzatildi (`_berkdan_chiq`: 1 m li ikkinchi izlash, `qisil`). Ikki uy orasidagi juda tor joyda hali ham qolib ketishi mumkin.
+
+## Sinov natijasi (0.27)
+NATIJA27
 
 ## Sinov natijasi (0.26)
 To'liq to'plam (yangi `uy` sinovi bilan) xatosiz tugadi, karvon sinovi 14 dan 14. To'plam boshlangach faqat ot modelining bo'yin vaznlari yumshatildi, ekranda ko'rildi. Yig'ilgan paketdan menyu, saroy, dunyo, uy va uydan dunyoga qaytish ochildi. `oyin.pck` 92,4 MB, APK sig'madi (0.20 APK qoldi). Telefonda FPS o'lchanmagan.
@@ -52,4 +59,4 @@ To'liq to'plam o'tdi, faqat karvon sinovi bir joyda yiqildi (yuqoridagi ma'lum k
 To'liq to'plam o'tdi, faqat yuqoridagi karvon sinovi bir joyda (suchjou) yiqildi. Paket ichidan dunyo, jang va saroy ochildi. Buyruqlar: `asbob/sinov.sh`, `TQ_KALIT=<kalit papkasi> asbob/chiqar.sh`.
 
 ## Keyingi qadam
-Egasidan 0.26 bo'yicha telefon natijasini (S20 Ultra 5G: FPS, tiniqlik foizi, grafika darajasi) olish, 3-bosqichning qolgani, keyin 4-bosqich.
+Egasidan 0.27 bo'yicha telefon natijasini (S20 Ultra 5G: FPS, tiniqlik foizi, grafika darajasi) olish, 3-bosqichning qolgani, keyin 4-bosqich.

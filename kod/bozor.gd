@@ -5,16 +5,16 @@ const O = preload("res://kod/ovoz.gd")
 const Ui = preload("res://kod/ui.gd")
 const Olam = preload("res://kod/olam.gd")
 # mol -> [nomi, o'rtacha narxi, qayerda chiqadi: davlat yoki shahar]
-const MOL := {"ipak": ["Ipak", 18, ["yuan", "min", "sya", "chjan", "shensi", "gansu"]], "ziravor": ["Ziravor", 12, ["dehli", "hurmuz", "arab"]], "gilam": ["Gilam", 24, ["muzaffar", "jaloiriy", "kart", "jovun", "sarbador", "shirvon"]],
-	"qogoz": ["Qog'oz", 8, ["samarqand"]], "moyna": ["Mo'yna", 15, ["oqorda", "oltinorda", "moskva", "novgorod", "bulgor"]]}
-const RASTA := [["Mato va gilam rastasi", ["ipak", "gilam", "moyna"]], ["Attor", ["ziravor", "qogoz"]], ["Qurolsoz", []], ["Oziq-ovqat rastasi", []]]
+const MOL := {"don": ["Don", 6, ["xorazm", "kart", "misr", "duglat", "germiyon"]], "ipak": ["Ipak", 18, ["yuan", "min", "sya", "chjan", "shensi", "gansu"]], "ziravor": ["Ziravor", 12, ["dehli", "hurmuz", "arab"]], "gilam": ["Gilam", 24, ["muzaffar", "jaloiriy", "kart", "jovun", "sarbador", "shirvon"]],
+	"qogoz": ["Qog'oz", 8, ["samarqand"]], "moyna": ["Mo'yna", 15, ["oqorda", "oltin", "moskva", "novgorod", "bulgor"]]}
+const RASTA := [["Mato va gilam rastasi", ["ipak", "gilam", "moyna"]], ["Attor", ["ziravor", "qogoz"]], ["Qurolsoz", []], ["Oziq-ovqat rastasi", ["don"]]]
 const SOVUT := [60, 260, 900] # Temur sovutining uch darajasi
 const OQ := 12
 
 static func _h(x: Array) -> float: return (absi(hash(x)) % 1000) / 999.0
 static func narx(k: String, m: String) -> int:
 	var arzon: bool = k in MOL[m][2] or Olam.J.joy[k].davlat in MOL[m][2]
-	return maxi(1, roundi(MOL[m][1] * (0.5 if arzon else lerpf(0.75, 1.7, _h([k, m]))) * (1.0 + 0.14 * sin(H.s.kun * 0.8 + _h([m, k]) * TAU))))
+	return maxi(1, roundi(MOL[m][1] * (0.5 if arzon else lerpf(0.75, 1.7, _h([k, m]))) * (1.0 + 0.14 * sin(H.s.kun * 0.8 + _h([m, k]) * TAU)) * (1.0 - 0.28 * float(H.s.ombor.get(k + ":" + m, 0.0))))) # karvon kelsa arzon, talansa qimmat
 static func sotish(k: String, m: String) -> int: return maxi(1, int(narx(k, m) * 0.92)) # shu joyda olib shu joyda sotib foyda ko'rib bo'lmaydi
 static func yuk() -> int: return H.s.mol.values().reduce(func(a, b): return a + int(b), 0)
 static func sigim() -> int: return mini(600, 10 + H.jami() * 2) # otlarga qancha ortiladi
@@ -59,12 +59,20 @@ static func oyna(d: Node, k: String, tur: int, eski: Array = []) -> void: # d: d
 		var c := Ui.tugma("Hammasini sotish (+%d)" % (n * sotish(k, m)), func(): yana.call("+%d oltin" % sot(k, m)), 300)
 		c.disabled = n == 0
 		q.add_child(c)
-		v.add_child(q)
+		if n >= 10:
+			var g := qayerda(k, m)
+			var y := Ui.tugma("Karvon bilan %sga jo'natish: 5 soqchi, narxi u yerda %d" % [Olam.J.joy[g].nom, sotish(g, m)], func():
+				var j: String = H.karvon().yubor(k, m)
+				yana.call("Karvoningiz %sga jo'nadi. Uni xaritadan kuzating" % Olam.J.joy[j].nom if j else ""), 720)
+			y.disabled = g == k or H.s.otliq < 8
+			v.add_child(q)
+			v.add_child(y)
+		else: v.add_child(q)
 	if RASTA[tur][1]:
 		var m: String = RASTA[tur][1][H.s.kun % RASTA[tur][1].size()]
 		var y := qayerda(k, m)
 		v.add_child(Ui.matn("Sotuvchi: «%s hozir %sda %d oltinga ketyapti, karvonchilar aytishdi»" % [MOL[m][0], Olam.J.joy[y].nom, sotish(y, m)], 720, 20))
-	elif tur == 2:
+	if tur == 2:
 		var s: int = H.s.sovut
 		var b := Ui.tugma("Temurga mustahkam sovut, %d-daraja (%d oltin)" % [s + 1, SOVUT[s]] if s < SOVUT.size() else "Sovutingiz eng mustahkami", func():
 			H.s.oltin -= SOVUT[s]
@@ -78,7 +86,7 @@ static func oyna(d: Node, k: String, tur: int, eski: Array = []) -> void: # d: d
 			yana.call("Jangda %d ta o'qingiz bo'ladi" % (24 + H.s.oq)), 720)
 		c.disabled = H.s.oq >= 36 or H.s.oltin < 30 + H.s.oq * 5
 		v.add_child(c)
-	else:
+	elif tur == 3:
 		var b := Ui.tugma("Otga arpa (5 oltin): kuchi to'ladi", func():
 			H.s.oltin -= 5
 			H.s.kuch_ot = 100.0

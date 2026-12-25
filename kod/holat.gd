@@ -6,7 +6,7 @@ const YANGI := {"kun": 1, "otliq": 6, "kamonchi": 2, "oltin": 60, "husayn": 50, 
 	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "titra": true, "fps": false, "sezgir": 1.0, "boshlangan": false, "organdi": false,
 	"egalik": {}, "kuch": {}, "munosabat": {}, "todalar": {}, "joyim": [], "nishon": "", "yol": 0.0, "soat": 8.0, "kuch_ot": 100.0, "dunyo_organdi": false,
 	"uylar": {}, "mol": {}, "sovut": 0, "oq": 0, # xonadonlar (kod/oila.gd), bozordan olingan mol, sovut darajasi va qo'shimcha o'q (kod/bozor.gd)
-	"olcham": 0, "yurish": [], "xabar": [], "usul": {}, "soliq": true,
+	"olcham": 0, "yurish": [], "xabar": [], "usul": {}, "soliq": true, "karvon": [], "ombor": {}, "talangan": {}, # karvonlar va shaharlardagi mol (kod/karvon.gd)
 	"sarkarda": [], "yangi_sarkarda": [], "ketgan": [], "jasur": [], "ziyofat": -99, "aytilgan": {}, "buyruq": [], "elchi": [], "tugilgan": {}, "qissa": {"ochiq": [], "bolgan": {}, "ahd": [], "solnoma": []}} # soliq: har shahar kamida SOLIQ oltin to'laydi; yurish: davlatlarning yo'ldagi qo'shinlari; xabar: dunyo yangiliklari
 const FASL := 7.0 # bir fasl necha kun
 const KUN := 600.0 # bir kecha-kunduz necha soniya
@@ -71,12 +71,18 @@ static func egalla(k: String) -> void:
 
 static func qissa() -> GDScript: return load("res://kod/qissa.gd") # preload bo'lsa, ikki skript bir-birini kutib qoladi
 
+static var _kv: GDScript
+static func karvon() -> GDScript:
+	if not _kv: _kv = load("res://kod/karvon.gd")
+	return _kv
+
 static func fasl_nomi() -> String: return ["bahor", "yoz", "kuz", "qish"][int(fposmod((s.kun - 1.0 + s.soat / 24.0) / FASL + 0.2, 4.0))]
 static func soat_ot(n: float) -> int: # n soat o'tdi; nechta yangi kun boshlandi
 	s.soat = float(s.soat) + n
 	var k := int(s.soat / 24.0)
 	s.soat -= k * 24.0
 	kunlar(k)
+	karvon().yur(n)
 	return k
 
 static func kunlar(n: int) -> void: # vaqt o'tdi: boj yig'iladi, qamaldagi shaharlar kuch to'playdi
@@ -91,6 +97,7 @@ static func kunlar(n: int) -> void: # vaqt o'tdi: boj yig'iladi, qamaldagi shaha
 	for i in mini(n, 20):
 		_urushlar()
 		_buyruqlar()
+		karvon().kun_otdi()
 	for i in mini(n, 4): qissa().kun_otdi()
 	s.elchi = s.elchi.filter(func(e): return s.kun < int(e.kun) + ELCHI_KUN)
 	for k: String in s.aytilgan.keys(): if s.kun - int(s.aytilgan[k][0]) > 12: s.aytilgan.erase(k)
@@ -491,6 +498,7 @@ static func yangi_oyin() -> void:
 	s.boshlangan = true
 	s.olcham = 2
 	Olam.yukla()
+	karvon().boshla()
 	qissa().kun_otdi()
 	saqla()
 

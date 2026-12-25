@@ -3,11 +3,14 @@ extends RefCounted
 # s.qissa: ochiq [{k, joy, kun, d?}], bolgan {k: [kun, tanlov]}, ahd [va'dalar], solnoma [[kun, matn]]
 const H = preload("res://kod/holat.gd")
 const Olam = preload("res://kod/olam.gd")
+const Din = preload("res://kod/din.gd")
+const YOL := ["samarqand", "buxoro", "toshkent", "otror", "urganch", "marv", "hirot", "nishopur", "sultoniya", "tabriz", "bagdod", "qashqar", "turfon"] # Ipak yo'lining katta bekatlari
 const MUHLAT := 9 # shuncha kun kutadi, keyin voqea o'zi o'tib ketadi
 const ENG_KOP := 3 # bir vaqtda ochiq voqealar
-const TAKROR := {"nola": 14, "karvonboshi": 10, "qahat": 21, "sulhchi": 15, "ona": 25, "tanga": 20, "safdosh": 16} # qaytalanadigan voqealar orasidagi kunlar
+const TAKROR := {"nola": 14, "karvonboshi": 10, "qahat": 21, "sulhchi": 15, "ona": 25, "tanga": 20, "safdosh": 16, "talon": 12, "hosil": 60, "suv": 60, "vabo": 45, "uzoq": 40} # qaytalanadigan voqealar orasidagi kunlar
 
 static func _nom(k: String) -> String: return Olam.J.joy[k].nom
+static func _mol(m: String) -> String: return load("res://kod/bozor.gd").MOL[m][0].to_lower()
 static func _dnom(d: String) -> String: return Olam.J.davlat[d].nom
 static func boldi(k: String, tanlov := -1) -> bool: return H.s.qissa.bolgan.has(k) and (tanlov < 0 or int(H.s.qissa.bolgan[k][1]) == tanlov)
 static func _otdi(k: String) -> int: return H.s.kun - int(H.s.qissa.bolgan[k][0]) if boldi(k) else 9999
@@ -69,6 +72,17 @@ static func mumkin() -> Array:
 	q.call("ona", 3.0, ozim("kesh"))
 	if n >= 6: q.call("karvonboshi", 7.0, ozim("buxoro"))
 	if H.fasl_nomi() == "qish" and s.oltin > 100: q.call("qahat", 9.0, ozim("andijon") if randf() < 0.5 else (meni.pick_random() if meni else "kesh"))
+	var tl: Dictionary = s.talangan
+	if tl and s.kun - int(tl.kun) <= 4 and (sh == 0 or H.meniki(tl.dan) or H.meniki(tl.ga) or H.olis(tl.ga, ozim(tl.ga)) < 1500.0): q.call("talon", 22.0, ozim(tl.ga), {"dan": tl.dan, "ga": tl.ga, "m": tl.m})
+	if meni and H.fasl_nomi() == "kuz": q.call("hosil", 9.0, meni.pick_random())
+	if meni and H.fasl_nomi() == "yoz": q.call("suv", 9.0, meni.pick_random())
+	var boshqa: Array = meni.filter(func(k): return Din.din(k) != "islom")
+	if boshqa: q.call("ibodat", 14.0, boshqa.pick_random())
+	if YOL.filter(func(k): return Olam.J.joy.has(k) and H.meniki(k)).size() >= 3 and s.oltin > 200: q.call("yorliq", 25.0, "samarqand" if H.meniki("samarqand") else ozim("samarqand"))
+	if boldi("yorliq", 0) and _otdi("yorliq") >= 10: q.call("uzoq", 16.0, ozim("samarqand"))
+	if sh >= 2: for kv: Dictionary in s.karvon: if kv.hol == "tur" and H.meniki(kv.dan) and kv.dan != "kesh": # kasallik faqat haqiqatan kelgan karvon bilan keladi
+		q.call("vabo", 5.0, kv.dan, {"m": kv.m})
+		break
 	for y: Dictionary in s.yurish:
 		if H.meniki(y.ga) or H.egasi(y.ga) == "qaroqchi" or sh == 0 or H.olis(y.ga, ozim(y.ga)) > 2500.0: continue
 		q.call("sulhchi", 12.0, ozim(y.ga), {"dan": y.dan, "ga": y.ga, "hujum": y.davlat, "himoya": H.egasi(y.ga)})
@@ -105,13 +119,13 @@ static func yaroqli(o: Dictionary) -> bool: # voqeaning sababi yo'qolgan bo'lsa,
 		"yakkama": return H.egasi("urganch") == "xorazm"
 		"quda": return H.s.ittifoq
 		"fil": return H.egasi("dehli") == "dehli"
-		"nola", "memor", "klavixo", "hunarmand", "isfahon", "saroymulk", "hofiz", "xaldun", "sarbador2", "qish": return H.meniki(o.joy)
+		"nola", "memor", "klavixo", "hunarmand", "isfahon", "saroymulk", "hofiz", "xaldun", "sarbador2", "qish", "hosil", "suv", "ibodat", "vabo", "yorliq", "uzoq": return H.meniki(o.joy)
 		"sulhchi": return H.s.yurish.any(func(y): return y.dan == o.d.dan and y.ga == o.d.ga)
 	return true
 
 # ---------- Voqea matni va tanlovlari ----------
 # tanlov: [tugma, ta'sir, natija matni] yoki omadga bog'liq: [tugma, ta'sir, natija, ehtimol, omadsiz ta'sir, omadsiz natija]
-# ta'sir: oltin, otliq, foiz (otliqning necha foizi ketadi), mun {davlat: son}, husayn, kuch {joy: ko'paytma}, dam (soat), ahd {tur, joy, kun, m, yutuq, jazo}
+# ta'sir: oltin, otliq, foiz (otliqning necha foizi ketadi), mun {davlat: son}, husayn, kuch {joy: ko'paytma}, dam (soat), ombor {shahar: [mol, miqdor]}, ahd {tur, joy, kun, m, yutuq, jazo}
 static func tarif(o: Dictionary) -> Dictionary:
 	var s := H.s
 	var n := H.jami()
@@ -269,6 +283,36 @@ static func tarif(o: Dictionary) -> Dictionary:
 			["Qo'shinni to'xtataman, ikkalasi ham qaytsin", {"qaytar": d.dan, "mun": {d.himoya: 30, d.hujum: -5}}, "So'zingiz yetdi, qo'shin qaytdi. Endi sizni hakam deb bilishadi.", clampf(0.3 + n / float(maxi(200, H.davlat_kuchi(d.hujum))), 0.2, 0.9), {"mun": {d.hujum: -20}}, "Ular kulib qo'ydi: «Avval kuchini yig'sin, keyin hakam bo'lsin.»"],
 			["Hujum qilayotganga yordam beraman", {"mun": {d.hujum: 35, d.himoya: -40}, "kuch": {d.ga: 0.8}}, "%s endi sizga qarzdor, %s esa buni unutmaydi." % [_dnom(d.hujum), _dnom(d.himoya)]],
 			["Aralashmayman", {"mun": {d.himoya: -8}}, "Elchi bosh egib ketdi."]]}
+		"talon": return {"nom": "Talangan karvondan omon qolgan", "kal": "savdogar0", "m": "Chang bosgan savdogar otidan yiqilib tushdi.\n\n«%sdan %sga %s olib ketayotgan edik. Yo'lda hammasini tortib olishdi. Sheriklarim o'sha yerda qoldi, amirim.»" % [_nom(d.dan), _nom(d.ga), _mol(d.m)], "t": [
+			["Talonchilarni topib, jazolayman", {"ahd": {"tur": "yeng", "kun": 6, "m": "6 kun ichida bitta qaroqchi to'dasini yengish", "yutuq": {"oltin": 60 + b, "mun": {H.egasi(d.ga): 12}, "ombor": {d.ga: [d.m, 1.0]}}, "jazo": {"mun": {H.egasi(d.ga): -8}}}}, "Savdogar talonchilar ketgan tomonni ko'rsatdi. Mol topilsa, bir qismi sizniki."],
+			["Zararini o'z hazinamdan qoplayman", {"oltin": -b, "mun": {H.egasi(d.dan): 15, H.egasi(d.ga): 10}}, "Bu gap karvondan karvonga o'tdi. Savdogarlar sizning yo'lingizni tanlay boshladi."],
+			["Yo'lga chiqqan odam xavfini ham biladi", {"ombor": {d.ga: [d.m, -0.5]}}, "Savdogar indamay ketdi. %s bozorida narx yana ko'tarildi." % _nom(d.ga)]]}
+		"hosil": return {"nom": "%sda hosil bayrami" % _nom(o.joy), "kal": "yolovchi0", "m": "Xirmonlar tog'dek uyildi. Dehqonlar birinchi yopilgan nonni sizga uzatdi.\n\n«Bu yil yer saxiy bo'ldi, amirim. Ortiqcha donni nima qilaylik?»", "t": [
+			["Omborga yig'ing, qishda kerak bo'ladi", {"oltin": -int(b / 2.0), "ombor": {o.joy: ["don", 2.0]}, "otliq": 25}, "Omborlar to'ldi, shahar qishga xotirjam kirdi. Bozorda don arzonladi."],
+			["Karvon bilan soting", {"oltin": b * 2, "ombor": {o.joy: ["don", -0.6]}}, "Don karvonlarga ortildi. Xazina to'ldi, lekin nonvoylar qovog'ini soldi."],
+			["Bugun hamma to'ysin, katta sayil bo'lsin!", {"oltin": -b, "otliq": 60, "dam": 6}, "Kurash, ko'pkari, tonggacha nog'ora. Yigitlar sayildan to'g'ri safingizga keldi."]]}
+		"suv": return {"nom": "Suv talashgan ikki qishloq", "kal": "yolovchi0", "m": "%s yaqinidagi ikki qishloq oqsoqoli baravar gapiryapti. Yozda ariq suvi kamaygan, yuqoridagi qishloq suvni bo'g'ib qo'ygan.\n\n«Dalamiz quriyapti!» — «Avval bizniki sug'oriladi!»" % _nom(o.joy), "t": [
+			["Mirob qo'yaman: suv soatlab bo'linadi", {"otliq": 20, "mun": {"buxoro": 5}}, "Mirob kosa bilan vaqt o'lchab, navbatni taqsimladi. Ikki qishloq bir-biriga yana qiz berib, qiz oladigan bo'ldi."],
+			["Yangi ariq qazdiraman", {"oltin": -b, "dam": 12, "ahd": {"tur": "kut", "kun": 8, "m": "Yangi ariq bitishini kutish", "yutuq": {"oltin": b * 2, "otliq": 50, "ombor": {o.joy: ["don", 1.5]}}}}, "Ming ketmon bir vaqtda ko'tarildi. Suv kelsa, bo'z yer ham dalaga aylanadi."],
+			["Qaysi biri ko'p boj to'lasa, suv o'shaniki", {"oltin": b, "foiz": 2, "ombor": {o.joy: ["don", -0.8]}}, "Pul tushdi. Pastdagi qishloqda esa bir necha xonadon ko'chini aravaga ortdi."]]}
+		"ibodat": return {"nom": "Ibodatxona kaliti", "kal": "yolovchi0", "m": "%s ahlining ko'pi %s dinida. Ibodatxona posboni katta temir kalitni ikki qo'llab uzatdi.\n\n«Shahar sizniki bo'ldi, amirim. Eshigimiz ochiq qoladimi?»" % [_nom(o.joy), {"nasroniy": "nasroniy", "budda": "budda", "tangri": "Ko'k Tangri"}.get(Din.din(o.joy), "o'z")], "t": [
+			["Kalit o'zingizda qolsin. Har kim o'z ibodatini qilsin", {"otliq": 60, "mun": {Olam.J.joy[o.joy].davlat: 20}}, "Posbon kalitni bag'riga bosdi. Kechqurun shaharda odatdagidek ibodat vaqti bo'ldi."],
+			["Urushda buzilgan joylarini ham tuzatib beraman", {"oltin": -b, "otliq": 120, "mun": {Olam.J.joy[o.joy].davlat: 35, "genuya": 5}}, "Ustalar tomni yopdi. Shahar endi sizni bosqinchi emas, ega deb gapiryapti."],
+			["Ochiq qoladi, lekin alohida boj to'laydi", {"oltin": b, "mun": {Olam.J.joy[o.joy].davlat: -10}}, "Boj to'landi, eshik ochiq. Lekin salom sovuqroq bo'lib qoldi."]]}
+		"yorliq": return {"nom": "Ipak yo'li yorlig'i", "kal": "savdogar0", "m": "Turli yurt savdogarlari bitta gilamga o'tirdi: biri ipak, biri ziravor, biri mo'yna olib yuradi.\n\n«Katta bekatlar endi sizniki, amirim. Bir yorliq bering: kimda u bo'lsa, yo'lda hech kim tegmasin. Rabotlar qursangiz, karvon tunda ham xavfsiz bo'ladi.»",
+			"asl": "Tarixda Temur 1402-yilda Fransiya qiroli Karl VI ga maktub yozib, savdogarlar ikki yurt orasida erkin yurishini so'ragan.", "t": [
+			["Yorliq beraman, yo'l bo'yiga rabot va soqchi qo'yaman", {"oltin": -b * 2, "mun": {"genuya": 20, "misr": 10, "min": 10}, "ahd": {"tur": "kut", "kun": 12, "m": "Rabotlar bitishi: karvonlar endi kamroq talanadi", "yutuq": {"oltin": b * 4}}}, "Muhringiz bosilgan yorliq karvonlar bilan har tomonga ketdi. Yo'llar tinchlana boshladi."],
+			["Yorliq sotiladi: qimmat, lekin ishonchli", {"oltin": b * 2, "mun": {"genuya": -5}}, "Boylar sotib oldi, kichik savdogarlar esa eski xavfli yo'lida qoldi."],
+			["Har kim o'z karvonini o'zi qo'riqlasin", {}, "Savdogarlar gilamini yig'ishtirdi. Yo'l hali ham kuchlinikida."]]}
+		"uzoq": return {"nom": "Yorliq bilan kelgan mehmonlar", "kal": "savdogar0", "m": "Bir yillik yo'ldan karvon keldi. Karvonboshi charm g'ilofdan yorlig'ingizni chiqarib o'pdi.\n\n«Shu qog'oz bizni uch marta o'limdan olib qoldi. Endi sizga nima foydamiz tegsin?»", "t": [
+			["Uzoq yurtlar haqida hammasini so'zlab bering", {"oltin": int(b / 2.0), "mun": {"min": 12, "genuya": 12, "misr": 8}}, "Tong otguncha gaplashdingiz. Xattot qaysi shaharda nima qimmatligini yozib oldi."],
+			["Otlaringizni sotib olaman", {"oltin": -b, "otliq": 140}, "Uzoqdan kelgan baland otlar yangi otryadga berildi."],
+			["Shu yerda do'kon ochib qoling", {"oltin": b, "ombor": {o.joy: ["ipak", 1.5]}}, "Bozorda yangi qator paydo bo'ldi, ipak hamyonbop bo'lib qoldi."]]}
+		"vabo": return {"nom": "Karvon bilan kelgan kasallik", "kal": "olim0", "m": "Tabib og'zini ro'mol bilan yopib keldi.\n\n«%sga kecha %s olib kelgan karvonda uch kishi isitmalab yotibdi. Balki charchoqdir. Balki yomonrog'i. Kutsak, kech bo'lishi mumkin.»" % [_nom(o.joy), _mol(d.get("m", "ipak"))],
+			"asl": "Tarixda 1340-yillardagi katta vabo savdo yo'llari bo'ylab tarqalgan.", "t": [
+			["Karvonsaroyni yoping, hech kim kirib-chiqmasin", {"oltin": -b, "dam": 24, "ombor": {o.joy: [d.get("m", "ipak"), -0.8]}}, "Uch kun hech kim chiqmadi. Kasallik ham chiqmadi. Bozor bir oz qimmatladi, xolos."],
+			["Tabiblar qarasin, bozor ishlayversin", {"oltin": -int(b / 2.0)}, "Isitma tushdi. Rostdan ham charchoq ekan.", 0.55, {"oltin": -b, "foiz": 9}, "Bir haftada kasallik qo'shin qarorgohigacha yetdi. Kechikib yopilgan eshik kam odamni saqladi."],
+			["Karvonni shahardan chiqaring", {"mun": {"genuya": -6}, "otliq": -3}, "Karvon dasht tomonga ketdi. Bir necha askaringiz ularga suv eltib berdi va qaytmadi."]]}
 		_: return {"nom": "Keksa ona", "kal": "ayol0", "m": "Qariya otingiz jilovidan ushladi.\n\n«Uch o'g'lim sizning lashkaringizda. Ikkitasi qaytmadi. Kenjasini menga qaytaring, amirim.»", "t": [
 			["O'g'lingiz uyiga qaytadi", {"otliq": -1, "oltin": -20}, "Yigit onasini otiga mindirib ketdi. Lashkar buni ko'rib turdi va jim bosh egdi."],
 			["Uni soqchilikka, uyga yaqin joyga qo'yaman", {}, "Ona rozi bo'ldi. Kechqurun gulxan yonida bir kosa qatiq paydo bo'ldi."],
@@ -304,6 +348,7 @@ static func _ber(x: Dictionary, nom: String) -> void:
 			if y.dan != x.qaytar: continue
 			s.yurish.erase(y)
 			s.kuch[y.dan] = int(s.kuch.get(y.dan, 0)) + int(y.n)
+	for k: String in x.get("ombor", {}): H.karvon().ombor(k, x.ombor[k][0], float(x.ombor[k][1]))
 	if x.has("ahd"): s.qissa.ahd.append(x.ahd.merged({"nom": nom, "tugar": s.kun + int(x.ahd.kun)}))
 	if x.has("dam"): H.soat_ot(float(x.dam))
 
@@ -315,6 +360,7 @@ static func izoh(x: Dictionary) -> String: # ta'sirni o'yinchiga aytadi
 	if int(x.get("husayn", 0)): l.append("Husayn ishonchi %+d" % x.husayn)
 	for d: String in x.get("mun", {}): l.append("%s %+d" % [_dnom(d), x.mun[d]])
 	for k: String in x.get("kuch", {}): l.append("%s garnizoni %s" % [_nom(k), "kamayadi" if x.kuch[k] < 1.0 else "ko'payadi"])
+	for k: String in x.get("ombor", {}): l.append("%s bozorida %s %s" % [_nom(k), _mol(x.ombor[k][0]), "arzonlaydi" if x.ombor[k][1] > 0 else "qimmatlaydi"])
 	if x.has("dam"): l.append("%d soat o'tadi" % x.dam)
 	if x.has("ahd"): l.append("va'da: " + x.ahd.m)
 	return ",  ".join(l)

@@ -17,6 +17,7 @@ static func tuz(k: String, i: int, model: String) -> Dictionary: # k: shahar yok
 	var nomlar: Array = XITOY if model in ["hovli4", "hovli5"] else RUS if model in ["hovli8", "hovli9", "hovli10"] else [H.ISMLAR + H.OGIL, H.QIZ]
 	var ol := func(q: int, band: Array) -> String:
 		var l: Array = nomlar[q].filter(func(x): return not x in band)
+		if l.is_empty(): l = nomlar[q] # katta oilada ism takrorlanishi mumkin
 		var x: String = l[g.randi() % l.size()]
 		band.append(x)
 		return x
