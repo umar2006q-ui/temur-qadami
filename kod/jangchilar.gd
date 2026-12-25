@@ -1,6 +1,7 @@
 extends Node3D
 # Ko'p jangchini MultiMesh bilan chizadi: 0 yaqin, 1 o'rta, 2 uzoq, 3 juda uzoq model
 const Siqiq = preload("res://kod/siqiq.gd")
+const Mato = preload("res://kod/mato.gd")
 const M := { # hayvonlar: eski shader (shader/jangchi.gdshader)
 	"tuya": [preload("res://model/tuya.glb"), preload("res://model/tuya_orta.glb"), preload("res://model/tuya_uzoq.glb"), preload("res://model/tuya_olis.glb")],
 	"qoy": [preload("res://model/qoy.glb"), preload("res://model/qoy_orta.glb"), preload("res://model/qoy_uzoq.glb"), preload("res://model/qoy_olis.glb")],
@@ -22,8 +23,8 @@ const ODAM := {
 }
 const FUQARO := ["savdogar", "dehqon", "temirchi", "bobo", "chopon", "ona", "qiz", "bola"]
 const RANG := {0: Color(0.07, 0.16, 0.42), 1: Color(0.46, 0.07, 0.05), 2: Color(0.08, 0.3, 0.16)}
-const KLIP := ["tik", "yur", "yugur", "sakra", "yiqil", "zarba1", "zarba2", "qalqon", "ottik", "otyur", "otyort", "otchop", "otzarba", "otsakra", "min", "otyiqil", "ish", "gap", "otir", "qin", "chok", "otyel"]
-const KLIP_OT := ["tik", "qadam", "yort", "chop", "sakra", "yiqil", "otla", "sapchi", "yeldir"]
+const KLIP := ["tik", "yur", "yugur", "sakra", "yiqil", "zarba1", "zarba2", "qalqon", "ottik", "otyur", "otyort", "otchop", "otzarba", "otsakra", "min", "otyiqil", "ish", "gap", "otir", "qin", "chok", "otyel", "otzarba2", "otzarba3", "ottoxta"]
+const KLIP_OT := ["tik", "qadam", "yort", "chop", "sakra", "yiqil", "otla", "sapchi", "yeldir", "toxta"]
 const HAYVON := {"sigir": Vector3(0.60, 0.72, 0.3), "it": Vector3(0.33, 0.24, 0.3), "tovuq": Vector3(0.10, 0.0, 0.3), "xoroz": Vector3(0.12, 0.0, 0.0), "tuya": Vector3(1.22, 0.77, 0.12), "qoy": Vector3(0.36, 0.35, 0.12), "echki": Vector3(0.41, 0.38, 0.25)}
 const DUM := {"sigir": Vector4(0.72, 1.28, 0.42, 0.92), "it": Vector4(0.29, 0.50, 0.0, 0.5), "tuya": Vector4(0.80, 1.65, 0.0, 0.45), "qoy": Vector4(0.40, 0.66, 0.35, 1.25), "echki": Vector4(0.41, 0.68, -0.5, 1.25)} # dum ildizi z va y, tabiiy osilishi, o't yeganda bo'yin egilishi
 const CHEGARA := [[4.0, 15.0, 40.0], [5.5, 19.0, 52.0], [7.0, 24.0, 64.0]] # grafika sozlamasi bo'yicha model almashadigan masofalar
@@ -42,6 +43,9 @@ var odam_amal := ["", 0.0, 0.0]
 var ot_amal := ["", 0.0, 0.0]
 var yashir := false # qo'lidagi quroli ko'rinmaydi; Temurda qilich belidagi qinda
 var yot := Vector2.ZERO # x burilishda ichkariga yotishi, y to'xtaganda orqasiga o'tirishi; oyoqlar joyida qoladi
+var boyin := 0.0 # burilish -1..1 (+ chapga): ot bo'ynini, chavandoz gavdasini shu tomonga buradi
+var mato: Mato # Temurning plashi
+var shamol := Vector3(1.6, 0.0, 1.2)
 var kal := {} # kalit -> [ODAM qatori, jamoa]
 
 static func model(nom: String) -> ArrayMesh: return load("res://model/odam/%s.res" % nom)
@@ -61,10 +65,10 @@ static func material(nom: String, namlik: float) -> ShaderMaterial: # nom: model
 	var ot := asl_ == "ot"
 	var bor: Array = m.get_meta("klip")
 	var k := PackedInt32Array()
-	k.resize(24)
-	for i in 24:
+	k.resize(28)
+	for i in 28:
 		var hamma: Array = KLIP_OT if ot else KLIP
-		k[i] = maxi(0, bor.find(hamma[i])) if i < hamma.size() else 0
+		if i < hamma.size(): k[i] = maxi(0, bor.find(hamma[i] if hamma[i] in bor or not hamma[i].begins_with("otzarba") else "otzarba")) # kamonchida zarba bitta
 	mt.set_shader_parameter("klip", k)
 	mt.set_shader_parameter("ot", 1.0 if ot else 0.0)
 	mt.set_shader_parameter("temur", 1.0 if nom.begins_with("temur") else 0.0)
@@ -93,6 +97,7 @@ func qosh(tur: String, rang: int, _sigim: int, namlik: float) -> void:
 	for n: String in l:
 		if mat.has(n): continue
 		var m := model("ot" if n == "temur_ot" else n)
+		if n == "temur": mato = Mato.new(m)
 		_yasa(n, [m] + m.get_meta("lod"), material(n, namlik))
 
 func _yasa(nom: String, meshlar: Array, mt: ShaderMaterial) -> void:
@@ -125,12 +130,14 @@ func _yasa(nom: String, meshlar: Array, mt: ShaderMaterial) -> void:
 		b.resize(16 * 20)
 		qat[nom + str(u)] = [mm, b, 0, sy]
 
-static func qadam(v: float) -> float: # shu tezlikda soniyasiga necha to'liq qadam: sekin yurganda qadam qisqa
-	return v / (0.95 + 0.33 * minf(v, 12.5) + 0.14 * maxf(0.0, v - 12.5))
+static func qadam(v: float) -> float: # ot: shu tezlikda soniyasiga necha to'liq qadam. Uzunliklar (m) kliplardan o'lchangan, tuyoq yerda sirpanmaydi (asbob/tuyoq.py, sinov: harakat); chegaralar shader/odam.gdshader bilan bir xil
+	var y := v / 7.5
+	if y < 0.38: return v / (1.59 * maxf(0.5, smoothstep(0.0, 0.05, y) * minf(0.71 + 1.86 * y, 1.0)))
+	return v / (lerpf(1.59, 3.20, smoothstep(0.38, 0.47, y)) if y < 0.8 else (lerpf(3.20, 5.29, smoothstep(1.0, 1.1, y)) if y < 1.3 else lerpf(5.29, 6.95, smoothstep(1.3, 1.9, y))))
 
-static func odam(v: float, bo := 1.0, tola := 4.4) -> float: # piyodaning qadami, davr/s: tovon sirpanmaydi (asbob/odam/harakat.py yur 1.42 m, yugur 2.75 m; shader/odam.gdshader)
+static func odam(v: float, bo := 1.0, tola := 4.4) -> float: # piyodaning qadami, davr/s: tovon sirpanmaydi (kliplardan o'lchangan: yur 1.59 m, yugur 3.20 m; ulushlar shader/odam.gdshader bilan bir xil)
 	var t := v / tola
-	return v / (bo * lerpf(1.42 * clampf(t / 0.28, 0.35, 1.0), 2.75, smoothstep(0.45, 0.70, t)))
+	return v / (bo * lerpf(1.59 * maxf(0.35, 1.85 * smoothstep(0.0, 0.16, t) * minf(0.8 + 0.9 * t, 1.0) - 0.85), 3.20, smoothstep(0.45, 0.70, t)))
 
 static func tort(tur: String, v: float, tola: float, bo := 1.0) -> float: # to'rt oyoqli hayvon (va tovuq) qadami
 	var s := smoothstep(0.3, 0.9, minf(1.0, v / tola))
@@ -141,6 +148,10 @@ static func buril(b: float, farq: float, bur: float, v: float, dt: float) -> flo
 
 static func chok(dv: float) -> float: # tezlanishdan (m/s2) gavda og'ishi: to'xtaganda orqa oyoqlariga o'tiradi, tezlanganda old tomoni ko'tariladi
 	return minf(-dv * 0.011, 0.085) if dv < 0.0 else minf(dv * 0.006, 0.03)
+
+static func toxta(h: float, dv: float, v: float, dt: float) -> float: # ot keskin to'xtaganda orqa oyoqlariga o'tirib sirpanadi: 0..1
+	var t := clampf((-dv - 4.0) / 5.0, 0.0, 1.0) * smoothstep(1.0, 6.0, v)
+	return move_toward(h, t, (5.0 if t > h else 3.0) * dt)
 
 static func silliq(h: Array, nom: String, faza: float, kuch: float, dt: float, tez := 5.0) -> Array: # h: [nomi, fazasi, kuchi] odamning o'zida saqlanadi. Yangi harakat eskisi so'ngandan keyin boshlanadi: gavda sakrab qolmaydi
 	if h[0] != nom and (h[2] <= 0.0 or h[0] in ["chok", "otir"] and nom in ["chok", "otir"]): h[0] = nom
@@ -201,12 +212,14 @@ func chiz(kalit: String, daraja_: int, x: float, y: float, z: float, yon: float,
 	if ot:
 		var a: Array = ot_amal
 		var nom := "temur_ot" if m == "temur" else "ot"
-		if a[0]: _yoz(nom + str(daraja_), tr, KLIP_OT.find(a[0]) + 1.0, a[1], bl + minf(a[2], 1.0) * 0.97, rang, faza, tez, 0.0, maxf(0.0, fmod(olim, 2.0)))
-		else: _yoz(nom + str(daraja_), tr, 0.0, 0.0, bl, rang, faza, tez, 0.0, maxf(0.0, fmod(olim, 2.0)))
+		if a[0]: _yoz(nom + str(daraja_), tr, KLIP_OT.find(a[0]) + 1.0, a[1], bl + minf(a[2], 1.0) * 0.97, rang, faza, tez, boyin, maxf(0.0, fmod(olim, 2.0)))
+		else: _yoz(nom + str(daraja_), tr, 0.0, 0.0, bl, rang, faza, tez, boyin, maxf(0.0, fmod(olim, 2.0)))
 		bl += 8.0
 	if olim >= 0.0:
 		var a: Array = odam_amal
 		if yashir or olim >= 2.0: bl += 4.0
+		if m == "temur": mato.yur(get_process_delta_time(), Transform3D(Vector3(tr[0], tr[4], tr[8]), Vector3(tr[1], tr[5], tr[9]), Vector3(tr[2], tr[6], tr[10]), Vector3(x, tr[7], z)), ot, tez, faza, zarba, olim, a, boyin if zarba <= 0.0 else 0.0, mat.temur, shamol)
+		if ot and zarba <= 0.0 and boyin != 0.0: zarba = boyin * 0.5 - 1.0
 		if a[0]: _yoz(m + str(daraja_), tr, KLIP.find(a[0]) + 1.0, a[1], bl + minf(a[2], 1.0) * 0.97, rang, faza, tez, zarba, fmod(olim, 2.0))
 		else: _yoz(m + str(daraja_), tr, 0.0, 0.0, bl, rang, faza, tez, zarba, fmod(olim, 2.0))
 	amal_och()
@@ -216,6 +229,7 @@ func amal_och() -> void:
 	ot_amal[0] = ""
 	yashir = false
 	yot = Vector2.ZERO
+	boyin = 0.0
 
 func tugat() -> void:
 	for q: Array in qat.values():

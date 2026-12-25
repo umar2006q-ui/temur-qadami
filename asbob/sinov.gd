@@ -9,6 +9,9 @@ func _yur() -> void:
 	if tak[0] == "ot":
 		_ot(H)
 		return
+	if tak[0] == "harakat":
+		await _harakat(H)
+		return
 	if tak[0] == "sarkarda":
 		await _sarkarda(H)
 		return
@@ -690,6 +693,106 @@ func _uchrashuv(H) -> void: # yo'ldagi hujum -> to'lov, qochish, jang -> dunyoga
 func _ichida(l: Array, p: Vector2, y: float) -> bool: # p birorta to'siqning ichidami (5 sm aniqlikda)
 	for t in l: if t and t.itar(p, -0.05).distance_to(p) > 0.02 and t.nur(Vector3(p.x, y, p.y), Vector3(p.x, y, p.y), -0.05) < 1.0: return true
 	return false
+
+func _harakat(H) -> void: # plash fizikasi buzilmaydi va otga kirmaydi; tuyoq, tovon sirpanmaydi; zarba ketma-ket takrorlanmaydi
+	H.s = H.YANGI.duplicate(true)
+	var J = load("res://kod/jangchilar.gd")
+	var ma = J.Mato.new(J.model("temur"))
+	var mat := ShaderMaterial.new()
+	seed(3)
+	var p := Vector3.ZERO
+	var yon := 0.0
+	var tez := 0.0
+	var ist := 0.0
+	var faza := 0.0
+	var otda := true
+	var shax := 0.0
+	var choz := 0.0
+	var kir := 0
+	var kop := 0
+	var mks := 0
+	var qdm := 0
+	for n in 6000:
+		if n % 90 == 0:
+			otda = randf() < 0.7 if n % 900 == 0 else otda
+			ist = [0.0, 1.5, 5.0, 12.5, 22.0].pick_random() if otda else [0.0, 1.5, 5.0].pick_random()
+			if randf() < 0.1: p += Vector3(500, 20, 0) # boshqa joyga ko'chdi
+		var dt: float = [0.008, 0.016, 0.033, 0.1][(n / 200) % 4] # 120 dan 10 kadrgacha
+		tez = move_toward(tez, ist, 12.0 * dt) # o'yindagi eng keskin tormoz
+		yon += sin(n * 0.013) * 3.0 * dt
+		p += Vector3(-sin(yon) * tez, 0, -cos(yon) * tez) * dt
+		faza += dt * (J.qadam(tez) if otda else J.odam(tez))
+		shax = move_toward(shax, 1.0 if otda and n % 700 > 640 and n % 900 < 850 else 0.0, 3.0 * dt)
+		var t0 := Time.get_ticks_usec()
+		ma.yur(dt, Transform3D(Basis(Vector3.UP, yon), p + Vector3(0, absf(sin(n * 0.05)), 0)), otda, tez / (7.5 if otda else 4.4), faza, 0.0, 0.0, ["otsakra" if shax > 0.0 else "", 0.5, shax], sin(n * 0.013), mat, Vector3(1.6, 0, 1.2))
+		mks += Time.get_ticks_usec() - t0
+		var q: PackedVector3Array = mat.get_shader_parameter("plash")
+		for i in q.size():
+			if not q[i].is_finite() or q[i].distance_to(q[3]) > 1.9: print("XATO: plash uchib ketdi ", n, " ", i, " ", q[i])
+			if i >= 7:
+				var u: float = q[i].distance_to(q[i - 7]) / ma.boy[i]
+				choz = maxf(choz, u)
+				if u > 1.35: kop += 1
+			if otda and i >= 7:
+				var l: Vector3 = ma.oq.inverse() * (q[i] - ma.ot) + ma.asos[28]
+				qdm += 1
+				if l.z > 0.0 and l.z < 0.62 and Vector2(l.x / 0.36, (l.y - 1.02) / 0.575).length() < 0.93: kir += 1
+	print("Qoida: plash ipi eng ko'p %.2f barobar cho'zildi, 1.35 dan ortig'i %.2f%%, ot ichida %.2f%%, bir kadr %d mks" % [choz, 100.0 * kop / 6000 / 49, 100.0 * kir / qdm, mks / 6000])
+	if choz > 2.5 or kop > 6000 * 49 * 0.005 or kir > qdm * 0.01: print("XATO: plash cho'zilib ketdi yoki ot ichiga kirdi")
+	for x: Array in [["ot", 1.9, "tik", "qadam"], ["ot", 5.0, "qadam", "yort"], ["ot", 9.2, "yort", "chop"], ["ot", 18.0, "chop", "yeldir"], ["qilich", 1.4, "tik", "yur"], ["qilich", 4.5, "yur", "yugur"]]:
+		var m: ArrayMesh = J.model(x[0])
+		var o = J.Mato.new(m) # suyaklarni shader bilan bir xil hisoblaydi
+		var yp := 0.0
+		var son := 0
+		var uch := {}
+		var a := m.surface_get_arrays(0)
+		for b: int in [7, 10, 14, 18] if x[0] == "ot" else [11, 14]:
+			uch[b] = []
+			for i in a[Mesh.ARRAY_VERTEX].size():
+				if a[Mesh.ARRAY_CUSTOM0][i * 4] == b and a[Mesh.ARRAY_CUSTOM1][i * 4] > 200 and a[Mesh.ARRAY_VERTEX][i].y < 0.05 and i % 5 == 0: uch[b].append(a[Mesh.ARRAY_VERTEX][i] - o.asos[b])
+			var w := [] # har fazada tovon nuqtalari
+			for f in 65:
+				o.K = [o.klip.find(x[2]), o.klip.find(x[3]), 1.0, 0.0, fmod(f / 64.0, 1.0), -1, 0.0, 0.0, 0.0, false]
+				var s: Array = o.suyak(b)
+				w.append(uch[b].map(func(u): return s[0] * u + s[1]))
+			var past: float = w.map(func(l): return l.map(func(u): return u.y).min()).min()
+			for f in 64: for u in uch[b].size():
+				if w[f][u].y > past + 0.008: continue
+				yp += (w[f + 1][u].z - w[f][u].z) * 64.0 # yerga tekkan nuqta bir davrda tanaga nisbatan qancha orqaga ketadi
+				son += 1
+		var kerak: float = x[1] / (J.qadam(x[1]) if x[0] == "ot" else J.odam(x[1]))
+		if son < 10 or absf(yp / maxi(1, son) / kerak - 1.0) > 0.12: print("XATO: oyoq yerda sirpanadi ", x, " ", yp / maxi(1, son), " kerak ", kerak)
+	H.s.merge({"otliq": 900, "kamonchi": 300, "oltin": 5000}, true)
+	var A = load("res://oyin.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	A.och("jang", {"joy": "ilyos"})
+	var j = A.joriy
+	await process_frame
+	j.boshla()
+	var tur := {}
+	var eski := -1
+	for n in 60:
+		j.tolim = -1.0
+		j.tjon = 100.0
+		j.zarba_ber()
+		if j.tusl == eski: print("XATO: bir xil zarba ketma-ket")
+		eski = j.tusl
+		tur[eski] = 1
+		for k in 8: await process_frame
+		j.zarba_ber() # zarba paytida bosilgani navbatga turadi
+		if not j.tnavbat: print("XATO: ikkinchi bosish yo'qoldi")
+		for k in 40:
+			await process_frame
+			if not j.tnavbat: break
+		if j.tnavbat or j.tzarba <= 0.0 or j.tusl == eski: print("XATO: navbatdagi zarba boshlanmadi")
+		eski = j.tusl
+		for k in 60:
+			await process_frame
+			if j.tzarba <= 0.0 and j.tzarba_kut <= 0.0: break
+	if tur.size() < 3: print("XATO: zarba turlari ", tur.keys())
+	print("Qoida: harakatlar tekshirildi")
+	quit()
 
 func _sarkarda(H) -> void: # yaratish, saqlash va jang: Temur yiqilganda sarkardalar qo'shinni ushlab turadi
 	H.s = H.YANGI.duplicate(true)

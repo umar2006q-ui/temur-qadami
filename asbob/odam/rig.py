@@ -84,7 +84,9 @@ def soch_qism(S,C,uvq,bogla,ntola,kenglik,qb,vx=.006,bosq=.35,kes=4,uvf=None,uz=
 def soch_rasm(C,h,w): # tolali rang bo'lagi
     c=C.reshape(-1,3); q=np.quantile(c,[.2,.5,.85],axis=0); x=gaussian_filter(rn.normal(0,1,(h,w)),(h*.05,.7),mode='wrap'); x=(x-x.mean())/x.std(); s=gaussian_filter(rn.normal(0,1,(h,w)),(h*.12,3),mode='wrap'); s=(s-s.mean())/s.std(); k=np.clip(.5+.28*x+.15*s,0,1); a=np.where(k[...,None]<.5,q[0]+(q[1]-q[0])*k[...,None]*2,q[1]+(q[2]-q[1])*(k[...,None]*2-1)); return srgb(a)*255,x
 srgb=lambda a:np.where(a<.0031308,a*12.92,1.055*np.maximum(a,1e-9)**(1/2.4)-.055).clip(0,1)
+FAQAT_KLIP=os.environ.get('KLIP') # faqat harakat teksturasi yangilanadi: shakl va rasmga tegilmaydi (asbob/odam/klip.gd)
 def saqla_r(nom,R,N,O,ni=.5):
+    if FAQAT_KLIP: return
     h,w=R.shape[:2]; cv2.imwrite(f'g/{nom}.png',R.clip(0,255)[...,::-1]); s=(int(w*ni),int(h*ni)); n=cv2.resize(N.astype('f'),s,interpolation=cv2.INTER_AREA)/127.5-1; n/=np.linalg.norm(n,axis=2,keepdims=True)+1e-6; cv2.imwrite(f'g/{nom}_n.png',(n*127.5+127.5)[...,::-1]); cv2.imwrite(f'g/{nom}_o.png',cv2.resize(O.astype('f'),s,interpolation=cv2.INTER_AREA)[...,::-1])
 rd=lambda f:cv2.imread(f)[...,::-1].astype('f')
 def tangens(p,n,u,t): # v tepaga qaragan uv
@@ -92,7 +94,9 @@ def tangens(p,n,u,t): # v tepaga qaragan uv
     for i in range(3): np.add.at(a,t[:,i],T); np.add.at(b,t[:,i],B)
     a-=n*(a*n).sum(1,keepdims=True); l=np.linalg.norm(a,axis=1,keepdims=True); a=np.where(l>1e-9,a/(l+1e-12),np.cross(n,[0,1,.01])); a/=np.linalg.norm(a,axis=1,keepdims=True)+1e-9; return np.c_[a,np.where((np.cross(n,a)*b).sum(1)<0,-1.,1.)]
 def yoz(nom,lod,A,J,klip,**q):
-    A,asos=A; D={'nom':nom,'lod':[],'klip':klip,'boy':float(J.get('boy',0)),'suyak':A.shape[0]//2,'eni':A.shape[1],'asos':asos.round(5).ravel().tolist(),**q}; b=b''
+    A,asos=A
+    if FAQAT_KLIP: open(f'{FAQAT_KLIP}/{nom}.klip','wb').write(A.astype('<f2').tobytes()); json.dump(dict(nom=nom,eni=A.shape[1],klip=klip,asos=asos.round(5).ravel().tolist()),open(f'{FAQAT_KLIP}/{nom}.json','w')); return
+    D={'nom':nom,'lod':[],'klip':klip,'boy':float(J.get('boy',0)),'suyak':A.shape[0]//2,'eni':A.shape[1],'asos':asos.round(5).ravel().tolist(),**q}; b=b''
     for li,(p,n,u,w,t) in enumerate(lod):
         i,v=og4(w,[3,2,1,1][li]); nn=n@G.T; nn/=np.linalg.norm(nn,axis=1,keepdims=True)+1e-9; pp=p@G.T; tg=tangens(pp.astype(float),nn,u.astype(float),t); D['lod'].append([len(p),t.size]); uu=np.c_[u[:,0],1-u[:,1]]
         b+=b''.join(np.ascontiguousarray(a).tobytes() for a in(pp.astype('<f4'),nn.astype('<f4'),tg.astype('<f4'),uu.astype('<f4'),i,v,t[:,::-1].astype('<i4'))) # Godot: soat mili bo'yicha old tomon

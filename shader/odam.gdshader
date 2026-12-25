@@ -1,19 +1,23 @@
 shader_type spatial;
 render_mode cull_disabled;
-// Odam va ot: 28 suyakkacha, harakatlar teksturadan (asbob/odam/). INSTANCE_CUSTOM: x qadam fazasi 0..1, y tezlik, z zarba 0..1, w yiqilish 0..1
+// Odam va ot: 28 suyakkacha, harakatlar teksturadan (asbob/odam/). INSTANCE_CUSTOM: x qadam fazasi 0..1, y tezlik, z zarba turi (0, 1, 2) + fazasi, w yiqilish 0..1
+// Burilish -1..1 (+ chapga): otda z ning o'zi, chavandozda zarba yo'q paytda z = burilish / 2 - 1
 // COLOR: r harakat raqami + 1 (0 yo'q), g uning fazasi, b jamoa + 4 qurol ko'rinmaydi + 8 otda + harakat kuchi (kasr qismi), a har kimga xos son
 uniform sampler2D rasm : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D qiya : hint_normal, filter_linear_mipmap;
 uniform sampler2D orm : filter_linear_mipmap; // r: odamda jamoa rangi niqobi, otda yung; g g'adir-budir, b metall
 uniform sampler2D suyak : filter_linear, repeat_disable; // qator: suyak x 2 (burilish, joy); ustun: harakat x 33 faza
 uniform vec3 asos[32]; // suyaklarning tinch holatdagi bo'g'imi
-uniform int klip[24]; // umumiy harakat raqami -> shu modeldagi ustun
+uniform int klip[28]; // umumiy harakat raqami -> shu modeldagi ustun
 uniform vec2 olch = vec2(627.0, 56.0);
 uniform float ot = 0.0;
 uniform float fuqaro = 0.0;
 uniform float temur = 0.0;
 uniform float olka = 0.0; // 0 Turon, 1 dasht, 2 janub, 3 Xitoy: kiyim bo'yoqlari
 uniform float namlik = 0.0;
+uniform vec3 plash[56]; // Temurning plashi: 7 x 8 nuqta, kod/mato.gd fizikasidan
+uniform float mato_bor = 0.0; // 1: plash shakli fizikadan
+uniform float tin_ = -1.0; // turgandagi nafas fazasi (Temurda kod/mato.gd bilan bir xil)
 varying float xos;
 varying vec3 joy;
 varying flat vec3 tus;
@@ -28,6 +32,31 @@ void ol(int b, int c, float f, float w, inout vec4 q, inout vec3 t) {
 	t += textureLod(suyak, u + vec2(0.0, 1.0 / olch.y), 0.0).xyz * w;
 }
 vec3 bur(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+vec3 ayn(vec3 v, float a) { // tik o'q atrofida, + chapga
+	float c = cos(a), s = sin(a);
+	return vec3(v.x * c + v.z * s, v.y, v.z * c - v.x * s);
+}
+vec4 egri(float u) { // Catmull-Rom vaznlari
+	float a = u * u, b = a * u;
+	return vec4(-0.5 * b + a - 0.5 * u, 1.5 * b - 2.5 * a + 1.0, -1.5 * b + 2.0 * a + 0.5 * u, 0.5 * b - 0.5 * a);
+}
+vec3 plash0(vec2 k) { // plashning tinch shakli: k = (yon -1..1, pastga 0..1). kod/mato.gd tinch() bilan bir xil
+	float zc = 0.09 + 0.168 * pow(max(k.y, 1e-4), 0.62);
+	return vec3(k.x * (0.25 + 0.075 * smoothstep(0.0, 0.3, k.y) + 0.045 * smoothstep(0.5, 1.0, k.y)), 1.42 - 1.27 * k.y, zc - (zc - 0.015 - 0.125 * k.y) * pow(abs(k.x) + 1e-4, 2.2));
+}
+vec3 plash1(vec2 k) { // hisoblangan nuqtalar orasidagi silliq mato
+	vec2 p = clamp(vec2(k.x * 3.0 + 3.0, k.y * 7.0), vec2(0.0), vec2(6.0, 7.0));
+	ivec2 i = min(ivec2(p), ivec2(5, 6));
+	vec4 a = egri(p.x - float(i.x)), b = egri(p.y - float(i.y));
+	vec3 r = vec3(0.0);
+	for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) r += a[x] * b[y] * plash[clamp(i.y + y - 1, 0, 7) * 7 + clamp(i.x + x - 1, 0, 6)];
+	return r;
+}
+mat3 ram(vec3 a, vec3 b) { // yon va past yo'nalishdan mato sirtining sanog'i
+	vec3 n = normalize(cross(b, a));
+	a = normalize(a);
+	return mat3(a, cross(n, a), n);
+}
 void vertex() {
 	xos = COLOR.a;
 	joy = VERTEX;
@@ -37,16 +66,16 @@ void vertex() {
 	float kuch = min(fract(COLOR.b) * 1.02, 1.0);
 	bool otda = (bl & 8) != 0, yashir = (bl & 4) != 0;
 	jam = float(bl & 3);
-	float tin = fract(TIME * (0.13 + 0.05 * ts(3.7)) + xos * 13.0), y = k.y;
+	float tin = tin_ >= 0.0 ? tin_ : fract(TIME * (0.13 + 0.05 * ts(3.7)) + xos * 13.0), y = k.y, og = ot > 0.5 ? k.z : k.z < 0.0 ? k.z * 2.0 + 2.0 : 0.0; // og: burilish
 	int a, b, h = -1;
 	float m, fa = k.x, fb = k.x, hf = 0.0, hw = 0.0;
 	if (ot > 0.5 || otda) { // qadam -> yo'rtish -> chopish
 		int o = otda ? 8 : 0;
-		if (y < 0.42) { a = o; b = o + 1; fa = tin; m = smoothstep(0.0, 0.05, y) * min(0.71 + 1.86 * y, 1.0); }
-		else if (y < 0.8) { a = o + 1; b = o + 2; m = smoothstep(0.42, 0.62, y); }
-		else if (y < 1.3) { a = o + 2; b = o + 3; m = smoothstep(0.98, 1.22, y); }
+		if (y < 0.38) { a = o; b = o + 1; fa = tin; m = smoothstep(0.0, 0.05, y) * min(0.71 + 1.86 * y, 1.0); }
+		else if (y < 0.8) { a = o + 1; b = o + 2; m = smoothstep(0.38, 0.47, y); }
+		else if (y < 1.3) { a = o + 2; b = o + 3; m = smoothstep(1.0, 1.1, y); }
 		else { a = o + 3; b = otda ? 21 : 8; m = smoothstep(1.3, 1.9, y); } // yeldirish
-	} else if (y < 0.4) { a = 0; b = 1; fa = tin; m = clamp(y / 0.28, 0.0, 1.0); }
+	} else if (y < 0.4) { a = 0; b = 1; fa = tin; m = smoothstep(0.0, 0.16, y) * min(0.8 + 0.9 * y, 1.0); }
 	else { a = 1; b = 2; m = smoothstep(0.45, 0.70, y); }
 	bool ustki = false; // faqat gavda va qo'llar: oyoqlar yurishda davom etadi
 	if (COLOR.r > 0.5) {
@@ -56,9 +85,10 @@ void vertex() {
 		ustki = ot < 0.5 && ((h >= 5 && h <= 7) || h == 12 || h == 17 || h == 19);
 	}
 	if (k.z > 0.0 && ot < 0.5) {
-		h = otda ? 12 : ts(37.0) < 0.5 ? 5 : 6;
-		hf = k.z;
-		hw = smoothstep(0.0, 0.12, k.z) * smoothstep(1.0, 0.85, k.z);
+		int tur = int(k.z);
+		h = otda ? (tur == 0 ? 12 : 21 + tur) : (tur == 1) == (ts(37.0) < 0.5) ? 6 : 5;
+		hf = fract(k.z);
+		hw = smoothstep(0.0, 0.12, hf) * smoothstep(1.0, 0.85, hf);
 		ustki = true;
 	}
 	if (k.w > 0.0) {
@@ -79,7 +109,17 @@ void vertex() {
 	}
 	qinda = 0.0;
 	ivec4 ib = ivec4(CUSTOM0 * 255.0 + 0.5);
-	vec3 p = vec3(0.0), n = vec3(0.0), tg = vec3(0.0);
+	vec3 p = vec3(0.0), n = vec3(0.0), tg = vec3(0.0), mp = vec3(0.0);
+	mat3 mr = mat3(1.0);
+	bool mato = mato_bor > 0.0 && ot < 0.5 && (ib.x == 17 || ib.x == 18 || ib.y == 17 || ib.y == 18 || ib.z == 17 || ib.z == 18);
+	if (mato) { // qalinligi va hoshiyasi saqlanadi: tinch shakldan farqi yangi shaklga ko'chadi
+		vec2 u = vec2(0.0, clamp((1.42 - VERTEX.y) / 1.27, 0.0, 1.0));
+		u.x = clamp(VERTEX.x / plash0(vec2(1.0, u.y)).x, -1.0, 1.0);
+		vec2 dx = vec2(0.08, 0.0), dy = vec2(0.0, 0.05);
+		mat3 r0 = ram(plash0(u + dx) - plash0(u - dx), plash0(u + dy) - plash0(max(u - dy, vec2(-2.0, 0.0))));
+		mr = ram(plash1(min(u + dx, vec2(1.0))) - plash1(max(u - dx, vec2(-1.0))), plash1(min(u + dy, vec2(1.0))) - plash1(max(u - dy, vec2(-1.0, 0.0)))) * transpose(r0);
+		mp = plash1(u) + mr * (VERTEX - plash0(u));
+	}
 	for (int i = 0; i < 5; i++) {
 		float w = i < 4 ? CUSTOM1[i] : 0.0;
 		if (w < 0.004 && (i < 4 || !otda || ot > 0.5)) continue;
@@ -111,6 +151,22 @@ void vertex() {
 			p = bur(q, l - asos[28]) + t;
 			break;
 		}
+		if (og != 0.0) { // burilishda ot bo'ynini, chavandoz gavda va boshini ichkariga buradi
+			if (ot > 0.5) {
+				if (s >= 1 && s <= 4) {
+					float g1 = s < 3 ? og * 0.40 : og * -0.30;
+					vec3 o1 = vec3(0.0, 0.0, asos[s < 3 ? 1 : 3].z);
+					t = s == 2 || s == 4 ? ayn(t - o1, g1) + o1 : t;
+					g1 *= s == 2 ? 1.6 : 1.0;
+					q = vec4(q.xyz * cos(g1 * 0.5) + vec3(0.0, sin(g1 * 0.5), 0.0) * q.w + cross(vec3(0.0, sin(g1 * 0.5), 0.0), q.xyz), q.w * cos(g1 * 0.5) - q.y * sin(g1 * 0.5));
+				}
+			} else if (ust) {
+				float g1 = og * 0.18;
+				t = ayn(t - vec3(0.0, 0.0, 0.18), g1) + vec3(0.0, 0.0, 0.18);
+				g1 *= s == 2 ? 2.6 : 1.0;
+				q = vec4(q.xyz * cos(g1 * 0.5) + vec3(0.0, sin(g1 * 0.5), 0.0) * q.w + cross(vec3(0.0, sin(g1 * 0.5), 0.0), q.xyz), q.w * cos(g1 * 0.5) - q.y * sin(g1 * 0.5));
+			}
+		}
 		vec3 v = VERTEX - asos[s];
 		if (s != s0 && length(v) > 0.13) {
 			v += NORMAL * 0.009;
@@ -126,8 +182,9 @@ void vertex() {
 				v.x *= 1.0 - 0.30 * tz * d + 0.10 * tz * d * sin(TIME * 7.0 + VERTEX.y * 5.0);
 			}
 		} else if (s == 4) v.x += sin(TIME * 2.1 + xos * 9.0 + VERTEX.y * 3.0) * 0.05 * max(0.0, 1.2 - VERTEX.y);
-		p += w * (bur(q, v) + t);
-		n += w * bur(q, NORMAL);
+		float mw = mato && (s == 17 || s == 18) ? mato_bor : 0.0;
+		p += w * mix(bur(q, v) + t, mp, mw);
+		n += w * mix(bur(q, NORMAL), mr * NORMAL, mw);
 		tg += w * bur(q, TANGENT);
 	}
 	if (ot < 0.5 && !otda) p.y = max(p.y, 0.02); // yotganda va o'tirganda kiyim yerga botmaydi

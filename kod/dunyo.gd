@@ -105,6 +105,8 @@ var yem: MeshInstance3D
 var temur_o := [Vector3.ZERO, 0.0, 0.0] # chiziladigan joyi va qiyaligi
 var kuz := 1.0 # kamera uzoqligi: ikki barmoq bilan
 var ogish := 0.0 # burilishda yonboshlash
+var boyin := 0.0 # -1..1: ot burilishdan oldin bo'ynini o'sha tomonga buradi
+var toxt := 0.0 # 0..1: keskin to'xtayapti
 var burt := 0.0 # otning hozirgi burilish tezligi, rad/s
 var amal_t := ["", 0.0, 0.0] # Temurning hozirgi harakati: biridan ikkinchisiga silliq o'tadi (Jangchilar.silliq)
 var gavda := 0.0 # tezlansa old tomoni ko'tariladi, to'xtasa orqasiga o'tiradi
@@ -1311,6 +1313,8 @@ func _ot_yur(dt: float, j: Vector2) -> void:
 	tyon = wrapf(tyon + burt * dt, -PI, PI)
 	ogish = lerpf(ogish, clampf(atan(burt * tez / 9.8) * 0.42, -0.27, 0.27), minf(1.0, 5.0 * dt))
 	gavda = lerpf(gavda, 0.0 if havoda else Jangchilar.chok((tez - t0) / maxf(dt, 0.001)), minf(1.0, 6.0 * dt))
+	boyin = lerpf(boyin, clampf(farq * 1.2, -1.0, 1.0) if ist > 0.05 else 0.0, 1.0 - exp(-5.0 * dt))
+	toxt = Jangchilar.toxta(toxt, 0.0 if havoda else (tez - t0) / maxf(dt, 0.001), tez, dt)
 	var oldin := Vector2(-sin(tyon), -cos(tyon))
 	tv = (oldin if tez < 1.0 or tv.length() < 0.5 else tv.normalized().slerp(oldin, 1.0 - exp(-lerpf(11.0, 4.5, sirpan) * dt))) * tez # og'ir gavda burilishda eski yo'nalishida bir oz suriladi
 	if tez > 14.0: kuch -= dt * 3.6 * (1.0 + 2.0 * maxf(0.0, qiya))
@@ -1367,7 +1371,7 @@ func _piyoda_yur(dt: float, j: Vector2) -> void:
 		tyon = wrapf(tyon + burt * dt, -PI, PI)
 	else: burt = 0.0
 	var f0 := tfaza
-	tfaza = fmod(tfaza + dt * Jangchilar.odam(tez), 64.0)
+	tfaza = fmod(tfaza + dt * Jangchilar.odam(tez, 1.12), 64.0)
 	if floorf(f0 * 2.0) != floorf(tfaza * 2.0) and tez > 0.5 and sakr < 0.3: O.chal("qy" if Olam.tur(tp.x, tp.y).y < 0.35 else "qt", 0.3 + tez * 0.05)
 
 func _egar_yoni() -> Vector2: return otp + Vector2(-sin(otyon), -cos(otyon)).orthogonal() * EGAR
@@ -1706,13 +1710,16 @@ func _chiz(dt: float) -> void:
 			jch.yot = Vector2(ogish, gavda)
 			jch.chiz("temurp0", 0, tp.x, temur_o[0].y, tp.y, tyon, 1.03, 0.0, 0.0, 1.0, tfaza, minf(1.3, tez / 4.4), 0.0, 0.0)
 		if bosh_e > 0.0: jch.ot_amal = ["otla", fmod(sek * 0.21, 1.0), smoothstep(0.0, 1.0, bosh_e)]
+		jch.boyin = clampf(ot_bur * 0.7, -1.0, 1.0)
 		jch.chiz("temur0", 0, otp.x, oy, otp.y, otyon, 1.03, oqx, oqz, 1.0, otfaza, minf(2.4, maxf(ot_tez, absf(ot_bur) * 0.7) / 7.5), 0.0, 0.0 if min_y else -1.0)
 	else:
 		if sakr > 0.0:
 			jch.ot_amal = ["sakra", clampf(0.5 - tvy / 11.0, 0.0, 1.0), sakr]
 			jch.odam_amal = Jangchilar.silliq(amal_t, "otsakra", jch.ot_amal[1], sakr, dt, 9.0)
 		elif qin > 0.0 and qin < 1.0: jch.odam_amal = Jangchilar.silliq(amal_t, "qin", qin, minf(1.0, minf(qin, 1.0 - qin) * 9.0), dt, 9.0)
-		else: jch.odam_amal = Jangchilar.silliq(amal_t, "", 0.0, 0.0, dt, 9.0)
+		else: jch.odam_amal = Jangchilar.silliq(amal_t, "ottoxta" if toxt > 0.0 else "", fposmod(tfaza, 1.0), toxt, dt, 9.0)
+		if toxt > 0.0 and sakr <= 0.0: jch.ot_amal = ["toxta", fposmod(tfaza, 1.0), toxt]
+		jch.boyin = boyin
 		jch.yashir = qin > 0.75
 		jch.yot = Vector2(ogish, gavda)
 		jch.chiz("temur0", 0, tp.x, temur_o[0].y, tp.y, tyon, 1.03, temur_o[1], temur_o[2], 1.0, tfaza, minf(2.4, maxf(tez, absf(burt) * 0.7) / 7.5), 0.0, 0.0)
@@ -1763,6 +1770,7 @@ func _chiz(dt: float) -> void:
 		otl = h[13]
 		if otl > 0.0: jch.ot_amal = ["otla", fmod(sek * 0.21 + xos(i, 12.0), 1.0), otl] # uzoq tursa, ba'zi otlar bosh egib o'tlaydi
 		if i < 3: O.tuyoq(f0, h[3], tz, true, 0.22)
+		jch.boyin = clampf(h[6] * 0.6, -1.0, 1.0)
 		_ot_chiz(h[5], h[0], h[2], h[4], h[3], tz, kp, kf, 7.5 * lerpf(0.84, 1.18, xos(i, 13.0)), true, 0.0, 0.0, 1.0, clampf(h[6] * tz * 0.03, -0.18, 0.18))
 	for t: Dictionary in todalar:
 		var uz: float = t.p.distance_to(kp)

@@ -1,7 +1,7 @@
 # Temur qadami: ish holati
 Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtiring, birinchi tugamagan bosqichdan davom eting.
 
-- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.32 (25.12.2026). Undan oldingi qaytish nuqtasi: 0.31, `c20c3a8`.
+- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.33 (25.12.2026). Undan oldingi qaytish nuqtasi: 0.32, `40c7ac7`.
 - Hajm qoidasi (egasi 25.12.2026 da aniqlashtirdi): o'yinning umumiy hajmi muhim emas (1 GB ham mayli), HAR BIR YANGILANISH 97 MB dan oshmasin.
 - Yangilanish tizimi (0.32 dan): `yangilanish/oyin.pck` (0.32, 96,76 MB) asos bo'lib qoladi va O'ZGARTIRILMAYDI, `versiya.json` ham (0.31 va eskilar shu orqali 0.32 ga o'tadi). Keyingi versiyalar: `bash asbob/chiqar.sh` -> `yangilanish/q<versiya>.pck`, faqat o'zgargan fayllar (`godot --export-patch`), ro'yxati `qismlar.json`. Telefonda `kod/qismlar.gd` ularni ketma-ket ulaydi; ikki marta ochilmagan oxirgi qism o'zi olib tashlanadi. Versiya raqami har safar aniq 1 ga oshadi. `asosiy.tscn`, `kod/qismlar.gd`, `yuklovchi.gd` ni qism bilan yangilab bo'lmaydi.
 - Ehtiyot: `.godot` papkasi yo'qolsa va hamma narsa qayta import qilinsa, o'zgarmagan modellar ham qismga tushib, hajmni oshirishi mumkin. Tayyor qism ichini ko'rib chiqing.
@@ -44,7 +44,12 @@ Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtirin
 - [x] 0.31: egasi bergan musiqa, ikkalasi 45-soniyadan (`asbob/ovoz.py`, `ovoz/dasht.ogg`, `ovoz/yurish.ogg`). `kod/ovoz.gd fonlar`: "dasht" jang va safar, "yurish" menyu, saroy, reja, g'alaba; mag'lubiyat va tunda eski sokin kuy. Uzun musiqa oxirigacha chalinadi, xarita ochilganda uzilmaydi. Sinov: `musiqa`.
 - [x] 0.31: joy bo'shatildi, sifat o'zgarmagan: `dunyo_r, otov, mayda` rasmlari va `malumot/*.json` siqiq holda (`kod/siqiq.gd json`, `asbob/siq.py`); `ovoz/jang.ogg`, `ovoz/nogora.ogg`, `rasm/tosh0, tosh2` repoda bor, paketga kirmaydi.
 - [x] 0.32: yengil yangilanish (`kod/qismlar.gd`, `kod/yangilash.gd`, `kirish.tscn`, `asbob/chiqar.sh`). Sinov: `qoida` va paket bilan qo'lda (pastda).
-4. [ ] Harakatlar: burilish, to'xtash, zarba, oyoq sirpanishi. (O'tlash 0.25 da tuzatildi: tumshuq bo'yinga emas, boshga bog'landi, `asbob/odam/bitta.py`.)
+4. [x] Harakatlar (0.33). (O'tlash 0.25 da tuzatildi: tumshuq bo'yinga emas, boshga bog'landi, `asbob/odam/bitta.py`.)
+   - Temurning plashi: `kod/mato.gd` (7 x 8 nuqta, og'irlik, shamol, gavda, oyoq, ot va to'n etagiga tegish, ishqalanish), chizilishi `shader/odam.gdshader` (`plash`, `mato_bor`). Suyaklar joyini mato.gd `holat()`, `suyak()` shader bilan BIR XIL hisoblaydi: shaderdagi harakat tanlovi o'zgarsa, ikkalasi birga o'zgarsin. Askarlar plashi eski usulda (harakat teksturasidan). O'tirganda, minayotganda, yiqilganda fizika o'chadi. 0.21-0.32 da bu fizika yo'q edi.
+   - Tuyoq: `asbob/tuyoq.py` (`yeldir.py` dan KEYIN) oyoq yerda turgan paytni aniq bir tekis qiladi, `malumot/yurish.json` ga `*2` kalitlar yozadi. Orqa o'ng oyoq chap oyoqning bo'g'imlari bilan yurardi: `harakat.py OYOQ` har oyoqqa o'zinikini beradi. Qadam sanog'i kliplardan o'lchangan: `kod/jangchilar.gd qadam, odam`.
+   - Faqat harakatni yangilash: `KLIP=<papka>` bilan `rig.py`, keyin `asbob/odam/klip.gd` modelga yozadi (mesh va rasmga tegmaydi).
+   - Burilish: `jch.boyin` (ot bo'yni, chavandoz gavdasi), to'xtash: `toxta`, `ottoxta` kliplari, zarba: `otzarba`, `otzarba2`, `otzarba3`; Temurda zarba navbati (`tnavbat`) va tig' tekkanda 0,07 s ushlanish (`tushla`).
+   - Sinov: `harakat`.
 5. [ ] Shaharlar va tabiat.
 6. [ ] Yorug'lik: soya, chang, kechqurun.
 7. [ ] Tugmalar va kamera.
@@ -55,6 +60,10 @@ Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtirin
 - Ochiq dunyoda bir kadrda ~0,8-1,15 mln uchburchak (0.23 da Samarqand yonida: past grafikada 0,76 dan 0,81 ga, yuqorida 0,96 dan 1,15 mln ga oshdi); eng og'iri yaqin odam va otlar.
 
 - O'zi yurayotgan ot karvon yonidagi uy va daraxt orasida tiqilib qolishi 0.25 da tuzatildi (`_berkdan_chiq`: 1 m li ikkinchi izlash, `qisil`). Ikki uy orasidagi juda tor joyda hali ham qolib ketishi mumkin.
+
+## Sinov natijasi (0.33)
+Qism 6,45 MB (23 fayl). To'liq to'plam: yo'llar 16 dan 16, janglar va qamallar joyida. "Karvondan o'ta olmadi" bir marta chiqdi, 3 marta qayta yurgizilganda takrorlanmadi (tasodifiy, 0.29 da ham bo'lgan). To'plam boshlangach faqat `kod/mato.gd` o'zgardi (bukilishga qarshilik, sag'riga qaytish); shundan keyin `harakat`, `jism`, `ot`, `tosiq suchjou` qayta o'tdi. Taqlid: 0.32 yangilanishni topdi, yukladi, qayta ochilganda 0.33; paketdan menyu, dunyo, uy ko'rildi.
+Oyoq sirpanishi (o'rtacha tezlik farqi): ot 50-80% dan 0-4% ga (faqat yo'rtishdan chopishga o'tish lahzasida 24% gacha), odam oddiy yurish va yugurishda 0-6%, yurishdan yugurishga o'tishda 15% gacha. Plash hisobi serverda kadrga ~0,25 ms. Telefonda o'lchanmagan.
 
 ## Sinov natijasi (0.32)
 Yig'ilgan paketlar bilan ilova ochilishi taqlid qilindi (serverda, telefonda emas): asosdan 33 -> 34 va birdan 34+35 yuklash, yangi kod, ovoz va o'zgargan rasm ulanishi, buzuq hash rad etilishi, chala fayl, ochilmaydigan yangilanishdan uchinchi ochilishda qaytish. Kod va bitta ovoz o'zgarsa qism 0,04 MB, bitta rasm o'zgarsa 0,43 MB.
@@ -90,4 +99,4 @@ To'liq to'plam o'tdi, faqat karvon sinovi bir joyda yiqildi (yuqoridagi ma'lum k
 To'liq to'plam o'tdi, faqat yuqoridagi karvon sinovi bir joyda (suchjou) yiqildi. Paket ichidan dunyo, jang va saroy ochildi. Buyruqlar: `asbob/sinov.sh`, `TQ_KALIT=<kalit papkasi> asbob/chiqar.sh`.
 
 ## Keyingi qadam
-Egasidan 0.29 bo'yicha telefon natijasini (S20 Ultra 5G: FPS, tiniqlik foizi, grafika darajasi) olish, 3-bosqichning qolgani (Temur va ot yuzasi, qo'l, poyabzal, yuz shakllari), keyin 4-bosqich (harakatlar). 5-bosqichdan qoldi: qamal maydonining yeri, qal'a ichidagi uylarga kirish.
+Egasidan telefon natijasini (S20 Ultra 5G: FPS, tiniqlik foizi) olish, 3-bosqichning qolgani (yuz shakllari, qo'l, poyabzal), keyin 6-bosqich (yorug'lik).

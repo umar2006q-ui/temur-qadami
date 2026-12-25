@@ -798,7 +798,7 @@ func _yur(x: Dictionary, o: Dictionary, dt: float, uz: float, korin: bool, yd: f
 	o.p = d._sig(yp, o.yon, o.ish == "otla")
 	var s: float = o.v.length()
 	if s > 0.25 and not CHAQQON.has(tur): o.yon = lerp_angle(o.yon, atan2(-o.v.x, -o.v.y), minf(1.0, 7.0 * dt))
-	o.fr = Jangchilar.tort(tur, o.qad, TOLA[tur], o.bo) if TOLA.has(tur) else Jangchilar.odam(s, o.bo, 3.6 if o.bo < 0.85 else 4.4)
+	o.fr = Jangchilar.tort(tur, o.qad, TOLA[tur], o.bo) if TOLA.has(tur) else Jangchilar.odam(s, o.bo * 0.72, 3.6) if o.bo < 0.85 else Jangchilar.odam(s, o.bo)
 	if uz < 25.0 and o.ish == "otla" and tur != "tuya": d.katta.append([o.p, o.yon, 2.5, 1.35])
 
 func _varrak(o: Dictionary) -> void: # shamolda suzadi, ipi qo'liga tortilgan

@@ -28,6 +28,7 @@ class Askar:
 	var burt := 0.0 # ot burilish tezligi
 	var faza := randf()
 	var zarba := 0.0
+	var usl := randi() % 3 # zarba turi: har gal boshqasi
 	var olim := -1.0 # manfiy = tirik
 	var ketdi := false # maydondan chiqib ketgan
 	var jon := 60.0
@@ -128,6 +129,11 @@ var kuz := 1.0 # kamera uzoqligi: ikki barmoq bilan
 var tjon := 100.0
 var tzarba := 0.0
 var tzarba_kut := 0.0
+var tusl := 0 # zarba turi: 0 tepadan, 1 o'ngga yalab, 2 chapga
+var tnavbat := false # zarba tugamasdan yana bosildi
+var tushla := 0.0 # tig' tekkanda bir lahza ushlanib qoladi
+var boyin := 0.0
+var toxt := 0.0
 var tkamon_kut := 0.0
 var toq: int = 24 + H.s.oq
 var men_yiq := 0 # Temur o'zi yiqitganlar
@@ -1306,8 +1312,10 @@ func _askarlar(dt: float) -> void:
 			if a.tom == 3: a.yon = 0.0
 			a.faza = fmod(a.faza + dt * (Jangchilar.odam(tz) if a.piyoda else Jangchilar.qadam(tz)), 64.0)
 			if a.zarba > 0.0:
-				a.zarba += dt * 1.7
-				if a.zarba >= 1.0: a.zarba = 0.0
+				a.zarba += dt * (1.45 + 0.5 * fposmod(a.rang * 7.7, 1.0)) # hamma bir tekis urmaydi
+				if a.zarba >= 1.0:
+					a.zarba = 0.0
+					a.usl = (a.usl + 1 + randi() % 2) % 3
 			var f := a.p - kp
 			var uz := f.length()
 			if not yuqori and (uz < 3.6 or (uz > 9.0 and f.dot(kf) < 0.0)): continue # kamera orqasida yoki uni to'sib turibdi
@@ -1325,12 +1333,13 @@ func _askarlar(dt: float) -> void:
 				if not a.piyoda and tz > 2.0: # burilishda ichkariga yotadi
 					var yot := clampf(a.burt * tz * 0.03, -0.18, 0.18)
 					jch.yot.x = yot
+					jch.boyin = clampf(a.burt * 0.5, -1.0, 1.0)
 			var w := maxf(0.0, a.olim)
 			if a.yiq > 0.0 and a.olim < 0.0: w = minf(minf(1.0, (1.7 - a.yiq) * 4.0 + (0.6 if a.havo else 0.0)), a.yiq * 1.8)
 			if a.tom == 3 and not a.havo: # narvonda oyoq-qo'l qimirlaydi
 				a.faza = fmod(a.faza + dt * 0.45, 64.0)
 				tz = 3.0
-			jch.chiz(a.kal, dr, a.p.x, y - 0.12 * yer.loy(a.p.x, a.p.y), a.p.y, a.yon, a.olcham * (lerpf(1.5, 1.0, minf(1.0, yaq * 2.0)) if tepa else 1.0), qx, qz, a.rang, a.faza, minf(1.0, tz / 4.4) if a.piyoda else minf(1.4, tz / 7.5), a.zarba, w + a.tash)
+			jch.chiz(a.kal, dr, a.p.x, y - 0.12 * yer.loy(a.p.x, a.p.y), a.p.y, a.yon, a.olcham * (lerpf(1.5, 1.0, minf(1.0, yaq * 2.0)) if tepa else 1.0), qx, qz, a.rang, a.faza, minf(1.0, tz / 4.4) if a.piyoda else minf(1.4, tz / 7.5), a.zarba + a.usl if a.zarba > 0.0 else 0.0, w + a.tash)
 		g.bayroq.position = Vector3(g.mar.x if not g.ust else g.langar.x, yer.bal(g.mar.x, g.mar.y) + (Qamal.HD if g.ust else 0.0), g.mar.y)
 	_otlar(dt, kp)
 	if qm:
@@ -1348,8 +1357,12 @@ func _askarlar(dt: float) -> void:
 	if sakr > 0.0:
 		jch.ot_amal = ["sakra", clampf(0.5 - thv / 11.0, 0.0, 1.0), sakr]
 		jch.odam_amal = ["otsakra", jch.ot_amal[1], sakr]
+	elif toxt > 0.0 and tolim < 0.0:
+		jch.ot_amal = ["toxta", fposmod(tfaza, 1.0), toxt]
+		if tzarba <= 0.0: jch.odam_amal = ["ottoxta", fposmod(tfaza, 1.0), toxt]
+	if tolim < 0.0: jch.boyin = boyin
 	if qalqon and tzarba <= 0.0: jch.odam_amal = ["qalqon", 0.5, 1.0]
-	jch.chiz("temur0", 0, tp.x, ty, tp.y, tyon, 1.03, tqx, tqz, 1.0, tfaza, minf(1.4, maxf(tv.length(), absf(burt) * 0.7) / 7.5), tzarba, maxf(0.0, tolim))
+	jch.chiz("temur0", 0, tp.x, ty, tp.y, tyon, 1.03, tqx, tqz, 1.0, tfaza, minf(1.4, maxf(tv.length(), absf(burt) * 0.7) / 7.5), tzarba + tusl if tzarba > 0.0 else 0.0, maxf(0.0, tolim))
 	if qm:
 		qm.xalq_yur(dt, kadr)
 		qm.xalq_chiz(jch, kam.position)
@@ -1527,10 +1540,15 @@ func _temur_zarar(z: float, dan: Vector2) -> void:
 			if sk: g.qol = -1.0 # buyruqlaringiz o'rniga endi sarkardalar o'ylaydi (_aql)
 
 func zarba_ber() -> void:
-	if tzarba_kut > 0.0 or tolim >= 0.0: return
+	if tolim >= 0.0: return
+	if tzarba > 0.0 or tzarba_kut > 0.0:
+		tnavbat = tzarba > 0.3
+		return
 	tzarba = 0.01
 	tzarba_kut = 0.55
 	nishon = _eng_yaqin(9.0)
+	var yn := Vector2(cos(tyon), -sin(tyon)).dot((nishon.p - tp).normalized()) if nishon else 0.0 # dushman qaysi yonda: + o'ngda
+	tusl = ([2, 2, 0] if yn < -0.35 else ([1, 0, 1] if yn > 0.35 else [1 + randi() % 2, randi() % 2 * 2, randi() % 2]))[tusl] # bir xil zarba ketma-ket kelmaydi
 	turgan = false
 	O.chal("siltash", 0.8)
 
@@ -1557,7 +1575,8 @@ func _temur(dt: float) -> void:
 	tzarba_kut -= dt
 	tkamon_kut -= dt
 	if tzarba > 0.0:
-		tzarba += dt * 1.75
+		tushla -= dt
+		tzarba += dt * (0.2 if tushla > 0.0 else (2.2 if tzarba < 0.36 else 1.9))
 		if tzarba >= 0.5 and not turgan:
 			turgan = true
 			var f := Vector2(-sin(tyon), -cos(tyon))
@@ -1572,7 +1591,13 @@ func _temur(dt: float) -> void:
 			if n:
 				O.chal("tan" if n > 1 or randf() < 0.6 else "qilich", 0.9)
 				ktitra = 0.25
-		if tzarba >= 1.0: tzarba = 0.0
+				tushla = 0.07
+		if tzarba >= 1.0:
+			tzarba = 0.0
+			if tnavbat:
+				tnavbat = false
+				tzarba_kut = 0.0
+				zarba_ber()
 	if tolim >= 0.0:
 		tolim = minf(1.0, tolim + dt * 1.4)
 		tv = tv.move_toward(Vector2.ZERO, 12.0 * dt)
@@ -1612,6 +1637,8 @@ func _temur(dt: float) -> void:
 					O.chal("tan", 0.8, 0.8)
 				tp += m.normalized() * (1.7 - minf(1.7, m.length())) * minf(1.0, 5.0 * dt)
 	if nishon or tolim >= 0.0: burt = 0.0
+	boyin = lerpf(boyin, clampf(burt * 0.6, -1.0, 1.0), 1.0 - exp(-7.0 * dt))
+	toxt = Jangchilar.toxta(toxt, 0.0 if th > 0.05 or tzarba > 0.0 or tolim >= 0.0 else (tv.length() - tez0) / maxf(dt, 0.001), tv.length(), dt)
 	ogish = lerpf(ogish, clampf(atan(burt * tv.length() / 9.8) * 0.42, -0.25, 0.25), minf(1.0, 5.0 * dt))
 	gavda = lerpf(gavda, Jangchilar.chok((tv.length() - tez0) / maxf(dt, 0.001)) if th <= 0.05 else 0.0, minf(1.0, 6.0 * dt))
 	tez0 = tv.length()

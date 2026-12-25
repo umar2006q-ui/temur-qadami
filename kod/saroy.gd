@@ -75,6 +75,7 @@ func _ready() -> void:
 	await qadam(0.7, "Yo'llar")
 	_tugunlar()
 	jch = Jangchilar.new()
+	jch.shamol = Vector3(0.12, 0.0, 0.08) # saroy ichida shamol yo'q
 	add_child(jch)
 	for x: String in ["temurp", "amir", "vazir", "olim", "bobo", "piyoda", "piyodak", "usmonli", "xitoy", "mogul", "yolovchi", "temirchi", "ketmonchi", "nogora", "ayol", "kanizak", "qiz", "mahram"]: jch.qosh(x, 0, 12, 0.0)
 	kam = Camera3D.new()
@@ -325,7 +326,7 @@ func _temur(dt: float) -> void:
 	tp = tp.clamp(Vector2(-31.5, -72.5), Vector2(45.5, 66.0))
 	if dt > 0.0 and tez > 0.5 and tp.distance_to(eski) < tez * dt * 0.35: tv *= 0.8 # devorga taqalganda oyog'i joyida yugurmaydi
 	var f0 := tfaza
-	tfaza = fmod(tfaza + dt * Jangchilar.odam(tv.length()), 64.0)
+	tfaza = fmod(tfaza + dt * Jangchilar.odam(tv.length(), 1.09), 64.0)
 	if floorf(f0 * 2.0) != floorf(tfaza * 2.0) and tv.length() > 0.4: _qadam_ovoz()
 
 func _qadam_ovoz() -> void:
