@@ -1159,6 +1159,9 @@ func _aholi(H) -> void: # kun tartibi: kechasi uyda, tongda chiqadi, ibodatda sa
 			j.aho.chiz(0.05, j.tp, kf)
 			j.jch.tugat()
 	var tashqari := func(): return x.od.filter(func(o): return o.has("azo") and not o.uyda)
+	var orol: Dictionary = j.mah.joylar.issiqkol # bozori bor, uyi yo'q joy
+	if not orol.tayyor: j.mah._yasa(orol)
+	if j.aho._tuz("issiqkol").od.any(func(o): return not o.has("eshik") and (o.uyda or o.ish == "xaridor")): print("XATO: uysiz joyda xaridor bor")
 	yur.call(2.0, 60)
 	var kech: Array = tashqari.call().filter(func(o): return not o.has("tungi") and not o.has("toy"))
 	if kech.size() or not x.od.any(func(o): return o.has("tungi") and not o.uyda): print("XATO: kechasi ko'chada ", kech.size())

@@ -147,7 +147,7 @@ func _tuz(k: String) -> Dictionary: # shu joyning odamlari: har safar bir xil
 		var o: Dictionary = qosh.call("ketmonchi", "dala", Mahalla.dunyo(j, e[0] + lx, e[1] + lz), g.randf_range(0.95, 1.05), {"ekin": int(e[2])})
 		_uyli(x, o, h, k)
 		o.azo = x.oila[h[0]].azo[0]
-	if x.rasta: # bozor xaridorlari: rastama-rasta yuradi, savdolashadi
+	if x.rasta and uylar: # uysiz joyda (Issiqko'l) xaridor ham yo'q; bozor xaridorlari: rastama-rasta yuradi, savdolashadi
 		var yaqinlar := uylar.duplicate() # bozorga yaqin xonadonlar
 		yaqinlar.sort_custom(func(a, b): return a[1].distance_squared_to(x.rasta[0][1]) < b[1].distance_squared_to(x.rasta[0][1]))
 		for i in [12, 18, 26][H.s.grafika]:
