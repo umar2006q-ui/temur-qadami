@@ -1261,7 +1261,7 @@ func _askarlar(dt: float) -> void:
 	var kf := -Vector2(kam.basis.z.x, kam.basis.z.z).normalized()
 	var yuqori := tepa or bosqich == "reja"
 	var yur := bosqich != "reja" and dt > 0.0
-	jch.boshla()
+	jch.boshla(kam)
 	var surar := {} # yerda yotgan jismlarni oyog'i bilan suradiganlar
 	for g in guruh:
 		var n := g.a.size()
@@ -1320,6 +1320,7 @@ func _askarlar(dt: float) -> void:
 			var uz := f.length()
 			if not yuqori and (uz < 3.6 or (uz > 9.0 and f.dot(kf) < 0.0)): continue # kamera orqasida yoki uni to'sib turibdi
 			var y: float = yer.bal(a.p.x, a.p.y) + a.h + (qm.tepa(a.p) if qm and a.tom < 2 else 0.0)
+			if uz > 40.0 and a.tom != 3 and jch.chetda(Vector3(a.p.x, y + 1.2, a.p.y), 7.0): continue # soyasi ham ko'rinmaydi
 			var qx := 0.0
 			var qz := 0.0
 			var dr := 3

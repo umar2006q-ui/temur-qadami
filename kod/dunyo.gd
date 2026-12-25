@@ -148,6 +148,9 @@ var qala: Array = [] # yonidagi qal'a: [markaz, darvoza tomoni, darvozagacha mas
 var devorlar: Array = [] # [markaz, radius]: to'dalar shaharni uzoqdan aylanib o'tadi
 var tos := Yer.Tosiq.new() # yaqin shaharlarning devor va uylari
 var tos_sh: Array[String] = []
+var kat_b := {} # katak -> [daraxtlari chegarasi, {tur: tayyor bufer}]
+var daraxt_b := {} # uzoq surat qatlami -> oxirgi yuborilgan bufer
+var daraxt_o := [] # ular qaysi joy va radius uchun
 var kat_t := {} # katak -> daraxt tanasi va toshlar
 static var TOS: Dictionary
 var kqis := 1.0 # kamera devorga taqalsa yaqinlashadi
@@ -283,8 +286,10 @@ func _yer() -> void:
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = v
 	a[Mesh.ARRAY_INDEX] = ix
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	var st := SurfaceTool.new()
+	st.create_from_arrays(a)
+	st.optimize_indices_for_cache() # har nuqta kamroq marta hisoblanadi
+	var m := st.commit()
 	yer_mm = MultiMesh.new()
 	yer_mm.transform_format = MultiMesh.TRANSFORM_3D
 	yer_mm.use_custom_data = true
@@ -396,7 +401,7 @@ func _katak_yarat(k: Vector2i) -> void: # 64 m katak: joyi doim bir xil chiqadi
 	var ts := Yer.Tosiq.new()
 	if TOS.is_empty(): TOS = Siqiq.json("tosiq.json")
 	var qy: Array = mah.katakda(k)
-	mah.tosiq(k, ts, TOS)
+	mah.tosiq(k, ts, TOS, qy)
 	for j: Dictionary in qy: for d: Array in j.kat.get(k, []): # bog', terak va hovli daraxtlari
 		var t := Olam.tur(d[1].x, d[1].y)
 		var y := Olam.bal(d[1].x, d[1].y)
@@ -406,6 +411,8 @@ func _katak_yarat(k: Vector2i) -> void: # 64 m katak: joyi doim bir xil chiqadi
 		ts.qosh(d[1], 0.16 + d[2] * 0.016, 0.0, 0.0, y + d[2])
 	var om := Olam.orm(k.x * 64.0 + 32.0, k.y * 64.0 + 32.0)
 	var shim := smoothstep(-900.0, -2300.0, k.y * 64.0) # shimolda igna bargli va qayin o'rmonlari
+	var yaqin := [] # shu katakka tegishi mumkin bo'lgan shaharlar
+	for q: Vector2 in Olam._joy.values(): if q.distance_squared_to(Vector2(k) * 64.0 + Vector2(32, 32)) < 21000.0: yaqin.append(q) # (97.5 + 45.3)^2
 	for i in 16 + int(om * 34.0):
 		var p := Vector2(k) * 64.0 + (Vector2(g.randf(), g.randf()) * 64.0).clamp(Vector2(2.5, 2.5), Vector2(61.5, 61.5)) # tanasi qo'shni katakka o'tmasin
 		var t := Olam.tur(p.x, p.y)
@@ -420,7 +427,7 @@ func _katak_yarat(k: Vector2i) -> void: # 64 m katak: joyi doim bir xil chiqadi
 		var y := Olam.bal(p.x, p.y)
 		if y > Olam.qor_y(p.x, p.y) - 16.0 or absf(Olam.bal(p.x + 3.0, p.y) - y) > 2.6: continue
 		var ichida := qy.any(func(j): return j.c.distance_to(p) < j.q.R * (0.9 if j.q.dar.size() > 9 else 0.62))
-		for q: String in Olam.J.joy: if Olam.joy(q).distance_squared_to(p) < 9500.0: ichida = true
+		for q: Vector2 in yaqin: if q.distance_squared_to(p) < 9500.0: ichida = true
 		if ichida: continue
 		var b := g.randf_range(8.0, 15.0) if tur > 6 else g.randf_range(6.0, 10.5) if tur < 2 or tur == 3 else (g.randf_range(0.7, 1.9) if tur == 2 else pow(g.randf(), 3.0) * 2.6 + 0.35)
 		r.append([tur, Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3(b, b * g.randf_range(0.9, 1.15), b)), Vector3(p.x, y - 0.12, p.y)), p])
@@ -437,6 +444,14 @@ func _katak_yarat(k: Vector2i) -> void: # 64 m katak: joyi doim bir xil chiqadi
 		r.append([10, Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3(b, b, b)), Vector3(p.x, y - 0.05, p.y)), p])
 	katak[k] = r
 	kat_t[k] = ts
+	var ch := Rect2(r[0][2] if r else Vector2.INF, Vector2.ZERO)
+	var bf := {}
+	for d: Array in r:
+		ch = ch.expand(d[2])
+		if not bf.has(d[0]): bf[d[0]] = PackedFloat32Array()
+		bf[d[0]].append_array(_bufer(d[1]))
+	kat_b[k] = [ch, bf]
+	daraxt_o = []
 
 func _daraxt(nechta: int) -> void:
 	var m := Vector2i((tp / 64.0).floor())
@@ -452,27 +467,50 @@ func _daraxt(nechta: int) -> void:
 		for k: Vector2i in katak.keys(): if (k - m).length_squared() > (R + 3) * (R + 3):
 			katak.erase(k)
 			kat_t.erase(k)
+			kat_b.erase(k)
+			daraxt_o = []
 	var bor := not katak_nav.is_empty()
 	for i in nechta:
 		if katak_nav.is_empty(): break
 		_katak_yarat(katak_nav.pop_back())
 	if not (bor and katak_nav.is_empty()) and kadr % 24 != 3: return
+	if daraxt_o == [tp, dar_r]: return # joyimizda turibmiz: hech narsa o'zgarmagan
+	daraxt_o = [tp, dar_r]
 	var zich := false
-	var n := []
-	n.resize(daraxt_mm.size())
-	n.fill(0)
-	for l: Array in katak.values():
-		for d: Array in l:
-			var u := 0 if d[2].distance_squared_to(tp) < (900.0 if d[0] in [2, 4, 5, 10] else dar_r) else 1
-			var o: int = d[0] * 2 + u
-			if u == 0 and n[o] >= daraxt_mm[o].instance_count: # bog'da daraxt ko'p: batafsillari yaqinrog'idagina
-				zich = true
-				o += 1
-			if n[o] < daraxt_mm[o].instance_count:
-				daraxt_mm[o].set_instance_transform(n[o], d[1])
-				n[o] += 1
-	for i in n.size(): daraxt_mm[i].visible_instance_count = n[i]
+	var b := []
+	for i in daraxt_mm.size(): b.append(PackedFloat32Array() if i % 2 else []) # juft: batafsil, toq: uzoq surat
+	var yaqin := maxf(900.0, dar_r)
+	for k: Vector2i in kat_b:
+		var c: Array = kat_b[k]
+		if not is_inf(c[0].position.x) and tp.distance_squared_to(tp.clamp(c[0].position, c[0].end)) >= yaqin: # hammasi uzoqda: tayyor bo'lak
+			for t: int in c[1]: b[t * 2 + 1].append_array(c[1][t])
+			continue
+		for d: Array in katak[k]:
+			var o: int = d[0] * 2
+			if d[2].distance_squared_to(tp) < (900.0 if d[0] in [2, 4, 5, 10] else dar_r):
+				if b[o].size() < daraxt_mm[o].instance_count:
+					b[o].append(d[1])
+					continue
+				zich = true # bog'da daraxt ko'p: batafsillari yaqinrog'idagina
+			b[o + 1].append_array(_bufer(d[1]))
+	for i in b.size():
+		var m2 := daraxt_mm[i]
+		if i % 2 == 0:
+			m2.visible_instance_count = b[i].size()
+			for q in b[i].size(): m2.set_instance_transform(q, b[i][q])
+			continue
+		m2.visible_instance_count = mini(m2.instance_count, b[i].size() / 12)
+		b[i].resize(m2.instance_count * 12)
+		if m2.visible_instance_count and daraxt_b.get(i) != b[i]:
+			m2.buffer = b[i]
+			daraxt_b[i] = b[i]
 	dar_r = clampf(dar_r * (0.8 if zich else 1.08), 500.0, 2300.0) # uzoq surat tabiiy: 48 m dan almashadi
+
+static func _bufer(t: Transform3D) -> PackedFloat32Array: # MultiMesh tartibida
+	var x := t.basis.x
+	var y := t.basis.y
+	var z := t.basis.z
+	return PackedFloat32Array([x.x, y.x, z.x, t.origin.x, x.y, y.y, z.y, t.origin.y, x.z, y.z, z.z, t.origin.z])
 
 # ---------- Shaharlar ----------
 static func qolip(k: String) -> String: return Olam.qolip(k)
@@ -1689,7 +1727,7 @@ func _devor(p: Vector2) -> Vector2:
 func _chiz(dt: float) -> void:
 	jch.asl = tp
 	katta.clear()
-	jch.boshla()
+	jch.boshla(kam)
 	var kp := Vector2(kam.position.x, kam.position.z)
 	var kf := Vector2(-sin(kam.rotation.y), -cos(kam.rotation.y))
 	if piyoda:
@@ -1778,17 +1816,19 @@ func _chiz(dt: float) -> void:
 		var f := Vector2(-sin(t.yon), -cos(t.yon))
 		var jang: bool = t.hol == "ur" and t.has("raqib") and t.p.distance_to(t.raqib.p) < 16.0
 		var en := 3 if t.n < 30 else 5
+		var kal := _rangi(t)
+		var tz: float = t.v.length()
 		for i in mini(50, t.n):
 			var q: Vector2 = t.p - f * (4.0 * int(i / float(en))) + f.orthogonal() * (((i % en) - (en - 1) / 2.0) * 3.0 + sin(i * 7.1) * 0.6)
 			if jang: # safi buzilib, aralash urishadi
 				var a := i * 2.4 + sek * 0.12
 				q = t.p + f * 6.0 + Vector2.from_angle(a) * (3.0 + sqrt(i) * 2.6)
-				_ot_chiz(_rangi(t), q, t.yon + sin(sek * 0.5 + i * 1.9) * 1.1, 0.75 + fmod(i * 0.37, 0.4), sek * 0.5 + i * 0.31, 1.4, kp, kf, 7.5, false, fmod(sek * 0.8 + i * 0.37, 1.0) if i % 3 else 0.0)
+				_ot_chiz(kal, q, t.yon + sin(sek * 0.5 + i * 1.9) * 1.1, 0.75 + fmod(i * 0.37, 0.4), sek * 0.5 + i * 0.31, 1.4, kp, kf, 7.5, false, fmod(sek * 0.8 + i * 0.37, 1.0) if i % 3 else 0.0)
 				continue
 			q += Vector2(sin(sek * 0.21 + i * 1.9), cos(sek * 0.17 + i * 2.3)) * 0.7 # saf qotib turmaydi
 			if uz < 90.0: q = _yotiq(q, t.p)
 			if uz < 40.0: yer.iz_bos(q, t.v)
-			_ot_chiz(_rangi(t), q, t.yon + sin(sek * 0.31 + i * 2.7) * 0.07, 0.75 + fmod(i * 0.37, 0.4), t.faza + i * 0.31 + sin(sek * 0.23 + i * 1.3) * 0.8, t.v.length(), kp, kf, 7.5 * lerpf(0.84, 1.18, xos(i, 13.0)))
+			_ot_chiz(kal, q, t.yon + sin(sek * 0.31 + i * 2.7) * 0.07, 0.75 + fmod(i * 0.37, 0.4), t.faza + i * 0.31 + sin(sek * 0.23 + i * 1.3) * 0.8, tz, kp, kf, 7.5 * lerpf(0.84, 1.18, xos(i, 13.0)))
 	_odam_chiz(kp, kf)
 	aho.chiz(dt, kp, kf)
 	for i in range(jasad.size() - 1, -1, -1):
@@ -1802,6 +1842,11 @@ func _ot_chiz(kal: String, p: Vector2, yon: float, rang: float, faza: float, tz:
 	var f := p - kp
 	var uz := f.length()
 	if uz > 20.0 and f.dot(kf) < uz * 0.45: return jch.amal_och() # kadrdan tashqarida: qolgan hisob ham kerak emas
+	var y := INF
+	var p0 := p
+	if uz > 40.0: # soyasi ham ko'rinmaydigan masofa
+		y = Olam.bal(p.x, p.y)
+		if jch.chetda(Vector3(p.x, y + 1.2, p.y), 7.0): return jch.amal_och()
 	if uz < 90.0 and not ozi:
 		var ot_ := kal.begins_with("otliq") or kal.begins_with("savdogar")
 		var tuya := kal.begins_with("tuya")
@@ -1813,7 +1858,7 @@ func _ot_chiz(kal: String, p: Vector2, yon: float, rang: float, faza: float, tz:
 		f = p - kp
 		uz = f.length()
 	if uz < 3.4 or (uz > 9.0 and f.dot(kf) < 0.0): return jch.amal_och() # ko'rinmagan odamning harakati keyingi chizilganga (Temurga) o'tib ketmasin
-	var y := Olam.bal(p.x, p.y)
+	if p != p0 or y == INF: y = Olam.bal(p.x, p.y)
 	var dr := Jangchilar.daraja(uz)
 	if uz < 130.0: dr = mini(dr, 2) # eng qo'pol model rasmga o'xshaydi: faqat juda uzoqda
 	var qx := 0.0
@@ -1883,6 +1928,7 @@ func _process(dt: float) -> void:
 	if ot_nav < 0 and ol.distance_to(ot_m) > 14.0: _ot_boshla(ol)
 	_ot_davom(1 if Engine.max_fps > 90 else 2)
 	_daraxt(1 if Engine.max_fps > 90 else 2)
+	mah.oldindan()
 	if kadr % 40 == 0: _shaharlar()
 	elif kadr % 40 == 20:
 		mah.yangila(tp)

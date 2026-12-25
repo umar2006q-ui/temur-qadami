@@ -25,11 +25,27 @@ void vertex() {
 	vec2 o = MODEL_MATRIX[3].xz;
 	vec2 p = mod(o - kam.xz + maydon * 0.5, maydon) - maydon * 0.5 + kam.xz;
 	vec4 y = textureLod(bal, (p - markaz + yarim) / (2.0 * yarim), 0.0);
-	float n = dog(p, 0.0).g, u = distance(p, kam.xz) / (maydon * 0.5);
+	float u = distance(p, kam.xz) / (maydon * 0.5);
 	float ich = step(max(abs(p.x - markaz.x), abs(p.y - markaz.y)), yarim - 4.0) * smoothstep(0.45, 0.2, y.g) * smoothstep(1.0, 0.72, u);
+	// Ko'rinmaydigan tup (kadrdan 3 m dan ko'proq tashqarida, doira chetida, yalang joyda) shu yerda to'xtaydi: qolgan hisob faqat ko'rinadiganiga
+	vec4 kj = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(p.x, y.r, p.y, 1.0));
+	vec2 kc = 3.0 * vec2(length(vec2(PROJECTION_MATRIX[0][0], PROJECTION_MATRIX[2][3])), length(vec2(PROJECTION_MATRIX[1][1], PROJECTION_MATRIX[2][3])));
+	float bor = kj.w < -3.0 || abs(kj.x) - kc.x > kj.w || abs(kj.y) - kc.y > kj.w ? 0.0 : ich;
+	float yassi = smoothstep(6.0, 13.0, distance(p, CAMERA_POSITION_WORLD.xz)); // yaqinida haqiqiy barglar bor: yassi tup tepadan yulduzga o'xshaydi
+	vec3 d1 = vec3(0.0); // yirik dog', p * 0.043
+	float n = 0.0;
+	if (bor > 0.0) {
+		d1 = textureLod(sh, p * 0.043, 0.0).rgb;
+		n = clamp((d1.g + textureLod(sh, vec2(p.x * 0.0193 - p.y * 0.0151, p.x * 0.0151 + p.y * 0.0193), 0.0).g - 1.0) * 0.75 + 0.5, 0.0, 1.0); // dog(p, 0.0).g
+#ifndef TIG
+		if (n <= 0.25 || yassi <= 0.0) bor = 0.0;
+#endif
+	}
+	gul = 0.0;
+	yr = uch = vec3(0.0);
+	bh = 0.0;
+	if (bor > 0.0) {
 	float lola = 0.0;
-	float qq = quruq_ulush(textureLod(sh, p * 0.008, 0.0).r, n);
-	yr = yer_ortacha(p);
 #ifdef DUNYO
 	vec2 dp = p * 0.2 + vec2(2496.0, 1878.0), du = dp / vec2(6400.0, 2732.0);
 	float dq = step(3200.0, dp.x);
@@ -43,11 +59,6 @@ void vertex() {
 	lola = fasl.x * smoothstep(0.05, 0.3, kb - kk); // o'rmonda emas, dashtda
 	kk = max(kb, ya * 0.85);
 	C = mix(C, vec3(0.20, 0.215, 0.105), max(ya * 0.7, smoothstep(0.30, 0.85, kk) * 0.6));
-	qq = clamp(1.0 - kk * 1.15 + (textureLod(sh, p * 0.008, 0.0).r - 0.5) * 0.9, 0.0, 1.0);
-	yr = mix(textureLod(maysa, p * 0.071, 5.0).rgb, textureLod(quruq, p * 0.057, 5.0).rgb, qq) * tus;
-	yr = mix(yr, C * (0.24 + dot(yr, vec3(0.3, 0.55, 0.15)) * 2.5) * mix(vec3(0.98, 0.97, 0.9), vec3(0.70, 0.78, 0.52), kk), 0.62) * (0.72 + 0.56 * textureLod(sh, p * 0.043, 0.0).r);
-	yr = mix(yr, yr * vec3(0.94, 1.05, 0.86), fasl.x * smoothstep(0.1, 0.5, kk));
-	yr = tabiiy(mix(yr, yr * vec3(1.12, 0.95, 0.72), fasl.y * smoothstep(0.1, 0.5, kk)));
 #else
 	float kk = 0.55;
 #endif
@@ -59,22 +70,16 @@ void vertex() {
 #ifdef DUNYO
 	zich *= 1.0 - smoothstep(0.15, 0.4, dl.r); // ko'chada o't yo'q
 	if (et >= 0) { // ekin: bir tekis va zich, qator oralig'i ochiq
-		yr = mix(yr, ekin(et, fasl) * 1.35, 0.85); // yer shaderidagi yorug'lik bilan teng
 		zich = et == 2 || et == 7 ? 0.0 : 1.0;
 		boy = (et == 0 ? 1.55 : et == 1 ? 0.95 : et == 3 ? 1.15 : et == 4 ? 0.42 : et == 6 ? 1.05 : boy * 0.8) * (0.85 + 0.3 * fract(o.x * 5.13 + o.y * 1.7));
 		if (et == 0) boy *= 1.0 - 0.75 * max(fasl.y, fasl.z);
-		if (et == 3) zich = smoothstep(-0.1, 0.35, cos((fract(dl.b * 0.5) > 0.25 ? dlq.x : dlq.y) * TAU / 1.25 + (textureLod(sh, p * 0.043, 0.0).r - 0.5) * 1.6));
-		qq = et == 0 || et == 4 ? 1.0 - fasl.x : 0.0;
+		if (et == 3) zich = smoothstep(-0.1, 0.35, cos((fract(dl.b * 0.5) > 0.25 ? dlq.x : dlq.y) * TAU / 1.25 + (d1.r - 0.5) * 1.6));
 	}
 #endif
-	gul = 0.0;
 #ifdef TIG
-	float bor = ich * (0.35 + 0.65 * smoothstep(0.2, 0.6, n)) * zich;
-	bh = UV.y;
+	bor = ich * (0.35 + 0.65 * smoothstep(0.2, 0.6, n)) * zich; // ko'paytirish tartibi muhim: yaxlitlash o'zgarsa ingichka barg bir piksel siljiydi
 	boy *= 1.0 + 0.35 * kk;
 	bor *= 1.0 + 0.55 * kk; // ko'kalamzorda tuplar quyuqroq
-	float xil = fract(UV.x * 7.3 + o.x * 3.7);
-	uch = (0.62 + 1.05 * COLOR.rgb) * mix(yr * vec3(1.24, 1.32, 0.95), mix(vec3(0.42, 0.36, 0.17), vec3(0.52, 0.45, 0.27), xil) * (0.35 + tus.g), clamp(qq * 0.75 + (xil - 0.5) * 0.7 + fasl.y * 0.35 - fasl.x * 0.25, 0.0, 1.0));
 	gul = step(0.80 - 0.45 * lola, fract(o.y * 5.37)) * smoothstep(0.50, 0.62, dg.b + serob * 0.12) * (1.0 + 2.99 * fract(dg.r * 9.0 + o.x * 0.7)) * step(fasl.y + fasl.z * 2.0, 0.4 + 0.6 * fasl.x);
 	if (gul > 0.5 && gul < 2.0 && fasl.x < 0.3) gul += 1.0; // lola faqat bahorda
 	if (UV.x < 1.5) gul = 0.0; // gul modeli alohida (asbob/ot.py): uv.x 2 poya, 3 gulbarg
@@ -84,7 +89,28 @@ void vertex() {
 		if (UV.x < 2.5) gul = 0.0;
 	}
 #else
-	float bor = ich * smoothstep(0.25, 0.5, n) * zich * smoothstep(6.0, 13.0, distance(p, CAMERA_POSITION_WORLD.xz)); // yaqinida haqiqiy barglar bor: yassi tup tepadan yulduzga o'xshaydi
+	bor = ich * smoothstep(0.25, 0.5, n) * zich * yassi;
+#endif
+	if (bor > 0.0) {
+#ifdef DUNYO
+	float ar = textureLod(sh, p * 0.008, 0.0).r, qq = clamp(1.0 - kk * 1.15 + (ar - 0.5) * 0.9, 0.0, 1.0);
+	yr = mix(textureLod(maysa, p * 0.071, 5.0).rgb, textureLod(quruq, p * 0.057, 5.0).rgb, qq) * tus;
+	yr = mix(yr, C * (0.24 + dot(yr, vec3(0.3, 0.55, 0.15)) * 2.5) * mix(vec3(0.98, 0.97, 0.9), vec3(0.70, 0.78, 0.52), kk), 0.62) * (0.72 + 0.56 * d1.r);
+	yr = mix(yr, yr * vec3(0.94, 1.05, 0.86), fasl.x * smoothstep(0.1, 0.5, kk));
+	yr = tabiiy(mix(yr, yr * vec3(1.12, 0.95, 0.72), fasl.y * smoothstep(0.1, 0.5, kk)));
+	if (et >= 0) {
+		yr = mix(yr, ekin(et, fasl) * 1.35, 0.85); // yer shaderidagi yorug'lik bilan teng
+		qq = et == 0 || et == 4 ? 1.0 - fasl.x : 0.0;
+	}
+#else
+	float qq = quruq_ulush(textureLod(sh, p * 0.008, 0.0).r, n);
+	yr = yer_ortacha(p);
+#endif
+#ifdef TIG
+	bh = UV.y;
+	float xil = fract(UV.x * 7.3 + o.x * 3.7);
+	uch = (0.62 + 1.05 * COLOR.rgb) * mix(yr * vec3(1.24, 1.32, 0.95), mix(vec3(0.42, 0.36, 0.17), vec3(0.52, 0.45, 0.27), xil) * (0.35 + tus.g), clamp(qq * 0.75 + (xil - 0.5) * 0.7 + fasl.y * 0.35 - fasl.x * 0.25, 0.0, 1.0));
+#else
 	float q = step(1.0 - qq * 0.8, fract(o.x * 7.31 + o.y * 3.17)); // qurigan tuplar
 	UV.x = (UV.x * 0.98 + 0.01 + (q > 0.5 ? 3.0 : floor(fract(o.x * 3.7) * 3.0))) / 4.0;
 	bh = 1.0 - UV.y;
@@ -104,8 +130,9 @@ void vertex() {
 	yr *= xr;
 	uch *= xr;
 #endif
-	yr *= bulut(p);
-	uch *= bulut(p);
+	float bs = bulut(p);
+	yr *= bs;
+	uch *= bs;
 	float qorli = 0.0;
 #ifdef DUNYO
 	qorli = fasl.z * smoothstep(0.92, 0.5, du.y);
@@ -128,6 +155,9 @@ void vertex() {
 	VERTEX.y -= dot(ol, ol) * uzun * 0.5; // egilgan barg cho'zilmaydi
 	VERTEX += mt * vec3(p.x - o.x, y.r - 0.03, p.y - o.y) / ko;
 	NORMAL = normalize(vec3(NORMAL.x * 0.45, 1.0, NORMAL.z * 0.45));
+	}
+	}
+	if (bor <= 0.0) VERTEX = vec3(0.0);
 }
 void fragment() {
 #ifdef TIG

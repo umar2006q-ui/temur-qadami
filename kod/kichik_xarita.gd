@@ -76,9 +76,10 @@ func _belgilar() -> void:
 	for k: String in j.qishloqlar:
 		var q: Vector2 = j.qishloqlar[k][0]
 		if oyna.has_point(q): _u.draw_rect(Rect2(_e(q) - Vector2(2, 2), Vector2(4, 4)), Color(0.25, 0.16, 0.08))
-	for k: String in Olam.J.joy:
-		var q := Olam.joy(k)
-		if not oyna.grow(60.0).has_point(q): continue
+	var keng := oyna.grow(60.0)
+	for k: String in Olam._joy:
+		var q: Vector2 = Olam._joy[k]
+		if not keng.has_point(q): continue
 		var e := _e(q)
 		_u.draw_rect(Rect2(e - Vector2(5, 5), Vector2(10, 10)), Color(0.05, 0.05, 0.08))
 		_u.draw_rect(Rect2(e - Vector2(3.5, 3.5), Vector2(7, 7)), _rang(k))

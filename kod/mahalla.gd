@@ -89,50 +89,80 @@ static func eshik(m: String, p: Vector2, a: float, y: float) -> Dictionary: # p 
 	var e: Array = ESHIK[m]
 	return {"p": p + Vector2(e[0], e[1]).rotated(-a), "a": a + e[2], "t": Vector2(sin(a + e[2]), cos(a + e[2])), "en": e[3], "b": e[4], "y": y + e[5]}
 
+static var _yol: Array = [] # katta yo'llar: [chegarasi, nuqtalari]
 func _yasa(j: Dictionary) -> void:
-	j.tayyor = true
-	var yl := [] # yaqindan o'tgan katta yo'llar
-	for y: Array in Olam.J.yol:
-		for i in range(3, y.size()):
-			var a := Vector2(y[i - 1][0], y[i - 1][1])
-			var b := Vector2(y[i][0], y[i][1])
-			if Geometry2D.get_closest_point_to_segment(j.c, a, b).distance_to(j.c) < j.q.R + 20.0: yl.append([a, b])
-	var qosh_ := joylar.values().filter(func(o): return o != j and o.c.distance_to(j.c) < o.q.R + j.q.R) # yaqin qo'shnilar yerni teng bo'lishadi
-	for u: Array in j.q.uy:
-		var p := dunyo(j, u[1], u[2])
-		if qosh_.any(func(o): return o.c.distance_to(p) < j.c.distance_to(p) + 12.0): continue
-		if Olam.tur(p.x, p.y).x > 0.08 or yl.any(func(s): return Geometry2D.get_closest_point_to_segment(p, s[0], s[1]).distance_to(p) < (21.0 if u[0] != "bozor" else 8.5)): continue
-		var past := 1e9
-		var tepa := -1e9
-		for e: Vector2 in [Vector2(-9, -8), Vector2(9, -8), Vector2(9, 8), Vector2(-9, 8)]:
-			var h := Olam.bal(p.x + e.x, p.y + e.y)
-			past = minf(past, h)
-			tepa = maxf(tepa, h)
-		if tepa - past > (1.3 if u[0] in ["hovli6", "hovli7"] else 2.5): continue
-		var y := (past + tepa) / 2.0 - (0.2 if tepa - past > 0.3 else 0.02)
-		if FASAD.has(u[0]): # eshigi yerga botgan yoki suvga qaragan uy qurilmaydi
-			var e := eshik(u[0], p, j.a + u[3], y)
-			var q: Vector2 = e.p + e.t * 1.2
-			var f: Vector2 = p + Vector2(FASAD[u[0]][1], FASAD[u[0]][2]).rotated(-j.a - u[3])
-			if absf(Olam.bal(q.x, q.y) - e.y) > 0.9 or absf(Olam.bal(f.x, f.y) - y) > 1.1 or Olam.tur(q.x, q.y).x > 0.08 or Olam.tur(f.x, f.y).x > 0.08: continue
-		j.uy.append([NOM.find(u[0]), p, j.a + u[3], y, u[0]])
-		_buyumlar(j, j.uy[-1])
-		if FASAD.has(u[0]):
-			var f: Array = FASAD[u[0]]
-			j.by.append([BUYUM.find(f[0]), p + Vector2(f[1], f[2]).rotated(-j.uy[-1][2]), j.uy[-1][2] + f[3], j.uy[-1][3], f[0], p])
-	for b: Array in j.by.duplicate(): # qo'shni hovlining devori ichiga tushgani olinadi
-		if j.uy.any(func(u):
-			var l: Vector2 = (b[1] - u[1]).rotated(u[2])
-			return u[4] != "bozor" and l.length() < 13.0 and absf(l.x) < 10.6 and absf(l.y) < 9.6 and not (b[5] == u[1])): j.by.erase(b)
-	_ibodatxona(j, yl, qosh_)
-	_quduqlar(j, yl, qosh_)
-	_daryo(j, yl, qosh_)
-	_ichkari(j)
-	for d: Array in j.q.dar:
-		var p := dunyo(j, d[1], d[2])
-		if j.ib.any(func(b): return b[0].distance_to(p) < 14.0): continue # ibodat maydonida daraxt bo'lmaydi
-		if not qosh_.any(func(o): return o.c.distance_to(p) < j.c.distance_to(p)) and not yl.any(func(s): return Geometry2D.get_closest_point_to_segment(p, s[0], s[1]).distance_to(p) < 6.0):
-			j.kat.get_or_add(Vector2i((p / 64.0).floor()), []).append([int(d[0]), p, d[3]])
+	while not j.tayyor: _bolak(j)
+
+func _bolak(j: Dictionary) -> void: # joy qurilishining bitta bo'lagi: yaqinlashguncha har kadrda bittadan, kadr qotmaydi
+	if not j.has("ish"):
+		var yl := [] # yaqindan o'tgan katta yo'llar
+		if _yol.is_empty(): for y: Array in Olam.J.yol:
+			var p := PackedVector2Array()
+			var ch := Rect2(Vector2(y[2][0], y[2][1]), Vector2.ZERO)
+			for i in range(2, y.size()):
+				p.append(Vector2(y[i][0], y[i][1]))
+				ch = ch.expand(p[-1])
+			_yol.append([ch, p])
+		for y: Array in _yol: if y[0].grow(j.q.R + 21.0).has_point(j.c):
+			var p: PackedVector2Array = y[1]
+			for i in range(1, p.size()): if Geometry2D.get_closest_point_to_segment(j.c, p[i - 1], p[i]).distance_to(j.c) < j.q.R + 20.0: yl.append([p[i - 1], p[i]])
+		j["ish"] = [yl, joylar.values().filter(func(o): return o != j and o.c.distance_to(j.c) < o.q.R + j.q.R), 0, 0, 0] # yo'llar, yaqin qo'shnilar (yerni teng bo'lishadi), nechta uy, qaysi bosqich, ibodatxona uchun nechta joy ko'rildi
+		return
+	var ish: Array = j.ish
+	var yl: Array = ish[0]
+	var qosh_: Array = ish[1]
+	if ish[2] < j.q.uy.size():
+		for u: Array in j.q.uy.slice(ish[2], ish[2] + 8): _uy(j, u, yl, qosh_)
+		ish[2] += 8
+		return
+	ish[3] += 1
+	match ish[3]:
+		1: for b: Array in j.by.duplicate(): # qo'shni hovlining devori ichiga tushgani olinadi
+			if j.uy.any(func(u):
+				var l: Vector2 = (b[1] - u[1]).rotated(u[2])
+				return u[4] != "bozor" and l.length() < 13.0 and absf(l.x) < 10.6 and absf(l.y) < 9.6 and not (b[5] == u[1])): j.by.erase(b)
+		2: if _ibodatxona(j, yl, qosh_, ish[4]): # joy topilmaguncha bo'lib-bo'lib qidiradi
+			ish[4] += 60
+			ish[3] = 1
+		3: _quduqlar(j, yl, qosh_)
+		4: _daryo(j, yl, qosh_)
+		5: _ichkari(j)
+		6:
+			for d: Array in j.q.dar:
+				var p := dunyo(j, d[1], d[2])
+				if j.ib.any(func(b): return b[0].distance_to(p) < 14.0): continue # ibodat maydonida daraxt bo'lmaydi
+				if not qosh_.any(func(o): return o.c.distance_to(p) < j.c.distance_to(p)) and not yl.any(func(s): return Geometry2D.get_closest_point_to_segment(p, s[0], s[1]).distance_to(p) < 6.0):
+					j.kat.get_or_add(Vector2i((p / 64.0).floor()), []).append([int(d[0]), p, d[3]])
+			j.erase("ish")
+			j.tayyor = true
+
+func _uy(j: Dictionary, u: Array, yl: Array, qosh_: Array) -> void:
+	var p := dunyo(j, u[1], u[2])
+	if qosh_.any(func(o): return o.c.distance_to(p) < j.c.distance_to(p) + 12.0): return
+	if Olam.tur(p.x, p.y).x > 0.08 or yl.any(func(s): return Geometry2D.get_closest_point_to_segment(p, s[0], s[1]).distance_to(p) < (21.0 if u[0] != "bozor" else 8.5)): return
+	var past := 1e9
+	var tepa := -1e9
+	for e: Vector2 in [Vector2(-9, -8), Vector2(9, -8), Vector2(9, 8), Vector2(-9, 8)]:
+		var h := Olam.bal(p.x + e.x, p.y + e.y)
+		past = minf(past, h)
+		tepa = maxf(tepa, h)
+	if tepa - past > (1.3 if u[0] in ["hovli6", "hovli7"] else 2.5): return
+	var y := (past + tepa) / 2.0 - (0.2 if tepa - past > 0.3 else 0.02)
+	if FASAD.has(u[0]): # eshigi yerga botgan yoki suvga qaragan uy qurilmaydi
+		var e := eshik(u[0], p, j.a + u[3], y)
+		var q: Vector2 = e.p + e.t * 1.2
+		var f: Vector2 = p + Vector2(FASAD[u[0]][1], FASAD[u[0]][2]).rotated(-j.a - u[3])
+		if absf(Olam.bal(q.x, q.y) - e.y) > 0.9 or absf(Olam.bal(f.x, f.y) - y) > 1.1 or Olam.tur(q.x, q.y).x > 0.08 or Olam.tur(f.x, f.y).x > 0.08: return
+	j.uy.append([NOM.find(u[0]), p, j.a + u[3], y, u[0]])
+	_buyumlar(j, j.uy[-1])
+	if FASAD.has(u[0]):
+		var f: Array = FASAD[u[0]]
+		j.by.append([BUYUM.find(f[0]), p + Vector2(f[1], f[2]).rotated(-j.uy[-1][2]), j.uy[-1][2] + f[3], j.uy[-1][3], f[0], p])
+
+var navbat: Array[String] = [] # yaqinlashib kelayotgan, hali qurilmagan joylar
+func oldindan() -> void: # har kadrda chaqiriladi
+	while navbat and joylar[navbat[-1]].tayyor: navbat.pop_back()
+	if navbat: _bolak(joylar[navbat[-1]])
 
 func _buyumlar(j: Dictionary, u: Array) -> void: # hovlining ko'cha devori yoniga; joyi doim bir xil
 	var nom: String = u[4]
@@ -209,19 +239,19 @@ func _daryo(j: Dictionary, yl: Array, qosh_: Array) -> void: # qirg'oqda: bitta 
 			var m := p + g * (1.2 if nom == "kema" else -0.6)
 			j.by.append([BUYUM.find(nom), m, a + (PI / 2.0 + 0.35 if nom == "kema" else 0.0), Olam.bal(m.x, m.y) - (0.1 if nom == "kema" else 0.0), nom, m])
 
-func _ibodatxona(j: Dictionary, yl: Array, qosh_: Array) -> void: # ko'chaga yaqin bo'sh joyga quriladi; yonida saf tortiladigan maydoni bor
+func _ibodatxona(j: Dictionary, yl: Array, qosh_: Array, boshi: int) -> bool: # true: yana qidirish kerak. ko'chaga yaqin bo'sh joyga quriladi; yonida saf tortiladigan maydoni bor
 	var sh: String = Olam.yaqin_joy(j.c)
 	var n: String = Din.din(sh)
 	j["din"] = n
 	var b := Din.bino(n, j.tur)
-	if b == "": return
+	if b == "": return false
 	var katta: bool = j.q.R > 150.0
 	var yon := Din.yon(n, j.c)
 	if j.tur in ["qishloq1", "rqishloq1", "xqishloq1"]: # bu qishloq modelining o'zida bor
 		j.ib.append([dunyo(j, 0.0, -8.0), yon])
-		return
+		return false
 	var old := Vector2(sin(yon), cos(yon)) # eshik tomoni
-	for i in 520:
+	for i in range(boshi, mini(boshi + 60, 520)):
 		var r: float = lerpf(76.0 if katta else 30.0, j.q.R * 0.72, fposmod(i * 0.618, 1.0) * minf(1.0, 0.3 + i / 120.0))
 		var a := i * 2.4
 		var l := Vector2(sin(a), cos(a)) * r
@@ -246,7 +276,8 @@ func _ibodatxona(j: Dictionary, yl: Array, qosh_: Array) -> void: # ko'chaga yaq
 		if s.max() - s.min() > (1.3 if i < 200 else 2.0 if i < 340 else 2.8): continue
 		j.uy.append([NOM.find(b), p, yon, (s.max() + s.min()) / 2.0 + 0.1, b])
 		j.ib.append([p + old * Din.JOYI[b], yon])
-		if not katta or j.ib.size() > 1: return
+		if not katta or j.ib.size() > 1: return false
+	return boshi + 60 < 520
 
 func katakda(k: Vector2i) -> Array: # shu katakka tegadigan joylar
 	var o := Vector2(k) * 64.0 + Vector2(32, 32)
@@ -257,9 +288,9 @@ func katakda(k: Vector2i) -> Array: # shu katakka tegadigan joylar
 		r.append(j)
 	return r
 
-func tosiq(k: Vector2i, ts: RefCounted, tos: Dictionary) -> void: # hovli devorlari daraxtlar bilan bitta katakda turadi
+func tosiq(k: Vector2i, ts: RefCounted, tos: Dictionary, qy: Array) -> void: # hovli devorlari daraxtlar bilan bitta katakda turadi
 	var o := Rect2(Vector2(k) * 64.0, Vector2(64, 64)).grow(3.0)
-	for j: Dictionary in katakda(k):
+	for j: Dictionary in qy:
 		for u: Array in j.uy + j.by:
 			if not o.grow(14.0).has_point(u[1]): continue
 			for t: Array in tos[u[4]]:
@@ -297,7 +328,9 @@ func yangila(tp: Vector2) -> void:
 		var uz: float = j.c.distance_to(tp)
 		if uz > 2600.0: continue
 		tr.append([uz - j.q.R, k])
-		if uz > j.q.R + UZOQ: continue
+		if uz > j.q.R + UZOQ:
+			if uz < j.q.R + UZOQ + 300.0 and not j.tayyor and not k in navbat: navbat.append(k)
+			continue
 		if not j.tayyor: _yasa(j)
 		for u: Array in j.uy:
 			var d2: float = u[1].distance_squared_to(tp)

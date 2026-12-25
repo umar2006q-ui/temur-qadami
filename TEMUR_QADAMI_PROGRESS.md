@@ -1,7 +1,7 @@
 # Temur qadami: ish holati
 Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtiring, birinchi tugamagan bosqichdan davom eting.
 
-- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.33 (25.12.2026). Undan oldingi qaytish nuqtasi: 0.32, `40c7ac7`.
+- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.34 (25.12.2026). Undan oldingi qaytish nuqtasi: 0.33, `44a4d5b`.
 - Hajm qoidasi (egasi 25.12.2026 da aniqlashtirdi): o'yinning umumiy hajmi muhim emas (1 GB ham mayli), HAR BIR YANGILANISH 97 MB dan oshmasin.
 - Yangilanish tizimi (0.32 dan): `yangilanish/oyin.pck` (0.32, 96,76 MB) asos bo'lib qoladi va O'ZGARTIRILMAYDI, `versiya.json` ham (0.31 va eskilar shu orqali 0.32 ga o'tadi). Keyingi versiyalar: `bash asbob/chiqar.sh` -> `yangilanish/q<versiya>.pck`, faqat o'zgargan fayllar (`godot --export-patch`), ro'yxati `qismlar.json`. Telefonda `kod/qismlar.gd` ularni ketma-ket ulaydi; ikki marta ochilmagan oxirgi qism o'zi olib tashlanadi. Versiya raqami har safar aniq 1 ga oshadi. `asosiy.tscn`, `kod/qismlar.gd`, `yuklovchi.gd` ni qism bilan yangilab bo'lmaydi.
 - Ehtiyot: `.godot` papkasi yo'qolsa va hamma narsa qayta import qilinsa, o'zgarmagan modellar ham qismga tushib, hajmni oshirishi mumkin. Tayyor qism ichini ko'rib chiqing.
@@ -61,6 +61,20 @@ Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtirin
 
 - O'zi yurayotgan ot karvon yonidagi uy va daraxt orasida tiqilib qolishi 0.25 da tuzatildi (`_berkdan_chiq`: 1 m li ikkinchi izlash, `qisil`). Ikki uy orasidagi juda tor joyda hali ham qolib ketishi mumkin.
 
+## Tezlik qoidalari (0.34)
+Tezlashtirish rasmni ham, o'yinni ham o'zgartirmaydi. Biror narsani kamaytirish (tiniqlik, soya, odam, daraxt, masofa) faqat egasidan so'rab qilinadi.
+- Ko'rinmaydigan askar `kod/jangchilar.gd boshla(kam)` da ajraladi: ekranga chizilmaydi, soyasi qoladi. Yangi olomon shu yo'ldan o'tsin.
+- Og'ir qurilish bir kadrda qilinmaydi: `kod/mahalla.gd oldindan()` va `_bolak()` joyni 300 m oldindan bo'laklab quradi, `kod/aholi.gd _tayyor()` ko'cha va uylar ro'yxatini bir marta hisoblaydi.
+- Daraxt katagi `PackedFloat32Array` bo'lib tayyor turadi (`kod/dunyo.gd _katak_yarat`, `_daraxt`): yuzlab `set_instance_transform` o'rniga bitta `buffer`.
+- `shader/ot.gdshaderinc`: ko'rinmaydigan o't erta to'xtaydi. `bor` ning ko'paytirish tartibi o'zgarmasin: yaxlitlash farqidan ingichka barg siljiydi.
+- Odam modeli yig'ilgach `asbob/odam/kesh.gd` yursin (`oyinga.sh` o'zi chaqiradi): har nuqta kamroq marta hisoblanadi.
+- Isbot tartibi: eski va yangi kod bir xil urug' bilan yuritiladi, holat satrlari va rasm piksellari solishtiriladi, vaqt navbatma-navbat kamida 2 martadan o'lchanadi.
+
+## Sinov natijasi (0.34)
+To'liq to'plam yakuniy skriptlarda: yo'llar 16 dan 16, janglar va qamallar joyida; "karvondan o'ta olmadi" bir marta chiqdi, 2 marta qayta yurgizilganda takrorlanmadi (tasodifiy, oldin ham bo'lgan). To'plam ketayotganda faqat o't shaderi o'zgardi (hisob tartibi), u rasm bilan tekshirildi.
+Bir xillik: 0.33 bilan holat izlari teng (dunyo: Samarqand, Buxoro, Xonbaliq; jang: Ilyos, Qozon, Samarqand, Kesh), 378 joyning uylari, ko'chalari va odamlari teng. O't shaderi 4 sahnada 0 bayt farq. Butun rasm (960x432) 7 sahnada 0-43 piksel farq qiladi: modelda aynan ustma-ust yotgan uchburchaklarning chizilish tartibi, ko'zga ko'rinmaydi.
+Skript vaqti serverda, kadrga (0.33 -> 0.34): Samarqand yoni 5,6 -> 4,8 ms, Kesh 6,8 -> 5,9, jang 2,7 -> 2,4; Samarqandga chopib borishda eng uzun kadr (birinchisidan tashqari) 27 -> 10 ms, p99 8,7 -> 6,6. Videokarta: odam va ot modellarida hisoblanadigan nuqta ~40-50% kam (Temur 40%, uzoqdagi eng yengil model 20%), o't nuqtalarining ~25% i erta to'xtaydi (sanab chiqilgan, telefonda o'lchanmagan).
+
 ## Sinov natijasi (0.33)
 Qism 6,45 MB (23 fayl). To'liq to'plam: yo'llar 16 dan 16, janglar va qamallar joyida. "Karvondan o'ta olmadi" bir marta chiqdi, 3 marta qayta yurgizilganda takrorlanmadi (tasodifiy, 0.29 da ham bo'lgan). To'plam boshlangach faqat `kod/mato.gd` o'zgardi (bukilishga qarshilik, sag'riga qaytish); shundan keyin `harakat`, `jism`, `ot`, `tosiq suchjou` qayta o'tdi. Taqlid: 0.32 yangilanishni topdi, yukladi, qayta ochilganda 0.33; paketdan menyu, dunyo, uy ko'rildi.
 Oyoq sirpanishi (o'rtacha tezlik farqi): ot 50-80% dan 0-4% ga (faqat yo'rtishdan chopishga o'tish lahzasida 24% gacha), odam oddiy yurish va yugurishda 0-6%, yurishdan yugurishga o'tishda 15% gacha. Plash hisobi serverda kadrga ~0,25 ms. Telefonda o'lchanmagan.
@@ -99,4 +113,4 @@ To'liq to'plam o'tdi, faqat karvon sinovi bir joyda yiqildi (yuqoridagi ma'lum k
 To'liq to'plam o'tdi, faqat yuqoridagi karvon sinovi bir joyda (suchjou) yiqildi. Paket ichidan dunyo, jang va saroy ochildi. Buyruqlar: `asbob/sinov.sh`, `TQ_KALIT=<kalit papkasi> asbob/chiqar.sh`.
 
 ## Keyingi qadam
-Egasidan telefon natijasini (S20 Ultra 5G: FPS, tiniqlik foizi) olish, 3-bosqichning qolgani (yuz shakllari, qo'l, poyabzal), keyin 6-bosqich (yorug'lik).
+Egasidan telefon natijasini (S20 Ultra 5G: FPS, tiniqlik foizi) olish: 0.34 tezlashtirishi faqat serverda o'lchangan. Keyin 3-bosqichning qolgani (yuz shakllari, qo'l, poyabzal), so'ng 6-bosqich (yorug'lik).

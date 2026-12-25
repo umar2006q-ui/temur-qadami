@@ -84,14 +84,18 @@ func _draw() -> void:
 	draw_line(Vector2(w * 0.5, y), Vector2(w * 0.5, y + 26), Ui.OLTIN, 2.0)
 	var k: Camera3D = j.kam
 	var band: Array[float] = []
-	var yaqinlar: Array = j.shaharlar.keys().filter(func(k): return not j.qishloqlar.has(k))
-	yaqinlar.sort_custom(func(a, b): return Olam.joy(a).distance_squared_to(j.tp) < Olam.joy(b).distance_squared_to(j.tp))
-	for n: String in yaqinlar:
+	var yaqinlar := [] # [masofa, nomi, o'rni]: faqat kompasga chiqadiganlari
+	for n: String in j.shaharlar:
+		if n == H.s.nishon or j.qishloqlar.has(n): continue
 		var p: Vector2 = Olam.joy(n)
 		var uz: float = p.distance_to(j.tp)
-		if uz > 1500.0 or n == H.s.nishon: continue
-		var o := _yonalish(p)
-		if absf(o) > 240.0 or uz < 100.0 or band.any(func(q): return absf(q - o) < 95.0): continue
+		if uz <= 1500.0 and uz >= 100.0: yaqinlar.append([uz, n, p])
+	yaqinlar.sort()
+	for q: Array in yaqinlar:
+		var n: String = q[1]
+		var uz: float = q[0]
+		var o := _yonalish(q[2])
+		if absf(o) > 240.0 or band.any(func(q): return absf(q - o) < 95.0): continue
 		band.append(o)
 		_yoz(self, Vector2(w * 0.5 + o, y + 46), Olam.J.joy[n].nom, 16, Color(_rang(n), clampf(1.6 - uz / 1100.0, 0.25, 1.0)))
 	if j.nishon != Vector2.INF and j.tp.distance_to(j.nishon) > 90.0:

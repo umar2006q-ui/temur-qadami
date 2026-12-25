@@ -36,7 +36,8 @@ var asl := Vector2.ZERO: # ochiq dunyoda sanoq boshi Temur bilan yuradi: soya an
 		asl = v
 		position = Vector3(v.x, 0, v.y)
 var mat := {} # tur -> material
-var qat := {} # kalit -> [MultiMesh, bufer, soni, soya MultiMesh]
+var qat := {} # kalit -> [MultiMesh, bufer, soni, soya MultiMesh, kadrdan tashqaridagilar buferi: faqat soyasi chiziladi]
+var chet: Array = [] # kameraning to'rt yon tekisligi: kadrga tushmagan nusxa videokartaga yuborilmaydi. Bo'sh: hammasi chiziladi
 
 # Keyingi bitta chiz() uchun qo'shimcha harakat (nomi, fazasi 0..1, kuchi 0..1); chizilgach o'chadi
 var odam_amal := ["", 0.0, 0.0]
@@ -46,7 +47,7 @@ var yot := Vector2.ZERO # x burilishda ichkariga yotishi, y to'xtaganda orqasiga
 var boyin := 0.0 # burilish -1..1 (+ chapga): ot bo'ynini, chavandoz gavdasini shu tomonga buradi
 var mato: Mato # Temurning plashi
 var shamol := Vector3(1.6, 0.0, 1.2)
-var kal := {} # kalit -> [ODAM qatori, jamoa]
+var kal := {} # kalit -> [ODAM qatori, jamoa, modellarining qatlamlari, otining qatlamlari]
 
 static func model(nom: String) -> ArrayMesh: return load("res://model/odam/%s.res" % nom)
 
@@ -88,9 +89,10 @@ static func hayvon_mat(tur: String, namlik: float) -> ShaderMaterial:
 	return mt
 
 func qosh(tur: String, rang: int, _sigim: int, namlik: float) -> void:
-	kal["%s%d" % [tur, rang]] = [ODAM.get(tur, []), rang]
+	var qatlar := func(n: String) -> Array: return range(4).map(func(u: int) -> Array: return qat[n + str(u)])
 	if not ODAM.has(tur):
 		if not mat.has(tur): _yasa(tur, M[tur].map(func(x): return Yer.mesh_ol(x)), hayvon_mat(tur, namlik))
+		kal["%s%d" % [tur, rang]] = [[], rang, [qatlar.call(tur)], []]
 		return
 	var l: Array = ODAM[tur][1].duplicate()
 	if ODAM[tur][0]: l.append("temur_ot" if tur == "temur" else "ot")
@@ -99,6 +101,7 @@ func qosh(tur: String, rang: int, _sigim: int, namlik: float) -> void:
 		var m := model("ot" if n == "temur_ot" else n)
 		if n == "temur": mato = Mato.new(m)
 		_yasa(n, [m] + m.get_meta("lod"), material(n, namlik))
+	kal["%s%d" % [tur, rang]] = [ODAM[tur], rang, ODAM[tur][1].map(qatlar), qatlar.call(l[-1]) if ODAM[tur][0] else []]
 
 func _yasa(nom: String, meshlar: Array, mt: ShaderMaterial) -> void:
 	mat[nom] = mt
@@ -110,10 +113,11 @@ func _yasa(nom: String, meshlar: Array, mt: ShaderMaterial) -> void:
 		mm.mesh = meshlar[u]
 		mm.instance_count = 16
 		mm.visible_instance_count = 0
+		mm.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 260, 400)) # har kadrda qayta hisoblanmasin
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.material_override = mt
-		mi.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 260, 400))
+		mi.custom_aabb = mm.custom_aabb
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
 		var sy: MultiMesh = null # soyani bir pog'ona yengil model tashlaydi: ko'zga farqi yo'q, ish ancha kam
@@ -126,9 +130,7 @@ func _yasa(nom: String, meshlar: Array, mt: ShaderMaterial) -> void:
 			si.custom_aabb = mi.custom_aabb
 			si.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 			add_child(si)
-		var b := PackedFloat32Array()
-		b.resize(16 * 20)
-		qat[nom + str(u)] = [mm, b, 0, sy]
+		qat[nom + str(u)] = [mm, PackedFloat32Array(), 0, sy, PackedFloat32Array()]
 
 static func qadam(v: float) -> float: # ot: shu tezlikda soniyasiga necha to'liq qadam. Uzunliklar (m) kliplardan o'lchangan, tuyoq yerda sirpanmaydi (asbob/tuyoq.py, sinov: harakat); chegaralar shader/odam.gdshader bilan bir xil
 	var y := v / 7.5
@@ -167,26 +169,15 @@ static func daraja(uz: float) -> int:
 func olka(o: float) -> void: # qurolsiz odamlar kiyimi bo'yog'i: 0 Turon, 1 dasht, 2 janub, 3 Xitoy
 	for n: String in mat: if n in FUQARO: mat[n].set_shader_parameter("olka", o)
 
-func boshla() -> void:
-	for q: Array in qat.values(): q[2] = 0
+func boshla(kam: Camera3D = null) -> void: # kam: shu kameraga ko'rinmaydigani chizilmaydi, kadrning o'zida turgan bo'lsin
+	chet = kam.get_frustum().slice(2) if kam else []
+	for q: Array in qat.values():
+		q[1].clear()
+		q[4].clear()
 
-func _yoz(kalit: String, tr: PackedFloat32Array, r: float, g: float, bl: float, rang: float, faza: float, tez: float, zarba: float, olim: float) -> void:
-	var q: Array = qat[kalit]
-	var o: int = q[2] * 20
-	if o >= q[1].size(): # joy yetmadi: ikki barobar kengayadi
-		q[1].resize(q[1].size() * 2)
-		for m: MultiMesh in [q[0], q[3]]: if m: m.instance_count = q[1].size() / 20
-	q[2] += 1
-	var b: PackedFloat32Array = q[1]
-	for i in 12: b[o + i] = tr[i]
-	b[o + 12] = r
-	b[o + 13] = g
-	b[o + 14] = bl
-	b[o + 15] = rang # har kimga xos son
-	b[o + 16] = fposmod(faza, 1.0) # videokartada yarim aniqlikdagi son: katta faza sakrab-sakrab yurardi
-	b[o + 17] = tez
-	b[o + 18] = zarba
-	b[o + 19] = olim
+func chetda(p: Vector3, r: float) -> bool: # markazi p, radiusi r bo'lgan narsa kadrga umuman tushmaydi
+	for t: Plane in chet: if t.distance_to(p) > r: return true
+	return false
 
 func kim(kalit: String, rang: float) -> String: # shu kalit va shaxsiy songa qaysi model to'g'ri keladi
 	var l: Array = kal[kalit][0][1]
@@ -198,6 +189,13 @@ func chiz(kalit: String, daraja_: int, x: float, y: float, z: float, yon: float,
 	var o: Array = k[0]
 	var ot: bool = o.is_empty() or o[0]
 	if o: olcham *= o[3]
+	var bufer := 4 if chetda(Vector3(x, y + 1.2, z), 4.0 * maxf(1.0, olcham)) else 1
+	var l: Array = k[2]
+	var q: Array = l[int(fposmod(rang * 97.31, 1.0) * l.size()) if o else 0][daraja_] # kim() bilan bir xil
+	var temur: bool = o and o[1][0] == "temur"
+	if bufer == 4 and not q[3] and not temur: # na o'zi, na soyasi kerak
+		if o: amal_och()
+		return
 	if not ot: # odam qiyalikda ham tik turadi
 		qx = 0.0
 		qz = 0.0
@@ -206,22 +204,29 @@ func chiz(kalit: String, daraja_: int, x: float, y: float, z: float, yon: float,
 	var c := cos(yon) * olcham
 	var s := sin(yon) * olcham
 	var tr := PackedFloat32Array([c, -yot.x * c - oldga * s, s, x - asl.x, c * qx - s * qz, olcham, s * qx + c * qz - yot.y * olcham, y - yot.y * 0.2, -s, yot.x * s - oldga * c, c, z - asl.y])
-	if o.is_empty(): return _yoz(kalit.left(-1) + str(daraja_), tr, 1.0, 1.0, 1.0, rang, faza, tez, zarba, olim)
-	var m := kim(kalit, rang)
 	var bl := float(k[1])
+	var fz := fposmod(faza, 1.0) # videokartada yarim aniqlikdagi son: katta faza sakrab-sakrab yurardi
+	if o.is_empty(): # hayvon
+		q[bufer].append_array(tr)
+		q[bufer].append_array(PackedFloat32Array([1.0, 1.0, 1.0, rang, fz, tez, zarba, olim]))
+		return
+	var yiq := fmod(olim, 2.0)
 	if ot:
 		var a: Array = ot_amal
-		var nom := "temur_ot" if m == "temur" else "ot"
-		if a[0]: _yoz(nom + str(daraja_), tr, KLIP_OT.find(a[0]) + 1.0, a[1], bl + minf(a[2], 1.0) * 0.97, rang, faza, tez, boyin, maxf(0.0, fmod(olim, 2.0)))
-		else: _yoz(nom + str(daraja_), tr, 0.0, 0.0, bl, rang, faza, tez, boyin, maxf(0.0, fmod(olim, 2.0)))
+		var b: PackedFloat32Array = k[3][daraja_][bufer]
+		b.append_array(tr)
+		if a[0]: b.append_array(PackedFloat32Array([KLIP_OT.find(a[0]) + 1.0, a[1], bl + minf(a[2], 1.0) * 0.97, rang, fz, tez, boyin, maxf(0.0, yiq)]))
+		else: b.append_array(PackedFloat32Array([0.0, 0.0, bl, rang, fz, tez, boyin, maxf(0.0, yiq)]))
 		bl += 8.0
 	if olim >= 0.0:
 		var a: Array = odam_amal
 		if yashir or olim >= 2.0: bl += 4.0
-		if m == "temur": mato.yur(get_process_delta_time(), Transform3D(Vector3(tr[0], tr[4], tr[8]), Vector3(tr[1], tr[5], tr[9]), Vector3(tr[2], tr[6], tr[10]), Vector3(x, tr[7], z)), ot, tez, faza, zarba, olim, a, boyin if zarba <= 0.0 else 0.0, mat.temur, shamol)
+		if temur: mato.yur(get_process_delta_time(), Transform3D(Vector3(tr[0], tr[4], tr[8]), Vector3(tr[1], tr[5], tr[9]), Vector3(tr[2], tr[6], tr[10]), Vector3(x, tr[7], z)), ot, tez, faza, zarba, olim, a, boyin if zarba <= 0.0 else 0.0, mat.temur, shamol)
 		if ot and zarba <= 0.0 and boyin != 0.0: zarba = boyin * 0.5 - 1.0
-		if a[0]: _yoz(m + str(daraja_), tr, KLIP.find(a[0]) + 1.0, a[1], bl + minf(a[2], 1.0) * 0.97, rang, faza, tez, zarba, fmod(olim, 2.0))
-		else: _yoz(m + str(daraja_), tr, 0.0, 0.0, bl, rang, faza, tez, zarba, fmod(olim, 2.0))
+		var b: PackedFloat32Array = q[bufer]
+		b.append_array(tr)
+		if a[0]: b.append_array(PackedFloat32Array([KLIP.find(a[0]) + 1.0, a[1], bl + minf(a[2], 1.0) * 0.97, rang, fz, tez, zarba, yiq])) # rang: har kimga xos son
+		else: b.append_array(PackedFloat32Array([0.0, 0.0, bl, rang, fz, tez, zarba, yiq]))
 	amal_och()
 
 func amal_och() -> void:
@@ -233,8 +238,20 @@ func amal_och() -> void:
 
 func tugat() -> void:
 	for q: Array in qat.values():
-		if q[2]: q[0].buffer = q[1] # bo'sh turlar videokartaga yuborilmaydi
-		q[0].visible_instance_count = q[2]
-		if not q[3]: continue
-		if q[2]: q[3].buffer = q[1]
-		q[3].visible_instance_count = q[2]
+		var b: PackedFloat32Array = q[1]
+		var n := b.size() / 20
+		var j: int = n + q[4].size() / 20 # soyasi bilan
+		if j > q[0].instance_count:
+			for m: MultiMesh in [q[0], q[3]]: if m: m.instance_count = nearest_po2(j)
+		var joy: int = q[0].instance_count * 20
+		q[2] = n
+		q[0].visible_instance_count = n
+		if q[3]: q[3].visible_instance_count = j
+		if j == 0: continue # bo'sh turlar videokartaga yuborilmaydi
+		if q[3]:
+			var sb := b.duplicate()
+			sb.append_array(q[4])
+			sb.resize(joy)
+			q[3].buffer = sb
+		b.resize(joy)
+		if n: q[0].buffer = b

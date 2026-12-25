@@ -9,11 +9,13 @@ static var OX: float # (0,0) nuqta turgan katak: xarita g'arbga kengaysa ham esk
 static var OZ: float
 const CHEKKA := Rect2(-12480, -9390, 32000, 13660) # dunyo chegarasi, metr (asbob/dunyo.py)
 static var bal_i: Image
+static var _h0: float # J.h0
 static var _b: PackedByteArray
 static var _t: PackedByteArray # rgb: suv, yo'l, ko'kat (yarim aniqlikda)
 static var _tw: int
 static var _o: PackedByteArray # o'rmon zichligi, 40 m katak
 static var _ow: int
+static var _joy := {} # joy nomi -> Vector2
 static var graf := {} # joy -> [[qo'shni, uzunlik, yo'l raqami]]
 
 static func yukla() -> void: # faqat joylar: xarita va qoidalar uchun yetarli
@@ -23,6 +25,8 @@ static func yukla() -> void: # faqat joylar: xarita va qoidalar uchun yetarli
 	B = int(J.olcham[1])
 	OX = J.orta[0]
 	OZ = J.orta[1]
+	_h0 = J.h0
+	for k: String in J.joy: _joy[k] = Vector2(J.joy[k].xz[0], J.joy[k].xz[1])
 	for i in J.yol.size():
 		var y: Array = J.yol[i]
 		var u := 0.0
@@ -48,9 +52,7 @@ static func yer_yukla() -> void:
 	_o = o.get_data()
 	_ow = o.get_width()
 
-static func joy(k: String) -> Vector2:
-	var a: Array = J.joy[k].xz
-	return Vector2(a[0], a[1])
+static func joy(k: String) -> Vector2: return _joy[k]
 
 static func bal(x: float, z: float) -> float: # shader bilan bir xil: silliq B-splayn (dunyo_bal.gdshaderinc)
 	var u := clampf(x / K + OX - 0.5, 1.0, W - 2.51)
@@ -64,12 +66,13 @@ static func bal(x: float, z: float) -> float: # shader bilan bir xil: silliq B-s
 	var b := 1.0 - a - c
 	var o := ((j - 1) * W + i - 1) * 2
 	var q := W * 2
-	var r := 0.5 * (0.5 - v) * (0.5 - v) * (a * _b.decode_u16(o) + b * _b.decode_u16(o + 2) + c * _b.decode_u16(o + 4))
+	var m := _b
+	var r := 0.5 * (0.5 - v) * (0.5 - v) * (a * m.decode_u16(o) + b * m.decode_u16(o + 2) + c * m.decode_u16(o + 4))
 	o += q
-	r += (0.75 - v * v) * (a * _b.decode_u16(o) + b * _b.decode_u16(o + 2) + c * _b.decode_u16(o + 4))
+	r += (0.75 - v * v) * (a * m.decode_u16(o) + b * m.decode_u16(o + 2) + c * m.decode_u16(o + 4))
 	o += q
-	r += 0.5 * (0.5 + v) * (0.5 + v) * (a * _b.decode_u16(o) + b * _b.decode_u16(o + 2) + c * _b.decode_u16(o + 4))
-	return r * 0.04 + float(J.h0)
+	r += 0.5 * (0.5 + v) * (0.5 + v) * (a * m.decode_u16(o) + b * m.decode_u16(o + 2) + c * m.decode_u16(o + 4))
+	return r * 0.04 + _h0
 
 static func qiya(p: Vector2) -> Vector2: # tepaga qaragan yo'nalish, uzunligi tiklik (1 = 45 daraja)
 	var y := bal(p.x, p.y)
