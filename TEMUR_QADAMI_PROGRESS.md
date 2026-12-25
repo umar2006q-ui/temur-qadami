@@ -44,7 +44,7 @@ Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtirin
 - O'zi yurayotgan ot karvon yonidagi uy va daraxt orasida tiqilib qolishi 0.25 da tuzatildi (`_berkdan_chiq`: 1 m li ikkinchi izlash, `qisil`). Ikki uy orasidagi juda tor joyda hali ham qolib ketishi mumkin.
 
 ## Sinov natijasi (0.28)
-NATIJA28: to'liq to'plam hali ketyapti, paket yig'ilmagan.
+To'liq to'plam o'tdi: yo'llar 15 dan 15, qamal va janglar joyida. Bitta xato: `hamroh` da "Temurni takrorlash" 4,0% (chegara 3%); ikki marta qayta yurgizilganda 0,1%, 0.27 kodida 0-1,2%: tasodifiy. Yangi tekshiruv (`mahalla`): buyum suvda, havoda yoki katta yo'lda turmasin; suvga tushganlari topilib tuzatildi. `tosiq moskva` da hamroh Temurga 0,8 m dan yaqin kelgan kadrlar 0-2 (1656 dan), 0.27 da 0: devor yonidagi buyumlar yo'lni toraytirgan. Uchburchak va chizish soni 0.27 bilan deyarli teng. Telefonda FPS o'lchanmagan.
 
 ## Sinov natijasi (0.27)
 To'liq to'plamda yo'llar 15 dan 15, qamallar va qoidalar o'tdi, ikki xato chiqdi. (1) Uyi yo'q, bozori bor yagona joyda (Issiqko'l) xaridorning uyi topilmasdi: tuzatildi, 378 joy qayta ko'rildi. (2) `jism` da ot haqiqiy karvonga taqalib qolardi: sinov bo'sh yo'lga ko'chirildi. `jism` dagi "sakrash" qismi hali ham ba'zan yiqiladi, 0.26 kodida ham shunday. Aholi hisobi serverda kadrga ~1,1 dan ~2,1 ms ga oshdi (72 o'rniga 125 kishi). Telefonda o'lchanmagan.
