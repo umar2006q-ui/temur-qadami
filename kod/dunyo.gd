@@ -39,7 +39,8 @@ const SHAHAR := {
 const DARAXT := [[preload("res://model/daraxt0.glb"), preload("res://model/daraxt0_uzoq.glb")], [preload("res://model/daraxt1.glb"), preload("res://model/daraxt1_uzoq.glb")], [preload("res://model/daraxt2.glb"), preload("res://model/daraxt2_uzoq.glb")], [preload("res://model/daraxt3.glb"), preload("res://model/daraxt3_uzoq.glb")],
 	[preload("res://model/tosh0.glb"), preload("res://model/tosh0_uzoq.glb")], [preload("res://model/tosh2.glb"), preload("res://model/tosh2_uzoq.glb")],
 	[preload("res://model/daraxt1.glb"), preload("res://model/daraxt1_uzoq.glb")],
-	[preload("res://model/daraxt7.glb"), preload("res://model/daraxt7_uzoq.glb")], [preload("res://model/daraxt8.glb"), preload("res://model/daraxt8_uzoq.glb")], [preload("res://model/daraxt9.glb"), preload("res://model/daraxt9_uzoq.glb")]] # 3 xurmo, 4-5 tosh, 6 terak, 7 qoraqarag'ay, 8 qarag'ay, 9 qayin (asbob/orman.py)
+	[preload("res://model/daraxt7.glb"), preload("res://model/daraxt7_uzoq.glb")], [preload("res://model/daraxt8.glb"), preload("res://model/daraxt8_uzoq.glb")], [preload("res://model/daraxt9.glb"), preload("res://model/daraxt9_uzoq.glb")],
+	[preload("res://model/qamish.glb"), preload("res://model/qamish_uzoq.glb")]] # 10 daryo qamishi; 3 xurmo, 4-5 tosh, 6 terak, 7 qoraqarag'ay, 8 qarag'ay, 9 qayin (asbob/orman.py)
 const SOAT_YOL := 300.0 # xaritadan ko'chganda bir soatda shuncha metr
 const KUZ := 2.6 # kamera eng uzoq
 const TEZ := [2.6, 6.6, 12.5, 22.0] # ot: qadam, yo'rtish, chopish, yeldirish
@@ -136,6 +137,7 @@ var rastalar: Array = [] # atrofdagi rastalar: [joyi, burchagi, shahar, turi]
 var yaqin := "" # yonidagi joy
 var yaqin_toda := {}
 var shaharlar := {} # joy -> Node3D
+var qala: Array = [] # yonidagi qal'a: [markaz, darvoza tomoni, darvozagacha masofa]
 var devorlar: Array = [] # [markaz, radius]: to'dalar shaharni uzoqdan aylanib o'tadi
 var tos := Yer.Tosiq.new() # yaqin shaharlarning devor va uylari
 var tos_sh: Array[String] = []
@@ -364,14 +366,14 @@ func _daraxt_tayyorla() -> void:
 		yer.fasl_mat.append(q)
 	for r in 3: _shahar_mat(r).set_shader_parameter("bulut_k", 0.34)
 	for t in DARAXT.size():
-		var tm: Material = mo if t > 6 else m
+		var tm: Material = mo if t > 6 and t < 10 else m
 		if t in [4, 5]:
 			tm = Yer.tosh_mat()
 		for u in 2:
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
 			mm.mesh = Yer.mesh_ol(DARAXT[t][u])
-			mm.instance_count = [[22, 1100], [22, 1100], [70, 900], [22, 900], [40, 160], [40, 160], [22, 900], [24, 2600], [21, 1800], [24, 2600]][t][u]
+			mm.instance_count = [[22, 1100], [22, 1100], [70, 900], [22, 900], [40, 160], [40, 160], [22, 900], [24, 2600], [21, 1800], [24, 2600], [70, 900]][t][u]
 			var mi := MultiMeshInstance3D.new()
 			mi.multimesh = mm
 			mi.material_override = tm
@@ -417,6 +419,15 @@ func _katak_yarat(k: Vector2i) -> void: # 64 m katak: joyi doim bir xil chiqadi
 		r.append([tur, Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3(b, b * g.randf_range(0.9, 1.15), b)), Vector3(p.x, y - 0.12, p.y)), p])
 		if tur in [0, 1, 3, 7, 8, 9]: ts.qosh(p, 0.1 + b * 0.035, 0.0, 0.0, y + b)
 		elif tur > 3 and b > 0.7: ts.qosh(p, b * 0.42, 0.0, 0.0, y + b * 0.7)
+	for i in 160: # daryo va ko'l bo'yida to'da-to'da qamish
+		var p := Vector2(k) * 64.0 + Vector2(g.randf(), g.randf()) * 64.0
+		var s := Olam.suv(p.x, p.y)
+		if s < 0.13 or s > 0.27 or sin(p.x * 0.09) + sin(p.y * 0.075 + p.x * 0.03) < -0.35 or Olam.tur(p.x, p.y).y > 0.15: continue
+		var y := Olam.bal(p.x, p.y)
+		if y > Olam.qor_y(p.x, p.y) - 16.0 or absf(Olam.bal(p.x + 2.0, p.y) - y) > 1.6: continue
+		if qy.any(func(j): return j.by.any(func(b): return b[1].distance_squared_to(p) < 20.0) or j.uy.any(func(u): return u[1].distance_squared_to(p) < 150.0)): continue
+		var b := g.randf_range(1.5, 2.6)
+		r.append([10, Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3(b, b, b)), Vector3(p.x, y - 0.05, p.y)), p])
 	katak[k] = r
 	kat_t[k] = ts
 
@@ -445,7 +456,7 @@ func _daraxt(nechta: int) -> void:
 	n.fill(0)
 	for l: Array in katak.values():
 		for d: Array in l:
-			var u := 0 if d[2].distance_squared_to(tp) < (900.0 if d[0] in [2, 4, 5] else dar_r) else 1
+			var u := 0 if d[2].distance_squared_to(tp) < (900.0 if d[0] in [2, 4, 5, 10] else dar_r) else 1
 			var o: int = d[0] * 2 + u
 			if u == 0 and n[o] >= daraxt_mm[o].instance_count: # bog'da daraxt ko'p: batafsillari yaqinrog'idagina
 				zich = true
@@ -463,6 +474,7 @@ static func eshik(k: String) -> Vector2: return Olam.eshik(k)
 
 func _shaharlar() -> void: # faqat 3 km ichidagilar yuklanadi
 	devorlar.clear()
+	qala.clear()
 	var yq: Array[String] = []
 	for k: String in qishloqlar:
 		var q: Array = qishloqlar[k]
@@ -484,28 +496,36 @@ func _shaharlar() -> void: # faqat 3 km ichidagilar yuklanadi
 	elif Olam.J.joy[yj].tur == "orda" or tp.y < -1500.0: olka = 1.0
 	elif tp.y > 1500.0: olka = 2.0
 	jch.olka(olka)
+	var ochiq: Array[String] = [] # darvozasi ochiq shaharlar
 	for k: String in Olam.J.joy:
 		var p := Olam.joy(k)
 		var uz := p.distance_to(tp)
 		var tur := qolip(k)
 		if uz < 400.0: yq.append(k)
 		if uz < 400.0 and DEVOR[tur] > 0.0: devorlar.append([p, DEVOR[tur]])
+		if DEVOR[tur] > 0.0 and uz < DEVOR[tur] + 60.0: qala = [p, Vector2(0, 1).rotated(-darvoza(k)), ESHIK[tur][0]]
 		if k == "qohira" and uz < 1500.0: for e: Vector3 in EHROM: devorlar.append([Vector2(e.x, e.y), e.z * 0.66, true])
 		if shaharlar.has(k):
 			if uz > 3400.0:
 				shaharlar[k].queue_free()
 				shaharlar.erase(k)
 		elif uz < 3000.0: shaharlar[k] = _shahar(k, p, tur)
+		if shaharlar.has(k) and uz < 400.0 and shaharlar[k].has_meta("ochiq"):
+			var och := ochiqmi(k)
+			if och: ochiq.append(k)
+			if shaharlar[k].get_meta("ochiq") != och:
+				shaharlar[k].set_meta("ochiq", och)
+				for e in 2: create_tween().tween_property(shaharlar[k].get_node("eshik%d" % e), "rotation:y", _tabaqa(e, och), 2.5).set_trans(Tween.TRANS_SINE)
 		if shaharlar.has(k) and shaharlar[k].has_node("mashal"): shaharlar[k].get_node("mashal").visible = uz < 320.0 and yer.tun > 0.35
-	if yq == tos_sh: return
-	tos_sh = yq
+	if yq + ochiq == tos_sh: return
+	tos_sh = yq + ochiq
 	tos = Yer.Tosiq.new()
 	if TOS.is_empty(): TOS = JSON.parse_string(FileAccess.get_file_as_string("res://malumot/tosiq.json"))
 	for k in yq:
 		var q: Array = qishloqlar.get(k, [])
 		var p: Vector2 = q[0] if q else Olam.joy(k)
 		var a: float = q[1] if q else darvoza(k)
-		for t: Array in TOS[q[2] if q else qolip(k)]: tos.qosh(p + Vector2(t[0], t[1]).rotated(-a), t[2], t[3], a + t[4], Olam.bal(p.x, p.y) + t[5])
+		for t: Array in TOS[q[2] if q else qolip(k)] + (TOS.get(qolip(k) + "_eshik", []) if not q and not k in ochiq else []): tos.qosh(p + Vector2(t[0], t[1]).rotated(-a), t[2], t[3], a + t[4], Olam.bal(p.x, p.y) + t[5])
 
 func _qishloqlar() -> void: # yo'l bo'ylab, tekis joylarda: har doim o'sha joyda chiqadi
 	var g := RandomNumberGenerator.new()
@@ -535,6 +555,13 @@ func _qishloqlar() -> void: # yo'l bo'ylab, tekis joylarda: har doim o'sha joyda
 				kut = g.randf_range(520.0, 1100.0)
 				break
 
+const ESHIK := {"shahar": [47.44, 3.95, 10.8, preload("res://model/qamal_eshik.glb")], "qala": [30.35, 3.24, 8.95, preload("res://model/qamal_eshik.glb")],
+	"xitoy": [41.23, 4.4, 8.6, preload("res://model/qamalx_eshik.glb")], "rus": [45.58, 2.6, 6.8, preload("res://model/qamalr_eshik.glb")]} # z, yarim eni (asbob/ichkari.py D), ravoqni to'ldiradigan balandlik
+func ochiqmi(k: String) -> bool: # dushman shahrining darvozasi yopiq; ichida qolib ketgan bo'lsa qamalib qolmaydi
+	return not H.dushmanmi(H.egasi(k)) or Olam.joy(k).distance_to(tp) < ESHIK[qolip(k)][0] - 1.5
+
+static func _tabaqa(e: int, och: bool) -> float: return (PI if e else 0.0) + (0.0 if not och else -1.5 if e else 1.5) # ichkariga ochiladi
+
 func _shahar(k: String, p: Vector2, tur: String) -> Node3D:
 	var mj: bool = Olam.J.joy[k].davlat in SHIMOL and tur == "rus"
 	var n := shahar_yasa(tur, mj)
@@ -543,6 +570,19 @@ func _shahar(k: String, p: Vector2, tur: String) -> Node3D:
 	n.rotation.y = darvoza(k)
 	add_child(n)
 	if DEVOR[tur] > 0.0:
+		n.set_meta("ochiq", ochiqmi(k))
+		for e in 2: # darvoza tabaqalari
+			var q: Array = ESHIK[tur]
+			var mi := MeshInstance3D.new()
+			mi.name = "eshik%d" % e
+			mi.mesh = Yer.mesh_ol(q[3])
+			mi.material_override = _shahar_mat(int(tur == "rus"))
+			var o: Vector3 = mi.mesh.get_aabb().size
+			mi.position = Vector3(q[1] * (1.0 if e else -1.0), 0.0, q[0])
+			mi.scale = Vector3(q[1] / o.x, q[2] / o.y, 1.0)
+			mi.rotation.y = _tabaqa(e, n.get_meta("ochiq"))
+			mi.visibility_range_end = [260.0, 420.0, 620.0][H.s.grafika]
+			n.add_child(mi)
 		var ms := Node3D.new()
 		ms.name = "mashal"
 		ms.visible = false
@@ -1177,6 +1217,15 @@ func _saf(i: int, yn := INF) -> Vector2: # Temurning oldida, ikki yonida va orti
 	var old: float = [4.5, -2.0, 11.0, -8.5, 17.5, -15.0][int(q / 3.0) % 6] - 1.9 * (q % 3) + (xos(i, 1.0) - 0.5) * 2.2 + sin(saf_v * lerpf(0.13, 0.31, xos(i, 2.0)) + i * 2.4) * 1.5
 	return f * old + f.orthogonal() * (1.0 if i % 2 else -1.0) * (4.6 + 3.3 * (q % 3) + xos(i, 3.0) * 0.9 + sin(saf_v * lerpf(0.09, 0.22, xos(i, 4.0)) + i) * 0.5)
 
+func _darvozadan(p: Vector2, m: Vector2) -> Vector2: # p va m devorning ikki tomonida bo'lsa, avval darvozaga; INF: to'g'ri borsa bo'ladi
+	if qala.is_empty(): return Vector2.INF
+	var ich: bool = p.distance_to(qala[0]) < qala[2]
+	if ich == (m.distance_to(qala[0]) < qala[2]): return Vector2.INF
+	var l := Vector2((p - qala[0]).dot(qala[1].orthogonal()), (p - qala[0]).dot(qala[1])) # darvoza o'qida: x yonga, y tashqariga
+	var s := -1.0 if ich else 1.0
+	if absf(l.x) < 1.6 and l.y > 0.0: return qala[0] + qala[1] * (qala[2] - s * 7.0) # ro'parasida: ichidan o'tadi
+	return qala[0] + qala[1] * (qala[2] + s * (7.0 if absf(l.x) < 8.0 else 12.0))
+
 func _tezlik(p: Vector2, v: Vector2) -> float: # tepaga sekin, daryoda juda sekin
 	if v.length_squared() < 0.1: return 1.0
 	var n := v.normalized()
@@ -1666,6 +1715,11 @@ func _chiz(dt: float) -> void:
 		var ist := Vector2.ZERO
 		if h[7].length() > 1.0: h[11] = 0.0
 		if h[7].length() > 1.0 or h[11] < 1.2 and m.length() > (1.8 if h[1].length() > 0.5 else lerpf(2.6, 4.6, xos(i, 6.0))): ist = h[7] * lerpf(0.86, 1.0, xos(i, 7.0)) + m * lerpf(0.45, 0.8, xos(i, 8.0)) * clampf(m.length() / 12.0, 1.0, 2.5)
+		var dv := _darvozadan(h[0], otp if piyoda else tp)
+		if dv != Vector2.INF: # Temur qal'aga kirib yoki chiqib ketgan: darvozadan birin-ketin o'tadi
+			m = dv - h[0]
+			ist = m.normalized() * minf(maxf(tv.length() + 1.0, 7.0), 2.0 + m.length())
+			h[11] = 0.0
 		h[1] = h[1].move_toward(ist.limit_length(27.0), lerpf(6.0, 11.0, xos(i, 9.0)) * dt)
 		var hp: Vector2 = Yer.Tosiq.ajrat(h[0] + h[1] * dt, tp, tyon, 1.7 if piyoda else 2.5, 0.9 if piyoda else 1.25)
 		if piyoda: hp = Yer.Tosiq.ajrat(hp, otp, otyon, 2.5, 1.25)

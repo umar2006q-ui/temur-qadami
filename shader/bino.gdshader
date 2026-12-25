@@ -12,6 +12,7 @@ varying vec3 w;
 varying float ly;
 varying float tik;
 varying float tekis;
+varying float hovuz; // rangi (0,0,1): suv yuzasi (asbob/ichkari.py)
 varying float fonus; // rangi (1,0,0): fonus oynasi (asbob/tabiat.py)
 void vertex() {
 	if (yogoch) for (int i = 0; i < 3; i++) if (distance(VERTEX.xz, yashir[i].xy) < yashir[i].z) VERTEX = vec3(yashir[i].x, -30.0, yashir[i].y);
@@ -20,7 +21,9 @@ void vertex() {
 	tik = 1.0 - abs(NORMAL.y);
 	tekis = 1.0 - tik;
 	fonus = step(0.5, COLOR.r - COLOR.b);
-	COLOR.rgb = mix(COLOR.rgb, vec3(1.0), fonus);
+	hovuz = step(0.5, COLOR.b - COLOR.r);
+	COLOR.rgb = mix(COLOR.rgb, vec3(1.0), max(fonus, hovuz));
+	if (VERTEX.y < 0.02 && tik > 0.9 && dot(VERTEX.xz, VERTEX.xz) > 130.0) VERTEX.y -= 1.3; // qiya yerda uy va devor havoda qolmaydi
 }
 void fragment() {
 	vec2 y = vec2((w.x + w.z) * 0.7, w.y); // devor bo'ylab
@@ -82,4 +85,12 @@ void fragment() {
 	NORMAL_MAP_DEPTH = 1.0;
 	ROUGHNESS = 0.93;
 	SPECULAR = 0.25;
+	if (hovuz > 0.5) { // hovuz suvi
+		vec2 t1 = texture(bsh, w.xz * 0.16 + TIME * vec2(0.012, 0.009)).rg + texture(bsh, w.xz * 0.27 - TIME * vec2(0.010, 0.014)).gb - 1.0;
+		NORMAL_MAP = vec3(0.5 + t1 * 0.10, 1.0);
+		ALBEDO = vec3(0.020, 0.075, 0.070) * bulut(w.xz);
+		EMISSION = vec3(0.0);
+		ROUGHNESS = 0.06;
+		SPECULAR = 0.6;
+	}
 }

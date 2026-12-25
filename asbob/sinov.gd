@@ -34,6 +34,9 @@ func _yur() -> void:
 	if tak[0] == "mahalla":
 		await _mahalla(H)
 		return
+	if tak[0] == "darvoza":
+		await _darvoza(H, tak[1])
+		return
 	if tak[0] == "tosiq":
 		await _tosiq(H, tak[1])
 		return
@@ -402,8 +405,10 @@ func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosi
 	root.scaling_3d_scale = 1.0
 	Engine.max_fps = 60
 	_oyoq(A.Jangchilar)
+	H.s.egalik["samarqand"] = "mogul" # ro'paradagi darvoza yopiq tursin: ot shahar ichiga kirib hovuzga taqalmasin
 	A.och("dunyo")
 	var j = A.joriy
+	var boshi: Vector2 = j.tp
 	j.toxta = 1e9
 	H.s.karvon.clear() # yo'l bo'sh bo'lsin: karvonga taqalgan ot fizikani o'lchatmaydi
 	j.odamlar.clear()
@@ -422,6 +427,8 @@ func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosi
 	for x in 128: for y in 128: if j.yer.iz_i.get_pixel(x, y).a > 0.0: bos += 1
 	t.call(bos > 40, "bosilgan o't izi %d" % bos)
 	H.s.kuch_ot = 1.0
+	j.tp = boshi # oldinda yopiq darvoza: chopishga joy bo'lsin
+	j.tez = 20.0
 	for i in 60: await process_frame
 	t.call(j.charchadi and not j.chop and j.tez < 9.0, "charchagan ot sekinlashmadi %.1f" % j.tez)
 	j.hud.joy = Vector2.ZERO
@@ -943,6 +950,70 @@ func _hamroh(H) -> void: # hamrohlar Temurni takrorlamasin: har birining yurishi
 	for m in j.find_children("*", "MultiMeshInstance3D", true, false): if m.material_override is ShaderMaterial and m.material_override.shader and m.material_override.shader.resource_path.ends_with("lashkar.gdshader"): print("XATO: dunyoda rasm-askar bor")
 	quit()
 
+func _darvoza(H, joy: String) -> void: # o'z shahrining darvozasidan maydongacha kiriladi va qaytib chiqiladi, dushmannikidan kirib bo'lmaydi; ichida odamlar yuradi
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"otliq": 20, "dunyo_organdi": true, "soat": 10.0, "kun": 95}, true)
+	var W = load("res://kod/dunyo.gd")
+	W.Olam.yer_yukla()
+	var yov := ""
+	for k: String in W.Olam.J.joy: if yov == "" and H.dushmanmi(W.Olam.J.joy[k].davlat): yov = W.Olam.J.joy[k].davlat
+	var A = load("res://oyin.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	var c: Vector2 = W.Olam.joy(joy)
+	var a: float = W.darvoza(joy)
+	var tur: String = W.qolip(joy)
+	for meniki in [false, true]:
+		H.s.egalik[joy] = "temur" if meniki else yov
+		var bosh := c + Vector2(0, W.DEVOR[tur] + 30.0).rotated(-a)
+		H.s.joyim = [bosh.x, bosh.y]
+		A.och("dunyo")
+		var j = A.joriy
+		await process_frame
+		j.toxta = 1e9
+		j.todalar.clear()
+		j.kyon = a
+		j.tyon = a
+		for i in j.hamroh.size(): j.hamroh[i][0] = j.tp + j._saf(i)
+		var eng := 1e9
+		var orqaga := false
+		for f in (1500 if meniki else 700):
+			j.chop = not meniki # yopiq darvozaga yeldirib keladi
+			H.s.kuch_ot = 100.0
+			var masofa: float = j.tp.distance_to(c)
+			eng = minf(eng, masofa)
+			if masofa < 14.0: orqaga = true
+			var m: Vector2 = c + Vector2(0, W.ESHIK[tur][0] + (6.0 if j.tp.distance_to(c) < W.ESHIK[tur][0] else 60.0)).rotated(-a) if orqaga else c
+			j.kyon = atan2(j.tp.x - m.x, j.tp.y - m.y)
+			if orqaga and masofa > W.DEVOR[tur] + 12.0: break
+			j.hud.joy = Vector2(0, -1)
+			await process_frame
+			if _ichida([j.tos], j.tp, W.Olam.bal(j.tp.x, j.tp.y) + 0.5): print("XATO: Temur to'siq ichida ", joy)
+		print("Darvoza ga ", joy, " ", tur, " meniki ", meniki, ": markazga ", snappedf(eng, 0.1), " m, oxirida ", snappedf(j.tp.distance_to(c), 0.1))
+		if meniki and (eng > 15.0 or j.tp.distance_to(c) < W.DEVOR[tur]): print("XATO: o'z shahriga kirib chiqolmadi ", joy)
+		if not meniki and eng < W.ESHIK[tur][0]: print("XATO: yopiq darvozadan o'tdi ", joy)
+		if not meniki: continue
+		j.tp = c + Vector2(0, 16).rotated(-a)
+		j.hud.joy = Vector2.ZERO
+		j.tv = Vector2.ZERO
+		for f in 700: await process_frame
+		var tashda: int = j.hamroh.filter(func(h): return h[0].distance_to(c) > W.ESHIK[tur][0] + 3.0).size()
+		print("   hamroh ga tashqarida ", tashda, " / ", j.hamroh.size())
+		if tashda: print("XATO: hamrohlar darvozadan kirolmadi ", joy, " ", j.hamroh.map(func(h): return (h[0] - c).rotated(a)))
+		var x: Dictionary = j.aho.joylar.get(joy, {})
+		var od: Array = x.get("od", []).filter(func(o): return o.ish == "ichki")
+		var eski := od.map(func(o): return o.p)
+		var ustida := 0
+		for f in 500:
+			await process_frame
+			if f % 25 == 0: for o in od: if not o.uyda and not o.has("sot") and _ichida([j.tos], o.p, W.Olam.bal(o.p.x, o.p.y) + 0.5): ustida += 1
+		var yurdi := 0
+		for i in od.size(): if od[i].p.distance_to(eski[i]) > 0.5: yurdi += 1
+		print("   ichki odam ga ", od.size(), ", yurgani ", yurdi, ", to'siq ichida ", ustida, " / ", od.size() * 20)
+		if od.size() < 8 or yurdi < 4: print("XATO: qal'a ichi jonsiz ", joy)
+		if ustida > od.size(): print("XATO: odamlar devor ichidan yuryapti ", joy)
+	quit()
+
 func _tosiq(H, joy: String) -> void: # har tomondan shaharga ot choptirib: Temur, hamrohlar va kamera devor, uy, daraxt ichiga kirmasin
 	H.s = H.YANGI.duplicate(true)
 	H.s.merge({"otliq": 20, "dunyo_organdi": true}, true)
@@ -1048,10 +1119,10 @@ func _mahalla(H) -> void: # hovlilar yo'l, suv va qo'shni shahar ustida emas; to
 				if absf(y[i][0] - u[1].x) < 150.0 and Geometry2D.get_closest_point_to_segment(u[1], Vector2(y[i - 1][0], y[i - 1][1]), Vector2(y[i][0], y[i][1])).distance_to(u[1]) < 17.0: print("XATO: uy yo'lda ", k)
 		for b: Array in m.by:
 			by += 1
-			if W.Olam.tur(b[1].x, b[1].y).x > 0.1: print("XATO: buyum suvda ", k)
-			if absf(W.Olam.bal(b[1].x, b[1].y) - b[3]) > 1.2: print("XATO: buyum havoda ", k, " ", b[4])
+			if W.Olam.tur(b[1].x, b[1].y).x > 0.1 and not b[4] in ["chigir_g", "chigir", "kema", "kir"]: print("XATO: buyum suvda ", k, " ", b[4])
+			if absf(W.Olam.bal(b[1].x, b[1].y) - b[3]) > (4.6 if b[4] == "fasadd" else 2.4 if b[4] == "chigir" else 1.2): print("XATO: buyum havoda ", k, " ", b[4])
 			for y: Array in W.Olam.J.yol: for i in range(3, y.size()):
-				if b[4] != "buyum4" and absf(y[i][0] - b[1].x) < 150.0 and Geometry2D.get_closest_point_to_segment(b[1], Vector2(y[i - 1][0], y[i - 1][1]), Vector2(y[i][0], y[i][1])).distance_to(b[1]) < 5.0: print("XATO: buyum yo'lda ", k, " ", b[4])
+				if b[4] != "buyum4" and b[1].distance_to(m.c) > W.DEVOR.get(m.tur, 0.0) and absf(y[i][0] - b[1].x) < 150.0 and Geometry2D.get_closest_point_to_segment(b[1], Vector2(y[i - 1][0], y[i - 1][1]), Vector2(y[i][0], y[i][1])).distance_to(b[1]) < 5.0: print("XATO: buyum yo'lda ", k, " ", b[4])
 	if by < 5000: print("XATO: ko'cha buyumlari kam ", by)
 	if uy < 5000 or bosh > j.mah.joylar.size() / 10: print("XATO: uylar kam ", uy, " bo'sh joy ", bosh)
 	j.tp = c + Vector2(110, 30).rotated(-W.darvoza("samarqand"))

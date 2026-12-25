@@ -103,6 +103,27 @@ void fragment() {
 	if (tk > 0.01) don = mix(don, clamp(pow(shk * 1.75, 1.5), 0.25, 2.0), tk * (1.0 - 0.75 * yl) * (1.0 - 0.6 * olis)); // yoriq va toshlar soyasi bilan
 	o *= don * mix(0.84, 0.50, max(max(qt, smoothstep(0.09, 0.21, dot(o, vec3(0.3, 0.55, 0.15)))), max(yl * 0.85, ek * 0.7)));
 	o *= 1.0 + max(yl, tap) * yq0 * (clamp(dot(dn, vec3(1.15)), 0.5, 1.6) - 1.0) * 0.8; // ko'chada kesak va tosh
+	// qal'a ichi: darvoza ko'chasi va maydon yassi tosh yotqizilgan, qolgani bosilgan tuproq
+	float tk_y = 0.0;
+	if (d < 260.0) for (int i = 0; i < 2; i++) {
+		vec2 f = w.xz - jo[i].xy;
+		float r1 = length(f);
+		if (jr[i].z < 1.0 || r1 > jr[i].z + 10.0) continue;
+		vec2 l = vec2(f.x * jo[i].z - f.y * jo[i].w, f.x * jo[i].w + f.y * jo[i].z);
+		float ch = (b.g - 0.5) * 2.2;
+		tk_y = max(smoothstep(4.6, 3.9, abs(l.x) + ch) * step(0.0, l.y), smoothstep(12.6, 11.4, r1 + ch)) * smoothstep(jr[i].z + 9.0, jr[i].z + 2.0, r1 + ch * 3.0);
+		vec2 u = l / vec2(1.05, 0.68);
+		float qr = floor(u.y);
+		u.x += fract(sin(qr * 12.9898) * 43758.5);
+		vec2 fr = fract(u);
+		float h = fract(sin(dot(floor(u), vec2(12.9898, 78.233))) * 43758.5), dn1 = dot(textureGrad(yer_r, vec3(w.zx * 0.35, 3.0), X1.yx * 0.35, X2.yx * 0.35).rgb, vec3(1.15));
+		vec2 ch2 = min(fr, 1.0 - fr) * vec2(1.05, 0.68);
+		float px1 = max(fwidth(l.x), fwidth(l.y)), jo1 = smoothstep(0.012, 0.045 + px1, min(ch2.x, ch2.y) + (e.g - 0.5) * 0.03);
+		vec3 ts1 = mix(vec3(0.215, 0.183, 0.142), vec3(0.275, 0.242, 0.195), h) * clamp(dn1, 0.55, 1.45) * mix(mix(0.62, 0.92, smoothstep(0.03, 0.3, px1)), 1.0, jo1);
+		ts1 = mix(ts1, o, smoothstep(0.36, 0.74, a.g * 0.35 + e.r * 0.30 + b.r * 0.35) * 0.75); // ustiga tuproq bosgan joylari
+		o = mix(o, ts1, tk_y * 0.94);
+		tap = max(tap, tk_y);
+	}
 	// qoya (faqat tik joyda o'qiladi)
 	vec2 yon = abs(n.x) > abs(n.z) ? w.zy : w.xy, y1 = dFdx(yon), y2 = dFdy(yon), x1 = dFdx(w.xz), x2 = dFdy(w.xz);
 	float ny = n.y + (b.g - 0.5) * 0.2 - max(0.0, w.y - 55.0) * 0.0016;
@@ -138,18 +159,24 @@ void fragment() {
 	qor *= 1.0 - 0.75 * yl * fasl.z;
 	c = mix(c, mix(vec3(0.60, 0.66, 0.76), vec3(0.76, 0.78, 0.81), smoothstep(0.35, 0.6, b.g * 0.6 + e.g * 0.4)) * (0.94 + 0.12 * e.b), qor);
 	// suv
-	float sv = smoothstep(0.42, 0.56, m.r + (b.r - 0.5) * 0.12), qirg = smoothstep(0.12, 0.45, m.r) * (1.0 - qor);
-	c = mix(c, c * 0.5, qirg);
+	float sv = smoothstep(0.44, 0.54, m.r + (b.r - 0.5) * 0.05), qirg = smoothstep(0.12, 0.45, m.r) * (1.0 - qor);
+	if (qirg > 0.01) { // qirg'oq: mayda tosh va nam loy, suvga yaqini to'q
+		float mt = dot(textureGrad(yer_r, vec3(w.zx * 0.52, 2.0), X1.yx * 0.52, X2.yx * 0.52).rgb, vec3(1.0));
+		vec3 sh1 = vec3(0.150, 0.132, 0.108) * clamp(pow(mt * 1.35, 1.7), 0.30, 1.9);
+		c = mix(c, mix(sh1, c, 0.25), smoothstep(0.16, 0.30, m.r + (b.b - 0.5) * 0.16) * 0.9);
+		c *= 1.0 - 0.48 * smoothstep(0.30, 0.44, m.r + (b.r - 0.5) * 0.08);
+	}
 	vec2 tq = vec2(0.0);
 	if (sv > 0.0) tq = (textureGrad(sh, w.xz * 0.31 + TIME * vec2(-0.05, 0.043), x1 * 0.31, x2 * 0.31).gb - 0.5) * 0.35 * (1.0 - uz) + (textureGrad(sh, w.xz * 0.09 + TIME * vec2(0.021, 0.013), x1 * 0.09, x2 * 0.09).gb - textureGrad(sh, w.xz * 0.07 - TIME * vec2(0.017, 0.02), x1 * 0.07, x2 * 0.07).gb) * (1.0 - 0.75 * olis);
 	float chuq = smoothstep(0.62, 1.0, m.r); // qirg'oqda och, ichkarida to'q
 	c = mix(c, mix(mix(c * vec3(0.55, 0.62, 0.50), vec3(0.060, 0.088, 0.062), 0.55 + 0.45 * smoothstep(0.48, 0.62, m.r)), vec3(0.012, 0.055, 0.080), chuq), sv); // sayozida tubi ko'rinadi
-	float kopik = smoothstep(0.42, 0.47, m.r) * smoothstep(0.54, 0.48, m.r + 0.03 * sin(TIME * 0.7 + a.r * 20.0)) * smoothstep(0.50, 0.66, b.b + tq.x * 0.6) * (1.0 - olis);
-	c = mix(c, vec3(0.55, 0.58, 0.56), kopik * 0.4);
+	float chet = m.r + (b.r - 0.5) * 0.05 + 0.008 * sin(TIME * 0.8 + a.r * 24.0); // suv cheti: ingichka ko'pik chizig'i
+	float kopik = smoothstep(0.455, 0.470, chet) * smoothstep(0.490, 0.475, chet) * smoothstep(0.35, 0.65, e.b + tq.x) * (1.0 - olis);
+	c = mix(c, vec3(0.42, 0.44, 0.41), kopik * 0.30);
 	c = mix(c, vec3(0.03, 0.05, 0.045), ariq * 0.75);
 	ALBEDO = c * mix(bulut(w.xz), 1.0, sv * 0.6);
 	ROUGHNESS = mix(mix(0.95, 0.6, qor * 0.5), 0.07, max(sv, ariq * 0.9));
-	SPECULAR = mix(0.2, 0.55, sv);
+	SPECULAR = mix(0.2, mix(0.22, 0.55, smoothstep(0.50, 0.66, m.r)), sv); // sayozda osmon emas, tubi ko'rinadi
 	vec2 mk = uz > 0.99 ? vec2(0.0) : (textureGrad(yer_n, vec3(w.xz * 0.38, 0.0), x1 * 0.38, x2 * 0.38).rg * 2.0 - 1.0) * vec2(1.0, -1.0) * (1.0 - uz) * 0.8;
 	if (tk > 0.01 && uz < 0.99) mk = mix(mk, (textureGrad(yer_n, vec3(w.xz * 0.30, 1.0), x1 * 0.30, x2 * 0.30).rg * 2.0 - 1.0) * vec2(1.0, -1.0) * (1.0 - uz) * 1.1, tk * (1.0 - yl) * (1.0 - sv));
 	if (ty > 0.01) mk = mix(mk, (textureGrad(yer_n, vec3(w.zx * 0.46, 1.0), x1.yx * 0.46, x2.yx * 0.46).gr * 2.0 - 1.0) * vec2(-1.0, 1.0) * 1.2, ty * (1.0 - sv));

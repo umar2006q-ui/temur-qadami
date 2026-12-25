@@ -88,6 +88,14 @@ static func tur(x: float, z: float) -> Vector3: # suv (1 dengiz, ~0.6 daryo), yo
 	var o := (j * _tw + i) * 3
 	return Vector3(_t[o], _t[o + 1], _t[o + 2]) / 255.0
 
+static func suv(x: float, z: float) -> float: # tur().x ning silliq ko'rinishi: qirg'oqni topish uchun; daryo o'rtasi ~0.35, qirg'og'i ~0.2
+	var u := (Vector2(x, z) / K + Vector2(OX, OZ)) * 0.5 - Vector2(0.25, 0.25)
+	var i := clampi(int(u.x), 0, _tw - 2)
+	var j := clampi(int(u.y), 0, int(B / 2.0) - 2)
+	var o := (j * _tw + i) * 3
+	var f := (u - Vector2(i, j)).clamp(Vector2.ZERO, Vector2.ONE)
+	return lerpf(lerpf(_t[o], _t[o + 3], f.x), lerpf(_t[o + _tw * 3], _t[o + _tw * 3 + 3], f.x), f.y) / 255.0
+
 static func orm(x: float, z: float) -> float: # o'rmon zichligi 0..1
 	var i := clampi(int((x / K + OX) * 0.125), 0, _ow - 1)
 	var j := clampi(int((z / K + OZ) * 0.125), 0, _o.size() / _ow - 1)

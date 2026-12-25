@@ -81,7 +81,27 @@ func qur() -> void:
 		mt.set_shader_parameter("yashir", PackedVector3Array([Vector3(-30, -121, 14), Vector3.ZERO, Vector3.ZERO]))
 		for u: MeshInstance3D in [sh] + sh.get_parent().find_children("*", "MeshInstance3D", false, false).filter(func(m): return m.mesh == Yer.mesh_ol(load("res://model/qamalr_shahar_uzoq.glb"))): u.material_override = mt
 		Dunyo._masjid(self, Vector3(-30, 0, -121), 1.25)
+	_bozor()
 	tosh_mm = _toshlar(6)
+
+func _bozor() -> void: # shahar maydonining chetidagi rastalar: tosiq() dagi yuriladigan joydan tashqarida, jangga xalaqit bermaydi
+	var l := {}
+	for q: float in [-1.0, 1.0]:
+		for i in 4:
+			l.get_or_add("rasta", []).append(Transform3D(Basis(Vector3.UP, -q * PI / 2.0), Vector3(q * 49.4, 0, -66.0 - i * 9.5)))
+			l.get_or_add(["buyum0", "buyum1", "buyum5", "buyum2"][(i + int(q > 0.0) * 2) % 4], []).append(Transform3D(Basis(Vector3.UP, -q * PI / 2.0), Vector3(q * 49.6, 0, -70.8 - i * 9.5)))
+		for i in (3 if q > 0.0 else 1): l.rasta.append(Transform3D(Basis(), Vector3(q * (10.0 + i * 9.5), 0, -101.4)))
+	for n: String in l:
+		var m := MultiMesh.new()
+		m.transform_format = MultiMesh.TRANSFORM_3D
+		m.mesh = Yer.mesh_ol(load("res://model/%s.glb" % n))
+		m.instance_count = l[n].size()
+		for i in l[n].size(): m.set_instance_transform(i, l[n][i])
+		var o := MultiMeshInstance3D.new()
+		o.multimesh = m
+		o.material_override = Dunyo._shahar_mat()
+		o.visibility_range_end = 190.0
+		add_child(o)
 
 func _toshlar(n: int) -> MultiMesh:
 	var m := MultiMesh.new()

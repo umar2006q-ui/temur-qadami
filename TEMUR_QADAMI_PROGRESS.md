@@ -1,8 +1,8 @@
 # Temur qadami: ish holati
 Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtiring, birinchi tugamagan bosqichdan davom eting.
 
-- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.26 (25.12.2026). Undan oldingi qaytish nuqtasi: 0.25, `3a95856`.
-- Hajm qoidasi: 97 MB dan katta fayl egasining ruxsatisiz chiqmaydi (`asbob/chiqar.sh` tekshiradi). `oyin.pck` hozir 92,4 MB (`rasm/jangchi*` dagi eski askar bo'laklari bo'shatildi, uni faqat hayvonlar ishlatadi).
+- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.29 (25.12.2026). Undan oldingi qaytish nuqtasi: 0.28, `9865cd8`.
+- Hajm qoidasi: 97 MB dan katta fayl egasining ruxsatisiz chiqmaydi (`asbob/chiqar.sh` tekshiradi). `oyin.pck` hozir 92,74 MB (`rasm/jangchi*` dagi eski askar bo'laklari bo'shatildi, uni faqat hayvonlar ishlatadi).
 - APK 97 MB ga sig'maydi: 0.20 APK qoldi, yangi o'rnatgan odam ilova ichida yangilaydi.
 
 ## Bosqichlar
@@ -31,6 +31,9 @@ Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtirin
 - [x] 0.28 (5-bosqich, 1-qism): ko'cha buyumlari (`asbob/tabiat.py` -> `model/buyum0..5`, `chiroq`; joylashuvi `kod/mahalla.gd _buyumlar, _quduqlar`, ro'yxati `j.by`, uylar ro'yxati `j.uy` ga aralashmaydi). Faqat 85 m ichida chiziladi. Tunda eng yaqin ikki fonus chindan yoritadi.
 - [x] 0.28: yangi buta va qirrali xarsang modellari (`qala.py`, `daraxt.py`, `manzara.py` dan KEYIN `tabiat.py` ishlatilsin, aks holda eskisi qaytadi). `rasm/tosh0..2.jpg` endi ishlatilmaydi, o'chirilmagan.
 - [x] 0.28: yuzalar: qoya choki va bo'rtmasi, qor cheti, kuz ranglari, bosilgan tuproq rangi, soyadagi devor yorug'ligi, rasta matosi (`shader/dunyo_yer, daraxt, bino`).
+- [x] 0.29 (5-bosqich, 2-qism): qal'a ichi. `asbob/ichkari.py` (`qala.py`, `shimol.py`, `tabiat.py` dan KEYIN ishlatilsin) devor ichidagi uylarni topadi, yopiq darvoza taxtasini modeldan oladi, eshik, deraza, rasta, hovuz, daraxt joylarini `malumot/ichkari.json` ga, to'siqlarni `tosiq.json` ga yozadi. Darvoza (`kod/dunyo.gd ochiqmi`): o'z va do'st shahrida ochiq, dushmannikida yopiq. Ichida odamlar yuradi (`kod/aholi.gd _ichkilar`). Tosh ko'cha `shader/dunyo_yer.gdshader` da. Sinov: `darvoza <joy>`.
+- [x] 0.29: daryo bo'yi: aylanadigan chigir, qayiq, kir yuviladigan joy (`kod/mahalla.gd _daryo`), qamish (`kod/dunyo.gd` daraxt turi 10), mayda toshli nam qirg'oq, sayoz suv.
+- [~] 0.29: qamal jangi maydonida faqat chetdagi rastalar (`kod/qamal.gd _bozor`); yeri tosh emas, odam yo'q.
 4. [ ] Harakatlar: burilish, to'xtash, zarba, oyoq sirpanishi. (O'tlash 0.25 da tuzatildi: tumshuq bo'yinga emas, boshga bog'landi, `asbob/odam/bitta.py`.)
 5. [ ] Shaharlar va tabiat.
 6. [ ] Yorug'lik: soya, chang, kechqurun.
@@ -42,6 +45,9 @@ Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtirin
 - Ochiq dunyoda bir kadrda ~0,8-1,15 mln uchburchak (0.23 da Samarqand yonida: past grafikada 0,76 dan 0,81 ga, yuqorida 0,96 dan 1,15 mln ga oshdi); eng og'iri yaqin odam va otlar.
 
 - O'zi yurayotgan ot karvon yonidagi uy va daraxt orasida tiqilib qolishi 0.25 da tuzatildi (`_berkdan_chiq`: 1 m li ikkinchi izlash, `qisil`). Ikki uy orasidagi juda tor joyda hali ham qolib ketishi mumkin.
+
+## Sinov natijasi (0.29)
+To'liq to'plam yakuniy kodda: yo'llar 15 dan 15, qamal va janglar joyida, skript xatosi yo'q. Uch satr bir martadan chiqdi va qayta yurgizilganda takrorlanmadi (tasodifiy): "hamrohlar baravar", "karvon tunamadi", "suruv hurkmadi". Avvalgi yurgizishlarda "karvondan o'ta olmadi" (7 dan 1), "vazir kelmadi" (4 dan 1) va `jism` dagi eski "sakrash balandligi" chiqqan. Yangi `darvoza` sinovi topib tuzattirganlari: yeldirgan ot yopiq darvozadan o'tib ketardi; hamrohlar devor tashqarisida qolardi (`_darvozadan`); devorsiz o'rda yonida skript xatosi. Samarqand ichi: uchburchak 0,92 dan 0,94 mln ga, chizish 100 dan 137 ga; daryo bo'yi 0,92-1,03 mln (o'zgarish 2% gacha). Telefonda FPS o'lchanmagan.
 
 ## Sinov natijasi (0.28)
 To'liq to'plam o'tdi: yo'llar 15 dan 15, qamal va janglar joyida. Bitta xato: `hamroh` da "Temurni takrorlash" 4,0% (chegara 3%); ikki marta qayta yurgizilganda 0,1%, 0.27 kodida 0-1,2%: tasodifiy. Yangi tekshiruv (`mahalla`): buyum suvda, havoda yoki katta yo'lda turmasin; suvga tushganlari topilib tuzatildi. `tosiq moskva` da hamroh Temurga 0,8 m dan yaqin kelgan kadrlar 0-2 (1656 dan), 0.27 da 0: devor yonidagi buyumlar yo'lni toraytirgan. Uchburchak va chizish soni 0.27 bilan deyarli teng. Telefonda FPS o'lchanmagan.
@@ -65,4 +71,4 @@ To'liq to'plam o'tdi, faqat karvon sinovi bir joyda yiqildi (yuqoridagi ma'lum k
 To'liq to'plam o'tdi, faqat yuqoridagi karvon sinovi bir joyda (suchjou) yiqildi. Paket ichidan dunyo, jang va saroy ochildi. Buyruqlar: `asbob/sinov.sh`, `TQ_KALIT=<kalit papkasi> asbob/chiqar.sh`.
 
 ## Keyingi qadam
-Egasidan 0.28 bo'yicha telefon natijasini (S20 Ultra 5G: FPS, tiniqlik foizi, grafika darajasi) olish, 5-bosqichning qolgani (daryo bo'yi, tosh yotqizilgan maydon, shahar ichki ko'chalari), 3-bosqichning qolgani, keyin 4-bosqich.
+Egasidan 0.29 bo'yicha telefon natijasini (S20 Ultra 5G: FPS, tiniqlik foizi, grafika darajasi) olish, 3-bosqichning qolgani (Temur va ot yuzasi, qo'l, poyabzal, yuz shakllari), keyin 4-bosqich (harakatlar). 5-bosqichdan qoldi: qamal maydonining yeri, qal'a ichidagi uylarga kirish.
