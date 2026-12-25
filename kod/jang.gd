@@ -130,6 +130,7 @@ var tzarba := 0.0
 var tzarba_kut := 0.0
 var tkamon_kut := 0.0
 var toq: int = 24 + H.s.oq
+var men_yiq := 0 # Temur o'zi yiqitganlar
 var tolim := -1.0
 var kuzat := Vector2.ZERO # kamera kuzatayotgan joy
 var nishon: Askar # qilich nishoni: Temur unga o'zi buriladi
@@ -1222,6 +1223,7 @@ func _zarar(a: Askar, z: float, dan: Vector2, urgan: Askar = null) -> void:
 	a.jon -= z
 	if a.jon > 0.0: return
 	a.olim = 0.0
+	if not urgan and dan == tp and a.g.tomon == 1: men_yiq += 1
 	if urgan:
 		urgan.yiqitgan += 1
 		_hissa(urgan, 1.0)
@@ -1506,6 +1508,7 @@ func _temur_zarar(z: float, dan: Vector2) -> void:
 		z *= 0.2
 	else: O.chal("tan", 0.9)
 	z *= 1.0 - 0.1 * H.s.sovut
+	if int(H.s.tetik) == int(H.s.kun): z *= 0.88 # bugun saroyda sharbat ichib, dam olib chiqqan
 	tjon -= z
 	ktitra = minf(1.0, ktitra + z * 0.05)
 	if H.s.titra and OS.has_feature("mobile"): Input.vibrate_handheld(40)
@@ -2012,7 +2015,11 @@ func tamom(galaba: bool) -> void:
 		var u := "kamon" if H.s.kamonchi > H.s.otliq else ("hujum" if hujum_v >= 0.0 and hujum_v < 14.0 else ("kut" if hujum_v < 0.0 or hujum_v > 30.0 else "aralash"))
 		H.s.usul[u] = int(H.s.usul.get(u, 0)) + 1
 		if H.s.usul.values().reduce(func(a, b): return a + b) > 8: for k: String in H.s.usul: H.s.usul[k] = int(H.s.usul[k]) / 2 # eskisi unutiladi
-	if galaba: for g in guruh: if g.a[0].kim >= 0: H.tajriba(g.a[0].kim, 0.3)
+	for a: Askar in hamma:
+		if a.kim < 0 or a.g.tomon != 0: continue
+		if galaba: H.tajriba(a.kim, 0.3)
+		H.daftar_yoz(H.sarkarda_nomi(a.kim), joy.nom, galaba, a.yiqitgan, "yaralanib safdan chiqdi" if a.olim >= 0.0 else "guruhi chekindi" if a.g.hol == "qoch" else "",
+			hamma.reduce(func(n: int, b: Askar): return n + (b.yiqitgan if b.g == a.g and b != a else 0), 0))
 	var r: Dictionary = H.yakunla(param.joy, n)
 	r.jasur = _jasurlar(galaba)
 	await get_tree().create_timer(2.2).timeout
@@ -2030,7 +2037,7 @@ func _jasurlar(galaba: bool) -> Array: # kuzatuvdagilar va shu jangda eng ko'p h
 		if a.yiqitgan and not "bir jangda besh dushmanni yiqitdi" in ish: ish.append("%d dushmanni yiqitdi" % a.yiqitgan)
 		var qochdi := a.g.hol == "qoch" and a.olim < 0.0
 		if qochdi: ish.append("guruhi bilan chekindi")
-		return {"x": a.jas, "tur": a.g.tur, "ball": maxf(0.0, a.hissa * 1.6 + (2.0 if galaba else 1.0) - (4.0 if qochdi else 0.0)), "yiqitgan": a.yiqitgan, "ish": ish, "halok": a.olim >= 0.0 and randf() < 0.35})) # yiqilganlarning ko'pi yarador bo'lib tirik qoladi
+		return {"x": a.jas, "tur": a.g.tur, "ball": maxf(0.0, a.hissa * 1.6 + (2.0 if galaba else 1.0) - (4.0 if qochdi else 0.0)), "yiqitgan": a.yiqitgan, "ish": ish, "halok": a.olim >= 0.0 and randf() < 0.35}), galaba) # yiqilganlarning ko'pi yarador bo'lib tirik qoladi
 
 func _natija(galaba: bool, n: Dictionary, r: Dictionary) -> void:
 	var o := Ui.oyna(ui, "G'ALABA" if galaba else "MAG'LUBIYAT")
@@ -2040,9 +2047,13 @@ func _natija(galaba: bool, n: Dictionary, r: Dictionary) -> void:
 	else: t += "Lekin bu oxiri emas. Kuch yig'ib, qaytib kelasiz."
 	if r.olindi: t += "\n%s endi sizniki! Har kuni %d oltin boj keladi, %d otliq safingizga qo'shildi." % [joy.nom, H.shahar_boji(param.joy), H.SHAHAR_OTLIQ]
 	elif r.qoldi: t += "\nQal'ada yana %d himoyachi qoldi. Yana hujum qilish kerak." % r.qoldi
-	if n.yaralandi: t += "\nYaralandingiz: tuzalishga 3 kun ketdi."
+	if n.yaralandi: t += "\nYaralandingiz: tuzalishga vaqt ketdi."
 	if r.ketdi: t += "\nMaosh yetmadi: %d askar tashlab ketdi." % r.ketdi
 	if r.get("jasur", []): t += "\nJasurlar: " + " ".join(r.jasur.slice(0, 3))
+	var zo := [["Siz", men_yiq]] # shu jangda eng ko'p yov yiqitganlar
+	for a: Askar in hamma: if a.g.tomon == 0 and a.yiqitgan and (a.kim >= 0 or a.jas): zo.append([H.sarkarda_nomi(a.kim) if a.kim >= 0 else a.jas.ism, a.yiqitgan])
+	zo.sort_custom(func(x, y): return x[1] > y[1])
+	t += "\nYiqitgan dushmani: " + ", ".join(zo.slice(0, 5).map(func(x): return "%s %d" % x))
 	v.add_child(Ui.matn(t, 640, 25))
 	var dn: bool = param.get("dunyo", false)
 	var ket := func(): H.asosiy.och("dunyo" if dn else "qarorgoh")

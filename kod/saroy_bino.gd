@@ -676,6 +676,19 @@ func _bog() -> void:
 	aylanma("koshin", Vector3(38, 3.2, -48), [[2.7, 0], [2.4, 0.5], [1.3, 1.2], [0.05, 1.7]], 8)
 	_korpacha(Vector2(38, -49.7), 3.6, 0.8, Color(0.38, 0.05, 0.05))
 	tos.qosh(Vector2(38, -48), 2.35, 2.35, 0.0, 0.6)
+	pol("marmar", Rect2(12, -43.6, 9.4, 6.1), 0.013, Color(0.72, 0.62, 0.50), false)
+	for q: Array in [[14.5, -39.7, 0.62], [12.9, -40.6, 0.45]]: # saroy oshxonasi: o'choq ustida qozon
+		aylanma("oddiy", Vector3(q[0], 0, q[1]), [[q[2] * 1.15, 0], [q[2] * 1.1, 0.5], [q[2] * 0.8, 0.52]], 18, Color(0.42, 0.30, 0.21))
+		quti("oddiy", Vector3(q[0], 0.04, q[1] - q[2] * 1.1), Vector3(q[2] * 0.7, 0.34, 0.12), 0.0, Color(0.03, 0.02, 0.018)) # o'choq og'zi
+		for k in 5: aylanma("nur", Vector3(q[0] + (k - 2) * q[2] * 0.12, 0.05, q[1] - q[2] * 1.17), [[0.035, 0], [0.045, 0.05], [0.004, 0.13 + 0.05 * (k % 3)]], 5) # olov tillari
+		aylanma("oddiy", Vector3(q[0], 0.42, q[1]), [[q[2] * 0.5, 0], [q[2] * 0.95, 0.18], [q[2], 0.42], [q[2] * 1.07, 0.44], [q[2] * 0.96, 0.45], [q[2] * 0.94, 0.36]], 22, Color(0.07, 0.065, 0.06))
+		aylanma("oddiy", Vector3(q[0], 0.76, q[1]), [[q[2] * 0.95, 0], [0.01, 0.03]], 18, Color(0.46, 0.26, 0.10))
+		tos.qosh(Vector2(q[0], q[1]), q[2] * 1.1, 0.0, 0.0, 0.9)
+	_stol(Vector2(17.4, -38.8), Vector3(2.6, 0.8, 0.8))
+	for i in 5: _kosa(Vector3(16.4 + i * 0.46, 0.8, -38.8 + 0.14 * (i % 2)), 0.15, [Color(0.62, 0.35, 0.05), Color(0.35, 0.42, 0.1), Color(0.5, 0.07, 0.05)][i % 3])
+	for i in 3: _kuza(Vector3(19.2 + i * 0.7, 0, -38.3), 0.62 + 0.1 * (i % 2), Color(0.45, 0.24, 0.13))
+	for i in 9: quti("yogoch", Vector3(12.6 + (i % 3) * 0.16, 0.12 * int(i / 3.0), -42.4), Vector3(0.12, 0.11, 1.1), 0.05 * (i % 4 - 1.5)) # o'tin
+	tos.qosh(Vector2(12.8, -42.4), 0.3, 0.6, 0.0, 0.4)
 	# mevali daraxtlar qator-qator
 	var g := RandomNumberGenerator.new()
 	g.seed = 4
@@ -724,7 +737,7 @@ func _bog() -> void:
 	var tl: Array[Transform3D] = []
 	for i in 5200:
 		var p := Vector2(g.randf_range(r.position.x + 0.4, r.end.x - 0.4), g.randf_range(r.position.y + 0.4, r.end.y - 0.4))
-		if absf(p.x - 29) < 1.7 or absf(p.y + 55) < 1.7 or tos.itar(p, 0.15) != p: continue
+		if absf(p.x - 29) < 1.7 or absf(p.y + 55) < 1.7 or p.x < 21.6 and p.y > -43.8 or tos.itar(p, 0.15) != p: continue
 		tl.append(Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3.ONE * g.randf_range(0.7, 1.35)), Vector3(p.x, 0, p.y)))
 	tp.instance_count = tl.size()
 	for i in tl.size(): tp.set_instance_transform(i, tl[i])

@@ -196,7 +196,7 @@ func _ready() -> void:
 	for r in [1, 2]: jch.qosh("otliq", r, 170, 0.0)
 	kun_bor = H.s.kun
 	xabar_bor = H.s.xabar.duplicate()
-	for x: Array in [["savdogar", 24], ["yolovchi", 60], ["ayol", 30], ["bola", 30], ["qiz", 12], ["ketmonchi", 12], ["bobo", 12], ["temirchi", 12], ["olim", 4], ["nogora", 4], ["tuya", 24], ["qoy", 80], ["echki", 30], ["sigir", 12], ["it", 6], ["tovuq", 20], ["xoroz", 6]]: jch.qosh(x[0], 0, x[1], 0.0)
+	for x: Array in [["savdogar", 24], ["yolovchi", 60], ["ayol", 30], ["bola", 30], ["qiz", 12], ["ketmonchi", 12], ["bobo", 12], ["piyoda", 12], ["temirchi", 12], ["olim", 4], ["nogora", 4], ["tuya", 24], ["qoy", 80], ["echki", 30], ["sigir", 12], ["it", 6], ["tovuq", 20], ["xoroz", 6]]: jch.qosh(x[0], 0, x[1], 0.0)
 	_hamrohlar()
 	await H.asosiy.qadam(0.5, "Yo'ldagi karvonlar")
 	qush = Qushlar.new()
@@ -1966,8 +1966,8 @@ func _aholi_oyna() -> void: # qishloq odami bilan suhbat: ismi, uyi, dini, dalas
 	var sh: String = yaqin_aholi.k if Olam.J.joy.has(yaqin_aholi.k) else Olam.yaqin_joy(o.p)
 	o.yon = atan2(o.p.x - tp.x, o.p.y - tp.y)
 	var bola: bool = o.bo < 0.85
-	var ism: String = o.azo.nom if o.ish != "imom" else "Imom"
-	var ol := _oyna(ism if bola or o.ish == "imom" else "%s, %s" % [ism, Oila.KASB[u.kasb] if o.azo.rol == "ota" else {"ona": "uy bekasi", "bobo": "oqsoqol"}.get(o.azo.rol, u.ota + "ning o'g'li")])
+	var ism: String = o.get("lavozim", o.azo.nom) if o.ish != "imom" else "Imom"
+	var ol := _oyna(ism if bola or o.ish == "imom" or o.has("lavozim") else "%s, %s" % [ism, Oila.KASB[u.kasb] if o.azo.rol == "ota" else {"ona": "uy bekasi", "bobo": "oqsoqol"}.get(o.azo.rol, u.ota + "ning o'g'li")])
 	var v: VBoxContainer = ol[1]
 	var j := Ui.matn("«%s»" % aho.nima(x, o), 640, 24)
 	v.add_child(j)

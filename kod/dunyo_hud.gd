@@ -70,7 +70,7 @@ func _draw() -> void:
 	if "ish" in _tugma:
 		var t: Vector2 = _tugma.ish[0]
 		var uyda: bool = j.yaqin_toda.is_empty() and j.yaqin_qissa.is_empty() and j.yaqin_odam.is_empty()
-		if uyda and not j.yaqin_rasta and j._aholi_oldin(): _yoz(self, t + Vector2(0, 84), j.yaqin_aholi.o.azo.nom if j.yaqin_aholi.o.ish != "imom" else "Imom", 20, Ui.QOGOZ)
+		if uyda and not j.yaqin_rasta and j._aholi_oldin(): _yoz(self, t + Vector2(0, 84), j.yaqin_aholi.o.get("lavozim", j.yaqin_aholi.o.azo.nom) if j.yaqin_aholi.o.ish != "imom" else "Imom", 20, Ui.QOGOZ)
 		elif uyda and (j.yaqin_rasta or j.yaqin_uy):
 			_yoz(self, t + Vector2(0, 84), j.Bozor.RASTA[j.yaqin_rasta[1]][0] if j.yaqin_rasta else j.yaqin_uy[3].nom, 20, Ui.QOGOZ)
 		else: _yoz(self, t + Vector2(0, 84), "Suhbat" if j.yaqin_toda.is_empty() and not j.yaqin_qissa.is_empty() else (j.ODAM[j.yaqin_odam.tur][2] if not j.yaqin_odam.is_empty() else Olam.J.joy[j.yaqin].nom) if j.yaqin_toda.is_empty() else "%s: %d" % [Olam.J.davlat[j.yaqin_toda.davlat].nom, j.yaqin_toda.n], 20, Ui.OLTIN)

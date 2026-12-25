@@ -7,7 +7,7 @@ const YANGI := {"kun": 1, "otliq": 6, "kamonchi": 2, "oltin": 60, "husayn": 50, 
 	"egalik": {}, "kuch": {}, "munosabat": {}, "todalar": {}, "joyim": [], "nishon": "", "yol": 0.0, "soat": 8.0, "kuch_ot": 100.0, "dunyo_organdi": false,
 	"uylar": {}, "mol": {}, "sovut": 0, "oq": 0, # xonadonlar (kod/oila.gd), bozordan olingan mol, sovut darajasi va qo'shimcha o'q (kod/bozor.gd)
 	"olcham": 0, "yurish": [], "xabar": [], "usul": {}, "soliq": true, "karvon": [], "ombor": {}, "talangan": {}, # karvonlar va shaharlardagi mol (kod/karvon.gd)
-	"sarkarda": [], "yangi_sarkarda": [], "ketgan": [], "jasur": [], "ziyofat": -99, "aytilgan": {}, "buyruq": [], "elchi": [], "tugilgan": {}, "qissa": {"ochiq": [], "bolgan": {}, "ahd": [], "solnoma": []}} # soliq: har shahar kamida SOLIQ oltin to'laydi; yurish: davlatlarning yo'ldagi qo'shinlari; xabar: dunyo yangiliklari
+	"sarkarda": [], "yangi_sarkarda": [], "ketgan": [], "jasur": [], "daftar": {}, "malham": 0, "tetik": -1, "ziyofat": -99, "aytilgan": {}, "buyruq": [], "elchi": [], "tugilgan": {}, "qissa": {"ochiq": [], "bolgan": {}, "ahd": [], "solnoma": []}} # soliq: har shahar kamida SOLIQ oltin to'laydi; yurish: davlatlarning yo'ldagi qo'shinlari; xabar: dunyo yangiliklari
 const FASL := 7.0 # bir fasl necha kun
 const KUN := 600.0 # bir kecha-kunduz necha soniya
 const BOJ := 6 # kunlar uzaydi: bir kunlik boj ham shuncha barobar
@@ -196,6 +196,7 @@ static func boshat(i: int) -> String: # sarkardani xizmatdan bo'shatadi; xato bo
 	xabar("%s xizmatdan bo'shatildi." % sarkarda_nomi(i))
 	if i < 100: s.ketgan.append(i)
 	else:
+		s.daftar.erase(sarkarda_nomi(i))
 		s.yangi_sarkarda.remove_at(i - 100)
 		for b: Dictionary in s.buyruq: if int(b.kim) > i: b.kim = int(b.kim) - 1 # ro'yxat siljidi: yurishdagilar o'z raqamida qoladi
 	saqla()
@@ -212,6 +213,20 @@ const UNVON := [[0.0, "Navkar"], [10.0, "O'nboshi"], [24.0, "Yuzboshi"], [44.0, 
 const NOMZOD := 60.0
 const NOMZOD_JANG := 3 # bitta omadli jang yetmaydi
 const YURT := ["Kesh", "Samarqand", "Buxoro", "Termiz", "Nasaf", "Xo'jand", "Toshkent", "Balx", "Andijon", "Xuttalon"]
+# Jang daftari: ismi -> {jang, galaba, yiq: o'zi yiqitgan, guruh: guruhi yiqitgan, l: [[kun, joy, g'alaba, yiqitgan, guruhi, ishi]]} (l: yangisi birinchi)
+const DAFTAR := 20
+static func daftar_yoz(ism: String, joy_nomi: String, galaba: bool, yiq: int, ish := "", guruh := 0) -> void:
+	var d: Dictionary = s.daftar.get_or_add(ism, {"jang": 0, "galaba": 0, "yiq": 0, "guruh": 0, "l": []})
+	d.jang = int(d.jang) + 1
+	d.galaba = int(d.galaba) + int(galaba)
+	d.yiq = int(d.yiq) + yiq
+	d.guruh = int(d.guruh) + guruh
+	d.l.push_front([s.kun, joy_nomi, int(galaba), yiq, guruh, ish])
+	d.l.resize(mini(d.l.size(), DAFTAR))
+static func daftar(ism: String) -> String: # bir qatorlik xulosa
+	if not ism in s.daftar: return "Hali jang ko'rmagan"
+	var d: Dictionary = s.daftar[ism]
+	return "%d jang, %d g'alaba. O'zi %d dushmanni yiqitgan%s, bir jangda eng ko'pi %d" % [d.jang, d.galaba, d.yiq, ", guruhi %d" % d.guruh if int(d.guruh) else "", d.l.map(func(x): return int(x[3])).max()]
 static func unvon(x: Dictionary) -> String:
 	if nomzodmi(x): return "Sarkardalikka nomzod"
 	return UNVON.filter(func(u): return float(x.ball) >= u[0])[-1][1]
@@ -224,13 +239,14 @@ static func yangi_ism() -> String:
 		for b: String in ["", " Barlos", " Jaloyir", " Arlot", " Qavchin", " Bahodir"]: if not a + b in bor and not "Amir " + a in bor: l.append(a + b)
 	return l.pick_random()
 # natija: jasurlar va yangi ajralganlar [{x: ro'yxatdagisi yoki {}, tur, ball, yiqitgan, ish: [matn], halok}]
-static func jasorat(joy_nomi: String, natija: Array) -> Array: # ekranda ko'rsatiladigan xabarlarni qaytaradi
+static func jasorat(joy_nomi: String, natija: Array, galaba := true) -> Array: # ekranda ko'rsatiladigan xabarlarni qaytaradi
 	var r := []
 	for n: Dictionary in natija:
 		var x: Dictionary = n.x
 		if n.halok:
 			if x.is_empty(): continue
 			s.jasur.erase(x)
+			s.daftar.erase(x.ism)
 			r.append("%s %s jangda halok bo'ldi." % [unvon(x), x.ism])
 			continue
 		if x.is_empty():
@@ -240,11 +256,13 @@ static func jasorat(joy_nomi: String, natija: Array) -> Array: # ekranda ko'rsat
 		x.ball = float(x.ball) + n.ball
 		x.jang = int(x.jang) + 1
 		x.yiqitgan = int(x.yiqitgan) + n.yiqitgan
+		daftar_yoz(x.ism, joy_nomi, galaba, n.yiqitgan, ", ".join(n.ish))
 		for m: String in n.ish: x.ish.push_front([s.kun, joy_nomi, m])
 		x.ish.resize(mini(x.ish.size(), 6))
 		if unvon(x) != u: r.append("%s endi %s." % [x.ism, unvon(x).to_lower()])
 	for m: String in r: xabar(m)
 	s.jasur.sort_custom(func(a, b): return float(a.ball) > float(b.ball))
+	for x: Dictionary in s.jasur.slice(JASUR): s.daftar.erase(x.ism)
 	s.jasur.resize(mini(s.jasur.size(), JASUR))
 	return r
 static func nomzod_mahorat(x: Dictionary) -> float: return minf(6.0, 3.0 + float(x.ball) / 60.0)
@@ -254,11 +272,24 @@ static func tayinla(x: Dictionary) -> String: # nomzod sarkarda bo'ladi; xato bo
 	var ism := ("Amir " + str(x.ism)).left(24)
 	s.yangi_sarkarda.append([ism, nomzod_mahorat(x), 0.0])
 	s.jasur.erase(x)
+	if x.ism in s.daftar: # daftari o'zi bilan ketadi
+		s.daftar[ism] = s.daftar[x.ism]
+		s.daftar.erase(x.ism)
 	xabar("%s sarkarda bo'ldi: %d jangda %d dushmanni yiqitgan." % [ism, x.jang, x.yiqitgan])
 	saqla()
 	return ""
 
 # Ziyofat: qo'shin ruhi ikki kun baland turadi
+const MALHAM := [40, 3] # narxi va ko'pi bilan nechta olib yurish mumkin
+static func malham_ol() -> String:
+	if int(s.malham) >= MALHAM[1]: return "Xurjuningizda %d ta malham bor, amirim. Shu yetadi." % s.malham
+	if s.oltin < MALHAM[0]: return "Dorivor o'tlarga oltin yetmaydi: %d kerak." % MALHAM[0]
+	s.oltin -= MALHAM[0]
+	s.malham = int(s.malham) + 1
+	saqla()
+	return ""
+static func faslgacha() -> int: # keyingi faslga necha kun qoldi
+	return ceili((1.0 - fposmod((s.kun - 1.0 + s.soat / 24.0) / FASL + 0.2, 1.0)) * FASL)
 static func ziyofat_narxi() -> int: return 40 + int(jami() * 0.1)
 static func ziyofatda() -> bool: return s.kun - int(s.ziyofat) <= 2
 static func ziyofat_ber() -> String:
@@ -323,17 +354,21 @@ static func _buyruqlar() -> void: # bir kun o'tdi: har sarkarda o'z vaziyatini o
 		if b.n > d * 3.0: b.usul = "hamla" # ustunligi katta: sarkarda o'zi hamlaga o'tadi
 		var ham: bool = b.usul == "hamla"
 		var yoq := mini(int(b.n), int(d * (0.16 if ham else 0.04) / k)) # hamla tez, lekin qimmat; qurshov sekin va arzon
-		d -= int(b.n * (0.22 if ham else 0.07) * k) + 2
+		var u := mini(d, int(b.n * (0.22 if ham else 0.07) * k) + 2)
+		d -= u
+		b.yov = int(b.get("yov", 0)) + u # yurishda yiqitilganlar: jang daftariga
 		b.n = int(b.n) - yoq
 		if d <= int(b.n * 0.12) and b.n > 0:
 			tajriba(int(b.kim), 0.5)
 			s.oltin += int(Olam.J.joy[b.ga].boj) * 12
 			egalla(b.ga)
+			daftar_yoz(kim, nom, true, 0, "mustaqil yurishda qal'ani oldi", b.yov + d)
 			xabar("%s %sni oldi! Omon qolgan otliq: %d." % [kim, nom, b.n])
 			qaytar(b)
 			continue
 		s.kuch[b.ga] = maxi(1, d)
 		if b.n < b.bosh * 0.35 and b.n < d * 1.2: # yengilishini ko'rdi: buyruq kutmay, qolganini olib qaytadi
+			daftar_yoz(kim, nom, false, 0, "qal'ani ololmay chekindi", b.yov)
 			xabar("%s %sdan chekindi: %d otliq qoldi, qal'ada %d himoyachi." % [kim, nom, b.n, d])
 			qaytar(b)
 
@@ -538,7 +573,9 @@ static func yakunla(joy_: String, n: Dictionary) -> Dictionary:
 	var r := {"oltin": 0, "davlat": {"toda": toda.get("davlat", ""), "qaroqchi": "qaroqchi", "husayn": "husayn"}.get(joy_, "mogul" if JOY.has(joy_) else ("" if joy_ == "toda" else egasi(joy_))), "asir": 0, "olindi": false, "qoldi": 0, "yoqotish": jami() - n.otliq - n.kamonchi, "ketdi": 0}
 	s.otliq = n.otliq
 	s.kamonchi = n.kamonchi
-	soat_ot(20.0 if n.yaralandi else 3.0) # yarador bo'lsa bir kun davolanadi
+	var malham: bool = n.yaralandi and int(s.malham) > 0
+	if malham: s.malham = int(s.malham) - 1
+	soat_ot((7.0 if malham else 20.0) if n.yaralandi else 3.0) # yarador bo'lsa bir kun davolanadi, tabib malhami bo'lsa yetti soat
 	if n.galaba:
 		r.oltin = j.oltin + 15 * int(s.yengilgan.get(joy_, 0))
 		if s.ittifoq and joy_ != "husayn":

@@ -164,11 +164,21 @@ static func xalq_gapi(kim: String) -> String:
 	match kim:
 		"soqchi": l.append("Bugun darvozadan begona kirmadi. Saroyda %d elchi mehmon." % s.elchi.size())
 		"xizmatkor": l.append("Ziyofatxonani yig'ishtiryapmiz." if H.ziyofatda() else "Ziyofat bo'lmaganiga %s bo'ldi, oshpazlar zerikib qoldi." % ("%d kun" % (s.kun - int(s.ziyofat)) if int(s.ziyofat) > 0 else "ancha"))
+		"kanizak": l.append_array(["Sharbatni anordan siqdik, amirim, sovuq suvda turibdi." if H.fasl_nomi() in ["yoz", "kuz"] else "Sharbatga asal va za'faron qo'shdik, amirim.", "Xonalarni supurdik, isiriq tutatdik.", "%s kelishidan oldin dasturxonni yozib qo'yamiz." % ("Elchilar" if s.elchi else "Mehmonlar")])
+		"oshpaz": l.append_array(["Qozonda qo'y go'shti qaynayapti: bugun saroyda %d kishiga ovqat ketadi." % (60 + mini(H.jami(), 4000) / 40), "Ziyofatga %d oltinlik mol kerak bo'ladi, amirim." % H.ziyofat_narxi()])
 		"usta": l.append("Qurolxonada ish ko'p: %d kishilik qo'shinga qilich charxlaymiz." % H.jami())
 	if s.jasur: l.append("Askarlar %s haqida gapirishyapti: %s." % [s.jasur[0].ism, str(s.jasur[0].ish[0][2]) if s.jasur[0].ish else "%d dushmanni yiqitgan" % s.jasur[0].yiqitgan])
 	if s.oltin < H.maosh(): l.append("Odamlar maosh kechikadi deb xavotirda, amirim.")
 	elif H.shaharlar() > 0: l.append("%d shahardan boj kelib turibdi, saroy to'kin." % H.shaharlar())
 	return _yangi("xalq", l)
+
+static func munajjim_gapi() -> String: # yulduzlar emas, haqiqiy yurishlar va fasl: munajjim ko'p eshitadi
+	Olam.yukla()
+	var l := ["Yulduzlar aytadi: %d kundan keyin fasl almashadi, %s keladi." % [H.faslgacha(), {"bahor": "yoz", "yoz": "kuz", "kuz": "qish", "qish": "bahor"}[H.fasl_nomi()]]]
+	for y: Dictionary in H.s.yurish: l.append("Mirrix %s ustida qizardi: %s qo'shini o'sha tomonga yurgan ko'rinadi." % [Olam.J.joy[y.ga].nom, Olam.J.davlat[y.davlat].nom])
+	if H.s.yurish.is_empty(): l.append("Osmon tinch, amirim: hozir hech kim katta yurishga chiqmagan.")
+	l.append("Mushtariy va Zuhra yaqinlashgan. Ikki baxtli sayyora uchrashganini Qiron deyishadi.")
+	return _yangi("munajjim", l)
 
 static var _oxirgi := {}
 static func _yangi(k: String, l: Array) -> String: # ketma-ket bir gap qaytarilmaydi

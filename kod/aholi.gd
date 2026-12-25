@@ -92,7 +92,7 @@ func _tuz(k: String) -> Dictionary: # shu joyning odamlari: har safar bir xil
 	var q: Dictionary = j.q
 	var g := RandomNumberGenerator.new()
 	g.seed = hash(k)
-	var x := {"j": j, "od": [], "top": Vector3.INF, "tv": Vector3.ZERO, "burul": Basis(), "yollar": _yollar(j), "yangi": d.kadr + 45, "oila": {}, "quvlar": {}, "toy": {}, "xavf": false, "ib": j.ib.map(func(b): return [b[0], b[1], 0]), "din": j.get("din", "islom"), "rasta": j.uy.filter(func(h): return h[4] == "bozor")}
+	var x := {"k": k, "j": j, "od": [], "top": Vector3.INF, "tv": Vector3.ZERO, "burul": Basis(), "yollar": _yollar(j), "yangi": d.kadr + 45, "oila": {}, "quvlar": {}, "toy": {}, "xavf": false, "ib": j.ib.map(func(b): return [b[0], b[1], 0]), "din": j.get("din", "islom"), "rasta": j.uy.filter(func(h): return h[4] == "bozor")}
 	var uylar := _uylar(j)
 	var katta: bool = q.R > 150.0
 	var dasht: bool = q.dala.is_empty()
@@ -228,6 +228,17 @@ func _ichkilar(x: Dictionary, k: String, g: RandomNumberGenerator, qosh: Callabl
 		if i < sot.size():
 			var s := Mahalla.dunyo(j, sot[i][0], sot[i][1])
 			o.merge({"sot": j.a + sot[i][2], "p": s, "m": s, "uy": s, "keldi": true}, true)
+	var lav := func(tur: String, ish: String, p: Vector2, nomi: String, m := {}) -> void: # o'z vazifasi bor shaharliklar
+		var o: Dictionary = qosh.call(tur, ish, p, 1.02)
+		var ei: int = o.i % q.eshik.size()
+		o.merge({"uy_i": 1000 + ei, "eshik": Mahalla.dunyo(j, q.eshik[ei][0], q.eshik[ei][1]), "azo": x.oila.get_or_add(1000 + ei, Oila.tuz(k, 1000 + ei, Mahalla.ICH_UY.get(j.tur, "hovli0"))).azo[0], "kech": g.randf(), "ibodatli": false, "lavozim": nomi}, true)
+		o.merge(m, true)
+	for e: float in [-1.0, 1.0]: # darvozabonlar: ravoqning ikki yonida, tashqariga qarab turadi
+		var p := Mahalla.dunyo(j, e * (d.ESHIK[j.tur][1] + 1.1), d.ESHIK[j.tur][0] + 3.2)
+		lav.call("piyoda", "posbon", p, "Darvozabon", {"yon": j.a + PI, "eshik": Mahalla.dunyo(j, 0.0, d.ESHIK[j.tur][0] - 3.0)})
+	for i in 2: lav.call("piyoda", "ichki", a.get_point_position(g.randi() % q.nuqta.size()), "Mirshab", {"tungi": true})
+	if sot: lav.call("nogora", "ichki", Mahalla.dunyo(j, sot[0][0], sot[0][1]) + Vector2(0, 3.4).rotated(-j.a - sot[0][2]), "Jarchi")
+	if x.din == "islom": lav.call("bobo", "ichki", a.get_point_position(g.randi() % q.nuqta.size()), "Qalandar")
 
 static func _rasta_oldi(r: Array, t: float) -> Vector2: return r[1] + Vector2(lerpf(-7.4, 7.4, t), 2.5 + fposmod(t * 7.3, 1.0) * 1.3).rotated(-r[2])
 
@@ -260,6 +271,7 @@ func _yolda(x: Dictionary, o: Dictionary, m: Vector2) -> Vector2: # m ga borish 
 func _uyqu(x: Dictionary, o: Dictionary) -> bool: # hozir uyida bo'ladigan vaqtimi
 	var s: float = H.s.soat
 	if o.ish == "sozanda": return x.toy.is_empty()
+	if o.ish == "posbon": return x.xavf and o.p.distance_to(d.tp) > 60.0 or not d.ochiqmi(x.k) # dushman shahrida darvoza yopiq
 	if o.has("tungi"): return s > 5.0 and s < 20.6
 	if x.xavf: return true
 	if o.has("toy"): return false
@@ -397,6 +409,11 @@ func nima(x: Dictionary, o: Dictionary) -> String: # "Hozir nima qilyapsiz?": ha
 		"uyga": return "Kech bo'ldi, uyga ketyapman." if not x.xavf else "Qaroqchilar! Uyga yashirinaman!"
 		"to'y": return "Bugun %sning uyida to'y! Siz ham qo'shiling, amirim." % x.toy.uy.ota if x.toy else "To'ydan qaytyapman."
 		"ibodat": return {"islom": "Namozga turgan edim.", "nasroniy": "Cherkovda ibodat vaqti.", "budda": "Budda oldida isiriq tutatyapman.", "tangri": "Kun chiqyapti, Ko'k Tangriga sig'inyapman."}[x.din]
+	match o.get("lavozim", ""):
+		"Darvozabon": return "Shahar darvozasini qo'riqlayman. %s" % ("Kiring, amirim, shahar sizniki." if H.meniki(x.k) else "Tinch niyatda kelgan bo'lsangiz, marhamat.")
+		"Mirshab": return "Mirshabman. Kechasi ko'chalarni aylanaman, xalq tinch uxlasin."
+		"Jarchi": return jar(x)
+		"Qalandar": return ["Men dunyo kezgan qalandarman. Shohlar ham, gadolar ham bir yo'ldan o'tadi.", "Kecha masjidda, bugun yo'lda, ertaga Xudo biladi qayerda.", "Uzoq yurtlardan keldim, amirim. Hamma yerda odam tinchlik so'raydi."][int(H.s.kun) % 3]
 	match o.ish:
 		"dala": return "Bu mening dalam. %s" % ("Bu yil %s ekkanman." % EKIN[o.ekin] if o.ekin in [0, 1, 3, 6] else "Yerni ekishga tayyorlayapman.")
 		"xaridor": return "Bozorda ro'zg'orga mol qarayapman."
@@ -410,6 +427,11 @@ func nima(x: Dictionary, o: Dictionary) -> String: # "Hozir nima qilyapsiz?": ha
 	if o.has("tungi"): return "Qorovulman. Kechasi ko'chani aylanaman, xalq tinch uxlasin."
 	return {"ish": "Ishim bilan bandman.", "gap": "Qo'shnilar bilan gaplashib turibman.", "otir": "Uyim oldida dam olyapman.", "shod": "Qo'shnimiznikida bola tug'ildi, xursandmiz!"}.get(o.get("hol", ""), "Ishimga ketyapman." if H.s.soat < 12.0 else "Yumush bilan ketyapman.")
 
+func jar(x: Dictionary) -> String: # jarchi dunyodagi haqiqiy yangilikni aytadi, har safar keyingisini
+	var l: Array = H.s.xabar.filter(func(b): return H.s.kun - int(b[0]) < 8).slice(0, 6)
+	x["jar"] = int(x.get("jar", -1)) + 1
+	return "Eshitmadim demanglar! %s" % (l[x.jar % l.size()][1] if l else "Yo'llar tinch, bozor ochiq, savdo qizg'in!")
+
 func _amal(x: Dictionary, o: Dictionary) -> Array: # [harakat, fazasi, kuchi]
 	if o.ot >= 1.0: return ["otir", fmod(d.sek * 0.12 + o.r * 5.0, 1.0), 1.0]
 	if o.ot > 0.0: return ["chok", o.ot, minf(1.0, o.ot * 6.0)]
@@ -418,6 +440,7 @@ func _amal(x: Dictionary, o: Dictionary) -> Array: # [harakat, fazasi, kuchi]
 	if o.get("nima", "") == "to'y": return ["gap", fmod(d.sek * (0.5 if o.toy < 6 else 0.3) + o.r, 1.0), 1.0] if o.has("toy") else ["", 0.0, 0.0]
 	if o.get("nima", "") in ["uyga", "ibodat"]: return ["", 0.0, 0.0]
 	if o.ish == "dala" and o.p.distance_to(o.uy) < 7.0 or h == "ish": return ["ish", o.zb, 1.0]
+	if d.sek < o.get("jt", 0.0): return ["gap", fmod(d.sek * 0.4, 1.0), 1.0]
 	if h == "shod": return ["gap", fmod(d.sek * 0.45 + o.r, 1.0), 1.0]
 	if h == "gap" and o.get("suhbat", false) or o.ish in ["gap", "xaridor", "imom"] or o.ish == "ichki" and (o.has("sot") or o.get("suhbat", false)): return ["gap", fmod(d.sek * 0.17 + o.r * 7.0, 1.0), smoothstep(-0.2, 0.3, sin(d.sek * 0.45 + o.r * 20.0))] # navbat bilan gapirishadi
 	return ["", 0.0, 0.0]
@@ -478,7 +501,16 @@ func chiz(dt: float, kp: Vector2, kf: Vector2) -> void:
 					d.jch.odam_amal = Jangchilar.silliq(o.am, am[0], am[1], am[2], dt, 3.5)
 				d._ot_chiz(o.tur, o.p, o.yk, o.r, o.f, o.get("qad", o.v.length()), kp, kf, TOLA.get(a, 3.6 if o.bo < 0.85 else 4.4), uz > 60.0, o.zb if TOLA.has(a) else 0.0, 0.0, o.bo)
 
+var jar_t := 6.0
 func _tovush(dt: float) -> void: # atrofdagi jonivorlar: xo'roz tongda ko'p qichqiradi, qo'y va echkilar ma'raydi
+	jar_t -= dt
+	if jar_t < 0.0: # jarchi yonidan o'tsangiz ovoz chiqarib yangilik aytadi
+		jar_t = 2.0
+		for k: String in joylar: for o: Dictionary in joylar[k].od: if o.get("lavozim", "") == "Jarchi" and not o.uyda and o.p.distance_to(d.tp) < 13.0:
+			jar_t = randf_range(35.0, 60.0)
+			o["jt"] = d.sek + 5.0
+			d.O.joyda("taran", Vector3(o.p.x, d.tb + 1.0, o.p.y), 0.35, 1.5)
+			d.hud.xabar("Jarchi: «%s»" % jar(joylar[k]).left(110), true)
 	tov_t -= dt
 	if tov_t > 0.0: return
 	tov_t = randf_range(2.0, 6.0)
@@ -669,6 +701,12 @@ func _yur(x: Dictionary, o: Dictionary, dt: float, uz: float, korin: bool, yd: f
 					o["suhbat"] = true
 					o.yon = lerp_angle(o.yon, atan2(o.p.x - b.p.x, o.p.y - b.p.y), minf(1.0, 4.0 * dt))
 					break
+		"posbon": # bittasi vaqti-vaqti bilan darvoza oldini aylanib keladi
+			if o.t < 0.0:
+				o["m"] = o.uy + (Vector2.from_angle(randf() * TAU) * 2.0 if o.get("m", o.uy) == o.uy and o.i % 2 == 0 else Vector2.ZERO)
+				o.t = randf_range(12.0, 40.0)
+			if o.p.distance_to(o.get("m", o.uy)) > 0.5: ist = _bor(x, o, o.m, 1.1, dt)
+			else: o.yon = lerp_angle(o.yon, x.j.a + PI, minf(1.0, 3.0 * dt))
 		"imom":
 			if o.p.distance_to(o.uy) > 1.0: ist = _bor(x, o, o.uy, 1.2, dt)
 			else: o.yon = lerp_angle(o.yon, o.saf[1] + PI, minf(1.0, 3.0 * dt))

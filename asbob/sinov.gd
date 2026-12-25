@@ -753,8 +753,10 @@ func _maslahat(H) -> void: # vazirlar gapi holatdan chiqadi, takrorlanmaydi; bo'
 		if H.nomzodmi(H.s.jasur[0]): break
 	tek.call(unvon.size() >= 3 and unvon.size() < 8 and H.s.jasur.size() == 1, "nomzodlik tezligi: %s" % [unvon])
 	var nom: String = H.s.jasur[0].ism
+	tek.call(H.s.daftar[nom].jang == unvon.size() and H.s.daftar[nom].yiq == 5 * unvon.size() and H.s.daftar[nom].l.size() == unvon.size() and H.daftar(nom).contains("bir jangda eng ko'pi 5"), "jang daftari: " + H.daftar(nom))
 	var son: int = H.sarkarda_lar().size()
 	tek.call(H.s.jasur[0].ish.size() > 0 and H.tayinla(H.s.jasur[0]) == "" and H.s.jasur.is_empty() and H.sarkarda_lar().size() == son + 1 and H.sarkarda_nomi(100).contains(nom), "nomzod tayinlanmadi")
+	tek.call(H.s.daftar.has(H.sarkarda_nomi(100)) and not H.s.daftar.has(nom), "tayinlanganda jang daftari yo'qoldi")
 	print("Qoidalar: maslahat tamom, nomzodlik yo'li %s" % [unvon])
 	quit()
 
@@ -1248,7 +1250,7 @@ func _silliq() -> void: # harakat almashganda kuchi sakramaydi, yangisi eskisi s
 
 func _aholi(H) -> void: # kun tartibi: kechasi uyda, tongda chiqadi, ibodatda saf tortadi, bozorda xaridor, kechqurun qaytadi
 	_silliq()
-	var j = await _ochiq(H, {"soat": 2.0}, Vector2(6, 100))
+	var j = await _ochiq(H, {"soat": 2.0, "egalik": {"samarqand": "temur"}}, Vector2(6, 100))
 	j.set_process(false) # vaqtni o'zimiz yurgizamiz: dunyoning qolgan qismi kerak emas
 	var x: Dictionary = j.aho.joylar.samarqand
 	var kf := Vector2(0, 1)
@@ -1260,20 +1262,33 @@ func _aholi(H) -> void: # kun tartibi: kechasi uyda, tongda chiqadi, ibodatda sa
 			j.jch.boshla()
 			j.aho.chiz(0.05, j.tp, kf)
 			j.jch.tugat()
-	var tashqari := func(): return x.od.filter(func(o): return o.has("azo") and not o.uyda)
+	var tashqari := func(): return x.od.filter(func(o): return o.has("azo") and not o.uyda and o.ish != "posbon")
 	var orol: Dictionary = j.mah.joylar.issiqkol # bozori bor, uyi yo'q joy
 	if not orol.tayyor: j.mah._yasa(orol)
 	if j.aho._tuz("issiqkol").od.any(func(o): return not o.has("eshik") and (o.uyda or o.ish == "xaridor")): print("XATO: uysiz joyda xaridor bor")
 	yur.call(2.0, 60)
 	var kech: Array = tashqari.call().filter(func(o): return not o.has("tungi") and not o.has("toy"))
 	if kech.size() or not x.od.any(func(o): return o.has("tungi") and not o.uyda): print("XATO: kechasi ko'chada ", kech.size())
-	yur.call(9.0, 900)
+	var posbon: Array = x.od.filter(func(o): return o.ish == "posbon" and not o.uyda and o.p.distance_to(o.uy) < 3.5)
+	if posbon.size() != 2 or x.od.filter(func(o): return o.get("lavozim", "") == "Mirshab" and not o.uyda).size() != 2: print("XATO: darvozabon yoki mirshab yo'q ", posbon.size())
+	var tash: Vector2 = j.tp
+	j.tp = x.j.c # qal'a ichidagilar faqat Temur ichkarida bo'lsa yashaydi
+	yur.call(9.0, 300)
+	j.tp = tash
+	yur.call(9.0, 600)
+	if x.od.any(func(o): return o.get("lavozim", "") == "Mirshab" and not o.uyda and o.get("nima", "") != "uyga") or not x.od.any(func(o): return o.get("lavozim", "") == "Jarchi" and not o.uyda): print("XATO: kunduzi mirshab yoki jarchi noto'g'ri")
+	H.s.xabar = [[H.s.kun, "Sinov yangiligi"]]
+	if not j.aho.jar(x).contains("Sinov yangiligi"): print("XATO: jarchi yangilikni aytmadi")
 	var kunduz: int = tashqari.call().size()
 	if kunduz < 60: print("XATO: tongda kam odam chiqdi ", kunduz)
 	yur.call(11.0, 1200)
 	var dala: Array = x.od.filter(func(o): return o.ish == "dala")
 	if dala.is_empty() or not dala.any(func(o): return o.p.distance_to(o.uy) < 8.0): print("XATO: dehqon dalasiga yetmadi")
-	if x.od.filter(func(o): return o.ish == "xaridor" and x.rasta.any(func(r): return r[1].distance_to(o.p) < 9.0)).size() < 8: print("XATO: bozor bo'sh")
+	var xar := 0 # rastadan rastaga o'tayotgan payti ham bor: uch onning eng ko'pi
+	for i in 3:
+		yur.call(11.0, 80)
+		xar = maxi(xar, x.od.filter(func(o): return o.ish == "xaridor" and x.rasta.any(func(r): return r[1].distance_to(o.p) < 9.0)).size())
+	if xar < 8: print("XATO: bozor bo'sh ", xar)
 	for o: Dictionary in x.od: if o.has("azo") and (not x.oila.has(o.uy_i) or not is_same(o.azo, x.oila[o.uy_i].azo[x.oila[o.uy_i].azo.find(o.azo)])): print("XATO: odam oilasiz")
 	yur.call(12.5, 700)
 	var ib: Array = x.od.filter(func(o): return o.get("nima", "") == "ibodat")
@@ -1295,6 +1310,9 @@ func _aholi(H) -> void: # kun tartibi: kechasi uyda, tongda chiqadi, ibodatda sa
 		for t: Button in root.find_children("*", "Button", true, false): if t.text.begins_with("Qanday") or t.text.begins_with("Kim bo") or t.text.begins_with("Atrofda"): t.pressed.emit()
 		for t: Button in root.find_children("*", "Button", true, false): if t.text == "Omon bo'ling" and is_instance_valid(t): t.pressed.emit()
 		await process_frame
+	j.tp = x.j.c
+	yur.call(22.45, 1200)
+	j.tp = tash
 	yur.call(22.45, 2400)
 	var qoldi: Array = tashqari.call().filter(func(o): return not o.has("tungi"))
 	if qoldi.size() > 6: print("XATO: kechqurun ko'chada qoldi ", qoldi.size(), " ", qoldi.map(func(o): return o.ish))

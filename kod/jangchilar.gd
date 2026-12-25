@@ -15,7 +15,7 @@ const ODAM := {
 	"otliq": [true, ["qilich", "bahodir", "nayza"], false, 1.0], "kamonchi": [true, ["chavandoz", "kamon"], false, 1.0],
 	"piyoda": [false, ["nayza", "qilich", "bahodir"], false, 1.0], "piyodak": [false, ["kamon", "chavandoz"], false, 1.0],
 	"savdogar": [true, ["savdogar"], true, 1.0], "yolovchi": [false, ["dehqon", "savdogar", "temirchi", "bobo", "chopon"], true, 1.0],
-	"ketmonchi": [false, ["dehqon"], true, 1.0], "ayol": [false, ["ona", "qiz"], true, 1.0], "qiz": [false, ["qiz"], true, 1.0], "bola": [false, ["bola"], true, 1.35],
+	"ketmonchi": [false, ["dehqon"], true, 1.0], "ayol": [false, ["ona", "qiz"], true, 1.0], "kanizak": [false, ["ona"], true, 1.0], "mahram": [false, ["savdogar"], true, 1.0], "qiz": [false, ["qiz"], true, 1.0], "bola": [false, ["bola"], true, 1.35],
 	"temur": [true, ["temur"], false, 1.0], "temurp": [false, ["temur"], false, 1.0],
 	"amir": [false, ["amir"], false, 1.0], "vazir": [false, ["vazir"], true, 1.0], "olim": [false, ["olim"], true, 1.0], "nogora": [false, ["nogora"], true, 1.0], "temirchi": [false, ["temirchi"], true, 1.0], "bobo": [false, ["bobo"], true, 1.0], "chopon": [false, ["chopon"], true, 1.0],
 	"usmonli": [false, ["usmonli"], true, 1.0], "xitoy": [false, ["xitoy"], true, 1.0], "mogul": [false, ["mogul"], true, 1.0], "sarkarda": [true, ["amir"], false, 1.0], "elchi": [true, ["usmonli", "xitoy", "mogul"], true, 1.0],

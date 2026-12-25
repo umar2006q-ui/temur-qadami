@@ -77,7 +77,7 @@ func _draw() -> void:
 	var k: Camera3D = j.kam
 	for o: Dictionary in j.odam: # yaqindagi odamlar ismi
 		var uz: float = o.p.distance_to(j.tp)
-		if uz > 7.0 or o.kim in ["soqchi", "xizmatkor"]: continue
+		if uz > 7.0 or o.kim in ["soqchi", "xizmatkor", "kanizak"]: continue
 		var p := Vector3(o.p.x, o.h + (1.45 if o.amal == "otir" else 2.05), o.p.y)
 		if not k.is_position_behind(p): _yoz(self, get_global_transform_with_canvas().affine_inverse() * k.unproject_position(p), o.nom, 17, Color(Ui.QOGOZ, clampf((7.0 - uz) * 0.5, 0.0, 1.0)))
 	_xabarlar()

@@ -154,7 +154,10 @@ void fragment() {
 		float mt = step(UV.x, 0.75); // kiyim bo'lagi; o'ngda yuz, soch va qo'l
 		teri = (1.0 - mt) * step(0.127, UV.y);
 		if (fuqaro > 0.5) {
-			c = mix(c, tusla(c, (ts(17.3) - 0.5) * 1.5 + olka * 0.35) * (0.72 + 0.5 * ts(29.1)), mt * smoothstep(0.02, 0.10, max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b))) * 0.85);
+			vec3 y = tusla(c, mix(-0.75, 0.42, ts(17.3)) + olka * 0.35);
+			float qz = smoothstep(-0.2, 0.2, (y.r - y.b) / (y.r + y.b + 0.001)), kt = max(c.r, max(c.g, c.b));
+			y = vec3(mix(min(y.r, y.g * 1.15), y.r, qz), y.g, mix(y.b, min(y.b, y.g * 0.95), qz)); // o'sha davr bo'yoqlarida pushti yo'q: ro'yan qizili, nil, jigarrang, zangori
+			c = mix(c, y * (0.72 + 0.5 * ts(29.1)), mt * smoothstep(0.20, 0.46, (kt - min(c.r, min(c.g, c.b))) / (kt + 0.001)) * 0.85); // oq salla va ro'mol oqligicha qoladi
 		} else c = mix(c, tus * l, o.r * mt * 0.85);
 		c *= 0.86 + 0.24 * ts(11.3);
 	}

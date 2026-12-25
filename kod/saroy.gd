@@ -76,7 +76,7 @@ func _ready() -> void:
 	_tugunlar()
 	jch = Jangchilar.new()
 	add_child(jch)
-	for x: String in ["temurp", "amir", "vazir", "olim", "bobo", "piyoda", "piyodak", "usmonli", "xitoy", "mogul", "yolovchi", "temirchi", "ketmonchi", "nogora", "ayol"]: jch.qosh(x, 0, 12, 0.0)
+	for x: String in ["temurp", "amir", "vazir", "olim", "bobo", "piyoda", "piyodak", "usmonli", "xitoy", "mogul", "yolovchi", "temirchi", "ketmonchi", "nogora", "ayol", "kanizak", "qiz", "mahram"]: jch.qosh(x, 0, 12, 0.0)
 	kam = Camera3D.new()
 	kam.fov = 60.0
 	kam.far = 400.0
@@ -143,6 +143,28 @@ func yol(a: Vector2, b: Vector2) -> PackedVector2Array:
 	return r
 
 # ---------- Odamlar ----------
+const KANIZAK := [Vector2(17.4, -40.6), Vector2(-15.2, -34.0), Vector2(14.4, -27.0), Vector2(35.4, -44.8), Vector2(28.4, 6.0)] # oshxona, xobgoh, ziyofatxona, shiypon, elchilar xonasi: shular orasida qatnaydi
+var patnis: Array[MeshInstance3D] = []
+static func _patnis() -> Mesh: # mis patnis, ustida uch kosa va ko'zacha: [x, y, z, pastki va tepa radius, balandlik]
+	var m := ArrayMesh.new()
+	for q: Array in [[Color(0.62, 0.36, 0.16), 0.85, [[0.0, 0.0, 0.0, 0.17, 0.19, 0.022]]], [Color(0.12, 0.32, 0.46), 0.0, [[-0.08, 0.022, 0.05, 0.022, 0.045, 0.045], [0.08, 0.022, 0.05, 0.022, 0.045, 0.045], [0.0, 0.022, -0.09, 0.022, 0.045, 0.045], [0.0, 0.022, 0.03, 0.036, 0.02, 0.12], [0.0, 0.142, 0.03, 0.014, 0.028, 0.05]]]]:
+		var st := SurfaceTool.new()
+		for x: Array in q[2]:
+			var c := CylinderMesh.new()
+			c.bottom_radius = x[3]
+			c.top_radius = x[4]
+			c.height = x[5]
+			c.radial_segments = 14
+			c.rings = 1
+			st.append_from(c, 0, Transform3D(Basis(), Vector3(x[0], x[1] + x[5] / 2.0, x[2])))
+		var mt := StandardMaterial3D.new()
+		mt.albedo_color = q[0]
+		mt.metallic = q[1]
+		mt.roughness = 0.35
+		st.set_material(mt)
+		st.commit(m)
+	return m
+
 func _elchi_modeli(d: String) -> String:
 	if d in ["yuan", "min", "sya", "chjan", "shensi", "gansu", "kuku", "tibet", "sakya", "guge"]: return "xitoy0"
 	if d in ["usmonli", "misr", "qaramon", "germiyon", "oydin", "jandar", "eretna", "vizantiya", "arab", "muzaffar", "jaloiriy", "kart", "dehli", "hurmuz", "sarbador", "mozandaron", "shirvon", "buxoro", "termiz"]: return "usmonli0"
@@ -165,6 +187,12 @@ func _odamlar() -> void: # saroydagilar hozirgi holatdan kelib chiqadi
 	_qosh("usta", "temirchi0", "Qurolsoz usta", "usta", Vector2(-24.6, 23.3), Vector2(0, 1), "ish")
 	_qosh("bogbon", "ketmonchi0", "Bog'bon", "xizmatkor", Vector2(24.5, -58.5), Vector2(-1, -0.4), "ish", {"kezar": 0.3})
 	for i in 3: _qosh("x%d" % i, "yolovchi0" if i != 1 else "ayol0", "Xizmatkor", "xizmatkor", [Vector2(14.6, 8), Vector2(19, -30.5), Vector2(-9, 15)][i], Vector2(0, 1), "tik", {"kezar": 1.0, "r": 0.13 + i * 0.29})
+	_qosh("mahram", "mahram0", "Xos mahram", "mahram", Vector2(-13.6, -28.4), Vector2(1, -0.4), "tik", {"kezar": 0.15, "r": 0.5})
+	_qosh("oshpaz", "temirchi0", "Bosh oshpaz", "oshpaz", Vector2(14.5, -41.1), Vector2(0, 1), "kovla", {"r": 0.6})
+	_qosh("tabib", "bobo0", "Tabib", "tabib", Vector2(29.0, 15.2), Vector2(-0.4, 1), "tik", {"kezar": 0.2, "r": 0.77})
+	_qosh("munajjim", "olim0", "Munajjim", "munajjim", Vector2(25.1, 24.1), Vector2(-1, 0.6), "tik", {"kezar": 0.2, "r": 0.33})
+	_qosh("kotib", "vazir0", "Bosh kotib", "kotib", Vector2(-25.6, -18.3), Vector2(0.1, -1), "tik", {"kezar": 0.2, "r": 0.52})
+	for i in KANIZAK.size(): _qosh("k%d" % i, "kanizak0" if i % 2 else "qiz0", "Kanizak", "kanizak", KANIZAK[i], Vector2(0, 1), "tik", {"kezar": 1.0, "marsh": KANIZAK, "patnis": i % 2 == 0, "r": 0.09 + i * 0.23})
 	var sq := [[Vector2(-2.7, -41.4), Vector2(0, 1)], [Vector2(2.7, -41.4), Vector2(0, 1)], [Vector2(-3.1, -21.8), Vector2(0, -1)], [Vector2(3.1, -21.8), Vector2(0, -1)], [Vector2(-3.3, 48.2), Vector2(0, 1)], [Vector2(3.3, 48.2), Vector2(0, 1)], [Vector2(-18.6, 1.4), Vector2(1, 0)], [Vector2(12.5, 21.5), Vector2(-1, 0)]]
 	for i in sq.size(): _qosh("s%d" % i, "piyoda0", "Soqchi", "soqchi", sq[i][0], sq[i][1], "tik", {"kezar": 0.5 if i == 7 else 0.0})
 	var jl := [[Vector2(24.7, -14.2), Vector2(1, 0.3)], [Vector2(24.7, -11.0), Vector2(1, -0.3)], [Vector2(28.5, -13.6), Vector2(-1, 0.2)], [Vector2(28.5, -10.8), Vector2(-1, -0.3)], [Vector2(26.6, -9.4), Vector2(0, -1)], [Vector2(26.4, -15.6), Vector2(0, 1)]]
@@ -209,8 +237,8 @@ func _odam_yur(o: Dictionary, dt: float) -> void:
 			elif randf() < o.kezar: # o'zi istagan yerga boradi: hovuz, bog', boshqa xona yoki biror kishining yoni
 				o.uy_qara = o.qara
 				var id := tugun.get_point_ids()
-				var q := tugun.get_point_position(id[randi() % id.size()])
-				if randf() < 0.4:
+				var q: Vector2 = o.marsh.pick_random() + Vector2(randf_range(-0.8, 0.8), 0) if o.has("marsh") else tugun.get_point_position(id[randi() % id.size()])
+				if randf() < 0.4 and not o.has("marsh"):
 					var d: Dictionary = odam.pick_random()
 					if d != o and d.yol.is_empty() and d.h < 0.3: q = tos.itar(d.p + d.qara.normalized() * 1.3, 0.35)
 				_yubor(o, q, Vector2.from_angle(randf() * TAU), randf_range(6.0, 25.0))
@@ -242,6 +270,7 @@ func _odam_chiz(o: Dictionary) -> void:
 	elif o.v > 0.1: pass
 	elif o.amal == "otir" and otir > 0.0: jch.odam_amal = ["otir", fposmod(sek * 0.12 + o.r, 1.0), otir]
 	elif o.amal == "ish" and otir > 0.5: jch.odam_amal = ["ish", fposmod(sek * 0.5 + o.r, 1.0), 1.0]
+	elif o.amal == "kovla" and otir > 0.5: jch.odam_amal = ["ish", 0.14 + 0.09 * sin(sek * 1.7), 1.0] # qozonni kovlaydi
 	elif o.amal == "mashq" and otir > 0.5: # jasurlar juft bo'lib qilichbozlik qiladi
 		var k := fposmod(sek * 0.42 + o.r, 3.0)
 		if k < 1.0: jch.odam_amal = ["zarba1" if o.r < 0.5 else "zarba2", k, 1.0]
@@ -252,6 +281,16 @@ func _odam_chiz(o: Dictionary) -> void:
 				var kuch := smoothstep(0.1, 0.6, sin(sek * 0.45 + o.r * 6.0))
 				if kuch > 0.0: jch.odam_amal = ["gap", fposmod(sek * 0.16 + o.r, 1.0), kuch]
 				break
+	if o.get("patnis", false) and uz < 24.0: # patnis qo'lda
+		if patnis.size() <= _pat_n:
+			patnis.append(MeshInstance3D.new())
+			patnis[-1].mesh = patnis[0].mesh if _pat_n else _patnis()
+			patnis[-1].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(patnis[-1])
+		patnis[_pat_n].show()
+		patnis[_pat_n].position = Vector3(o.p.x, 0.95, o.p.y) + Vector3(-sin(o.yon), 0, -cos(o.yon)) * 0.36
+		patnis[_pat_n].rotation.y = o.yon
+		_pat_n += 1
 	if o.amal != "otir": # o'tirish kuchi balandligi bilan birga o'zgaradi, u o'zi silliq
 		var am: Array = jch.odam_amal
 		jch.odam_amal = Jangchilar.silliq(o.get_or_add("am", ["", 0.0, 0.0]), am[0], am[1], am[2] if am[0] else 0.0, minf(get_process_delta_time(), 0.1), 4.5)
@@ -302,6 +341,7 @@ func _balandlik(p: Vector2) -> float: # taxt supasi zinalari
 	return h
 
 var _tb := 0.0
+var _pat_n := 0
 func _kamera(dt: float) -> void:
 	var sez: float = 0.004 * H.s.sezgir
 	var bu := ksurish * (1.0 - exp(-28.0 * dt))
@@ -357,6 +397,8 @@ func _process(dt: float) -> void:
 	_koz(dt)
 	_yaqinlar()
 	jch.boshla()
+	_pat_n = 0
+	for m in patnis: m.hide()
 	for o: Dictionary in odam: _odam_chiz(o)
 	if taxtda > 0.0: jch.odam_amal = ["otir", fposmod(sek * 0.1, 1.0), taxtda]
 	elif suhbat and gap_t <= 0.0 and _men_t > sek: jch.odam_amal = ["gap", fposmod(sek * 0.2, 1.0), 1.0]
@@ -631,10 +673,63 @@ func _salom(o: Dictionary) -> void:
 		"sarkarda": _sarkarda_gap(o, "")
 		"jasur": _jasur_gap(o)
 		"elchi": _elchi_gap(o, "")
+		"mahram": _mahram_gap(o, "%s, amirim. " % s)
+		"tabib": _tabib_gap(o, "%s, amirim. " % s)
+		"munajjim": _gap("%s, amirim. %s" % [s, Maslahat.munajjim_gapi()], [["Yana nimani ko'ryapsiz?", func(): _salom(o)], _xayr()])
+		"kotib": _gap("%s, amirim. Har jangdan keyin kim nima qilganini daftarga yozib boraman. Hozir daftarda %d kishi bor." % [s, H.s.daftar.size()], [["Jang daftarini ko'rsat", _daftarlar], _xayr()])
+		"kanizak": _kanizak_gap("%s, amirim. " % s)
 		_:
 			_ovoz(o, "Assalomu alaykum, amir!")
 			var x := func(f: Callable) -> void: _gap(Maslahat.xalq_gapi(o.kim), [["Yana nima gap?", func(): f.call(f)], _xayr()])
 			x.call(x)
+
+func _kanizak_gap(bosh: String) -> void:
+	var tg := [_xayr()]
+	if int(H.s.tetik) != int(H.s.kun): tg.push_front(["Sharbat ichaman", func() -> void:
+		H.s.tetik = H.s.kun
+		_suhbat_tugat("Sharbat ichdingiz: bugun jangda zarbalarga chidamliroqsiz")])
+	_gap(bosh + Maslahat.xalq_gapi("kanizak"), tg)
+
+func _mahram_gap(o: Dictionary, bosh: String) -> void: # xos mahram kun tartibini biladi va odamlarni chorlab beradi
+	var l := []
+	if H.s.elchi: l.append("%d elchi qabulingizni kutyapti" % H.s.elchi.size())
+	if H.nomzodlar(): l.append("sarkardalikka %d nomzod bor" % H.nomzodlar().size())
+	if H.s.buyruq: l.append("%d sarkardangiz yurishda" % H.s.buyruq.size())
+	if not H.ziyofatda(): l.append("saroyda hali ziyofat bermagansiz" if int(H.s.ziyofat) < 0 else "oxirgi ziyofatdan beri %d kun o'tdi" % (H.s.kun - int(H.s.ziyofat)))
+	var tg := []
+	if H.s.elchi: tg.append(["Elchilar taxt oldiga kelsin", func() -> void:
+		var i := 0
+		for e: Dictionary in odam: if e.kim == "elchi":
+			_yubor(e, Vector2(-2.7 + i * 1.8, -37.4), Vector2(0, -1), 120.0)
+			i += 1
+		_suhbat_tugat("Elchilar taxt zaliga ketyapti")])
+	tg.append(["Vazirlarni chorla", func() -> void:
+		_chorla()
+		_suhbat_tugat("Vazirlar taxt oldiga yig'ilyapti")])
+	tg.append(["Ertalabgacha hech kim bezovta qilmasin", func() -> void:
+		_suhbat_tugat()
+		_uxla(1, 0.0, "Tong otdi. %d-kun boshlandi")])
+	tg.append(["Saroyda nima gap?", func(): _mahram_gap(o, Maslahat.xalq_gapi("mahram") + " ")])
+	tg.append(_xayr())
+	_gap(bosh + ("Bugun: " + ", ".join(l) + "." if l else "Bugun shoshilinch ish yo'q."), tg)
+
+func _tabib_gap(o: Dictionary, bosh: String) -> void:
+	_gap(bosh + "Malhamim yarani tez bitiradi: yaralansangiz, bir kun emas, yetti soatda oyoqqa turasiz. Hozir sizda %d ta bor." % H.s.malham, [["Malham tayyorla (%d oltin)" % H.MALHAM[0], func() -> void:
+		var x: String = H.malham_ol()
+		if not x: O.chal("tanga", 0.6)
+		_tabib_gap(o, (x if x else "Mana, tayyor.") + " ")], _xayr()])
+
+func _daftarlar() -> void: # kotib daftari: eng ko'p dushman yiqitganlar birinchi
+	var o := _royxat("Jang daftari")
+	var l: Array = H.s.daftar.keys()
+	l.sort_custom(func(a, b): return int(H.s.daftar[a].yiq) > int(H.s.daftar[b].yiq))
+	if l.is_empty(): o[1].add_child(Ui.matn("Daftar hali bo'sh. Birinchi jangdan keyin jasurlar va sarkardalar shu yerda paydo bo'ladi.", 800, 22))
+	for ism: String in l:
+		var q := Ui.qator()
+		q.alignment = BoxContainer.ALIGNMENT_BEGIN
+		o[1].add_child(q)
+		q.add_child(Ui.matn("%s\n%s" % [ism, H.daftar(ism)], 640, 20))
+		q.add_child(Ui.tugma("Daftari", func(): _daftar(ism), 180))
 
 func _ovoz(o: Dictionary, m: String) -> void: # faqat ovozi bor gaplar eshitiladi (asbob/gap.py)
 	var kim: String = {"moliya": "vazir", "tashqi": "chopon", "olim": "chopon", "lashkar": "sarkarda", "sarkarda": "sarkarda", "jasur": "soqchi", "soqchi": "soqchi", "elchi": "savdogar"}.get(o.kim, "savdogar")
@@ -745,14 +840,31 @@ func _jasurlar() -> void: # nomzodlar va ularning qilgan ishlari
 		var q := Ui.qator()
 		q.alignment = BoxContainer.ALIGNMENT_BEGIN
 		v.add_child(q)
-		q.add_child(Ui.matn(_jasur_matn(x), 560, 20))
+		var m := "%s, %s (%s). Hissasi %d ball, nomzodlikka %d kerak\n" % [x.ism, H.unvon(x).to_lower(), x.yurt, x.ball, H.NOMZOD]
+		m += H.daftar(x.ism) if x.ism in H.s.daftar else "%d jang, %d dushman yiqitgan" % [x.jang, x.yiqitgan] # 0.29 gacha daftar yo'q edi
+		q.add_child(Ui.matn(m, 430 if H.nomzodmi(x) else 630, 20))
+		if x.ism in H.s.daftar: q.add_child(Ui.tugma("Daftari", func(): _daftar(x.ism), 180))
 		if H.nomzodmi(x): q.add_child(Ui.tugma("Tayinlash", func() -> void:
 			var xato: String = H.tayinla(x)
 			if xato: return _xat(xato)
 			O.chal("karnay", 0.6)
 			o[0].queue_free()
 			_odamlar()
-			_sarkardalar(), 210))
+			_sarkardalar(), 190))
+
+func _daftar(ism: String) -> void: # har jangi alohida qatorda: qayerda, nechta dushmanni yiqitgan, nima bilan ajralgan
+	var o := _royxat("%s: jang daftari" % ism)
+	o[1].add_child(Ui.matn(H.daftar(ism), 800, 22))
+	if not ism in H.s.daftar: return
+	var g := GridContainer.new()
+	g.columns = 6
+	g.add_theme_constant_override("h_separation", 18)
+	g.add_theme_constant_override("v_separation", 8)
+	o[1].add_child(g)
+	for m: String in ["Kun", "Jang", "Natija", "O'zi", "Guruhi", "Ajralgan ishi"]: g.add_child(Ui.yozuv(m, 20, Ui.OLTIN))
+	for x: Array in H.s.daftar[ism].l:
+		for m: String in ["%d" % x[0], x[1], "g'alaba" if int(x[2]) else "mag'lubiyat", "%d" % x[3], "%d" % x[4] if int(x[4]) else ""]: g.add_child(Ui.yozuv(m, 20))
+		g.add_child(Ui.matn(x[5], 330, 20))
 
 func _royxat(sarlavha: String) -> Array: # uzun ro'yxat uchun suriladigan oyna
 	var o := Ui.oyna(ui, sarlavha)
@@ -782,13 +894,14 @@ func _sarkardalar() -> void:
 		q.alignment = BoxContainer.ALIGNMENT_BEGIN
 		v.add_child(q)
 		var b: Array = H.s.buyruq.filter(func(x): return int(x.kim) == i)
-		var m := "%s   mahorat %.1f\n" % [H.sarkarda_nomi(i), H.mahorat(i)]
+		var m := "%s   mahorat %.1f\n%s\n" % [H.sarkarda_nomi(i), H.mahorat(i), H.daftar(H.sarkarda_nomi(i))]
+		q.add_child(Ui.tugma("Daftari", func(): _daftar(H.sarkarda_nomi(i)), 130))
 		if b.is_empty():
-			q.add_child(Ui.matn(m + "Saroyda, buyrug'ingizni kutyapti", 400, 21))
+			q.add_child(Ui.matn(m + "Saroyda, buyrug'ingizni kutyapti", 330, 19))
 			q.add_child(Ui.tugma("Yurishga", func():
 				o[0].queue_free()
-				_nishon(i), 180))
-			q.add_child(Ui.tugma("Bo'shatish", func(): _boshat(i, qayta), 180))
+				_nishon(i), 150))
+			q.add_child(Ui.tugma("Bo'shatish", func(): _boshat(i, qayta), 170))
 			continue
 		var y: Dictionary = b[0]
 		var ga: String = H.Olam.J.joy[y.ga].nom
@@ -797,7 +910,7 @@ func _sarkardalar() -> void:
 			"qayt": m += "Qaytyapti, %d otliq" % y.n
 			"himoya": m += "%s himoyasida, %d otliq" % [ga, y.n]
 			"qamal": m += "%s qamalida: %d otliq, qal'ada %d himoyachi" % [ga, y.n, H.garnizon(y.ga)]
-		q.add_child(Ui.matn(m, 520 if y.hol != "qamal" else 380, 21))
+		q.add_child(Ui.matn(m, 460 if y.hol != "qamal" else 280, 19))
 		if y.hol == "qamal": q.add_child(Ui.tugma("Hamla" if y.usul != "hamla" else "Qurshov", func():
 			y.usul = "hamla" if y.usul != "hamla" else "qurshov"
 			H.saqla()

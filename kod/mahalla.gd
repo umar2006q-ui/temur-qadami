@@ -108,7 +108,13 @@ func _yasa(j: Dictionary) -> void:
 			past = minf(past, h)
 			tepa = maxf(tepa, h)
 		if tepa - past > (1.3 if u[0] in ["hovli6", "hovli7"] else 2.5): continue
-		j.uy.append([NOM.find(u[0]), p, j.a + u[3], (past + tepa) / 2.0 - (0.2 if tepa - past > 0.3 else 0.02), u[0]])
+		var y := (past + tepa) / 2.0 - (0.2 if tepa - past > 0.3 else 0.02)
+		if FASAD.has(u[0]): # eshigi yerga botgan yoki suvga qaragan uy qurilmaydi
+			var e := eshik(u[0], p, j.a + u[3], y)
+			var q: Vector2 = e.p + e.t * 1.2
+			var f: Vector2 = p + Vector2(FASAD[u[0]][1], FASAD[u[0]][2]).rotated(-j.a - u[3])
+			if absf(Olam.bal(q.x, q.y) - e.y) > 0.9 or absf(Olam.bal(f.x, f.y) - y) > 1.1 or Olam.tur(q.x, q.y).x > 0.08 or Olam.tur(f.x, f.y).x > 0.08: continue
+		j.uy.append([NOM.find(u[0]), p, j.a + u[3], y, u[0]])
 		_buyumlar(j, j.uy[-1])
 		if FASAD.has(u[0]):
 			var f: Array = FASAD[u[0]]
