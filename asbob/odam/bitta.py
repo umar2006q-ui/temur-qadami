@@ -8,7 +8,7 @@ if nom=='ot':
     def og(p): # ot tanasi
         x,y,z=p.T; w=np.zeros((len(p),no),'f'); ta=O.index('tana')
         # bo'yin va bosh: bo'yin o'qi bo'ylab
-        a=np.array([-.36,1.34]); b=np.array([-.62,1.92]); q=np.c_[y,z]; t=((q-a)@(b-a))/((b-a)@(b-a)); m=(y<-.30)&(z>1.10); nb=np.where(m,ss(-.15,.55,t)*ss(-.30,-.46,y),0); bo=np.where(m&(y<-.5),ss(.86,1.04,t),0)*nb; w[:,O.index('bosh')]=bo; w[:,O.index('boyin')]=nb-bo; qol=1-nb
+        a=np.array([-.36,1.34]); b=np.array([-.62,1.92]); q=np.c_[y,z]; t=((q-a)@(b-a))/((b-a)@(b-a)); m=(y<-.30)&(z>1.10); nb=np.where(m,ss(-.15,.55,t)*ss(-.30,-.46,y),0); u=(q-a)@np.array([-.912,-.410]); bo=np.where(m&(y<-.5),np.maximum(ss(.86,1.04,t),ss(.17,.29,u)*ss(.30,.45,t)),0)*nb; w[:,O.index('bosh')]=bo; w[:,O.index('boyin')]=nb-bo; qol=1-nb
         for nm,J,yy in(('o',OLD,y<.2),('h',ORQ,y>=.2)):
             for k,sd in(('L',x>=0),('R',x<0)):
                 m=yy&sd; oz=np.zeros(len(p)); R_=[]; 

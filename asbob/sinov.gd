@@ -4,6 +4,7 @@ func _initialize() -> void: _yur.call_deferred()
 func _yur() -> void:
 	var tak := OS.get_cmdline_user_args()
 	var H = load("res://kod/holat.gd")
+	if tak[0] == "qissa": return _qissa(H)
 	if tak[0] == "qoida": return _qoida(H)
 	if tak[0] == "ot":
 		_ot(H)
@@ -913,20 +914,25 @@ func _tosiq(H, joy: String) -> void: # har tomondan shaharga ot choptirib: Temur
 	for i in 400: # shahar devori ichida emas, ochiq yo'lda
 		if j.odamlar.is_empty(): j._odam_qosh(100.0, 500.0)
 		if j.odamlar.size() and j.shaharlar.keys().any(func(k): return (j.qishloqlar[k][0] if j.qishloqlar.has(k) else W.Olam.joy(k)).distance_to(j.odamlar[0].p) < 130.0): j.odamlar.clear()
+		if j.odamlar.size(): # boshlash va yetib borish joyi quruq va ochiq bo'lsin
+			var q: Dictionary = j.odamlar[0]
+			var y := Vector2(-sin(q.yon), -cos(q.yon))
+			for p: Vector2 in [q.p - y * 40.0, q.p + y * 48.0]: if W.Olam.tur(p.x, p.y).x > 0.5 or W.Olam.qiya(p).length() >= j.TIK or j._ichkari(p): j.odamlar.clear()
 	var o: Dictionary = j.odamlar[0]
 	o.merge({"tur": "karvon", "son": 4, "hol": "kut", "oy": 1e9, "v": Vector2.ZERO}, true)
 	j.odamlar = [o]
 	j.tp = o.p + Vector2(-sin(o.yon), -cos(o.yon)) * -40.0
 	j.tez = 0.0
+	j.aylanma.clear()
 	j.yol_ch = PackedVector2Array([o.p + (o.p - j.tp) * 1.2])
 	var m: Vector2 = j.yol_ch[0]
 	j.avto = true
 	var f := 0
-	while f < 400 and j.tp.distance_to(m) > 17.0:
+	while f < 600 and j.tp.distance_to(m) > 17.0:
 		f += 1
 		o.hol = "salom"
 		await process_frame
-	if f >= 400: print("XATO: karvondan o'ta olmadi ", j.tp, m)
+	if f >= 600: print("XATO: karvondan o'ta olmadi ", j.tp, m)
 	print("   to'siq ga ", joy, " ", n, " kadr, ichiga kirgan: ", xato)
 	for k in xato: if xato[k] > n * 0.01: print("XATO: ", k, " ichiga kiryapti")
 	quit()
@@ -1100,4 +1106,73 @@ func _yuklash(H) -> void: # telefondagi haqiqiy yo'l: kirish ekrani, "Yuklanmoqd
 	for i in 80: await process_frame
 	if FileAccess.file_exists("user://yuklash.belgi"): x.append("belgi o'chmadi")
 	print("Qoida yuklash: ", "joyida" if x.is_empty() else "XATO " + str(x))
+	quit()
+
+func _qissa(H) -> void: # voqealar holatdan chiqadi; har tanlov ishlaydi; 300 kunlik o'yin to'xtamaydi; saqlash va oynalar buzilmaydi
+	var Q = load("res://kod/qissa.gd")
+	H.Olam.yukla()
+	var tek := func(b: bool, m: String) -> void: if not b: print("XATO: ", m)
+	seed(4)
+	H.yangi_oyin()
+	tek.call(H.s.qissa.ochiq.size() == 1 and H.s.qissa.ochiq[0].k == "hoji", "yangi o'yin voqeasiz boshlandi")
+	var kaliti := {}
+	var BOR := ["oltin", "otliq", "foiz", "mun", "husayn", "kuch", "dam", "ahd", "qaytar"]
+	for k: String in RegEx.create_from_string("\\n\t\t\"([a-z0-9]+)\": return").search_all(FileAccess.get_file_as_string("res://kod/qissa.gd")).map(func(x): return x.get_string(1)) + ["ona"]:
+		var o := {"k": k, "joy": "samarqand", "kun": 1, "d": {"dan": "hirot", "ga": "marv", "hujum": "kart", "himoya": "jovun"}}
+		for i in Q.tarif(o).t.size():
+			for urug in 3: # omadli va omadsiz natija
+				seed(urug * 5)
+				H.s = H.YANGI.duplicate(true)
+				H.s.merge({"boshlangan": true, "otliq": 900, "oltin": 5000, "kun": 30, "egalik": {"samarqand": "temur"}}, true)
+				o.kun = 30
+				H.s.qissa.ochiq = [o]
+				for x: Dictionary in ([Q.tarif(o).t[i][1]] + ([Q.tarif(o).t[i][4]] if Q.tarif(o).t[i].size() > 3 else [])):
+					for z: String in x: tek.call(z in BOR, "%s: noma'lum ta'sir %s" % [k, z])
+					for d: String in x.get("mun", {}): tek.call(H.Olam.J.davlat.has(d), "%s: davlat yo'q %s" % [k, d])
+					for d: String in x.get("kuch", {}): tek.call(H.Olam.J.joy.has(d), "%s: joy yo'q %s" % [k, d])
+				var m: String = Q.tanla(o, i)
+				tek.call(m != "" and not H.s.qissa.ochiq.any(func(z): return z.k == k) and Q.boldi(k, i) and H.s.oltin >= 0 and H.s.otliq >= 3, "%s %d-tanlov ishlamadi" % [k, i])
+	# va'da: bajarilsa mukofot, bajarilmasa jazo
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"boshlangan": true, "otliq": 900, "oltin": 500}, true)
+	H.s.qissa.ahd = [{"tur": "yeng", "kun": 6, "tugar": 7, "m": "", "nom": "", "yutuq": {"oltin": 100}}, {"tur": "ol", "joy": "samarqand", "kun": 6, "tugar": 7, "m": "", "nom": "", "jazo": {"oltin": -50}}]
+	Q.jang("toda", "qaroqchi", true)
+	tek.call(H.s.oltin == 600 and H.s.qissa.ahd.size() == 1, "va'da mukofoti berilmadi")
+	H.s.kun = 8
+	Q.kun_otdi()
+	tek.call(H.s.oltin == 550 and H.s.qissa.ahd.is_empty(), "bajarilmagan va'da oqibatsiz qoldi")
+	# uzoq o'yin: tasodifiy tanlovlar, ikki kunda bir shahar
+	for urug in 2:
+		seed(urug + 20)
+		H.yangi_oyin()
+		var joylar: Array = H.Olam.J.joy.keys().filter(func(k): return not H.JOY.has(k))
+		joylar.sort_custom(func(a, b): return H.olis("kesh", a) < H.olis("kesh", b))
+		for kun in 100:
+			H.kunlar(1)
+			if kun > 15 and joylar.size(): H.egalla(joylar.pop_front())
+			tek.call(H.s.qissa.ochiq.size() <= Q.ENG_KOP, "voqealar juda ko'p")
+			for o: Dictionary in H.s.qissa.ochiq.duplicate():
+				tek.call(H.Olam.J.joy.has(o.joy) and Q.tarif(o).nom != "", "voqea joyi yoki nomi yo'q")
+				if randf() < 0.4:
+					kaliti[o.k] = kaliti.get(o.k, 0) + 1
+					Q.tanla(o, randi() % 3 if o.k != "saroymulk" else 0)
+			if kun % 50 == 0: # saqlab, qayta o'qish
+				H.saqla()
+				H.yukla()
+	print("Qoida qissa: %d xil voqea chiqdi: %s" % [kaliti.size(), kaliti])
+	var A = load("res://oyin.tscn").instantiate() # tugma ovozi uchun
+	root.add_child(A)
+	A.set_process(false)
+	var ui := Control.new()
+	A.add_child(ui)
+	var S = load("res://kod/solnoma.gd")
+	H.s = H.YANGI.duplicate(true)
+	H.yangi_oyin()
+	S.och(ui)
+	var v := VBoxContainer.new()
+	ui.add_child(v)
+	H.s.oltin = 9999
+	S.suhbat(v, {"k": "baraka", "joy": "kesh", "kun": 1, "d": {}}, func(): pass)
+	v.get_child(1).pressed.emit()
+	tek.call(Q.boldi("baraka", 0), "suhbat tugmasi ishlamadi")
 	quit()

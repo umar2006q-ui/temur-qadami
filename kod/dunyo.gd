@@ -6,6 +6,8 @@ const O = preload("res://kod/ovoz.gd")
 const Ui = preload("res://kod/ui.gd")
 const Qushlar = preload("res://kod/qushlar.gd")
 const Yer = preload("res://kod/yer.gd")
+const Qissa = preload("res://kod/qissa.gd")
+const Solnoma = preload("res://kod/solnoma.gd")
 const Olam = preload("res://kod/olam.gd")
 const Jangchilar = preload("res://kod/jangchilar.gd")
 const Hud = preload("res://kod/dunyo_hud.gd")
@@ -114,6 +116,8 @@ var hamroh: Array = [] # [joy, tezlik, yon, faza, rang, tur, burilish tezligi, s
 var todalar: Array = [] # {id, davlat, n, yol, u (yo'l bo'yicha metr), t, p, v, yon, hol, faza}
 var odamlar: Array = [] # yo'ldagi odamlar: {tur, p, v, yon, faza, hol, yol, u, t, uz, davlat, son, gap, gap_t, oy, urug, manzil}
 var yaqin_odam := {}
+var qissalar: Array = [] # shahar darvozasi oldida Temurni kutayotganlar: [voqea, joyi, yoni]
+var yaqin_qissa := {}
 var yaqin := "" # yonidagi joy
 var yaqin_toda := {}
 var shaharlar := {} # joy -> Node3D
@@ -125,7 +129,9 @@ static var TOS: Dictionary
 var kqis := 1.0 # kamera devorga taqalsa yaqinlashadi
 var sek := 0.0
 var qotdi := 0.0
+var qisil := 0.0 # tor joydan aylanma yo'lga burilyapti: shu payt gavdaning uzunligi emas, faqat o'rtasi to'siqqa urinadi
 var aylanma: PackedVector2Array = [] # uylar orasidan chiqish yo'li
+var aylanma_r := 2.6 # nuqtaga shuncha yaqinlashsa, keyingisiga o'tadi
 var aylanma_t := 0.0 # shu vaqtda yetib bormasa qayta izlaydi
 var chet_yon := 0.0 # to'siqni qaysi yonidan aylanyapti
 var katta: Array = [] # Temur yonidagi ot va tuyalar: [joy, yon, uzun, en]
@@ -779,6 +785,28 @@ func _qadam(t: Dictionary, tez: float, dt: float) -> void:
 	if t.u < 70.0 or t.u > t.uz - 70.0: t.t = 1.0 if t.u < 70.0 else -1.0
 	t.p = _yol_nuqta(t)
 
+func _qissalar() -> void: # ochiq voqealarning odami shahar oldida turadi
+	qissalar.clear()
+	for o: Dictionary in H.s.qissa.ochiq:
+		var c := eshik(o.joy)
+		var n := (c - Olam.joy(o.joy)).normalized()
+		var p := c + n * 10.0 + n.orthogonal() * 9.0
+		if p.distance_to(tp) > 700.0: continue
+		for i in 24: # uy yoki daraxt ichida turmasin
+			var q := p + Vector2.from_angle(i * 2.4) * i * 0.8
+			if not _ichkari(q) and Olam.tur(q.x, q.y).x < 0.3 and Olam.qiya(q).length() < TIK:
+				p = q
+				break
+		qissalar.append([o, p, Qissa.tarif(o)])
+
+func _qissa_oyna(o: Dictionary) -> void:
+	var w := _oyna(Qissa.tarif(o).nom)
+	Solnoma.suhbat(w[1], o, func():
+		_qissalar()
+		yaqin_qissa = {}
+		H.saqla()
+		_yop(w))
+
 func _kun_yangiligi() -> void: # yangi kun: dunyoda nima o'zgardi
 	kun_bor = H.s.kun
 	var yangi: Array = H.s.xabar.filter(func(x): return not xabar_bor.has(x))
@@ -965,6 +993,8 @@ func _talandi(t: Dictionary) -> void: # qaroqchilar karvonni bosib oldi
 	hud.xabar("Qaroqchilar karvonni taladi! Ularni yengsangiz, karvon egasi mukofot beradi", false)
 
 func _odam_chiz(kp: Vector2, kf: Vector2) -> void:
+	for q: Array in qissalar: if q[1].distance_to(kp) < 300.0 and q[1].distance_to(tp) > 2.0:
+		_ot_chiz(q[2].kal, q[1], atan2(q[1].x - tp.x, q[1].y - tp.y) if q[1].distance_to(tp) < 60.0 else 0.0, 0.72 + fmod(absf(hash(q[0].k) * 0.013), 0.43), sek * 0.1, 0.0, kp, kf)
 	for o: Dictionary in odamlar:
 		var uz: float = o.p.distance_to(kp)
 		if uz > 420.0 or (uz > 40.0 and (o.p - kp).dot(kf) < 0.0): continue
@@ -1086,7 +1116,8 @@ func _temur(dt: float) -> void:
 	if piyoda: y = Yer.Tosiq.ajrat(y, otp, otyon, 1.45, 0.76)
 	for q: Array in katta: y = Yer.Tosiq.ajrat(y, q[0], q[1], q[2] - (0.8 if piyoda else 0.0), q[3] - (0.4 if piyoda else 0.0))
 	for n: Node3D in [olov, olov2]: if n: y = Yer.Tosiq.ajrat(y, Vector2(n.position.x, n.position.z), 0.0, 1.0 if piyoda else 1.6, 1.0 if piyoda else 1.6)
-	y = _sig(y, tyon, not piyoda, tb + 0.15 if tb > Olam.bal(tp.x, tp.y) + 0.3 else -INF)
+	qisil = maxf(0.0, qisil - dt)
+	y = _sig(y, tyon, not piyoda and qisil <= 0.0, tb + 0.15 if tb > Olam.bal(tp.x, tp.y) + 0.3 else -INF)
 	y = _tik(teski, y)
 	var yurdi := teski.distance_to(y) / maxf(dt, 0.001)
 	if yurdi < tez * 0.6: # devorga taqaldi: joyida chopavermaydi
@@ -1111,7 +1142,8 @@ func _ot_yur(dt: float, j: Vector2) -> void:
 		yn = _berkdan_chiq(_chetla(atan2(tp.x - yol_ch[0].x, tp.y - yol_ch[0].y)))
 		ist = TEZ[1] if aylanma.size() else TEZ[3 if chop else 2]
 		qotdi = qotdi + dt if tez < 3.0 else maxf(0.0, qotdi - dt * 0.5)
-		if qotdi > 1.5: # burchakka tiqilib qoldi: orqaga burilib chiqadi
+		if qotdi > 0.7 and aylanma.size(): qisil = 1.2
+		if qotdi > 1.5 and aylanma.is_empty(): # burchakka tiqilib qoldi: orqaga burilib chiqadi
 			yn += 2.3 * (chet_yon if chet_yon != 0.0 else 1.0)
 			if qotdi > 3.0 or tez > 2.9: qotdi = 0.0
 	else:
@@ -1465,21 +1497,24 @@ func _berkdan_chiq(yn: float) -> float: # uylar orasida tiqilsa, atrofdagi 160 m
 	if aylanma.is_empty():
 		if qotdi < 0.8: return yn
 		qotdi = 0.0
-		var g := AStarGrid2D.new()
-		g.region = Rect2i(-40, -40, 81, 81)
-		g.cell_size = Vector2(2, 2)
-		g.offset = tp
-		g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
-		g.update()
-		for z in range(-40, 41):
-			for x in range(-40, 41):
-				var p := tp + Vector2(x, z) * 2.0
-				for t in [tos, kat_t.get(Vector2i((p / 64.0).floor()))]: if t and t.itar(p, 0.5 if x * x + z * z < 9 else 1.0) != p: g.set_point_solid(Vector2i(x, z))
-		g.set_point_solid(Vector2i.ZERO, false)
-		aylanma = g.get_point_path(Vector2i.ZERO, Vector2i(((yol_ch[0] - tp) / 2.0).limit_length(39.0).round()), true)
+		for kt: float in [2.0, 1.0]: # keng yo'l topilmasa, mayda katak bilan ot sig'adigan tor oraliqdan
+			var g := AStarGrid2D.new()
+			g.region = Rect2i(-40, -40, 81, 81)
+			g.cell_size = Vector2(kt, kt)
+			g.offset = tp
+			g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+			g.update()
+			for z in range(-40, 41):
+				for x in range(-40, 41):
+					var p := tp + Vector2(x, z) * kt
+					for t in [tos, kat_t.get(Vector2i((p / 64.0).floor()))]: if t and t.itar(p, kt * 0.5) != p: g.set_point_solid(Vector2i(x, z))
+			g.set_point_solid(Vector2i.ZERO, false)
+			aylanma = g.get_point_path(Vector2i.ZERO, Vector2i(((yol_ch[0] - tp) / kt).limit_length(39.0).round()), true)
+			aylanma_r = 1.3 * kt
+			if aylanma.size() > 4: break
 		if aylanma.size(): aylanma_t = 2.0 + aylanma.size() * 0.8
 	aylanma_t -= get_process_delta_time()
-	while aylanma.size() and aylanma[0].distance_to(tp) < 2.6: aylanma.remove_at(0)
+	while aylanma.size() and aylanma[0].distance_to(tp) < aylanma_r: aylanma.remove_at(0)
 	if aylanma_t < 0.0: aylanma.clear()
 	return yn if aylanma.is_empty() else atan2(tp.x - aylanma[0].x, tp.y - aylanma[0].y)
 
@@ -1530,6 +1565,7 @@ func _chiz(dt: float) -> void:
 		var hp: Vector2 = Yer.Tosiq.ajrat(h[0] + h[1] * dt, tp, tyon, 1.7 if piyoda else 2.5, 0.9 if piyoda else 1.25)
 		if piyoda: hp = Yer.Tosiq.ajrat(hp, otp, otyon, 2.5, 1.25)
 		for j in i: if absf(hamroh[j][0].x - hp.x) < 2.4 and absf(hamroh[j][0].y - hp.y) < 2.4: hp += (Yer.Tosiq.ajrat(hp, hamroh[j][0], hamroh[j][2], 2.4, 1.15) - hp).limit_length(0.15)
+		for q: Array in qissalar: hp += (Yer.Tosiq.ajrat(hp, q[1], 0.0, 4.5, 4.5) - hp).limit_length(0.2) # kutayotgan odamni to'sib qo'ymaydi
 		var jarda: bool = Olam.qiya(h[0]).length() > TIK
 		hp = _tik(h[0], hp if jarda and _ichkari(h[0]) else _sig(hp, h[2]))
 		if _ichkari(hp): # tor burchakda qisilib qolsa: turgan joyida kutadi, ichida qolgan bo'lsa Temur tomon chiqadi
@@ -1665,7 +1701,10 @@ func _process(dt: float) -> void:
 	_daraxt(1 if Engine.max_fps > 90 else 2)
 	if kadr % 40 == 0: _shaharlar()
 	elif kadr % 40 == 20: mah.yangila(tp)
+	if kadr % 60 == 1: _qissalar()
 	if kadr % 10 == 0:
+		yaqin_qissa = {}
+		for q: Array in qissalar: if q[1].distance_to(tp) < 13.0: yaqin_qissa = q[0]
 		yaqin = ""
 		var eng := 95.0
 		for k: String in Olam.J.joy:
@@ -1687,6 +1726,7 @@ func _notification(n: int) -> void:
 
 func _nishon_yol() -> void:
 	yol_ch.clear()
+	aylanma.clear()
 	nishon = Vector2.INF
 	if H.s.nishon == "" or not Olam.J.joy.has(H.s.nishon): return
 	nishon = Olam.joy(H.s.nishon)
@@ -1755,6 +1795,7 @@ func _buyruq(n: String) -> void:
 		"avto": avto = not avto and yol_ch.size() > 0 and not piyoda
 		"ish":
 			if not yaqin_toda.is_empty(): _toda_oyna(yaqin_toda, false)
+			elif not yaqin_qissa.is_empty(): _qissa_oyna(yaqin_qissa)
 			elif not yaqin_odam.is_empty(): _odam_oyna(yaqin_odam)
 			elif yaqin != "": _joy_oyna(yaqin)
 

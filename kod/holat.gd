@@ -6,7 +6,7 @@ const YANGI := {"kun": 1, "otliq": 6, "kamonchi": 2, "oltin": 60, "husayn": 50, 
 	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "titra": true, "fps": false, "sezgir": 1.0, "boshlangan": false, "organdi": false,
 	"egalik": {}, "kuch": {}, "munosabat": {}, "todalar": {}, "joyim": [], "nishon": "", "yol": 0.0, "soat": 8.0, "kuch_ot": 100.0, "dunyo_organdi": false,
 	"olcham": 0, "yurish": [], "xabar": [], "usul": {}, "soliq": true,
-	"sarkarda": [], "yangi_sarkarda": [], "ketgan": [], "jasur": [], "ziyofat": -99, "aytilgan": {}, "buyruq": [], "elchi": [], "tugilgan": {}} # soliq: har shahar kamida SOLIQ oltin to'laydi; yurish: davlatlarning yo'ldagi qo'shinlari; xabar: dunyo yangiliklari
+	"sarkarda": [], "yangi_sarkarda": [], "ketgan": [], "jasur": [], "ziyofat": -99, "aytilgan": {}, "buyruq": [], "elchi": [], "tugilgan": {}, "qissa": {"ochiq": [], "bolgan": {}, "ahd": [], "solnoma": []}} # soliq: har shahar kamida SOLIQ oltin to'laydi; yurish: davlatlarning yo'ldagi qo'shinlari; xabar: dunyo yangiliklari
 const FASL := 7.0 # bir fasl necha kun
 const KUN := 600.0 # bir kecha-kunduz necha soniya
 const BOJ := 6 # kunlar uzaydi: bir kunlik boj ham shuncha barobar
@@ -64,8 +64,11 @@ static func egalla(k: String) -> void:
 	var eski := egasi(k)
 	if not meniki(k): s.otliq += SHAHAR_OTLIQ
 	s.egalik[k] = "temur"
+	if eski != "temur": qissa().yoz("%s shahri sizniki bo'ldi." % Olam.J.joy[k].nom)
 	if eski != "temur": _dunyo_ozgardi(k, eski, "temur")
 	s.kuch.erase(k)
+
+static func qissa() -> GDScript: return load("res://kod/qissa.gd") # preload bo'lsa, ikki skript bir-birini kutib qoladi
 
 static func fasl_nomi() -> String: return ["bahor", "yoz", "kuz", "qish"][int(fposmod((s.kun - 1.0 + s.soat / 24.0) / FASL + 0.2, 4.0))]
 static func soat_ot(n: float) -> int: # n soat o'tdi; nechta yangi kun boshlandi
@@ -87,6 +90,7 @@ static func kunlar(n: int) -> void: # vaqt o'tdi: boj yig'iladi, qamaldagi shaha
 	for i in mini(n, 20):
 		_urushlar()
 		_buyruqlar()
+	for i in mini(n, 4): qissa().kun_otdi()
 	s.elchi = s.elchi.filter(func(e): return s.kun < int(e.kun) + ELCHI_KUN)
 	for k: String in s.aytilgan.keys(): if s.kun - int(s.aytilgan[k][0]) > 12: s.aytilgan.erase(k)
 
@@ -140,7 +144,9 @@ static func _qamal(y: Dictionary) -> void: # yurish manziliga yetdi
 		s.egalik[g] = y.davlat
 		s.kuch[g] = mini(kishi(g), maxi(12, int(y.n) - int(h * 0.6)))
 		_dunyo_ozgardi(g, ega, y.davlat)
-		if ega == "temur": munosabat_ozgar(y.davlat, -20)
+		if ega == "temur":
+			munosabat_ozgar(y.davlat, -20)
+			qissa().yoz("%s qo'ldan ketdi: uni %s oldi." % [nom, kim])
 		xabar(("%s shahringiz %sni bosib oldi!" if ega == "temur" else "%s %sni egalladi.") % [kim, nom])
 	else:
 		if ega != "temur": s.kuch[g] = maxi(10, h - int(int(y.n) * 0.5))
@@ -483,6 +489,8 @@ static func yangi_oyin() -> void:
 	for k in ["ovoz", "musiqa", "grafika", "titra", "fps", "sezgir", "organdi"]: s[k] = eski[k]
 	s.boshlangan = true
 	s.olcham = 2
+	Olam.yukla()
+	qissa().kun_otdi()
 	saqla()
 
 static func jami() -> int: return s.otliq + s.kamonchi
@@ -556,6 +564,7 @@ static func yakunla(joy_: String, n: Dictionary) -> Dictionary:
 			s.kuch[joy_] = maxi(1, q)
 			r.qoldi = maxi(1, q)
 	s.oltin += r.oltin
+	qissa().jang(joy_, toda.get("davlat", "") if joy_ == "toda" else "", n.galaba)
 	# maosh: oltin yetmasa, askar ketadi
 	if s.oltin >= maosh(): s.oltin -= maosh()
 	else:

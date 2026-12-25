@@ -150,10 +150,10 @@ def ot_kinem(yurish,J):
         if not f: return (.004*np.sin(2*np.pi*p),0)
         t=np.array([x for x in G[f][4]]); i=p%1*FZ; a=int(i)%FZ; k=i-int(i); r=t[a]*(1-k)+t[(a+1)%FZ]*k; return r[0],r[1]
     def B(f,q,p): t=G[f][q]; i=p%1*FZ; a=int(i)%FZ; k=i-int(i); return t[a]*(1-k)+t[(a+1)%FZ]*k
-    def poza(b=None,ty=0,te=0,by=0,bo=0,du=(0,0),duy=0,Q=None,s=(0,0,0),bw=0): # b: 4 oyoq burchaklari; te tana engashishi (rad, bosh tepaga +)
+    def poza(b=None,ty=0,te=0,by=0,bo=0,du=(0,0),duy=0,Q=None,s=(0,0,0),bw=0,bs=(0,0,0)): # bs: bo'yin asosi kurak bilan birga siljiydi; b: 4 oyoq burchaklari; te tana engashishi (rad, bosh tepaga +)
         O_=np.array([0,.2,1.]); Rt=ayl(X,-te)@(np.eye(3) if Q is None else Q); tn=lambda p:O_+Rt@(np.asarray(p,float)-O_)+[0,0,ty]+np.asarray(s); o={'tana':(Rt,tn(np.zeros(3)))}; ek=lambda ota,piv,a,o_=X:(lambda R0,t0:(R0@ayl(o_,a),t0+R0@piv-R0@ayl(o_,a)@piv))(*ota)
         A=lambda ota,piv,a:ek(ota,np.array([0,piv[1],piv[0]]),a)
-        o['boyin']=A(o['tana'],J['boyin'],by); 
+        o['boyin']=A(o['tana'],J['boyin'],by); o['boyin']=(o['boyin'][0],o['boyin'][1]+np.asarray(bs))
         if bw: R0,t0=o['boyin']; pv=np.array([0,J['boyin'][1],J['boyin'][0]]); W=ayl(Z,bw); o['boyin']=(R0@W,t0+R0@pv-R0@W@pv)
         o['bosh']=A(o['boyin'],J['bosh'],bo); o['dum1']=A(o['tana'],J['dum1'],du[0]); R0,t0=o['dum1']; pv=np.array([0,J['dum1'][1],J['dum1'][0]]); W=ayl(Y,duy); o['dum1']=(R0@W,t0+R0@pv-R0@W@pv); o['dum2']=A(o['dum1'],J['dum2'],du[1])
         for n,q,k in(('oL',0,3),('oR',1,3),('hL',2,4),('hR',3,4)):
@@ -171,7 +171,7 @@ def ot_kinem(yurish,J):
     def yq(p): # old tizzalariga cho'kib yonga ag'anaydi
         a=ss(0,.35,p); b=ss(.25,.8,p); Q=ayl(Y,np.radians(-86*b)); f=np.array([.5*a,-1.5*a,-.6*a,0]); h=np.array([.35*a,-.6*a,.5*a,-.3*a]); return poza([f*(1-.4*b),f*(1-.6*b)*.8,h*(1-.3*b),h*(1-.5*b)*.7],ty=-.32*a*(1-b)-.72*b,te=-.16*a*(1-b),by=-.35*a+.1*b,bo=.2*a,du=(.1,.1),Q=Q,s=(-.45*b,0,0))
     C['yiqil']=sil(yq)
-    C['otla']=sil(lambda p:poza(by=1.12+.035*np.sin(4*np.pi*p),bo=.38+.05*np.sin(8*np.pi*p),bw=.12*np.sin(2*np.pi*p),b=[np.array([.16,0,0,0]),np.array([-.10,0,0,0]),np.zeros(4),np.zeros(4)],ty=-.01,duy=.3*np.sin(4*np.pi*p))) 
+    C['otla']=sil(lambda p:poza(by=2.03+.03*np.sin(4*np.pi*p),bo=-1.45+.05*np.sin(8*np.pi*p),bw=.10*np.sin(2*np.pi*p),te=-.17,ty=.025,bs=(0,-.045,-.19),b=[np.array([.43,0,0,0]),np.array([-.28,0,0,0]),np.array([.10,0,0,0]),np.array([.10,0,0,0])],duy=.3*np.sin(4*np.pi*p))) # tumshuq o't ichiga yetadi: kurak pastga suriladi, old oyoqlar keriladi
     def sp(p): # orqa oyoqlarida turadi
         a=ss(0,.35,p)*(1-ss(.62,1,p)); return poza([np.array([.9,-1.6,-.5,0])*a+[.25*a*np.sin(9*p),0,0,0],np.array([.6,-1.8,-.4,0])*a,np.array([.42,-.35,.30,-.2])*a,np.array([.36,-.30,.26,-.2])*a],te=.62*a,ty=.20*a,by=-.30*a,bo=.25*a,du=(-.1*a,.1),s=(0,.18*a,0))
     C['sapchi']=sil(sp)

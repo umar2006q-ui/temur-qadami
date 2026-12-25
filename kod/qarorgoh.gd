@@ -2,6 +2,7 @@ extends Node3D
 # Qarorgoh: bosh menyu ham, jang oralig'idagi uy ham shu 3D sahna. Atrofda haqiqiy askarlaringiz turadi.
 const H = preload("res://kod/holat.gd")
 const O = preload("res://kod/ovoz.gd")
+const Solnoma = preload("res://kod/solnoma.gd")
 const Ui = preload("res://kod/ui.gd")
 const Yer = preload("res://kod/yer.gd")
 const Jangchilar = preload("res://kod/jangchilar.gd")
@@ -192,7 +193,7 @@ func _menyu(sekin := false) -> void:
 	v.add_child(Ui.lenta("Sozlamalar", _sozlama, 430))
 	v.add_child(Ui.lenta("Yangilanish", func(): Yangilash.och(ui), 430))
 	v.add_child(Ui.lenta("Chiqish", func(): get_tree().quit(), 430))
-	var n := Ui.yozuv("Versiya " + Yangilash.joriy().nomi, 18, Color(Ui.QOGOZ, 0.7))
+	var n := Ui.yozuv("Versiya " + Yangilash.joriy().nomi, 20)
 	n.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	n.position -= Vector2(28, 22)
 	ui.add_child(n)
@@ -280,6 +281,7 @@ func _asosiy() -> void:
 	v.add_child(Ui.yozuv("QARORGOH", 40, Ui.OLTIN, true))
 	v.add_child(Ui.lenta("Yo'lga chiqish", func(): H.asosiy.och("dunyo"), 440, "Ochiq dunyo: shaharlar, karvonlar, janglar", true))
 	v.add_child(Ui.lenta("Xarita", func(): H.asosiy.och("xarita"), 420))
+	v.add_child(Ui.lenta("Solnoma", func(): Solnoma.och(ui, func(_j): H.asosiy.och("xarita")), 420, Solnoma.ogoh()))
 	v.add_child(Ui.lenta("Saroy", func(): H.asosiy.och("saroy"), 420, "Vazirlar, sarkardalar" + (", %d elchi kutyapti" % H.s.elchi.size() if H.s.elchi.size() else "") + (", %d nomzod" % H.nomzodlar().size() if H.nomzodlar() else "")))
 	v.add_child(Ui.lenta("Askar yollash", func(): Yollash.och(ui, func():
 		_askarlar()

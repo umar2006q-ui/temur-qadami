@@ -67,6 +67,8 @@ func _draw() -> void:
 	var w := size.x
 	if reja: return _reja()
 	_joystik()
+	draw_rect(Rect2(w / 2 - 230, 4, 460, 70), Color(0.03, 0.06, 0.14, 0.72)) # koshin ustida ham o'qiladi
+	draw_line(Vector2(w / 2 - 230, 74), Vector2(w / 2 + 230, 74), Color(Ui.OLTIN, 0.8), 2.0)
 	_yoz(self, Vector2(w / 2, 36), j.bino.nomi(j.xona), 28, Ui.OLTIN, Ui.SARLAVHA)
 	_yoz(self, Vector2(w / 2, 64), "%d-kun  %02d:%02d    Qo'shin %d    Oltin %d" % [H.s.kun, int(H.s.soat), int(fmod(H.s.soat, 1.0) * 6.0) * 10, H.jami(), H.s.oltin], 20, Ui.QOGOZ)
 	if "ish" in _tugma:

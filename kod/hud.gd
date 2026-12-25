@@ -248,4 +248,7 @@ func _shkala(r: Rect2, q: float, c: Color, teskari := false) -> void:
 	draw_rect(r.grow(2), Ui.OLTIN, false, 1.5)
 
 func _xabarlar() -> void:
-	for i in xab.size(): _yoz(self, Vector2(size.x / 2, 172 + i * 34), xab[i][0], 26, Color(Ui.OLTIN if xab[i][2] else Color(1, 0.5, 0.4), minf(1.0, xab[i][1])))
+	for i in xab.size():
+		var en := Ui.MATN.get_string_size(xab[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x + 36.0
+		draw_rect(Rect2(size.x / 2 - en / 2, 147 + i * 34, en, 33), Color(0.03, 0.06, 0.14, 0.55 * minf(1.0, xab[i][1])))
+		_yoz(self, Vector2(size.x / 2, 172 + i * 34), xab[i][0], 26, Color(Ui.OLTIN if xab[i][2] else Color(1, 0.5, 0.4), minf(1.0, xab[i][1])))

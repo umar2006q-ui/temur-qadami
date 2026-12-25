@@ -4,6 +4,8 @@ const H = preload("res://kod/holat.gd")
 const O = preload("res://kod/ovoz.gd")
 const Ui = preload("res://kod/ui.gd")
 const Olam = preload("res://kod/olam.gd")
+const Qissa = preload("res://kod/qissa.gd")
+const Solnoma = preload("res://kod/solnoma.gd")
 const Dunyo = preload("res://kod/dunyo.gd")
 const RASM = preload("res://rasm/dunyo_x.jpg")
 var param := {}
@@ -19,6 +21,9 @@ var tan := ""
 var panel: Control
 var tp := Vector2.ZERO
 var yol := PackedVector2Array()
+var korinish := 0 # 0 siyosat, 1 boj, 2 qo'shin
+var davlat_joy := {} # davlat -> [markazi, shaharlari soni]: katta nomlar uchun
+const KORINISH := ["Siyosat", "Boj", "Qo'shin"]
 
 func _ready() -> void:
 	Olam.yukla()
@@ -51,12 +56,34 @@ func _ready() -> void:
 	q.grow_vertical = GROW_DIRECTION_BEGIN
 	q.add_child(Ui.tugma("Ortga" if param.get("dunyo", false) else "Yo'lga chiqish", func(): H.asosiy.och("dunyo"), 230))
 	q.add_child(Ui.tugma("Qarorgoh", func(): H.asosiy.och("qarorgoh"), 170))
-	q.add_child(Ui.tugma("Dunyo xabarlari", func():
+	q.add_child(Ui.tugma("Solnoma", func(): Solnoma.och(ui, func(n):
+		m = Olam.joy(n)
+		_joyla()
+		_tanla(n)), 170))
+	q.add_child(Ui.tugma("Xabarlar", func():
 		var o := Ui.oyna(ui, "Dunyo xabarlari")
 		for x: Array in H.s.xabar.slice(0, 9): o[1].add_child(Ui.matn("%d-kun. %s" % [x[0], x[1]], 760, 20))
 		if H.s.xabar.is_empty(): o[1].add_child(Ui.matn("Hozircha hamma joy tinch.", 760, 22))
-		o[1].add_child(Ui.tugma("Yopish", func(): o[0].queue_free(), 760)), 210))
+		o[1].add_child(Ui.tugma("Yopish", func(): o[0].queue_free(), 760)), 150))
 	ui.add_child(q)
+	var w := Ui.ustun(8) # chap chekkada: ko'rinish turi, kattalashtirish va Temurning yoniga qaytish
+	w.set_anchors_and_offsets_preset(PRESET_TOP_LEFT)
+	w.position = Vector2(24, 68)
+	var kb := Ui.tugma("Siyosat", func(): pass, 128)
+	kb.pressed.connect(func():
+		korinish = (korinish + 1) % 3
+		kb.text = KORINISH[korinish]
+		_ranglar()
+		u.queue_redraw())
+	w.add_child(kb)
+	for t: Array in [["+", func(): _kat(1.5)], ["−", func(): _kat(1.0 / 1.5)], ["Temur", func():
+		m = tp
+		k = maxf(k, kamk * 4.2)
+		_joyla()]]: w.add_child(Ui.tugma(t[0], t[1], 128))
+	for t: Control in w.get_children():
+		t.custom_minimum_size.y = 50
+		t.add_theme_font_size_override("font_size", 21)
+	ui.add_child(w)
 	_ranglar()
 	kamk = maxf(size.x / Olam.CHEKKA.size.x, size.y / Olam.CHEKKA.size.y) if size.x > 0 else 0.1
 	get_viewport().size_changed.connect(_olcham)
@@ -64,6 +91,10 @@ func _ready() -> void:
 	k = kamk * 4.2
 	m = tp
 	if H.s.nishon != "": _yol(H.s.nishon)
+	_joyla()
+
+func _kat(n: float) -> void: # ekran o'rtasiga qarab kattalashadi
+	k *= n
 	_joyla()
 
 func orqaga() -> void: H.asosiy.och("dunyo" if param.get("dunyo", false) else "qarorgoh")
@@ -75,17 +106,27 @@ func _olcham() -> void:
 	_joyla()
 
 func _ranglar() -> void:
+	davlat_joy.clear()
 	var r := Image.create_empty(Olam.J.joy.size() + 1, 1, false, Image.FORMAT_RGBA8)
 	var i := 0
 	for n: String in Olam.J.joy:
 		i += 1
-		var c := Color(Olam.J.davlat[H.egasi(n)].rang) if not H.meniki(n) else Color(0.12, 0.3, 0.85)
+		var d := H.egasi(n)
+		var c := Color(Olam.J.davlat[d].rang) if not H.meniki(n) else Color(0.12, 0.3, 0.85)
+		if korinish == 1: c = Color(0.75, 0.68, 0.5).lerp(Color(0.85, 0.5, 0.0), clampf(log(1.0 + H.shahar_boji(n)) / 10.0, 0.0, 1.0)) # to'qroq oltin: ko'p boj
+		elif korinish == 2 and not H.meniki(n): # yashil: kuchimiz yetadi, qizil: yetmaydi
+			c = Color(0.2, 0.62, 0.25).lerp(Color(0.75, 0.14, 0.08), smoothstep(0.35, 1.3, H.garnizon(n) / maxf(1.0, H.jami())))
+		if d != "qaroqchi" and int(Olam.J.joy[n].asos) > 0:
+			var q: Array = davlat_joy.get_or_add(d, [Vector2.ZERO, 0])
+			q[0] += Olam.joy(n)
+			q[1] += 1
 		r.set_pixel(i, 0, c)
 	x.material.set_shader_parameter("rang", ImageTexture.create_from_image(r))
 
 func _joyla() -> void:
 	var e := get_viewport_rect().size
 	k = clampf(k, kamk, kamk * 14.0)
+	x.material.set_shader_parameter("yaqin", k / kamk)
 	m = m.clamp(Olam.CHEKKA.position + e * 0.5 / k, Olam.CHEKKA.end - e * 0.5 / k)
 	x.size = Olam.CHEKKA.size * k
 	x.position = _e(Olam.CHEKKA.position)
@@ -129,7 +170,7 @@ func _bos(p: Vector2) -> void:
 	else: _yop()
 
 func _korinadi(n: String) -> bool: # uzoqdan faqat yirik joylar
-	return n == tan or n == H.s.nishon or n == "kesh" or H.meniki(n) or k > kamk * 3.2 or Olam.J.joy[n].asos >= (70 if k < kamk * 1.7 else 38)
+	return n == tan or n == H.s.nishon or n == "kesh" or H.meniki(n) or k > kamk * 3.2 or (k > kamk * 1.7 and Olam.J.joy[n].asos >= 38) or not Qissa.joyda(n).is_empty()
 
 func _rang(n: String) -> Color:
 	if H.meniki(n): return Color(0.25, 0.5, 1.0)
@@ -144,7 +185,26 @@ func _chiz() -> void:
 		for q in yol: l.append(_e(q))
 		u.draw_polyline(l, Color(0, 0, 0, 0.6), 8.0, true)
 		u.draw_polyline(l, Color(1.0, 0.82, 0.25), 4.0, true)
-	var band: Array[Rect2] = []
+	var band: Array[Rect2] = [Rect2(0, 0, 170, 350), Rect2(0, e.y - 100, 760, 100)] # tugmalar ostida yozuv bo'lmasin
+	if k < kamk * 5.0: # davlat nomlari: uzoqdan katta, yaqinda shahar nomlariga joy beradi
+		var dl: Array = davlat_joy.keys()
+		dl.sort_custom(func(a, b): return (999 if a == "temur" else davlat_joy[a][1]) > (999 if b == "temur" else davlat_joy[b][1]))
+		for d: String in dl:
+			var q: Array = davlat_joy[d]
+			if q[1] < 2 and k < kamk * 1.8 and d != "temur": continue
+			var mk: Vector2 = q[0] / q[1]
+			var eng := "" # markazga eng yaqin o'z shahri: nom qo'shnining ustiga tushmasin
+			for n: String in Olam.J.joy: if H.egasi(n) == d and int(Olam.J.joy[n].asos) > 0 and (eng == "" or Olam.joy(n).distance_to(mk) < Olam.joy(eng).distance_to(mk)): eng = n
+			var o := clampi(17 + int(sqrt(q[1]) * 4.0), 19, 38)
+			var nm: String = ("Temur davlati" if d == "temur" else Olam.J.davlat[d].nom).to_upper()
+			var w := Ui.SARLAVHA.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, o).x
+			var p := _e(Olam.joy(eng)) + Vector2(-w * 0.5, -20.0)
+			var j := Rect2(p.x, p.y - o, w, o + 4)
+			if band.any(func(b): return b.grow(9.0).intersects(j)): continue
+			band.append(j)
+			u.draw_string_outline(Ui.SARLAVHA, p, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, o, 4, Color(0.97, 0.9, 0.72, 0.85))
+			u.draw_string(Ui.SARLAVHA, p, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, o, Color(0.07, 0.13, 0.4) if d == "temur" else Color(0.22, 0.09, 0.03))
+	var nuqta: Array[Vector2] = []
 	var nomlar: Array = Olam.J.joy.keys()
 	nomlar.sort_custom(func(a, b): return (1000 if a == tan or H.meniki(a) else Olam.J.joy[a].asos) > (1000 if b == tan or H.meniki(b) else Olam.J.joy[b].asos))
 	for n: String in nomlar:
@@ -152,7 +212,12 @@ func _chiz() -> void:
 		var p := _e(Olam.joy(n))
 		if not Rect2(-60, -60, e.x + 120, e.y + 120).has_point(p): continue
 		var c := _rang(n)
-		var r := 9.0 if n != tan else 13.0
+		var r := clampf(6.0 + sqrt(float(Olam.J.joy[n].asos)) * 0.42, 7.0, 13.0) + (4.0 if n == tan else 0.0) # katta shahar belgisi ham katta
+		if n != tan and n != H.s.nishon and Qissa.joyda(n).is_empty() and nuqta.any(func(q): return q.distance_to(p) < 17.0): # tiqilinch: kichigi nuqta bo'ladi
+			u.draw_circle(p, 3.5, Color(0.08, 0.05, 0.02))
+			u.draw_circle(p, 2.4, c)
+			continue
+		nuqta.append(p)
 		var s: PackedVector2Array
 		match Olam.J.joy[n].tur:
 			"shahar": s = [Vector2(-1, 1), Vector2(-1, -0.4), Vector2(-0.6, -0.4), Vector2(0, -1.3), Vector2(0.6, -0.4), Vector2(1, -0.4), Vector2(1, 1)]
@@ -163,7 +228,7 @@ func _chiz() -> void:
 		u.draw_colored_polygon(s, c)
 		s.append(s[0])
 		u.draw_polyline(s, Color(0.08, 0.05, 0.02), 2.0, true)
-		var nom: String = Olam.J.joy[n].nom
+		var nom: String = Olam.J.joy[n].nom + ("" if korinish == 0 or Olam.J.joy[n].asos <= 0 else "  %d" % (H.shahar_boji(n) if korinish == 1 else (H.posbon(n) if H.meniki(n) else H.garnizon(n))))
 		var o := 19 if Olam.J.joy[n].asos >= 60 or n == tan else 16
 		var w := f.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, o).x
 		var j := Rect2(p.x - w * 0.5 - 4, p.y + r + 2, w + 8, o + 6)
@@ -185,10 +250,45 @@ func _chiz() -> void:
 		u.draw_colored_polygon(PackedVector2Array([b, b - o * 16.0 + o.orthogonal() * 9.0, b - o * 16.0 - o.orthogonal() * 9.0]), c)
 		if k > kamk * 3.0: u.draw_string_outline(f, (a + b) / 2.0, str(int(y.n)), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 6, Color(0.05, 0.03, 0.01))
 		if k > kamk * 3.0: u.draw_string(f, (a + b) / 2.0, str(int(y.n)), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Ui.QOGOZ)
+	for b: Dictionary in H.s.buyruq: # o'z sarkardalarim: qayerda, nima qilyapti
+		if not Olam.J.joy.has(b.ga): continue
+		var g := _e(Olam.joy(b.ga))
+		var qs := _e(Olam.joy(Qissa.ozim(b.ga))) if b.hol != "himoya" else g
+		var yo := (g - qs).normalized()
+		if qs.distance_to(g) > 40.0: u.draw_dashed_line(qs + yo * 12.0, g - yo * 18.0, Color(0.35, 0.65, 1.0), 4.0, 12.0)
+		var bp := g + Vector2(16, -16)
+		u.draw_line(bp, bp - Vector2(0, 24), Color(0.05, 0.03, 0.01), 3.0)
+		u.draw_colored_polygon(PackedVector2Array([bp - Vector2(0, 24), bp + Vector2(19, -19), bp - Vector2(0, 11)]), Color(0.25, 0.5, 1.0))
+		if k > kamk * 2.0: _yoz(bp + Vector2(4, 4), "%s, %d" % [H.sarkarda_nomi(int(b.kim)), int(b.n)], 16, Color(0.75, 0.88, 1.0))
+	for q: Dictionary in H.s.qissa.ochiq: # sizni kutayotganlar
+		var p := _e(Olam.joy(q.joy)) - Vector2(0, 17)
+		for x_: Array in [[17.0, Color(0.05, 0.03, 0.01)], [14.0, Color(1.0, 0.8, 0.2)]]: u.draw_colored_polygon(PackedVector2Array([p, p + Vector2(-0.7, -1) * x_[0], p + Vector2(0, -2) * x_[0], p + Vector2(0.7, -1) * x_[0]]), x_[1])
+		_yoz(p + Vector2(-3, -9), "!", 17, Color(0.2, 0.08, 0.0), 0)
+	if H.s.nishon != "": # manzil bayrog'i
+		var p := _e(Olam.joy(H.s.nishon))
+		u.draw_arc(p, 21.0, 0.0, TAU, 32, Color(1.0, 0.82, 0.25), 3.0, true)
+	_izohlar(e)
 	var t := _e(tp)
 	u.draw_circle(t, 11, Color(0.05, 0.03, 0.01))
 	u.draw_circle(t, 8, Ui.OLTIN)
 	u.draw_circle(t, 3.5, Color(0.12, 0.2, 0.6))
+
+func _yoz(p: Vector2, s: String, o: int, c: Color, chet := 6) -> void:
+	if chet: u.draw_string_outline(Ui.MATN, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, o, chet, Color(0.05, 0.03, 0.01, 0.9))
+	u.draw_string(Ui.MATN, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, o, c)
+
+func _izohlar(e: Vector2) -> void: # pastda, o'ngda: belgilar nimani bildiradi
+	if panel: return
+	var l: Array = [[[Color(0.25, 0.5, 1.0), "sizniki"], [Color(0.35, 0.8, 0.4), "do'st"], [Ui.QOGOZ, "betaraf"], [Color(0.9, 0.25, 0.18), "dushman"], [Color(1.0, 0.8, 0.2), "voqea"]],
+		[[Color(0.85, 0.5, 0.0), "boji ko'p"], [Color(0.75, 0.68, 0.5), "boji kam"]], [[Color(0.2, 0.62, 0.25), "kuchim yetadi"], [Color(0.75, 0.14, 0.08), "kuchi ustun"]]][korinish]
+	var w := 150.0
+	var r := Rect2(e.x - w - 20, e.y - l.size() * 25 - 34, w, l.size() * 25 + 14)
+	u.draw_rect(r, Color(0.03, 0.06, 0.14, 0.82))
+	u.draw_rect(r, Color(Ui.OLTIN, 0.7), false, 2.0)
+	for i in l.size():
+		var p := r.position + Vector2(18, 20 + i * 25)
+		u.draw_circle(p, 7.0, l[i][0])
+		_yoz(p + Vector2(16, 6), l[i][1], 17, Ui.QOGOZ, 0)
 
 func _yol(n: String) -> void:
 	var a := Olam.yaqin_joy(tp)
@@ -218,6 +318,8 @@ func _tanla(n: String) -> void:
 	panel.add_child(v)
 	v.add_child(Ui.yozuv(j.nom, 30, Ui.OLTIN, true))
 	v.add_child(Ui.matn(j.izoh, 400, 19))
+	var vq := Qissa.joyda(n)
+	if vq: v.add_child(Ui.matn("Sizni kutishyapti: %s. Darvoza oldida." % Qissa.tarif(vq).nom, 400, 20))
 	if H.meniki(n): v.add_child(Ui.matn("Sizniki. Kuniga %d oltin." % H.shahar_boji(n), 400, 20))
 	else: v.add_child(Ui.matn("%s (%s)\nMunosabat: %s\nHimoyachilar: %d    Siz: %d" % [dn.nom, dn.hukmdor, Dunyo.soz(d), H.garnizon(n), H.jami()], 400, 20))
 	var ora: Array = Olam.yol_top(Olam.yaqin_joy(tp), n).slice(1, -1)

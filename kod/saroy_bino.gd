@@ -705,9 +705,39 @@ func _bog() -> void:
 	em.uv1_triplanar = true
 	em.uv1_world_triplanar = true
 	em.uv1_scale = Vector3.ONE * 0.35
-	em.albedo_color = Color(0.62, 0.66, 0.5)
+	em.albedo_color = Color(0.4, 0.52, 0.27)
 	em.roughness = 0.95
 	_yer_qoy(r, em, -0.01, ich.bog)
+	var st := SurfaceTool.new() # maysa tuplari: yer tekis surat bo'lib ko'rinmasin
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 9:
+		var c := Vector3(g.randf_range(-0.2, 0.2), 0, g.randf_range(-0.2, 0.2))
+		var yn := Vector3.RIGHT.rotated(Vector3.UP, g.randf() * TAU) * 0.012
+		var uch := c + Vector3(g.randf_range(-0.07, 0.07), g.randf_range(0.10, 0.22), g.randf_range(-0.07, 0.07))
+		for v: Array in [[c - yn, 1.0], [c + yn, 1.0], [uch, 2.0]]:
+			st.set_normal(Vector3.UP)
+			st.set_color(Color(0.20, 0.27, 0.07) * v[1])
+			st.add_vertex(v[0])
+	var tp := MultiMesh.new()
+	tp.transform_format = MultiMesh.TRANSFORM_3D
+	tp.mesh = st.commit()
+	var tl: Array[Transform3D] = []
+	for i in 5200:
+		var p := Vector2(g.randf_range(r.position.x + 0.4, r.end.x - 0.4), g.randf_range(r.position.y + 0.4, r.end.y - 0.4))
+		if absf(p.x - 29) < 1.7 or absf(p.y + 55) < 1.7 or tos.itar(p, 0.15) != p: continue
+		tl.append(Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3.ONE * g.randf_range(0.7, 1.35)), Vector3(p.x, 0, p.y)))
+	tp.instance_count = tl.size()
+	for i in tl.size(): tp.set_instance_transform(i, tl[i])
+	var tpm := StandardMaterial3D.new()
+	tpm.vertex_color_use_as_albedo = true
+	tpm.vertex_color_is_srgb = true
+	tpm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	tpm.roughness = 0.9
+	var tpi := MultiMeshInstance3D.new()
+	tpi.multimesh = tp
+	tpi.material_override = tpm
+	tpi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ich.bog.add_child(tpi)
 	var tm: StandardMaterial3D = em.duplicate() # peshtoq oldi: shag'al maydon va uzoq dala
 	tm.albedo_texture = Siqiq.rasm("yer_shagal.jpg")
 	tm.normal_texture = Siqiq.rasm("yer_shagal_n.jpg")

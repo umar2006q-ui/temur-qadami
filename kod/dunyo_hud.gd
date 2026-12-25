@@ -19,10 +19,10 @@ func _joylar() -> Dictionary:
 	if j.piyoda: r["olov"] = [Vector2(w - 262, h - 272), 40.0]
 	if j.piyoda and not j.yeydi and H.s.kuch_ot < 95.0 and j.tp.distance_to(j.otp) < 4.5: r["yem"] = [Vector2(w - 262, h - 52), 40.0]
 	if j.yol_ch.size() and not j.piyoda: r["avto"] = [Vector2(w - 262, h - 52), 40.0]
-	if not j.yaqin_toda.is_empty() or not j.yaqin_odam.is_empty() or j.yaqin != "": r["ish"] = [Vector2(w - 118, h - 300), 58.0]
+	if not j.yaqin_toda.is_empty() or not j.yaqin_odam.is_empty() or not j.yaqin_qissa.is_empty() or j.yaqin != "": r["ish"] = [Vector2(w - 118, h - 300), 58.0]
 	return r
 
-func _kalit() -> Array: return [_tugma.keys(), bosilgan.values(), j.chop, j.avto, size, j.yaqin_toda.is_empty(), j.yaqin_odam.is_empty(), j.piyoda, j.charchadi, _olovda(), j.piyoda and j.tp.distance_to(j.otp) < 4.5]
+func _kalit() -> Array: return [_tugma.keys(), bosilgan.values(), j.chop, j.avto, size, j.yaqin_toda.is_empty(), j.yaqin_odam.is_empty(), j.yaqin_qissa.is_empty(), j.piyoda, j.charchadi, _olovda(), j.piyoda and j.tp.distance_to(j.otp) < 4.5]
 func _olovda() -> bool: return j.olov != null and j.piyoda and j.tp.distance_to(Vector2(j.olov.position.x, j.olov.position.z)) < 6.0
 
 func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
@@ -53,7 +53,7 @@ func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 			_chiziq(c, m, r, [Vector2(-0.5, 0.4), Vector2(-0.42, -0.05), Vector2(0, -0.45), Vector2(0.42, -0.05), Vector2(0.5, 0.4), Vector2(-0.5, 0.4)])
 			_yoz(c, m + Vector2(0, r + 20), "Qarorgoh", 18, Ui.QOGOZ)
 		"ish":
-			if j.yaqin_toda.is_empty() and not j.yaqin_odam.is_empty(): # suhbat
+			if j.yaqin_toda.is_empty() and not (j.yaqin_odam.is_empty() and j.yaqin_qissa.is_empty()): # suhbat
 				_chiziq(c, m, r, [Vector2(-0.5, -0.38), Vector2(0.5, -0.38), Vector2(0.5, 0.18), Vector2(0.0, 0.18), Vector2(-0.24, 0.45), Vector2(-0.24, 0.18), Vector2(-0.5, 0.18), Vector2(-0.5, -0.38)], Ui.OLTIN, 5.0)
 			elif j.yaqin_toda.is_empty(): _chiziq(c, m, r, [Vector2(-0.4, 0.4), Vector2(-0.4, -0.15), Vector2(-0.25, -0.38), Vector2(0, -0.5), Vector2(0.25, -0.38), Vector2(0.4, -0.15), Vector2(0.4, 0.4)], Ui.OLTIN, 6.0)
 			else:
@@ -68,7 +68,7 @@ func _draw() -> void:
 		_shkala(Rect2(w - 188, size.y - 22, 140, 9), H.s.kuch_ot / 100.0, Color(0.8, 0.25, 0.15) if j.charchadi else Color(0.85, 0.66, 0.25))
 	if "ish" in _tugma:
 		var t: Vector2 = _tugma.ish[0]
-		_yoz(self, t + Vector2(0, 84), (j.ODAM[j.yaqin_odam.tur][2] if not j.yaqin_odam.is_empty() else Olam.J.joy[j.yaqin].nom) if j.yaqin_toda.is_empty() else "%s: %d" % [Olam.J.davlat[j.yaqin_toda.davlat].nom, j.yaqin_toda.n], 20, Ui.OLTIN)
+		_yoz(self, t + Vector2(0, 84), "Suhbat" if j.yaqin_toda.is_empty() and not j.yaqin_qissa.is_empty() else (j.ODAM[j.yaqin_odam.tur][2] if not j.yaqin_odam.is_empty() else Olam.J.joy[j.yaqin].nom) if j.yaqin_toda.is_empty() else "%s: %d" % [Olam.J.davlat[j.yaqin_toda.davlat].nom, j.yaqin_toda.n], 20, Ui.OLTIN)
 	# kompas: tomonlar, yaqin joylar va manzil
 	var y := 62.0
 	var x0 := w * 0.5 - 250.0
@@ -94,6 +94,13 @@ func _draw() -> void:
 		var o := clampf(_yonalish(q), -240.0, 240.0)
 		draw_colored_polygon(PackedVector2Array([Vector2(w * 0.5 + o, y - 2), Vector2(w * 0.5 + o - 11, y - 18), Vector2(w * 0.5 + o + 11, y - 18)]), Color(1.0, 0.82, 0.25))
 		_yoz(self, Vector2(w * 0.5, y + 70), "%s: %d chaqirim" % [Olam.J.joy[H.s.nishon].nom, maxi(1, int(j.tp.distance_to(j.nishon) * 0.24))], 19, Color(1.0, 0.86, 0.4))
+	for q: Array in j.qissalar: # Temurni kutayotgan odam: oltin belgi va voqea nomi
+		var uz: float = q[1].distance_to(j.tp)
+		var p := Vector3(q[1].x, Olam.bal(q[1].x, q[1].y) + (4.4 if q[2].kal == "savdogar0" else 2.7), q[1].y)
+		if uz > 420.0 or k.is_position_behind(p): continue
+		var e: Vector2 = get_global_transform_with_canvas().affine_inverse() * k.unproject_position(p)
+		draw_colored_polygon(PackedVector2Array([e, e + Vector2(-9, -13), e + Vector2(0, -26), e + Vector2(9, -13)]), Color(1.0, 0.82, 0.25))
+		if uz < 160.0: _yoz(self, e - Vector2(0, 34), q[2].nom, 19, Color(1.0, 0.88, 0.5))
 	# yaqindagi to'dalar ustida belgi
 	for t: Dictionary in j.todalar:
 		var uz: float = t.p.distance_to(j.tp)
