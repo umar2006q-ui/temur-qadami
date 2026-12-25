@@ -1,8 +1,8 @@
 # Temur qadami: ish holati
 Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtiring, birinchi tugamagan bosqichdan davom eting.
 
-- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.29 (25.12.2026). Undan oldingi qaytish nuqtasi: 0.28, `9865cd8`.
-- Hajm qoidasi: 97 MB dan katta fayl egasining ruxsatisiz chiqmaydi (`asbob/chiqar.sh` tekshiradi). `oyin.pck` hozir 92,74 MB (`rasm/jangchi*` dagi eski askar bo'laklari bo'shatildi, uni faqat hayvonlar ishlatadi).
+- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.30 (25.12.2026). Undan oldingi qaytish nuqtasi: 0.29, `2898391`.
+- Hajm qoidasi: 97 MB dan katta fayl egasining ruxsatisiz chiqmaydi (`asbob/chiqar.sh` tekshiradi). `oyin.pck` hozir 95,38 MB, chegaragacha 1,6 MB qoldi (`rasm/jangchi*` dagi eski askar bo'laklari bo'shatildi, uni faqat hayvonlar ishlatadi).
 - APK 97 MB ga sig'maydi: 0.20 APK qoldi, yangi o'rnatgan odam ilova ichida yangilaydi.
 
 ## Bosqichlar
@@ -33,7 +33,12 @@ Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtirin
 - [x] 0.28: yuzalar: qoya choki va bo'rtmasi, qor cheti, kuz ranglari, bosilgan tuproq rangi, soyadagi devor yorug'ligi, rasta matosi (`shader/dunyo_yer, daraxt, bino`).
 - [x] 0.29 (5-bosqich, 2-qism): qal'a ichi. `asbob/ichkari.py` (`qala.py`, `shimol.py`, `tabiat.py` dan KEYIN ishlatilsin) devor ichidagi uylarni topadi, yopiq darvoza taxtasini modeldan oladi, eshik, deraza, rasta, hovuz, daraxt joylarini `malumot/ichkari.json` ga, to'siqlarni `tosiq.json` ga yozadi. Darvoza (`kod/dunyo.gd ochiqmi`): o'z va do'st shahrida ochiq, dushmannikida yopiq. Ichida odamlar yuradi (`kod/aholi.gd _ichkilar`). Tosh ko'cha `shader/dunyo_yer.gdshader` da. Sinov: `darvoza <joy>`.
 - [x] 0.29: daryo bo'yi: aylanadigan chigir, qayiq, kir yuviladigan joy (`kod/mahalla.gd _daryo`), qamish (`kod/dunyo.gd` daraxt turi 10), mayda toshli nam qirg'oq, sayoz suv.
-- [~] 0.29: qamal jangi maydonida faqat chetdagi rastalar (`kod/qamal.gd _bozor`); yeri tosh emas, odam yo'q.
+- [x] 0.30: Temur yuzi, toji va plashi (`asbob/odam/temur_xom.py`, `bitta.py`), ot yeldirishi (`asbob/yeldir.py`, `malumot/yurish.json`), etak va plash ot tanasiga kirmaydi (`asbob/odam/rig.py`, `harakat.py`).
+- [x] 0.30: ovozlar jonli yozuvlardan (`asbob/ovoz_tabiiy.py`, manba va litsenziyalar `litsenziya.txt`); ketma-ket bir xil ovoz chiqmaydi, umumiy balandlik cheklangan (`kod/ovoz.gd`).
+- [x] 0.30: eshikdan kirish-chiqish uzluksiz (`kod/ostona.gd`, `shader/ostona.gdshader`, eshik o'rinlari `kod/mahalla.gd ESHIK`), qal'a ichidagi uylarga ham kiriladi. Eshigi yerga botadigan yoki suvga qaragan 40 ga yaqin uy (1977 dan) qurilmaydi. Sinov: `uy`, `mahalla`.
+- [x] 0.30: jang daftari (`kod/holat.gd daftar*`): nomzod va sarkardaning har jangi, o'zi va guruhi yiqitgani; jang natijasida eng ko'p yiqitganlar. Sinov: `sarkarda`, `maslahat`.
+- [x] 0.30: saroyda xos mahram, kanizaklar, oshpaz va oshxona, tabib (malham), munajjim, bosh kotib (`kod/saroy.gd`, `kod/maslahat.gd`); shaharda darvozabon, mirshab, jarchi, qalandar (`kod/aholi.gd _ichkilar`). Fuqarolar bo'yog'ida pushti rang yo'q (`shader/odam.gdshader`). Sinov: `saroy`, `aholi`.
+- [x] 0.30: qamaldagi shahar maydoni: tosh yo'l (`shader/yer.gdshader devor`), rasta oldida odamlar, askar yaqinlashsa qochadi (`kod/qamal.gd _xalq`).
 4. [ ] Harakatlar: burilish, to'xtash, zarba, oyoq sirpanishi. (O'tlash 0.25 da tuzatildi: tumshuq bo'yinga emas, boshga bog'landi, `asbob/odam/bitta.py`.)
 5. [ ] Shaharlar va tabiat.
 6. [ ] Yorug'lik: soya, chang, kechqurun.
@@ -45,6 +50,9 @@ Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtirin
 - Ochiq dunyoda bir kadrda ~0,8-1,15 mln uchburchak (0.23 da Samarqand yonida: past grafikada 0,76 dan 0,81 ga, yuqorida 0,96 dan 1,15 mln ga oshdi); eng og'iri yaqin odam va otlar.
 
 - O'zi yurayotgan ot karvon yonidagi uy va daraxt orasida tiqilib qolishi 0.25 da tuzatildi (`_berkdan_chiq`: 1 m li ikkinchi izlash, `qisil`). Ikki uy orasidagi juda tor joyda hali ham qolib ketishi mumkin.
+
+## Sinov natijasi (0.30)
+To'liq to'plam: yo'llar 16 dan 16, qamal va janglar joyida. Bitta haqiqiy xato topildi va tuzatildi: uydagi odam manzilsiz qolsa skript xatosi (`kod/aholi.gd`). To'rt satr bir martadan chiqdi va qayta yurgizilganda takrorlanmadi (tasodifiy): "devordan sakrab", "sakrash balandligi", "karvondan o'ta olmadi", "bozor bo'sh". Yangi tekshiruv: qamalda shaharlik askardan qochadi. Ovozlar tinglanmagan, faqat tovush taniydigan dastur bilan tekshirilgan. Telefonda FPS o'lchanmagan.
 
 ## Sinov natijasi (0.29)
 To'liq to'plam yakuniy kodda: yo'llar 15 dan 15, qamal va janglar joyida, skript xatosi yo'q. Uch satr bir martadan chiqdi va qayta yurgizilganda takrorlanmadi (tasodifiy): "hamrohlar baravar", "karvon tunamadi", "suruv hurkmadi". Avvalgi yurgizishlarda "karvondan o'ta olmadi" (7 dan 1), "vazir kelmadi" (4 dan 1) va `jism` dagi eski "sakrash balandligi" chiqqan. Yangi `darvoza` sinovi topib tuzattirganlari: yeldirgan ot yopiq darvozadan o'tib ketardi; hamrohlar devor tashqarisida qolardi (`_darvozadan`); devorsiz o'rda yonida skript xatosi. Samarqand ichi: uchburchak 0,92 dan 0,94 mln ga, chizish 100 dan 137 ga; daryo bo'yi 0,92-1,03 mln (o'zgarish 2% gacha). Telefonda FPS o'lchanmagan.

@@ -104,6 +104,7 @@ func _yur() -> void:
 		var t := {}
 		for a in j.hamma: if a.olim < 0.0 and a.g.hol != "qoch": t["%d:%d %s" % [a.g.tomon, a.tom, a.g.hol]] = t.get("%d:%d %s" % [a.g.tomon, a.tom, a.g.hol], 0) + 1
 		print("   qamal ga  ochilgan %s, darvoza %d, chiqqan %s, bo'lak %d, ichkarida %d, qolgan %s" % [j.qm.hol, j.qm.jon[8], j.guruh.filter(func(g): return g.has_meta("chiqdi")).size(), j.jsm.tur.tosh[3].size(), j.ichkarida, t])
+		if j.qm.xalq.any(func(o): return not o.qoch and j.hamma.any(func(a): return a.g.tomon == 0 and a.olim < 0.0 and a.p.distance_to(o.p) < 15.0)): print("XATO: shaharlik askardan qochmadi")
 	if j.bosqich == "jang":
 		for g in j.guruh: if g.tirik: print("   qamal ga  ", g.nom, " ", g.hol, " ", g.tirik, " joy ", g.mar.round(), " langar ", g.langar.round(), " ruh ", int(g.ruh), " raqib ", g.nish.nom if g.nish else "-")
 		quit(1)
@@ -1275,7 +1276,7 @@ func _aholi(H) -> void: # kun tartibi: kechasi uyda, tongda chiqadi, ibodatda sa
 	j.tp = x.j.c # qal'a ichidagilar faqat Temur ichkarida bo'lsa yashaydi
 	yur.call(9.0, 300)
 	j.tp = tash
-	yur.call(9.0, 600)
+	yur.call(9.0, 900)
 	if x.od.any(func(o): return o.get("lavozim", "") == "Mirshab" and not o.uyda and o.get("nima", "") != "uyga") or not x.od.any(func(o): return o.get("lavozim", "") == "Jarchi" and not o.uyda): print("XATO: kunduzi mirshab yoki jarchi noto'g'ri")
 	H.s.xabar = [[H.s.kun, "Sinov yangiligi"]]
 	if not j.aho.jar(x).contains("Sinov yangiligi"): print("XATO: jarchi yangilikni aytmadi")

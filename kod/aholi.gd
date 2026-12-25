@@ -705,7 +705,7 @@ func _yur(x: Dictionary, o: Dictionary, dt: float, uz: float, korin: bool, yd: f
 			if o.t < 0.0:
 				o["m"] = o.uy + (Vector2.from_angle(randf() * TAU) * 2.0 if o.get("m", o.uy) == o.uy and o.i % 2 == 0 else Vector2.ZERO)
 				o.t = randf_range(12.0, 40.0)
-			if o.p.distance_to(o.get("m", o.uy)) > 0.5: ist = _bor(x, o, o.m, 1.1, dt)
+			if o.p.distance_to(o.get("m", o.uy)) > 0.5: ist = _bor(x, o, o.get("m", o.uy), 1.1, dt)
 			else: o.yon = lerp_angle(o.yon, x.j.a + PI, minf(1.0, 3.0 * dt))
 		"imom":
 			if o.p.distance_to(o.uy) > 1.0: ist = _bor(x, o, o.uy, 1.2, dt)
