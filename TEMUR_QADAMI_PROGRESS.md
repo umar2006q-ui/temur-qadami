@@ -28,6 +28,9 @@ Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtirin
 - [x] 0.27: Ipak yo'li (`kod/karvon.gd`): 26 karvon haqiqiy yo'lda yuradi, ombor va narxga ta'sir qiladi, talanadi; xaritada "Karvonlar" ko'rinishi; o'z molini jo'natish. Yangi mol: don. Sinov: `karvon`.
 - [x] 0.27: sujetga 7 voqea: talon, hosil, suv, ibodat, yorliq, uzoq, vabo (jami 40 xil, sababi dunyo holatida).
 - [x] 0.27: harakat almashishi silliq (`kod/jangchilar.gd silliq`): Temur, aholi, saroy odamlari. Sajda harakati yo'q: ibodatda tik turish va o'tirish bor, xolos.
+- [x] 0.28 (5-bosqich, 1-qism): ko'cha buyumlari (`asbob/tabiat.py` -> `model/buyum0..5`, `chiroq`; joylashuvi `kod/mahalla.gd _buyumlar, _quduqlar`, ro'yxati `j.by`, uylar ro'yxati `j.uy` ga aralashmaydi). Faqat 85 m ichida chiziladi. Tunda eng yaqin ikki fonus chindan yoritadi.
+- [x] 0.28: yangi buta va qirrali xarsang modellari (`qala.py`, `daraxt.py`, `manzara.py` dan KEYIN `tabiat.py` ishlatilsin, aks holda eskisi qaytadi). `rasm/tosh0..2.jpg` endi ishlatilmaydi, o'chirilmagan.
+- [x] 0.28: yuzalar: qoya choki va bo'rtmasi, qor cheti, kuz ranglari, bosilgan tuproq rangi, soyadagi devor yorug'ligi, rasta matosi (`shader/dunyo_yer, daraxt, bino`).
 4. [ ] Harakatlar: burilish, to'xtash, zarba, oyoq sirpanishi. (O'tlash 0.25 da tuzatildi: tumshuq bo'yinga emas, boshga bog'landi, `asbob/odam/bitta.py`.)
 5. [ ] Shaharlar va tabiat.
 6. [ ] Yorug'lik: soya, chang, kechqurun.
@@ -39,6 +42,9 @@ Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtirin
 - Ochiq dunyoda bir kadrda ~0,8-1,15 mln uchburchak (0.23 da Samarqand yonida: past grafikada 0,76 dan 0,81 ga, yuqorida 0,96 dan 1,15 mln ga oshdi); eng og'iri yaqin odam va otlar.
 
 - O'zi yurayotgan ot karvon yonidagi uy va daraxt orasida tiqilib qolishi 0.25 da tuzatildi (`_berkdan_chiq`: 1 m li ikkinchi izlash, `qisil`). Ikki uy orasidagi juda tor joyda hali ham qolib ketishi mumkin.
+
+## Sinov natijasi (0.28)
+NATIJA28: to'liq to'plam hali ketyapti, paket yig'ilmagan.
 
 ## Sinov natijasi (0.27)
 To'liq to'plamda yo'llar 15 dan 15, qamallar va qoidalar o'tdi, ikki xato chiqdi. (1) Uyi yo'q, bozori bor yagona joyda (Issiqko'l) xaridorning uyi topilmasdi: tuzatildi, 378 joy qayta ko'rildi. (2) `jism` da ot haqiqiy karvonga taqalib qolardi: sinov bo'sh yo'lga ko'chirildi. `jism` dagi "sakrash" qismi hali ham ba'zan yiqiladi, 0.26 kodida ham shunday. Aholi hisobi serverda kadrga ~1,1 dan ~2,1 ms ga oshdi (72 o'rniga 125 kishi). Telefonda o'lchanmagan.
@@ -59,4 +65,4 @@ To'liq to'plam o'tdi, faqat karvon sinovi bir joyda yiqildi (yuqoridagi ma'lum k
 To'liq to'plam o'tdi, faqat yuqoridagi karvon sinovi bir joyda (suchjou) yiqildi. Paket ichidan dunyo, jang va saroy ochildi. Buyruqlar: `asbob/sinov.sh`, `TQ_KALIT=<kalit papkasi> asbob/chiqar.sh`.
 
 ## Keyingi qadam
-Egasidan 0.27 bo'yicha telefon natijasini (S20 Ultra 5G: FPS, tiniqlik foizi, grafika darajasi) olish, 3-bosqichning qolgani, keyin 4-bosqich.
+Egasidan 0.28 bo'yicha telefon natijasini (S20 Ultra 5G: FPS, tiniqlik foizi, grafika darajasi) olish, 5-bosqichning qolgani (daryo bo'yi, tosh yotqizilgan maydon, shahar ichki ko'chalari), 3-bosqichning qolgani, keyin 4-bosqich.

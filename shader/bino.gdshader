@@ -11,16 +11,30 @@ uniform vec3 yashir[3]; // Bulg'or va Sibir shaharlarida cherkovlar ko'rinmaydi:
 varying vec3 w;
 varying float ly;
 varying float tik;
+varying float tekis;
+varying float fonus; // rangi (1,0,0): fonus oynasi (asbob/tabiat.py)
 void vertex() {
 	if (yogoch) for (int i = 0; i < 3; i++) if (distance(VERTEX.xz, yashir[i].xy) < yashir[i].z) VERTEX = vec3(yashir[i].x, -30.0, yashir[i].y);
 	w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	ly = VERTEX.y;
 	tik = 1.0 - abs(NORMAL.y);
+	tekis = 1.0 - tik;
+	fonus = step(0.5, COLOR.r - COLOR.b);
+	COLOR.rgb = mix(COLOR.rgb, vec3(1.0), fonus);
 }
 void fragment() {
 	vec2 y = vec2((w.x + w.z) * 0.7, w.y); // devor bo'ylab
 	vec3 a = texture(bsh, y * vec2(0.021, 0.027)).rgb, b = texture(bsh, y * vec2(0.17, 0.011)).rgb, d = texture(bsh, (tik > 0.5 ? y.yx + 0.37 : w.xz) * 0.23).rgb;
 	vec3 c = texture(rasm, UV).rgb * COLOR.rgb * rang;
+	ivec2 yk = ivec2(floor(UV * 8.0));
+	bool mato = !yogoch && yk == ivec2(4, 3); // rasta soyaboni va gilam: rangi oftobda o'ngan, har biri boshqacha, matosi to'lqinli
+	if (mato) {
+		float h = fract(sin(dot(floor(w.xz * 0.16), vec2(12.99, 78.23))) * 43758.5);
+		c = mix(vec3(dot(c, vec3(0.35, 0.5, 0.15))), c, 0.50 + 0.25 * h) * mix(vec3(1.0, 0.90, 0.76), vec3(0.86, 0.78, 0.70), h);
+		c *= 0.80 + 0.30 * smoothstep(0.25, 0.75, texture(bsh, w.xz * vec2(0.31, 0.055)).r) + 0.10 * sin((w.x + w.z) * 5.0 + a.g * 9.0) * tekis;
+		float tq = smoothstep(9.0, 2.0, -VERTEX.z);
+		c *= 1.0 + tq * 0.16 * (step(0.5, fract(UV.x * 1600.0)) + step(0.5, fract(UV.y * 1600.0)) - 1.0);
+	}
 	c *= mix(vec3(0.80, 0.77, 0.74), vec3(1.16, 1.12, 1.04), smoothstep(0.3, 0.7, a.r)); // yirik dog'lar
 	c *= 1.0 - 0.38 * tik * smoothstep(0.52, 0.72, b.g) * smoothstep(0.35, 0.65, a.g); // yomg'ir oqqan izlar
 	c *= 0.80 + 0.40 * d.b; // mayda don
@@ -45,27 +59,27 @@ void fragment() {
 		if (q >= 0) {
 			vec3 m = textureGrad(mayda, vec3(u * k, float(q)), gx * k, gy * k).rgb;
 			n.xy = mix(n.xy, q == 1 ? m.xy : clamp(n.xy + (m.xy - 0.5) * (q == 0 ? 0.6 : 1.0), 0.0, 1.0), yq);
-			c *= 1.0 + yq * (q == 0 ? 0.35 : 0.75) * (m.z - 0.5);
+			c *= 1.0 + yq * (q == 0 ? 0.20 : 0.60) * (m.z - 0.5);
 		}
 	}
 	if (yq > 0.0) { // oftobda qurigan loy: yoriqlar va somon izlari
 		vec2 ny = tik > 0.5 ? y : w.xz;
 		float g1 = texture(bsh, ny * vec2(0.9, 1.3)).g, g2 = texture(bsh, ny * vec2(0.33, 0.41) + 0.2).r;
-		c *= 1.0 + yq * ((g1 - 0.5) * 0.7 - mix(0.30, 0.12, yq2) * smoothstep(0.035, 0.0, abs(g2 - 0.5)) * tik);
+		c *= 1.0 + yq * ((g1 - 0.5) * 0.45 - mix(0.16, 0.08, yq2) * smoothstep(0.018, 0.0, abs(g2 - 0.5)) * smoothstep(0.48, 0.62, a.b) * tik);
 		if (yq2 * loyli > 0.0) { // qo'l yetar masofa: suvoqning donasi, somon tolalari va ingichka yoriqlar
 			vec3 m2 = texture(mayda, vec3(ny * 0.85, 0.0)).rgb;
 			float som = texture(bsh, ny * vec2(2.3, 9.0)).r, yor = texture(bsh, ny * vec2(1.05, 0.9) + 0.6).b;
-			n.xy = clamp(n.xy + (m2.xy - 0.5) * 0.9 * yq2, 0.0, 1.0);
-			c *= 1.0 + yq2 * ((m2.z - 0.5) * 0.9 + 0.22 * smoothstep(0.60, 0.72, som) - 0.35 * smoothstep(0.018, 0.0, abs(yor - 0.5)));
+			n.xy = clamp(n.xy + (m2.xy - 0.5) * 0.55 * yq2, 0.0, 1.0);
+			c *= 1.0 + yq2 * ((m2.z - 0.5) * 0.45 + 0.22 * smoothstep(0.60, 0.72, som) - 0.22 * smoothstep(0.014, 0.0, abs(yor - 0.5)) * smoothstep(0.45, 0.6, d.r));
 		}
 	}
 	float past = tik * smoothstep(2.6, 0.0, ly + (a.b - 0.5) * 3.0 + (d.g - 0.5) * 1.2);
-	c = mix(c, c * vec3(0.52, 0.47, 0.40), past * 0.85);
+	c = mix(c, c * vec3(0.52, 0.47, 0.40), past * 0.6);
 	c = mix(c, vec3(0.70, 0.74, 0.80), fasl.z * smoothstep(3500.0, -300.0, w.z) * smoothstep(0.55, 0.2, tik + (d.r - 0.5) * 0.6) * 0.9); // tomda qor
 	ALBEDO = c * bulut(w.xz);
-	EMISSION = c * 0.15 * (1.0 - fasl.w); // yerdan qaytgan yorug': soyadagi devor qorayib ketmasin
+	EMISSION = c * vec3(0.72, 0.76, 0.84) * (1.0 - fasl.w) + vec3(3.2, 1.55, 0.45) * fonus * fasl.w; // yerdan qaytgan yorug': soyadagi devor qorayib ketmasin
 	NORMAL_MAP = n;
-	NORMAL_MAP_DEPTH = 1.35;
+	NORMAL_MAP_DEPTH = 1.0;
 	ROUGHNESS = 0.93;
 	SPECULAR = 0.25;
 }

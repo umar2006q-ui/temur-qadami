@@ -5,15 +5,20 @@ const Olam = preload("res://kod/olam.gd")
 const Yer = preload("res://kod/yer.gd")
 const Din = preload("res://kod/din.gd")
 const NOM := ["hovli0", "hovli1", "hovli2", "hovli3", "hovli4", "hovli5", "hovli6", "hovli7", "bozor", "xirmon", "hovli8", "hovli9", "hovli10", "masjidcha", "butxona", "cherkovcha", "cherkovx"]
+const BUYUM := ["buyum0", "buyum1", "buyum2", "buyum3", "buyum4", "chiroq", "buyum5"] # ko'cha buyumlari: faqat yaqinda chiziladi
+const B_UZOQ := 85.0
 const Jangchilar = preload("res://kod/jangchilar.gd")
 const N := 6 # shader bir vaqtda ko'radigan joylar
 static var J: Dictionary
 var joylar := {} # nom -> {c, a, q: joylashuv, uy: [[model, joyi, burchak, balandlik]], kat: 64 m katak -> daraxtlar}
 var mm: Array = [] # har modelning yaqin va uzoq MultiMeshi
+var bm: Array[MultiMesh] = [] # BUYUM tartibida
 var matlar: Array = []
 var yaqin: Array = [] # shaderdagi joylar, eng yaqini birinchi
+var tun := 0.0
 var oxirgi := Vector2.INF
 var kor: Array = [] # atrofdagi hovlilar: [model, yaqin yoki uzoq, joylashuvi, joyi]
+var nurlar: Array[OmniLight3D] = [] # tunda eng yaqin ikki fonus chindan yoritadi
 const UZOQ := 1000.0 # bundan narida hovli bir necha piksel
 
 func _init() -> void:
@@ -36,10 +41,29 @@ func boshla(mat: Material, rus: Material) -> void:
 			add_child(i)
 			q.append(m)
 		mm.append(q)
+	for nom: String in BUYUM:
+		var i := MultiMeshInstance3D.new()
+		i.multimesh = MultiMesh.new()
+		i.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		i.multimesh.mesh = Yer.mesh_ol(load("res://model/%s.glb" % nom))
+		i.multimesh.instance_count = 60
+		i.multimesh.visible_instance_count = 0
+		i.material_override = mat
+		i.custom_aabb = Yer.CHEKSIZ
+		if nom == "chiroq": i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(i)
+		bm.append(i.multimesh)
+	for i in 2:
+		var l := OmniLight3D.new()
+		l.light_color = Color(1.0, 0.62, 0.28)
+		l.omni_range = 11.0
+		l.hide()
+		add_child(l)
+		nurlar.append(l)
 
 func qosh(nom: String, tur: String, c: Vector2, a: float) -> void:
 	if not J.has(tur): return
-	joylar[nom] = {"c": c, "a": a, "q": J[tur], "uy": [], "kat": {}, "tayyor": false, "tur": tur, "ib": []}
+	joylar[nom] = {"c": c, "a": a, "q": J[tur], "uy": [], "by": [], "kat": {}, "tayyor": false, "tur": tur, "ib": []}
 	var R: float = J[tur].R # atrofi sug'oriladi: o't va daraxt ko'proq o'sadi
 	var k := Olam.K * 2.0
 	for z in range(int(-R / k), int(R / k) + 1):
@@ -70,12 +94,48 @@ func _yasa(j: Dictionary) -> void:
 			tepa = maxf(tepa, h)
 		if tepa - past > (1.3 if u[0] in ["hovli6", "hovli7"] else 2.5): continue
 		j.uy.append([NOM.find(u[0]), p, j.a + u[3], (past + tepa) / 2.0 - (0.2 if tepa - past > 0.3 else 0.02), u[0]])
+		_buyumlar(j, j.uy[-1])
+	for b: Array in j.by.duplicate(): # qo'shni hovlining devori ichiga tushgani olinadi
+		if j.uy.any(func(u):
+			var l: Vector2 = (b[1] - u[1]).rotated(u[2])
+			return u[4] != "bozor" and l.length() < 13.0 and absf(l.x) < 10.6 and absf(l.y) < 9.6 and not (b[5] == u[1])): j.by.erase(b)
 	_ibodatxona(j, yl, qosh_)
+	_quduqlar(j, yl, qosh_)
 	for d: Array in j.q.dar:
 		var p := dunyo(j, d[1], d[2])
 		if j.ib.any(func(b): return b[0].distance_to(p) < 14.0): continue # ibodat maydonida daraxt bo'lmaydi
 		if not qosh_.any(func(o): return o.c.distance_to(p) < j.c.distance_to(p)) and not yl.any(func(s): return Geometry2D.get_closest_point_to_segment(p, s[0], s[1]).distance_to(p) < 6.0):
 			j.kat.get_or_add(Vector2i((p / 64.0).floor()), []).append([int(d[0]), p, d[3]])
+
+func _buyumlar(j: Dictionary, u: Array) -> void: # hovlining ko'cha devori yoniga; joyi doim bir xil
+	var nom: String = u[4]
+	if nom in ["xirmon", "hovli6", "hovli7"]: return
+	var g := hash(Vector2i(u[1]))
+	var r := [[-3.0, 1.1, "buyum4", 0.0], [3.0, 1.1, "buyum4", 1.3]] if nom == "bozor" else []
+	if nom != "bozor":
+		if g % 5: r.append([-5.6 + (g / 7 % 5) * 0.4, 8.6, "buyum%d" % (g / 11 % 4), 0.0])
+		if g / 3 % 3 == 0: r.append([6.4, 8.6, "buyum%d" % (g / 13 % 4), 0.0])
+		if g / 5 % 2: r.append([-2.15, 8.3, "chiroq", 0.0])
+	for b: Array in r:
+		var p: Vector2 = u[1] + Vector2(b[0], b[1]).rotated(-u[2])
+		var y := Olam.bal(p.x, p.y)
+		if absf(y - u[3]) > 1.1 or Olam.tur(p.x, p.y).x > 0.08: continue # yonbag'irda devorga taqalmaydi, suvga tushmaydi
+		j.by.append([BUYUM.find(b[2]), p, u[2] + b[3], u[3] if b[2] == "chiroq" else y - 0.03, b[2], u[1]])
+
+func _quduqlar(j: Dictionary, yl: Array, qosh_: Array) -> void: # ko'cha bo'yida, uylardan va katta yo'ldan xoli joyda
+	if j.tur.contains("ovul") or j.tur == "orda": return
+	var bor := []
+	for k: Array in j.q.kocha: for i in range(2, k.size() - 1, 2):
+		if bor.size() >= (4 if j.q.R > 150.0 else 1): return
+		var a := Vector2(k[i - 1][0], k[i - 1][1])
+		var b := Vector2(k[i][0], k[i][1])
+		var l := b + (b - a).normalized().orthogonal() * 4.6
+		var p := dunyo(j, l.x, l.y)
+		if bor.any(func(q): return q.distance_to(p) < 70.0) or j.uy.any(func(u): return u[1].distance_to(p) < 14.5) or j.ib.any(func(q): return q[0].distance_to(p) < 12.0): continue
+		if Olam.tur(p.x, p.y).x > 0.05 or qosh_.any(func(o): return o.c.distance_to(p) < j.c.distance_to(p)) or yl.any(func(s): return Geometry2D.get_closest_point_to_segment(p, s[0], s[1]).distance_to(p) < 6.5): continue
+		if j.q.dar.any(func(d): return Vector2(d[1], d[2]).distance_to(l) < 3.0) or absf(Olam.bal(p.x + 2.0, p.y) - Olam.bal(p.x - 2.0, p.y)) > 0.5: continue
+		bor.append(p)
+		j.by.append([BUYUM.find("buyum5"), p, j.a, Olam.bal(p.x, p.y) - 0.03, "buyum5", p])
 
 func _ibodatxona(j: Dictionary, yl: Array, qosh_: Array) -> void: # ko'chaga yaqin bo'sh joyga quriladi; yonida saf tortiladigan maydoni bor
 	var sh: String = Olam.yaqin_joy(j.c)
@@ -128,13 +188,16 @@ func katakda(k: Vector2i) -> Array: # shu katakka tegadigan joylar
 func tosiq(k: Vector2i, ts: RefCounted, tos: Dictionary) -> void: # hovli devorlari daraxtlar bilan bitta katakda turadi
 	var o := Rect2(Vector2(k) * 64.0, Vector2(64, 64)).grow(3.0)
 	for j: Dictionary in katakda(k):
-		for u: Array in j.uy:
+		for u: Array in j.uy + j.by:
 			if not o.grow(14.0).has_point(u[1]): continue
 			for t: Array in tos[u[4]]:
 				var p: Vector2 = u[1] + Vector2(t[0], t[1]).rotated(-u[2])
 				if o.grow(maxf(t[2], t[3])).has_point(p): ts.qosh(p, t[2], t[3], u[2] + t[4], u[3] + t[5])
 
 func chiz(kp: Vector2, kf: Vector2) -> void: # uzoq hovlilardan faqat kamera oldidagilari chiziladi
+	for l in nurlar:
+		l.visible = tun > 0.15 and l.get_meta("bor", false)
+		l.light_energy = 2.6 * tun
 	var n := []
 	for i in NOM.size(): n.append([0, 0])
 	for u: Array in kor:
@@ -169,6 +232,23 @@ func yangila(tp: Vector2) -> void:
 			var yq := 0 if d2 < 5600.0 * L * L and soni[u[0]] < mm[u[0]][0].instance_count else 1
 			if yq == 0: soni[u[0]] += 1
 			kor.append([u[0], yq, Transform3D(Basis(Vector3.UP, u[2]), Vector3(u[1].x, u[3], u[1].y)), u[1]])
+	for m in bm: m.visible_instance_count = 0
+	var fonus := []
+	for k: String in joylar:
+		var j: Dictionary = joylar[k]
+		if j.c.distance_to(tp) > j.q.R + B_UZOQ: continue
+		for b: Array in j.by:
+			var uz: float = b[1].distance_to(tp)
+			var m := bm[b[0]]
+			if uz > B_UZOQ or m.visible_instance_count >= m.instance_count: continue
+			var t := Transform3D(Basis(Vector3.UP, b[2]), Vector3(b[1].x, b[3], b[1].y))
+			m.visible_instance_count += 1
+			m.set_instance_transform(m.visible_instance_count - 1, t)
+			if b[4] == "chiroq": fonus.append([uz, t * Vector3(0, 2.4, 1.1)])
+	fonus.sort_custom(func(a, b): return a[0] < b[0])
+	for i in nurlar.size():
+		nurlar[i].set_meta("bor", i < fonus.size())
+		if i < fonus.size(): nurlar[i].position = fonus[i][1]
 	tr.sort()
 	yaqin.clear()
 	var jo := PackedVector4Array()

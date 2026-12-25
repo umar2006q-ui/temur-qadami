@@ -236,11 +236,22 @@ func _ot(urug: int) -> void:
 			if devor < INF and z < devor + 7.0: continue
 			tt.append(Transform3D(b, Vector3(x, bal(x, z) - 0.1, z)))
 			if b.y.length() > 0.5: tos.qosh(Vector2(x, z), b.x.length() * 0.42, 0.0, 0.0, bal(x, z) + b.y.length() * 0.7)
-		var tm := StandardMaterial3D.new()
-		tm.albedo_texture = [preload("res://rasm/tosh0.jpg"), preload("res://rasm/tosh1.jpg"), preload("res://rasm/tosh2.jpg")][i]
-		tm.albedo_color = Color(0.62, 0.59, 0.54) * (0.7 if namlik > 0.5 else 1.0)
-		tm.roughness = 0.9 - 0.45 * namlik
+		var tm := tosh_mat(namlik)
 		_mm(mesh_ol([preload("res://model/tosh0.glb"), preload("res://model/tosh1.glb"), preload("res://model/tosh2.glb")][i]), tm, tt, 0.0)
+
+static func tosh_mat(nam := 0.0) -> StandardMaterial3D: # qoya rasmi dunyo o'qidan: tosh har kattalikda bir xil donador
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = Siqiq.rasm("yer_qoya.jpg")
+	m.albedo_color = Color(1.05, 0.98, 0.88) * (0.7 if nam > 0.5 else 1.0)
+	m.vertex_color_use_as_albedo = true
+	m.normal_enabled = true
+	m.normal_texture = Siqiq.rasm("yer_shagal_n.jpg")
+	m.normal_scale = 0.8
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE * 0.36
+	m.roughness = 0.94 - 0.45 * nam
+	return m
 
 static func daraxt_mat() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
@@ -331,7 +342,7 @@ func _osmon(ob: String) -> void:
 	quyosh.shadow_enabled = true
 	quyosh.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	quyosh.directional_shadow_max_distance = 42.0
-	quyosh.shadow_opacity = 0.7 if ob == "yomgir" else 0.88
+	quyosh.shadow_opacity = 0.7 if ob == "yomgir" else 0.82
 	if ob == "yomgir": # og'ir bulut: yaqini aniq va to'q, uzog'i ko'kimtir pardada
 		muhit.tonemap_exposure = 1.12
 		muhit.tonemap_agx_contrast = 1.7

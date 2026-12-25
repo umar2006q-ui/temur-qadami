@@ -89,7 +89,7 @@ void fragment() {
 		ariq *= smoothstep(0.35, 0.7, ek);
 	}
 	float tap = ya * (1.0 - ek) * smoothstep(0.42, 0.58, b.g * 0.4 + e.g * 0.35 + kt.r * 0.25) * smoothstep(0.88, 0.95, n.y); // aholi toptagan yalang tuproq
-	o = mix(o, mix(g2, vec3(0.30, 0.215, 0.14), 0.45) * tus, tap * 0.75);
+	o = mix(o, mix(g2, mix(vec3(0.30, 0.215, 0.14), vec3(0.23, 0.19, 0.155), smoothstep(0.4, 0.62, a.g)), 0.5) * tus, tap * 0.8);
 	// yo'l: tuyoqlar yalang'ochlagan tuproq, ikki iz
 	o *= mix(1.0, smoothstep(0.02, 0.30, dot(g1, vec3(0.4))) * 0.55 + 0.62, 1.0 - olis); // o't orasidagi soya
 	float yl = smoothstep(0.30, 0.62, m.g + (b.r - 0.5) * 0.6 + (g1.g - 0.3) * 0.5 * (1.0 - uz)) * (1.0 - smoothstep(0.05, 0.3, m.r));
@@ -107,8 +107,15 @@ void fragment() {
 	vec2 yon = abs(n.x) > abs(n.z) ? w.zy : w.xy, y1 = dFdx(yon), y2 = dFdy(yon), x1 = dFdx(w.xz), x2 = dFdy(w.xz);
 	float ny = n.y + (b.g - 0.5) * 0.2 - max(0.0, w.y - 55.0) * 0.0016;
 	vec3 c = o, r = vec3(0.25);
+	vec2 qoya_n = vec2(0.0);
 	if (ny < 0.90 || w.y > 85.0) {
-		r = mix(textureGrad(yer_r, vec3(yon * 0.035, 3.0), y1 * 0.035, y2 * 0.035).rgb, textureGrad(yer_r, vec3(w.xz * 0.05, 3.0), x1 * 0.05, x2 * 0.05).rgb, smoothstep(0.52, 0.70, n.y));
+		float bk = smoothstep(-0.16, 0.16, abs(n.x) - abs(n.z) + (b.b - 0.5) * 0.2);
+		vec2 yb = abs(n.x) > abs(n.z) ? w.xy : w.zy, z1 = dFdx(yb), z2 = dFdy(yb); // ikkinchi yon: chokda ikkalasi qo'shiladi
+		float ko = abs(n.x) > abs(n.z) ? 1.0 - bk : bk;
+		r = textureGrad(yer_r, vec3(yon * 0.055, 3.0), y1 * 0.055, y2 * 0.055).rgb;
+		if (ko > 0.02) r = mix(r, textureGrad(yer_r, vec3(yb * 0.055, 3.0), z1 * 0.055, z2 * 0.055).rgb, ko);
+		r = mix(r, textureGrad(yer_r, vec3(w.xz * 0.05, 3.0), x1 * 0.05, x2 * 0.05).rgb, smoothstep(0.60, 0.80, n.y));
+		if (uz < 0.99) qoya_n = (textureGrad(yer_n, vec3(yon * 0.21, 1.0), y1 * 0.21, y2 * 0.21).rg * 2.0 - 1.0) * (1.0 - uz);
 		if (uz < 0.99) r *= mix(1.0, clamp(dot(textureGrad(yer_r, vec3(w.zx * 0.23, 3.0), x1.yx * 0.23, x2.yx * 0.23).rgb, vec3(1.15)), 0.45, 1.6), (1.0 - uz) * 0.75); // yaqinda qoya cho'zilib ketmaydi
 		r = mix(r, textureGrad(yer_r, vec3(yon * 0.009, 3.0), y1 * 0.009, y2 * 0.009).rgb, 0.3 + 0.4 * olis);
 		r = mix(vec3(dot(r, vec3(0.33))), r, 0.55) * vec3(0.66, 0.62, 0.58) * (0.8 + 0.35 * a.b);
@@ -123,12 +130,13 @@ void fragment() {
 		c *= mix(1.0, 0.72 + 0.5 * yu, qiyal * yaq);
 		c = mix(c, vec3(0.062, 0.070, 0.036) * (0.7 + 0.6 * b.r), qiyal * yaq * smoothstep(0.54, 0.62, bt + (kt.b - 0.5) * 0.25 + (m.b - 0.4) * 0.12) * smoothstep(14.0, 45.0, d) * 0.72 * (1.0 - fasl.z));
 	}
-	c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 0.86);
+	c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 0.86 - 0.24 * max(yl, tap)); // bosilgan tuproq bo'zroq, qumdek sariq emas
 	c *= 1.0 - smoothstep(0.35, 0.85, t.b) * 0.32; // jarlik va soylar to'qroq
 	float ey = (px.y - 1024.0) / 1708.0; // iqlim: shimoldan janubga
-	float qor = smoothstep(-9.0, 9.0, w.y - qor_y(w.xz) + fasl.z * mix(135.0, 20.0, smoothstep(0.50, 0.92, ey)) + clamp(ey, 0.0, 1.0) * 22.0 - 11.0 + (b.r - 0.5) * 34.0) * smoothstep(0.55, 0.76, n.y + (r.g - 0.25) * 0.4);
+	float qd = (e.r - 0.5) * 16.0 + (dot(g1, vec3(0.33)) - 0.3) * -34.0 * (1.0 - 0.6 * olis);
+	float qor = smoothstep(-5.0, 5.0, w.y - qor_y(w.xz) + fasl.z * mix(135.0, 20.0, smoothstep(0.50, 0.92, ey)) + clamp(ey, 0.0, 1.0) * 22.0 - 11.0 + (b.r - 0.5) * 22.0 + qd) * smoothstep(0.55, 0.76, n.y + (r.g - 0.25) * 0.4);
 	qor *= 1.0 - 0.75 * yl * fasl.z;
-	c = mix(c, vec3(0.72, 0.76, 0.82), qor);
+	c = mix(c, mix(vec3(0.60, 0.66, 0.76), vec3(0.76, 0.78, 0.81), smoothstep(0.35, 0.6, b.g * 0.6 + e.g * 0.4)) * (0.94 + 0.12 * e.b), qor);
 	// suv
 	float sv = smoothstep(0.42, 0.56, m.r + (b.r - 0.5) * 0.12), qirg = smoothstep(0.12, 0.45, m.r) * (1.0 - qor);
 	c = mix(c, c * 0.5, qirg);
@@ -149,6 +157,8 @@ void fragment() {
 	if (yq0 > 0.0) mk += (textureGrad(yer_n, vec3(w.zx * 1.17, 0.0), x1.yx * 1.17, x2.yx * 1.17).rg * 2.0 - 1.0) * vec2(-1.0, 1.0) * yq0 * 0.7;
 	mk += mo.yx;
 	mk = mk * (1.0 - ariq) + eyo * ek;
-	n = normalize(mix(n + vec3(mk.x, 0.0, mk.y), vec3(tq.x * 0.24, 1.0, tq.y * 0.24), sv));
+	float qy = smoothstep(0.90, 0.74, ny) * (1.0 - qor);
+	mk = mix(mk, abs(n.x) > abs(n.z) ? vec2(0.0, qoya_n.x) : vec2(qoya_n.x, 0.0), qy);
+	n = normalize(mix(n + vec3(mk.x, qoya_n.y * qy * 0.8, mk.y), vec3(tq.x * 0.24, 1.0, tq.y * 0.24), sv));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 }

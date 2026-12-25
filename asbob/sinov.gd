@@ -1034,6 +1034,7 @@ func _mahalla(H) -> void: # hovlilar yo'l, suv va qo'shni shahar ustida emas; to
 	j.toxta = 1e9
 	var uy := 0
 	var bosh := 0
+	var by := 0
 	for k: String in j.mah.joylar:
 		var m: Dictionary = j.mah.joylar[k]
 		if not m.tayyor: j.mah._yasa(m)
@@ -1045,6 +1046,13 @@ func _mahalla(H) -> void: # hovlilar yo'l, suv va qo'shni shahar ustida emas; to
 			if u[4] == "bozor": continue
 			for y: Array in W.Olam.J.yol: for i in range(3, y.size()):
 				if absf(y[i][0] - u[1].x) < 150.0 and Geometry2D.get_closest_point_to_segment(u[1], Vector2(y[i - 1][0], y[i - 1][1]), Vector2(y[i][0], y[i][1])).distance_to(u[1]) < 17.0: print("XATO: uy yo'lda ", k)
+		for b: Array in m.by:
+			by += 1
+			if W.Olam.tur(b[1].x, b[1].y).x > 0.1: print("XATO: buyum suvda ", k)
+			if absf(W.Olam.bal(b[1].x, b[1].y) - b[3]) > 1.2: print("XATO: buyum havoda ", k, " ", b[4])
+			for y: Array in W.Olam.J.yol: for i in range(3, y.size()):
+				if b[4] != "buyum4" and absf(y[i][0] - b[1].x) < 150.0 and Geometry2D.get_closest_point_to_segment(b[1], Vector2(y[i - 1][0], y[i - 1][1]), Vector2(y[i][0], y[i][1])).distance_to(b[1]) < 5.0: print("XATO: buyum yo'lda ", k, " ", b[4])
+	if by < 5000: print("XATO: ko'cha buyumlari kam ", by)
 	if uy < 5000 or bosh > j.mah.joylar.size() / 10: print("XATO: uylar kam ", uy, " bo'sh joy ", bosh)
 	j.tp = c + Vector2(110, 30).rotated(-W.darvoza("samarqand"))
 	j.todalar.clear()

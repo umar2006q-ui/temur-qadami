@@ -37,7 +37,7 @@ const SHAHAR := {
 	"rqishloq0": [preload("res://model/rqishloq0.glb"), preload("res://model/rqishloq0_uzoq.glb")],
 	"rqishloq1": [preload("res://model/rqishloq1.glb"), preload("res://model/rqishloq1_uzoq.glb")]}
 const DARAXT := [[preload("res://model/daraxt0.glb"), preload("res://model/daraxt0_uzoq.glb")], [preload("res://model/daraxt1.glb"), preload("res://model/daraxt1_uzoq.glb")], [preload("res://model/daraxt2.glb"), preload("res://model/daraxt2_uzoq.glb")], [preload("res://model/daraxt3.glb"), preload("res://model/daraxt3_uzoq.glb")],
-	[preload("res://model/tosh0.glb"), preload("res://model/tosh0.glb")], [preload("res://model/tosh2.glb"), preload("res://model/tosh2.glb")],
+	[preload("res://model/tosh0.glb"), preload("res://model/tosh0_uzoq.glb")], [preload("res://model/tosh2.glb"), preload("res://model/tosh2_uzoq.glb")],
 	[preload("res://model/daraxt1.glb"), preload("res://model/daraxt1_uzoq.glb")],
 	[preload("res://model/daraxt7.glb"), preload("res://model/daraxt7_uzoq.glb")], [preload("res://model/daraxt8.glb"), preload("res://model/daraxt8_uzoq.glb")], [preload("res://model/daraxt9.glb"), preload("res://model/daraxt9_uzoq.glb")]] # 3 xurmo, 4-5 tosh, 6 terak, 7 qoraqarag'ay, 8 qarag'ay, 9 qayin (asbob/orman.py)
 const SOAT_YOL := 300.0 # xaritadan ko'chganda bir soatda shuncha metr
@@ -302,6 +302,7 @@ func _yer_tanla() -> void: # yaqin joy mayda, uzoq joy yirik bo'laklar; kamera k
 		for x in range(-7, 10): _bolak(Vector2(x, z) * 2048.0, DARAJA - 1, k, f)
 	yer_kq = k
 	yer_kf = f
+	mah.tun = yer.tun
 	mah.chiz(k, f)
 	yer_mm.buffer = bufer
 	yer_mm.visible_instance_count = soni
@@ -365,10 +366,7 @@ func _daraxt_tayyorla() -> void:
 	for t in DARAXT.size():
 		var tm: Material = mo if t > 6 else m
 		if t in [4, 5]:
-			tm = StandardMaterial3D.new()
-			tm.albedo_texture = [preload("res://rasm/tosh0.jpg"), preload("res://rasm/tosh2.jpg")][t - 4]
-			tm.albedo_color = Color(0.66, 0.62, 0.55)
-			tm.roughness = 0.92
+			tm = Yer.tosh_mat()
 		for u in 2:
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
