@@ -1,8 +1,8 @@
 # Temur qadami: ish holati
 Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtiring, birinchi tugamagan bosqichdan davom eting.
 
-- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.30 (25.12.2026). Undan oldingi qaytish nuqtasi: 0.29, `2898391`.
-- Hajm qoidasi: 97 MB dan katta fayl egasining ruxsatisiz chiqmaydi (`asbob/chiqar.sh` tekshiradi). `oyin.pck` hozir 95,38 MB, chegaragacha 1,6 MB qoldi (`rasm/jangchi*` dagi eski askar bo'laklari bo'shatildi, uni faqat hayvonlar ishlatadi).
+- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.31 (25.12.2026). Undan oldingi qaytish nuqtasi: 0.30, `211890a`.
+- Hajm qoidasi: 97 MB dan katta fayl egasining ruxsatisiz chiqmaydi (`asbob/chiqar.sh` tekshiradi). `oyin.pck` hozir 96,76 MB, chegaragacha 0,2 MB qoldi: keyingi bosqichdan oldin joy bo'shatish shart (`rasm/jangchi*` dagi eski askar bo'laklari bo'shatildi, uni faqat hayvonlar ishlatadi).
 - APK 97 MB ga sig'maydi: 0.20 APK qoldi, yangi o'rnatgan odam ilova ichida yangilaydi.
 
 ## Bosqichlar
@@ -39,6 +39,8 @@ Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtirin
 - [x] 0.30: jang daftari (`kod/holat.gd daftar*`): nomzod va sarkardaning har jangi, o'zi va guruhi yiqitgani; jang natijasida eng ko'p yiqitganlar. Sinov: `sarkarda`, `maslahat`.
 - [x] 0.30: saroyda xos mahram, kanizaklar, oshpaz va oshxona, tabib (malham), munajjim, bosh kotib (`kod/saroy.gd`, `kod/maslahat.gd`); shaharda darvozabon, mirshab, jarchi, qalandar (`kod/aholi.gd _ichkilar`). Fuqarolar bo'yog'ida pushti rang yo'q (`shader/odam.gdshader`). Sinov: `saroy`, `aholi`.
 - [x] 0.30: qamaldagi shahar maydoni: tosh yo'l (`shader/yer.gdshader devor`), rasta oldida odamlar, askar yaqinlashsa qochadi (`kod/qamal.gd _xalq`).
+- [x] 0.31: egasi bergan musiqa, ikkalasi 45-soniyadan (`asbob/ovoz.py`, `ovoz/dasht.ogg`, `ovoz/yurish.ogg`). `kod/ovoz.gd fonlar`: "dasht" jang va safar, "yurish" menyu, saroy, reja, g'alaba; mag'lubiyat va tunda eski sokin kuy. Uzun musiqa oxirigacha chalinadi, xarita ochilganda uzilmaydi. Sinov: `musiqa`.
+- [x] 0.31: joy bo'shatildi, sifat o'zgarmagan: `dunyo_r, otov, mayda` rasmlari va `malumot/*.json` siqiq holda (`kod/siqiq.gd json`, `asbob/siq.py`); `ovoz/jang.ogg`, `ovoz/nogora.ogg`, `rasm/tosh0, tosh2` repoda bor, paketga kirmaydi.
 4. [ ] Harakatlar: burilish, to'xtash, zarba, oyoq sirpanishi. (O'tlash 0.25 da tuzatildi: tumshuq bo'yinga emas, boshga bog'landi, `asbob/odam/bitta.py`.)
 5. [ ] Shaharlar va tabiat.
 6. [ ] Yorug'lik: soya, chang, kechqurun.
@@ -50,6 +52,9 @@ Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtirin
 - Ochiq dunyoda bir kadrda ~0,8-1,15 mln uchburchak (0.23 da Samarqand yonida: past grafikada 0,76 dan 0,81 ga, yuqorida 0,96 dan 1,15 mln ga oshdi); eng og'iri yaqin odam va otlar.
 
 - O'zi yurayotgan ot karvon yonidagi uy va daraxt orasida tiqilib qolishi 0.25 da tuzatildi (`_berkdan_chiq`: 1 m li ikkinchi izlash, `qisil`). Ikki uy orasidagi juda tor joyda hali ham qolib ketishi mumkin.
+
+## Sinov natijasi (0.31)
+Musiqa, saroy, uy, mahalla, qoida, `jism`, darvoza va janglar o'tdi; to'liq to'plam yurgizilmagan (faqat ovoz va fayl o'qish o'zgardi). Jangda musiqa boshqa ovozlardan ~5 dB past (yozib olib o'lchandi, tinglanmagan).
 
 ## Sinov natijasi (0.30)
 To'liq to'plam: yo'llar 16 dan 16, qamal va janglar joyida. Bitta haqiqiy xato topildi va tuzatildi: uydagi odam manzilsiz qolsa skript xatosi (`kod/aholi.gd`). To'rt satr bir martadan chiqdi va qayta yurgizilganda takrorlanmadi (tasodifiy): "devordan sakrab", "sakrash balandligi", "karvondan o'ta olmadi", "bozor bo'sh". Yangi tekshiruv: qamalda shaharlik askardan qochadi. Ovozlar tinglanmagan, faqat tovush taniydigan dastur bilan tekshirilgan. Telefonda FPS o'lchanmagan.

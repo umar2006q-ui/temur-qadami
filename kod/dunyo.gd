@@ -246,7 +246,7 @@ func _yer() -> void:
 	yer.quruqlik = 0.6
 	ot_i = Image.create_empty(48, 48, false, Image.FORMAT_RGH)
 	ot_t = ImageTexture.create_from_image(ot_i)
-	yer.olam = {"rang_d": preload("res://rasm/dunyo_r.jpg"), "olam_d": Siqiq.qavat(["dunyo_n.png", "dunyo_m.png"]), "bal": ot_t, "yarim": 72.0, "bsh": Yer.SHOVQIN, "bulut_k": 0.34, "dala": preload("res://rasm/dala.png")}
+	yer.olam = {"rang_d": Siqiq.rasm("dunyo_r.jpg"), "olam_d": Siqiq.qavat(["dunyo_n.png", "dunyo_m.png"]), "bal": ot_t, "yarim": 72.0, "bsh": Yer.SHOVQIN, "bulut_k": 0.34, "dala": preload("res://rasm/dala.png")}
 	await H.asosiy.qadam(0.28, "O'tloqlar")
 	yer._ot(7)
 	await H.asosiy.qadam(0.32, "Osmon")
@@ -260,7 +260,7 @@ func _yer() -> void:
 	await H.asosiy.qadam(0.35, "Yer")
 	yer_mat = ShaderMaterial.new()
 	yer_mat.shader = preload("res://shader/dunyo_yer.gdshader")
-	for k: Array in [["bal_x", bt], ["h0", float(Olam.J.h0)], ["olam_d", yer.olam.olam_d], ["rang_d", preload("res://rasm/dunyo_r.jpg")],
+	for k: Array in [["bal_x", bt], ["h0", float(Olam.J.h0)], ["olam_d", yer.olam.olam_d], ["rang_d", Siqiq.rasm("dunyo_r.jpg")],
 			["yer_r", Siqiq.qavat(["yer_maysa.jpg", "yer_quruq.jpg", "yer_shagal.jpg", "yer_qoya.jpg"])], ["yer_n", Siqiq.qavat(["yer_maysa_n.jpg", "yer_shagal_n.jpg"])], ["sh", Yer.SHOVQIN], ["tus", yer.tus], ["quruqlik", 0.6], ["bsh", Yer.SHOVQIN], ["bulut_k", 0.34], ["dala", preload("res://rasm/dala.png")]]: yer_mat.set_shader_parameter(k[0], k[1])
 	await H.asosiy.qadam(0.39, "Uylar")
 	yer.fasl_mat.append_array([yer_mat, _shahar_mat(), _shahar_mat(1), _shahar_mat(2)])
@@ -392,7 +392,7 @@ func _katak_yarat(k: Vector2i) -> void: # 64 m katak: joyi doim bir xil chiqadi
 	g.seed = hash(k)
 	var r := []
 	var ts := Yer.Tosiq.new()
-	if TOS.is_empty(): TOS = JSON.parse_string(FileAccess.get_file_as_string("res://malumot/tosiq.json"))
+	if TOS.is_empty(): TOS = Siqiq.json("tosiq.json")
 	var qy: Array = mah.katakda(k)
 	mah.tosiq(k, ts, TOS)
 	for j: Dictionary in qy: for d: Array in j.kat.get(k, []): # bog', terak va hovli daraxtlari
@@ -525,7 +525,7 @@ func _shaharlar() -> void: # faqat 3 km ichidagilar yuklanadi
 	if yq + ochiq == tos_sh: return
 	tos_sh = yq + ochiq
 	tos = Yer.Tosiq.new()
-	if TOS.is_empty(): TOS = JSON.parse_string(FileAccess.get_file_as_string("res://malumot/tosiq.json"))
+	if TOS.is_empty(): TOS = Siqiq.json("tosiq.json")
 	for k in yq:
 		var q: Array = qishloqlar.get(k, [])
 		var p: Vector2 = q[0] if q else Olam.joy(k)
@@ -633,7 +633,7 @@ static func _shahar_mat(rus := 0) -> ShaderMaterial: # 0 sharq, 1 shimol yog'och
 		m.set_shader_parameter("nor", [Siqiq.rasm("qala_n.jpg"), Siqiq.rasm("shimol_n.jpg")][mini(r, 1)])
 		m.set_shader_parameter("yogoch", r > 0)
 		if r == 2: m.set_shader_parameter("yashir", PackedVector3Array([Vector3(-15, -14, 12.5), Vector3(20, 8, 8), Vector3(-2, -22, 4)]))
-		m.set_shader_parameter("mayda", preload("res://rasm/mayda.png"))
+		m.set_shader_parameter("mayda", Siqiq.rasm("mayda.png"))
 		m.set_shader_parameter("bsh", Yer.SHOVQIN)
 		_sm.append(m)
 	return _sm[rus]

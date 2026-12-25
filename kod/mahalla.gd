@@ -3,6 +3,7 @@ extends Node3D
 # Hovlilar o'z joyining balandligida turadi, katta yo'l va suv ustiga tushgani qo'yilmaydi. Dalani yer va o't shaderi chizadi (shader/dala.gdshaderinc)
 const Olam = preload("res://kod/olam.gd")
 const Yer = preload("res://kod/yer.gd")
+const Siqiq = preload("res://kod/siqiq.gd")
 const Din = preload("res://kod/din.gd")
 const NOM := ["hovli0", "hovli1", "hovli2", "hovli3", "hovli4", "hovli5", "hovli6", "hovli7", "bozor", "xirmon", "hovli8", "hovli9", "hovli10", "masjidcha", "butxona", "cherkovcha", "cherkovx"]
 const BUYUM := ["buyum0", "buyum1", "buyum2", "buyum3", "buyum4", "chiroq", "buyum5",
@@ -32,8 +33,8 @@ var nurlar: Array[OmniLight3D] = [] # tunda eng yaqin ikki fonus chindan yoritad
 const UZOQ := 1000.0 # bundan narida hovli bir necha piksel
 
 func _init() -> void:
-	if J.is_empty(): J = JSON.parse_string(FileAccess.get_file_as_string("res://malumot/mahalla.json"))
-	if ICH.is_empty(): ICH = JSON.parse_string(FileAccess.get_file_as_string("res://malumot/ichkari.json"))
+	if J.is_empty(): J = Siqiq.json("mahalla.json")
+	if ICH.is_empty(): ICH = Siqiq.json("ichkari.json")
 
 func boshla(mat: Material, rus: Material) -> void:
 	for nom: String in NOM:

@@ -5,6 +5,7 @@ const O = preload("res://kod/ovoz.gd")
 const Solnoma = preload("res://kod/solnoma.gd")
 const Ui = preload("res://kod/ui.gd")
 const Yer = preload("res://kod/yer.gd")
+const Siqiq = preload("res://kod/siqiq.gd")
 const Jangchilar = preload("res://kod/jangchilar.gd")
 const Yollash = preload("res://kod/yollash.gd")
 const Tamga = preload("res://kod/tamga.gd")
@@ -39,7 +40,7 @@ func _ready() -> void:
 	kam.far = 820.0
 	add_child(kam)
 	ui = Ui.ildiz(self)
-	O.fonlar({"kuy": 1.0})
+	O.fonlar({"yurish": 0.9})
 	if param.get("menyu", false):
 		if not kirdi and H.asosiy.yuk and H.asosiy.yiqildi == "": kirish = 0.0 # menyu animatsiya oxirida chiqadi
 		else: _menyu()
@@ -69,7 +70,7 @@ func _mesh(m: Mesh, p: Vector3, rang: Color) -> MeshInstance3D:
 
 func _otov(p: Vector2) -> void:
 	var m := StandardMaterial3D.new()
-	m.albedo_texture = preload("res://rasm/otov.jpg")
+	m.albedo_texture = Siqiq.rasm("otov.jpg")
 	m.roughness = 0.95
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var i := MeshInstance3D.new()
@@ -246,7 +247,7 @@ func _sozlama() -> void:
 		s.custom_minimum_size = Vector2(380, 56)
 		s.value_changed.connect(func(k):
 			H.s[x[1]] = k
-			O.fonlar({"kuy": 1.0}))
+			O.fonlar({"yurish": 0.9}))
 		q.add_child(s)
 		v.add_child(q)
 	var q := Ui.qator()

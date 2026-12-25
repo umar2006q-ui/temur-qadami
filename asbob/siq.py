@@ -2,7 +2,8 @@
 import glob,os,re,struct,brotli # pip install brotli: zlib'dan 15% kichik, sifat o'zgarmaydi
 from multiprocessing import Pool
 os.makedirs('siqiq',exist_ok=True); [os.remove(f) for f in glob.glob('siqiq/*')]
-nomlar=re.findall(r'rasm/([\w.]+)',re.search(r'exclude_filter="(.*?)"',open('export_presets.cfg').read())[1]); ish=[]
+FL=re.search(r'exclude_filter="(.*?)"',open('export_presets.cfg').read())[1]; nomlar=re.findall(r'rasm/([\w.]+)',FL); ish=[]
+for n in re.findall(r'malumot/([\w.]+)',FL): x=open(f'malumot/{n}','rb').read(); open(f'siqiq/{n}.z','wb').write(struct.pack('<I',len(x))+brotli.compress(x,quality=11,lgwin=24))
 for f in glob.glob('*.gd')+glob.glob('kod/*.gd')+glob.glob('*.tscn')+glob.glob('shader/*'): # paketda asl fayl yo'q: to'g'ridan-to'g'ri murojaat o'yinni ochilmay qo'yadi
     assert not [n for n in nomlar if f'res://rasm/{n}' in open(f).read()],f
 for n in nomlar:

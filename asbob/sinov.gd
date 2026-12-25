@@ -43,6 +43,7 @@ func _yur() -> void:
 	if tak[0] == "tik":
 		await _tik(H)
 		return quit()
+	if tak[0] == "musiqa": return _musiqa(H)
 	if tak[0] == "jism":
 		await _jism(H)
 		return
@@ -378,6 +379,43 @@ func _oyoq(J) -> void: # ot harakatlari: old tizza orqaga, orqa tizza (sakramoq)
 				eng = maxf(eng, a)
 				tes = maxf(tes, -a)
 			if tes > eng: print("XATO: ot tizzasi teskari ", k, " ", b, " ", snappedf(eng, 0.01), " ", snappedf(tes, 0.01))
+
+func _musiqa(H) -> void: # qaysi joyda qaysi kuy: menyu, saroy, safar, reja, jang, g'alaba, tun
+	var O = load("res://kod/ovoz.gd")
+	var o = O.new()
+	root.add_child(o)
+	o.set_process(false)
+	H.s.musiqa = 1.0
+	var xato := 0
+	var kut := func(sek: float) -> Array: # shuncha soniyadan keyin eshitilayotgan kuylar
+		for i in int(sek * 10.0): o._process(0.1)
+		return O.MUSIQA.filter(func(n): return o.hozir[n] > 0.02)
+	H.s.soat = 12.0
+	for q: Array in [["menyu", {"yurish": 0.9}, ["yurish"]], ["safar", {"kuy": 0.6, "dam": 38.0}, ["dasht"]], ["xarita", {"kuy": 0.8}, ["dasht"]], ["saroy", {"kuy": 0.35, "kuylar": ["yurish"], "dam": 40.0}, ["yurish"]],
+			["reja", {"yurish": 0.45}, ["yurish"]], ["jang", {"dasht": 0.4, "olomon": 0.45}, ["dasht"]], ["mag'lubiyat", {"kuy_tun": 0.8}, ["kuy_tun"]]]:
+		O.fonlar(q[1])
+		var r: Array = kut.call(4.0)
+		if r != q[2]:
+			xato += 1
+			print("XATO: musiqa %s: %s" % [q[0], r])
+	O.fonlar({"kuy": 0.6, "dam": 38.0})
+	var hamma := {}
+	var jim := 0
+	for i in 60:
+		var r: Array = kut.call(10.0)
+		if r.is_empty(): jim += 1
+		for n in r: hamma[n] = true
+	if hamma.size() != 3 or hamma.has("yurish") or jim < 5: # safarda uch kuy navbat bilan, orasida jimlik
+		xato += 1
+		print("XATO: safar kuylari %s, jim %d" % [hamma.keys(), jim])
+	H.s.soat = 23.0
+	O.fonlar({"kuy": 0.0})
+	O.fonlar({"kuy": 0.6, "dam": 38.0})
+	if kut.call(4.0) != ["kuy_tun"]:
+		xato += 1
+		print("XATO: tungi kuy chalinmadi")
+	print("Qoidalar: musiqa tamom, xato %d, dasht %.0f s, yurish %.0f s" % [xato, O.F.dasht.get_length(), O.F.yurish.get_length()])
+	quit()
 
 func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosilgan o't, ovoz fayllari
 	H.s = H.YANGI.duplicate(true)

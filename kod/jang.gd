@@ -244,7 +244,7 @@ func _ready() -> void:
 	ui = Ui.ildiz(self)
 	_reja_ui()
 	_reja_kamera()
-	O.fonlar({"yomgir": 0.3 if joy.ob == "yomgir" else 0.0, "jang": 0.4})
+	O.fonlar({"yomgir": 0.3 if joy.ob == "yomgir" else 0.0, "yurish": 0.6})
 	tayyor = true
 
 # ---------- Qo'shinlar ----------
@@ -576,7 +576,7 @@ func boshla() -> void:
 	ui.add_child(hud)
 	if odat != "" and not qm: hud.xabar({"hujum": "Ayg'oqchi: dushman birdaniga hujum qilishingizni biladi, o'rnida kutadi", "kut": "Ayg'oqchi: dushman himoyada turishingizni biladi, yondan aylanadi", "kamon": "Ayg'oqchi: dushman kamonchilaringizga birinchi hujum qiladi"}[odat], false)
 	O.chal("karnay", 0.9)
-	O.fonlar({"yomgir": 0.2 if joy.ob == "yomgir" else 0.0, "nogora": 0.32, "olomon": 0.45})
+	O.fonlar({"yomgir": 0.2 if joy.ob == "yomgir" else 0.0, "dasht": 0.7, "olomon": 0.45})
 
 func _belgilar(c: Control) -> void: # rejada guruhlar ustidagi nom va son
 	if qm and jihoz.manjaniq: # manjaniq nishoni
@@ -2005,7 +2005,7 @@ func tamom(galaba: bool) -> void:
 	hud.hide()
 	O.chal("karnay", 0.9, 1.1 if galaba else 0.8)
 	if galaba: O.chal("sur", 0.9)
-	O.fonlar({"yomgir": 0.25 if joy.ob == "yomgir" else 0.0, "kuy": 0.8})
+	O.fonlar({"yomgir": 0.25 if joy.ob == "yomgir" else 0.0, "yurish" if galaba else "kuy_tun": 0.8})
 	var n := {"galaba": galaba, "otliq": 0, "kamonchi": 0, "yaralandi": tolim >= 0.0, "dushman": 0}
 	for g in guruh:
 		var ul := g.bosh / float(g.hajm) # to'ldiruvchilar bilan birga hisoblangan ulush

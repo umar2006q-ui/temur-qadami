@@ -18,6 +18,12 @@ static func qavat(nomlar: Array) -> Texture2DArray: # bir o'lchamdagi rasmlar bi
 		bor[k] = _massiv(l)
 	return bor[k]
 
+static func json(nom: String) -> Variant: # malumot/*.json
+	var yol := "res://siqiq/%s.z" % nom
+	if not FileAccess.file_exists(yol): return JSON.parse_string(FileAccess.get_file_as_string("res://malumot/" + nom)) # kompyuterda
+	var b := FileAccess.get_file_as_bytes(yol)
+	return JSON.parse_string(b.slice(4).decompress(b.decode_u32(0), FileAccess.COMPRESSION_BROTLI).get_string_from_utf8())
+
 static func _massiv(l: Array[Image]) -> Texture2DArray:
 	var t := Texture2DArray.new()
 	t.create_from_images(l)

@@ -1,4 +1,5 @@
 extends RefCounted
+const Siqiq = preload("res://kod/siqiq.gd")
 # Dunyo ma'lumoti: balandlik, suv, yo'llar, joylar va davlatlar. asbob/dunyo.py tayyorlaydi
 const K := 5.0
 static var J: Dictionary # json: joy, davlat, yol, h0
@@ -17,7 +18,7 @@ static var graf := {} # joy -> [[qo'shni, uzunlik, yo'l raqami]]
 
 static func yukla() -> void: # faqat joylar: xarita va qoidalar uchun yetarli
 	if not J.is_empty(): return
-	J = JSON.parse_string(FileAccess.get_file_as_string("res://malumot/joylar.json"))
+	J = Siqiq.json("joylar.json")
 	W = int(J.olcham[0])
 	B = int(J.olcham[1])
 	OX = J.orta[0]

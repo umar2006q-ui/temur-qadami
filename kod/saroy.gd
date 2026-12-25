@@ -427,7 +427,7 @@ func _yaqinlar() -> void:
 		if x[0] == xona and x[1].distance_to(tp) < x[4] and (yaqin.is_empty() or x[1].distance_to(tp) < eng + 0.9): yaqin_ish = x
 
 func _fon() -> void: # har joyning o'z ovozi
-	var d := {"kuy": 0.35, "dam": 40.0}
+	var d := {"kuy": 0.35, "kuylar": ["yurish"], "dam": 40.0}
 	var tashqari: bool = not Bino.XONA.has(xona)
 	if xona in ["hovli", "bog"]: d.favvora = 0.42 if xona == "hovli" else 0.2
 	if tashqari: d["tun" if yer.tun > 0.5 else "kunduz"] = 0.4
