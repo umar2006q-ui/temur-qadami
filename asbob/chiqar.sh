@@ -10,6 +10,8 @@ q(){ python3 -c "import json;print(json.load(open('versiya.json'))['$1'])"; }
 sed -i "s/^version\/code=.*/version\/code=$(q versiya)/; s/^version\/name=.*/version\/name=\"$(q nomi)\"/" export_presets.cfg
 export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$TQ_KALIT/temur-qadami.keystore" GODOT_ANDROID_KEYSTORE_RELEASE_USER=temur GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$(cat "$TQ_KALIT/parol.txt")"
 godot --headless --import >/dev/null 2>&1
+# xarita daxlsiz: joylar, chegaralar, yo'llar yoki relyef o'zgargan bo'lsa chiqarilmaydi
+godot --headless --script asbob/xarita_qulf.gd
 # GitHub 100 MiB dan katta faylni olmaydi: eski (32-bit) telefonlar uchun APK alohida
 python3 asbob/siq.py
 if [ "${1:-qism}" != asos ]; then
