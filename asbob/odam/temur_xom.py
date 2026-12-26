@@ -1,10 +1,11 @@
 import sys; S0='/tmp/claude-0/s/075580576344/scratchpad/'; sys.path[:0]=[S0+'tn',S0+'od']
 import bpy,numpy as np,bmesh,time; from xom import xom
 t0=time.time(); bpy.ops.wm.open_mainfile(filepath=S0+'tn/temur.blend'); W=S0+'od/'
-SO=('soqol','moylov','soch','pat','kiprik'); O=[o for o in bpy.data.objects if o.type=='MESH']
+SO=('soqol','moylov','soch','pat','kiprik','bosh','koz'); O=[o for o in bpy.data.objects if o.type=='MESH']
 for o in bpy.data.objects: o.select_set(False)
 for o in O:
     o.location=(0,0,.841)
+    if o.name in('bosh','koz'): continue # bosh alohida teksturada: temur_bosh.py
     if o.name=='patpoya' or o.name=='patsop' or o.name.split('.')[0] in SO: continue
     # qism raqami: nom bo'yicha
 R=[o for o in O if not(o.name.split('.')[0] in SO)]; nomlar=[]; tt=[]

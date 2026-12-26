@@ -4,19 +4,22 @@ extends SceneTree
 func _init() -> void:
 	for f in DirAccess.get_files_at("res://model/odam"):
 		if not f.ends_with(".res"): continue
+		if OS.get_cmdline_user_args() and not f.get_basename() in OS.get_cmdline_user_args(): continue
 		var yol := "res://model/odam/" + f
 		var m: ArrayMesh = load(yol)
 		var h := f
 		for l: ArrayMesh in [m] + m.get_meta("lod"):
 			var eski := l.surface_get_arrays(0)
-			tartibla(l)
+			var mn: Vector2i = m.get_meta("mn", Vector2i.ZERO) if l == m else Vector2i.ZERO
+			var t := tartibla(l, mn)
+			if mn.x: m.set_meta("mim", mimika(m.get_meta("mim"), mn, t))
 			var yangi := l.surface_get_arrays(0)
 			assert(uch(eski) == uch(yangi), "model o'zgarib ketdi: " + f)
 			h += "  %.2f->%.2f" % [marta(eski[Mesh.ARRAY_INDEX]), marta(yangi[Mesh.ARRAY_INDEX])]
 		print(h, " ", error_string(ResourceSaver.save(m, yol, ResourceSaver.FLAG_COMPRESS)))
 	quit()
 
-static func tartibla(m: ArrayMesh) -> void:
+static func tartibla(m: ArrayMesh, mn: Vector2i) -> PackedInt32Array: # mn: mimikali nuqtalar oldinda qoladi, shader ularni raqamidan biladi
 	var a := m.surface_get_arrays(0)
 	var n: int = a[Mesh.ARRAY_VERTEX].size()
 	var st := SurfaceTool.new()
@@ -37,6 +40,13 @@ static func tartibla(m: ArrayMesh) -> void:
 			eski.append(ix[i])
 		ix[i] = yangi[ix[i]]
 	for i in n: if yangi[i] < 0: eski.append(i)
+	if mn.x:
+		var e := Array(eski)
+		eski = PackedInt32Array(e.filter(func(i: int) -> bool: return i < mn.y) + e.filter(func(i: int) -> bool: return i >= mn.y and i < mn.x) + e.filter(func(i: int) -> bool: return i >= mn.x))
+		var y2 := PackedInt32Array()
+		y2.resize(n)
+		for i in n: y2[eski[i]] = i
+		for i in ix.size(): ix[i] = y2[e[ix[i]]]
 	var s: Array = m.get("_surfaces")
 	var q: Dictionary = s[0]
 	assert(s.size() == 1 and q.vertex_count == n and not q.has("lods") and not q.has("blend_shapes"))
@@ -54,6 +64,16 @@ static func tartibla(m: ArrayMesh) -> void:
 		else: b.encode_u32(i * 4, ix[i])
 	q.index_data = b
 	m.set("_surfaces", s)
+	return eski
+
+static func mimika(t: ImageTexture, mn: Vector2i, eski: PackedInt32Array) -> ImageTexture: # nuqtalar bilan birga ularning siljishlari ham ko'chadi
+	var im := t.get_image()
+	var a := im.get_data().to_int32_array()
+	var b := a.duplicate()
+	for k in 28:
+		for i in mn.x: b[k * mn.x + i] = a[k * mn.x + eski[i]]
+		for i in mn.y: b[28 * mn.x + k * mn.y + i] = a[28 * mn.x + k * mn.y + eski[i]]
+	return ImageTexture.create_from_image(Image.create_from_data(im.get_width(), im.get_height(), false, im.get_format(), b.to_byte_array()))
 
 static func _kochir(b: PackedByteArray, en: int, eski: PackedInt32Array) -> PackedByteArray:
 	assert(b.size() == en * eski.size())

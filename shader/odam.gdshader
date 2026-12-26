@@ -18,6 +18,17 @@ uniform float namlik = 0.0;
 uniform vec3 plash[56]; // Temurning plashi: 7 x 8 nuqta, kod/mato.gd fizikasidan
 uniform float mato_bor = 0.0; // 1: plash shakli fizikadan
 uniform float tin_ = -1.0; // turgandagi nafas fazasi (Temurda kod/mato.gd bilan bir xil)
+uniform sampler2D mim : filter_nearest, repeat_disable; // mimika: 28 kanal x nuqtaning siljishi, keyin normal o'zgarishi (asbob/odam/mimika.py, rig.py)
+uniform float kozy = 1.6; // ko'z balandligi
+uniform ivec2 mn = ivec2(0); // mimikali nuqtalar soni, shulardan normali o'zgaradiganlari
+uniform int mc = 28; // kanallar soni: uniform bo'lgani uchun drayver tsiklni yoyib yubormaydi (aks holda shader o'nlab soniya yig'iladi)
+uniform vec2 mk[28]; // kanal o'lchovi: siljish, normal
+uniform vec4 mv[28]; // kanalning to'rtta suhbatdagi yuzdagi kuchi (kod/yuz.gd)
+uniform vec4 mx = vec4(-1.0); // shu to'rt odamning o'z soni (xos)
+uniform vec3 mb[4]; // boshini burishi, radian: tepaga, yon (+ chapga), qiyshaytirish
+uniform sampler2D yuz_r : source_color, filter_linear_mipmap_anisotropic; // Temurning yuzi (UV.x 1 dan katta): rang, alfa - ajin balandligi
+uniform sampler2D yuz_n : filter_linear_mipmap_anisotropic; // normal x, y; b g'adir-budirlik
+varying float ajin; // terining shu joyi yig'ilgan: ajinlar chuqurlashadi
 varying float xos;
 varying vec3 joy;
 varying flat vec3 tus;
@@ -25,6 +36,15 @@ varying flat float jam;
 varying flat float qinda; // tig' ustidagi charm qin
 varying float orqa; // otning old va orqaga qaragan terisi: yon rasm bu yerda cho'zilib ketadi
 float ts(float k) { return fract(xos * k); }
+float oz(int c, float tin, vec4 k) { // hech kim boshqarmayotgan yuz: ko'z qisadi, ko'zini yuritadi, nafas oladi, jangda zo'riqadi
+	float f = fract(TIME * (0.17 + 0.09 * ts(5.3)) + xos * 7.0), zor = k.w > 0.0 ? 1.0 - smoothstep(0.7, 1.0, k.w) : k.z > 0.0 ? smoothstep(0.0, 0.2, fract(k.z)) * smoothstep(1.0, 0.7, fract(k.z)) : 0.0;
+	if (c < 2) return max(smoothstep(0.0, 0.012, f) * smoothstep(0.045, 0.02, f), k.w > 0.6 ? smoothstep(0.6, 0.9, k.w) : 0.0);
+	if (c == 22 || c == 23) {
+		float t = TIME * 0.45 + xos * (c == 22 ? 31.0 : 57.0);
+		return (fract(sin(floor(t) * 12.9898) * 43758.5453) - 0.5) * (c == 22 ? 0.5 : 0.2) * step(k.z, 0.0);
+	}
+	return c == 24 ? 0.5 + 0.5 * sin(tin * 6.2832) : c == 3 || c == 4 || c == 7 ? 0.8 * zor : c == 17 ? 0.7 * zor : c == 11 ? 0.35 * zor : 0.0;
+}
 void ol(int b, int c, float f, float w, inout vec4 q, inout vec3 t) {
 	vec2 u = vec2((float(klip[c] * 33) + 0.5 + f * 32.0) / olch.x, (float(b * 2) + 0.5) / olch.y);
 	vec4 a = textureLod(suyak, u, 0.0);
@@ -109,6 +129,30 @@ void vertex() {
 	}
 	qinda = 0.0;
 	ivec4 ib = ivec4(CUSTOM0 * 255.0 + 0.5);
+	vec3 vj = VERTEX, nj = NORMAL;
+	vec4 bq = vec4(0.0, 0.0, 0.0, 1.0);
+	int sl = -1;
+	for (int i = 0; i < 4; i++) if (abs(mx[i] - xos) < 6e-4) sl = i;
+	ajin = 0.0;
+	if (sl >= 0) {
+		vec3 c = cos(mb[sl] * 0.5), s = sin(mb[sl] * 0.5);
+		bq = normalize(vec4(c.x * s.y * c.z + s.x * c.y * s.z, s.x * c.y * c.z - c.x * s.y * s.z, c.x * c.y * s.z - s.x * s.y * c.z, c.x * c.y * c.z + s.x * s.y * s.z));
+	}
+	if (ib.x > 127) {
+		ib.x -= 128;
+		for (int c = 0; c < mc; c++) {
+			float w = sl >= 0 ? mv[c][sl] : oz(c, tin, k);
+			if (abs(w) < 0.004) continue;
+			int j = c * mn.x + VERTEX_ID;
+			vj += (texelFetch(mim, ivec2(j & 1023, j >> 10), 0).xyz * 255.0 - 128.0) / 127.0 * mk[c].x * w;
+			if (VERTEX_ID < mn.y) {
+				j = 28 * mn.x + c * mn.y + VERTEX_ID;
+				nj += (texelFetch(mim, ivec2(j & 1023, j >> 10), 0).xyz * 255.0 - 128.0) / 127.0 * mk[c].y * w;
+			}
+			float pe = smoothstep(0.044, 0.052, VERTEX.y - kozy), yo = smoothstep(0.036, 0.046, abs(VERTEX.x)); // peshona, ko'z burchagi; qolgani qosh orasi
+			ajin += c == 5 || c == 6 ? w * pe : c == 4 ? w * (1.0 - pe) * (1.0 - yo) : c == 3 || c == 8 || c == 9 ? 0.6 * w * yo * (1.0 - pe) : 0.0;
+		}
+	}
 	vec3 p = vec3(0.0), n = vec3(0.0), tg = vec3(0.0), mp = vec3(0.0);
 	mat3 mr = mat3(1.0);
 	bool mato = mato_bor > 0.0 && ot < 0.5 && (ib.x == 17 || ib.x == 18 || ib.y == 17 || ib.y == 18 || ib.z == 17 || ib.z == 18);
@@ -167,7 +211,11 @@ void vertex() {
 				q = vec4(q.xyz * cos(g1 * 0.5) + vec3(0.0, sin(g1 * 0.5), 0.0) * q.w + cross(vec3(0.0, sin(g1 * 0.5), 0.0), q.xyz), q.w * cos(g1 * 0.5) - q.y * sin(g1 * 0.5));
 			}
 		}
-		vec3 v = VERTEX - asos[s];
+		vec3 v = vj - asos[s], nv = nj;
+		if (s == 2) {
+			v = bur(bq, v);
+			nv = bur(bq, nv);
+		}
 		if (s != s0 && length(v) > 0.13) {
 			v += NORMAL * 0.009;
 			qinda = 1.0;
@@ -184,7 +232,7 @@ void vertex() {
 		} else if (s == 4) v.x += sin(TIME * 2.1 + xos * 9.0 + VERTEX.y * 3.0) * 0.05 * max(0.0, 1.2 - VERTEX.y);
 		float mw = mato && (s == 17 || s == 18) ? mato_bor : 0.0;
 		p += w * mix(bur(q, v) + t, mp, mw);
-		n += w * mix(bur(q, NORMAL), mr * NORMAL, mw);
+		n += w * mix(bur(q, nv), mr * NORMAL, mw);
 		tg += w * bur(q, TANGENT);
 	}
 	if (ot < 0.5 && !otda) p.y = max(p.y, 0.02); // yotganda va o'tirganda kiyim yerga botmaydi
@@ -202,8 +250,27 @@ vec3 tusla(vec3 c, float a) { // bo'yoq tusini aylantirish
 	return max(c * cos(a) + cross(o, c) * sin(a) + o * dot(o, c) * (1.0 - cos(a)), 0.0);
 }
 void fragment() {
-	vec3 c = texture(rasm, UV).rgb, o = texture(orm, UV).rgb;
-	float l = dot(c, vec3(0.3, 0.55, 0.15)), teri = 0.0;
+	vec3 c, o, nm;
+	bool yz = UV.x > 1.0;
+	if (yz) {
+		vec2 u = vec2(UV.x - 1.0, UV.y);
+		vec4 a = texture(yuz_r, u);
+		c = a.rgb;
+		a.a = max(a.a * 2.0 - 1.0, 0.0);
+		nm = texture(yuz_n, u).rgb;
+		o = vec3(0.0, nm.b, 0.0);
+		if (ajin > 0.02) { // yig'ilgan teri: ajin chuqurlashadi
+			vec2 g = vec2(texture(yuz_r, u + vec2(0.0008, 0.0)).a, texture(yuz_r, u + vec2(0.0, 0.0008)).a) * 2.0 - 1.0 - a.a;
+			nm.xy += vec2(g.x, -g.y) * 1.2 * ajin;
+			c *= 1.0 - 0.35 * a.a * ajin;
+		}
+		nm.z = 1.0;
+	} else {
+		c = texture(rasm, UV).rgb;
+		o = texture(orm, UV).rgb;
+		nm = texture(qiya, UV).rgb;
+	}
+	float l = dot(c, vec3(0.3, 0.55, 0.15)), teri = yz ? smoothstep(0.02, 0.08, c.r) : 0.0;
 	if (ot > 0.5) {
 		if (o.r > 0.7) c = mix(c, min(textureLod(rasm, UV, 5.0).rgb, vec3(0.12, 0.048, 0.022)), orqa);
 		if (tus.x >= 0.0) c = mix(c, tus * clamp(0.25 + l * 7.0, 0.3, 2.2), o.r * 0.92 * smoothstep(0.30, 0.16, l));
@@ -225,11 +292,11 @@ void fragment() {
 	float loy = smoothstep(0.55, 0.05, joy.y + sin(joy.z * 31.0) * 0.05 + sin(joy.x * 47.0) * 0.04) * (0.22 + 0.6 * namlik);
 	c = mix(c, vec3(0.06, 0.043, 0.03), loy);
 	ALBEDO = c * (1.0 - 0.25 * namlik);
-	ROUGHNESS = mix(clamp(o.g, 0.22, 1.0), o.g * 0.6 + 0.08, namlik * (1.0 - loy * 0.5));
+	ROUGHNESS = mix(clamp(o.g, yz ? 0.08 : 0.22, 1.0), o.g * 0.6 + 0.08, namlik * (1.0 - loy * 0.5));
 	METALLIC = o.b * (1.0 - loy) * 0.85;
 	SPECULAR = 0.4;
 	BACKLIGHT = vec3(0.07, 0.025, 0.014) * teri; // yorug'lik teridan o'tadi
-	NORMAL_MAP = texture(qiya, UV).rgb;
+	NORMAL_MAP = nm;
 	NORMAL_MAP_DEPTH = 1.0;
 	if (!FRONT_FACING) NORMAL = -NORMAL;
 	EMISSION = c * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0) * mix(0.22, 0.06, teri);

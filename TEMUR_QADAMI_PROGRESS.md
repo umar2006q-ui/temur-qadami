@@ -1,7 +1,7 @@
 # Temur qadami: ish holati
 Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtiring, birinchi tugamagan bosqichdan davom eting.
 
-- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.37 (26.12.2026). Undan oldingi qaytish nuqtasi: 0.36, `93c745e`.
+- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.38 (26.12.2026). Undan oldingi qaytish nuqtasi: 0.37, `150d522`.
 - Hajm qoidasi (egasi 25.12.2026 da aniqlashtirdi): o'yinning umumiy hajmi muhim emas (1 GB ham mayli), HAR BIR YANGILANISH 97 MB dan oshmasin.
 - Yangilanish tizimi (0.32 dan): `yangilanish/oyin.pck` (0.32, 96,76 MB) asos bo'lib qoladi va O'ZGARTIRILMAYDI, `versiya.json` ham (0.31 va eskilar shu orqali 0.32 ga o'tadi). Keyingi versiyalar: `bash asbob/chiqar.sh` -> `yangilanish/q<versiya>.pck`, faqat o'zgargan fayllar (`godot --export-patch`), ro'yxati `qismlar.json`. Telefonda `kod/qismlar.gd` ularni ketma-ket ulaydi; ikki marta ochilmagan oxirgi qism o'zi olib tashlanadi. Versiya raqami har safar aniq 1 ga oshadi. `asosiy.tscn`, `kod/qismlar.gd`, `yuklovchi.gd` ni qism bilan yangilab bo'lmaydi.
 - Ehtiyot: `.godot` papkasi yo'qolsa va hamma narsa qayta import qilinsa, o'zgarmagan modellar ham qismga tushib, hajmni oshirishi mumkin. Tayyor qism ichini ko'rib chiqing.
@@ -111,8 +111,8 @@ Egasining talabi (26.12.2026): sifati yetmagan modellar noldan yasaladi, o'yin t
 - Uchburchak soni, 0.35 -> 0.36 (yaqin/o'rta/uzoq): Samarqand turidagi shahar 25,7 ming -> 118/37/4,3 ming; qal'a 8,4 -> 63/21/2,2; hovli 1,6-3,9 -> 7-25/2,8-5/0,2; mahalla masjidi 1,2 -> 11,5/3; rasta 0,6 -> 6,4/1,3.
 - Uzoqdagi odam va ot: `asbob/odam/uzoq.gd` va `uzoq.py`. 0.35 gacha 24 m dan uzoqdagi odamlarning ko'pi boshsiz, 64 m dan uzoqdagi ot tanasiz edi (soddalashtirgich mayda bo'lakni tashlab yuborgan). Endi har bo'lak o'z ulushi bilan yengillashadi. Yaqin modellari o'zgarmagan.
 
-**2-qism, 0.38: tabiat (qilinmagan; 0.37 dunyo motoriga ketdi):** qoya va xarsanglar, daraxtlar, butalar; shimoliy yog'och shahar (`rus`, `rqishloq*`, `qamalr_*`, `asbob/shimol.py`) hali eski modellarda va o'rta darajasi yo'q.
-**3-qism, 0.39: odamlar (qilinmagan):** dubulg'a va bosh kiyimlar silliqligi, zirh halqalari, mo'yna va pat chetlari, qo'l va poyabzal, ot anjomlari. Qurol modellari ham shu qismda ko'riladi.
+**Tabiat (qilinmagan):** qoya va xarsanglar, daraxtlar, butalar; shimoliy yog'och shahar (`rus`, `rqishloq*`, `qamalr_*`, `asbob/shimol.py`) hali eski modellarda va o'rta darajasi yo'q.
+**Odamlar (yuzlar 0.38 da bajarildi, qolgani qilinmagan):** dubulg'a va bosh kiyimlar silliqligi, zirh halqalari, mo'yna va pat chetlari, qo'l va poyabzal, ot anjomlari. Qurol modellari ham shu qismda ko'riladi.
 
 **Ultra darajasi (`H.s.grafika` 3).** Avto uni faqat Adreno 740+, Immortalis G720+, Xclipse 940+ va kamida 7 GB xotirada tanlaydi (`kod/asosiy.gd daraja`), sig'masa `_moslash` o'zi Yuqoriga tushiradi. S20 Ultra Avto da Ultra olmaydi, qo'lda tanlash mumkin.
 | | Yuqori (2) | Ultra (3) |
@@ -139,6 +139,23 @@ Ekran aksi (SSR), global yorug'lik (SDFGI, VoxelGI) va hajmli tuman Godot Compat
 **Tuzatish (0.37 da topildi):** yuqoridagi uchburchak sonlari oshirib ko'rsatilgan. Nusxasi 0 ta MultiMesh chizilmaydi, lekin Godot hisoblagichi uni bir marta sanaydi. Bo'shlari yashirib o'lchanganda 0.36 Yuqori: Samarqand 200 m 782 ming, Xonbaliq 90 m 691 ming, Moskva 15 m 587 ming.
 
 Tejamkor, Samarqand: 696 -> 990 ming uchburchak, 149 -> 213 MB. Bu oshish batafsil modellar va butun odamlar hisobiga; kuchsiz telefonda FPS pasayishi mumkin.
+
+## Yuzlar va mimika (0.38)
+Egasining 26.12.2026 dagi ikki hujjati (odamlar va yuz mimikasi; tabiat) bo'yicha tartib: avval yuzlar va lab-sinxron, keyin odamlar va otlar, keyin tabiat. 0.38 da birinchi bosqichning yarmi chiqdi.
+
+**Bajarildi**
+- Temurning boshi noldan: `temur_bosh.py` (zich bosh, ko'z, tish, til, kiprik), `temur_teri.py` (2048 yuz teksturasi, ajin balandligi alfada), `bitta.py` (soch, soqol, qosh tuklari), Ultra uchun kiyim 4096 (`rasm/o_temur_u*`), yuz 2048 (Yuqorida yarmi, `kod/siqiq.gd rasm(nom, yarmi)`).
+- Mimika: 28 kanal (`mimika.py KANAL`), siljishlar model ichidagi rasmda (`mim`, `mn`, `mk`, `kozy` metalari), hisob `shader/odam.gdshader` da, faqat eng yaqin modelda (LOD0). Mimikali nuqta belgisi: CUSTOM0.x + 128. `kesh.gd` bu nuqtalarni boshida saqlaydi.
+- Hech kim boshqarmayotgan yuz: `oz()` ko'z qisadi, nigohini yuritadi, nafas oladi, zarbada zo'riqadi, yiqilganda ko'zini yumadi.
+- Yana 20 kishi: `odam_mim.py <nom>` (mimika, namuna rasmidan yuz rangi, soqol va mo'ylov tolalari), `yuz_rasm.py` (yuz teksturasi), `bitta.py` (bosh kiyim cheti `rig.py qirq` bilan silliq qirqiladi).
+- Ko'z yumilishi har yuz uchun o'lchanadi (`mimika.py kanallar`): old tomondan nur tushirilib, tirqishning har joyida qovoq pastkisiga tegadigan eng kichik kuch olinadi. Kiprik va qovoq chizig'i ham modelning haqiqiy chetidan (`mimika.py cheti`).
+- Shu tartibda yurgiziladi: `temur_bosh.py`, `temur_teri.py`, `temur_xom.py` (Temur) yoki `odam_mim.py <nom>` (boshqalar), keyin `bitta.py <nom>`, `oyinga.sh <nom>`.
+- `odam` shaderida 7 ta material teksturasi bor (0-6 birliklar): Compatibility chizgichida yana qo'shishda ehtiyot bo'ling.
+
+**Qolgan (keyingi yangilanish)**
+- Yuzni boshqaradigan `kod/yuz.gd`: `mv` (kanal kuchlari), `mx` (odamning `xos` soni), `mb` (bosh burilishi) shaderda TAYYOR, lekin hali hech kim yozmaydi. 10 hissiyot, tinglovchi javobi, nigoh suhbatdoshga.
+- Lab-sinxron: 271 yozuvning tovush vaqtlari majburiy moslash bilan topiladi (sinab ko'rildi: 17 yozuvda tanish xatosi 13%, b/p/m da ovoz kuchi 0,29, unlida 0,70), o'yinga hali ULANMAGAN. Ovozi yo'q gaplar uchun matn uzunligidan vaqtlash kerak bo'ladi.
+- ElevenLabs bepul chegarasi tugagan, taxminan 2027-yil 21-yanvarda yangilanadi: ungacha yangi ovoz yozib bo'lmaydi.
 
 ## Dunyo motori (0.37)
 Xarita ma'lumotini faqat o'qiydi. Hammasi `kod/motor.gd` da, sinovi `motor`.
@@ -175,6 +192,10 @@ Chizish buyrug'i 53-161 (juda kam), shu sababli HLOD foyda bermaydi. LOD, MultiM
 - Balandlik xaritasi va uning nusxasi ~46 MB operativ xotira (`kod/olam.gd yer_yukla`): har kadr kerak.
 - Dunyo birinchi ochilishi serverda ~4 soniya, ko'pi teksturani ochishga ketadi.
 - Videokartani nomidan tanish taxminiy; xatosini `_moslash` tuzatadi, lekin faqat pastga.
+
+## Sinov natijasi (0.38)
+To'liq to'plam: 16 yo'ldan 16 tasi, darvoza, to'siq, jang va qamallar joyida. Ikki eski tasodifiy holat chiqdi: `uy` (eshikda chiqish tugmasi; teng sharoitda 0.37 da 5 tadan 1, 0.38 da 7 tadan 1 marta) va `jism` sakrash balandligi. Xarita qulfi: farq 0.
+21 yuzning hammasi ko'zi ochiq va yumuq holda rasmda ko'rildi; o'yin shaderida ko'z qisish 90 kadrlik ketma-ketlikda tekshirildi. Uchburchak (yaqin model): Temur 45 303, boshqalar 14 400-23 700. Samarqand yonida Yuqori darajada: uchburchak 1,45 -> 1,49 mln, chizish buyrug'i 323 -> 336, videoxotira 540 -> 580 MB (0.37 -> 0.38). Telefonda hech narsa o'lchanmagan. Lab-sinxron o'yinda YO'Q.
 
 ## Sinov natijasi (0.37)
 To'liq to'plam yakuniy kodda: 16 yo'ldan 16 tasi, darvoza, to'siq, jang va qamallar joyida. Bitta qator chiqdi, "karvon tunamadi": to'da yo'lovchini quvib, tunayotgan karvonga ~107 m yaqinlashsa karvon qochadi (o'yinning o'z qoidasi). Teng sharoitda 0.36 kodida ham, 0.37 da ham 94 tadan 6 marta. Sinovda endi qaroqchisiz tekshiriladi: 20 dan 20. `jism` dagi eski "sakrash" holati: urug' bilan 0.36 da 16 tadan 4, 0.37 da 16 tadan 3 marta.
@@ -231,4 +252,4 @@ To'liq to'plam o'tdi, faqat karvon sinovi bir joyda yiqildi (yuqoridagi ma'lum k
 To'liq to'plam o'tdi, faqat yuqoridagi karvon sinovi bir joyda (suchjou) yiqildi. Paket ichidan dunyo, jang va saroy ochildi. Buyruqlar: `asbob/sinov.sh`, `TQ_KALIT=<kalit papkasi> asbob/chiqar.sh`.
 
 ## Keyingi qadam
-Egasidan telefon natijasini olish (S20 Ultra 5G, shahar yonida FPS: Yuqori va Ultra). Keyin 0.38: tabiat va shimoliy shaharlar, 0.39: odamlar (yuqoridagi "3D modellarni qayta yasash" bo'limi). So'ng eski rejadagi 6-bosqich (yorug'lik), 7 (HUD va kamera), 8 (telefon sinovi).
+Egasidan telefon natijasini olish (S20 Ultra 5G: yuzlar qanday ko'rinadi, shahar yonida va jangda FPS). Keyin: yuz boshqaruvchisi va lab-sinxron ("Yuzlar va mimika" bo'limi), so'ng odamlar, kiyim va otlar, so'ng tabiat va shimoliy shaharlar. Undan keyin eski rejadagi 6-bosqich (yorug'lik), 7 (HUD va kamera), 8 (telefon sinovi).

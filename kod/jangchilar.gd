@@ -59,9 +59,16 @@ static func material(nom: String, namlik: float) -> ShaderMaterial: # nom: model
 	var m := model(asl_)
 	var mt := ShaderMaterial.new()
 	mt.shader = preload("res://shader/odam.gdshader")
-	mt.set_shader_parameter("rasm", Siqiq.rasm("o_%s.jpg" % asl_))
-	mt.set_shader_parameter("qiya", Siqiq.rasm("o_%s_n.jpg" % asl_))
-	mt.set_shader_parameter("orm", Siqiq.rasm("o_%s_o.jpg" % asl_))
+	var ultra: bool = H.s.grafika == 3
+	var rasm := "o_%s%s" % [asl_, "_u" if ultra and nom == "temur" else ""] # Ultra: Temurning kiyimi 4096, yuzi 2048
+	mt.set_shader_parameter("rasm", Siqiq.rasm(rasm + ".jpg"))
+	mt.set_shader_parameter("qiya", Siqiq.rasm(rasm + "_n.jpg"))
+	mt.set_shader_parameter("orm", Siqiq.rasm(rasm + "_o.jpg"))
+	if nom == "temur":
+		mt.set_shader_parameter("yuz_r", Siqiq.rasm("o_temur_y.webp", not ultra))
+		mt.set_shader_parameter("yuz_n", Siqiq.rasm("o_temur_y_n.webp", not ultra))
+	if m.has_meta("mim"):
+		for k in ["mim", "mn", "mk", "kozy"]: mt.set_shader_parameter(k, m.get_meta(k))
 	var t: Texture2D = m.get_meta("suyak")
 	mt.set_shader_parameter("suyak", t)
 	mt.set_shader_parameter("olch", Vector2(t.get_size()))

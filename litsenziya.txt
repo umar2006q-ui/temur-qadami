@@ -54,7 +54,7 @@ OpenGameArt, opengameart.org: StarNinjas (qilich, tosh), Jan Schupke (Weapons an
 Jang, dasht, menyu va saroy musiqasi (dasht.ogg, yurish.ogg): o'yin egasi Suno (suno.com) yordamida yaratgan
 Suhbat ovozlari, sokin kuylar va qush sayrashi: ElevenLabs (elevenlabs.io), bepul tarif: notijorat foydalanish
 
-Odam tanasi va teri asosi: MakeHuman jamoasi (CC0), makehumancommunity.org
+Odam tanasi, teri asosi, tish, til va mimika nishonlari: MakeHuman jamoasi (CC0), makehumancommunity.org
 Yer va osmon suratlari, bino va buyum materiallari (suvoq, paxsa, g'isht, taxta, tosh, somon, cherepitsa, mato, temir): Poly Haven (CC0), polyhaven.com
 Devor relyefi (loy, g'isht, yog'och): Material Maker namunalari, Rodolphe Suescun va hissadorlar (MIT), github.com/RodZill4/material-maker
 Fizika dvijogi: Jolt Physics, Jorrit Rouwe (MIT), github.com/jrouwe/JoltPhysics

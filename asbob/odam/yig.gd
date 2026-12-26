@@ -44,5 +44,15 @@ func _init() -> void:
 		r.set_meta("asos", z)
 		r.set_meta("klip", d.klip)
 		r.set_meta("boy", d.boy)
+		if d.has("mim"): # mimika: 28 kanal x nuqta siljishi, keyin normal o'zgarishi (rig.py yoz)
+			var x := FileAccess.get_file_as_bytes(g + "/" + d.nom + "_m.bin")
+			r.set_meta("kozy", d.kozy)
+			r.set_meta("mn", Vector2i(d.mim[0], d.mim[1]))
+			r.set_meta("mk", PackedVector2Array(range(d.mk.size()).map(func(i: int) -> Vector2: return Vector2(d.mk[i], d.mnk[i]))))
+			r.set_meta("mim", rasm(x))
 		print(d.nom, " ", error_string(ResourceSaver.save(r, "res://model/odam/%s.res" % d.nom, ResourceSaver.FLAG_COMPRESS)))
 	quit()
+
+static func rasm(x: PackedByteArray) -> ImageTexture:
+	x.resize(ceili(x.size() / 4096.0) * 4096)
+	return ImageTexture.create_from_image(Image.create_from_data(1024, x.size() / 4096, false, Image.FORMAT_RGBA8, x))

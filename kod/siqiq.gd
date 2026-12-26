@@ -4,7 +4,13 @@ static var bor := {}
 static var yarim := false # Tejamkor grafika: tekstura yarim o'lchamda, xotirasi 4 barobar kam (kod/asosiy.gd _yangi)
 const TOLIQ := ["dunyo_n.png", "dunyo_m.png", "dunyo_r.jpg"] # rasm emas, dunyo ma'lumoti: kichraymaydi
 
-static func rasm(nom: String) -> Texture:
+static func rasm(nom: String, yarmi := false) -> Texture: # yarmi: shu grafikada yarim o'lchamdagisi yetadi
+	if yarmi and not yarim:
+		var k := nom + "/2"
+		if not bor.has(k):
+			var i: Image = _och(nom)[0]
+			bor[k] = ImageTexture.create_from_image(_kichik(i))
+		return bor[k]
 	if not bor.has(nom):
 		if FileAccess.file_exists("res://siqiq/%s.z" % nom):
 			var l := _och(nom)

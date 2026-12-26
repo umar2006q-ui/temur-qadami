@@ -8,11 +8,25 @@ MO=ctypes.CDLL('./libmo.so'); MO.meshopt_simplifyWithAttributes.restype=MO.mesho
 ss=H.ss; G=np.array([[-1,0,0],[0,0,1.],[0,1,0]]); os.makedirs('g',exist_ok=True); rn=np.random.default_rng(5)
 def payvand(p,n,uv,w,t): # burchak ma'lumotidan yagona nuqtalar
     k=np.round(np.c_[p[t.ravel()],uv.reshape(-1,2)*4],5).astype('f'); _,i,inv=np.unique(k.view('V20').ravel(),return_index=True,return_inverse=True); v=t.ravel()[i]; return p[v],n[v],uv.reshape(-1,2)[i],w[v],inv.reshape(-1,3).astype('u4')
-def yengil(M,soni,xato=1.,sloppy=False,mato=0): # M=(p,n,uv,w,t); mato: tekis matoda ham nuqtalar bir tekis qoladi (soddalashtirgich ko'radigan soxta to'lqin, m)
+def qirq(M,f): # f>0 joyni aniq chiziq bo'ylab qirqib tashlaydi. f: (n,3) -> (n,). Qaytadi: M va chetda paydo bo'lgan nuqtalar belgisi
+    p,n,u,w,t=M; F=f(p)[t]; o=F>0; k=o.sum(1); cu=u.reshape(-1,3,2) if len(u)!=len(p) else u[t]; A=[p[t],n[t],cu,w[t]]; L=[[a[k==0] for a in A]+[np.zeros(((k==0).sum(),3),bool)]]
+    for s in(1,2):
+        m=k==s; g=np.argmax(o[m] if s==1 else ~o[m],1); r=np.arange(m.sum()); B=[a[m] for a in A]; c=[[b[r,(g+j)%3] for b in B] for j in range(3)] # c[0]: yolg'iz burchak
+        def kes(a,b): # a va b orasidagi f=0 nuqta
+            l=np.zeros(len(r)); h=np.ones(len(r)); fa=f(a[0])>0
+            for _ in range(12): z=(l+h)/2; q=(f(a[0]+(b[0]-a[0])*z[:,None])>0)==fa; l,h=np.where(q,z,l),np.where(q,h,z)
+            return [x+(y-x)*l.reshape((-1,)+(1,)*(x.ndim-1)) for x,y in zip(a,b)]
+        x,y=kes(c[0],c[1]),kes(c[0],c[2]); T_=[(c[0],x,y,(0,1,1))] if s==2 else [(x,c[1],c[2],(1,0,0)),(x,c[2],y,(1,0,1))]
+        for a,b,d,e in T_: L.append([np.stack(v,1) for v in zip(a,b,d)]+[np.tile(np.array(e,bool),(len(r),1))])
+    P,N,U,W,E=[np.concatenate(v) for v in zip(*L)]; N/=np.linalg.norm(N,axis=2,keepdims=True)+1e-9
+    return P.reshape(-1,3),N.reshape(-1,3),U.reshape(-1,2),W.reshape((-1,)+W.shape[2:]),np.arange(len(P)*3).reshape(-1,3).astype('u4'),E.ravel()
+def yengil(M,soni,xato=1.,sloppy=False,mato=0,sez=None): # M=(p,n,uv,w,t); sez: qo'shimcha sezgir belgilar (nuqta, k) - masalan mimika siljishi, shu joylarda uchburchak ko'proq qoladi; mato: tekis matoda ham nuqtalar bir tekis qoladi (soddalashtirgich ko'radigan soxta to'lqin, m)
     p,n,u,w,t=M; soni=int(soni)
     if len(t)<=soni: return M
-    d=np.zeros(t.size,'u4'); P=lambda a:np.ascontiguousarray(a).ctypes.data_as(ctypes.c_void_p); p_=np.ascontiguousarray(p+mato*np.c_[np.sin(p[:,2]*34+1),np.sin(p[:,2]*46+p[:,0]*17)+np.sin(p[:,0]*41),0*p[:,0]],'f'); a_=np.ascontiguousarray(np.c_[n,u],'f'); aw=np.array([.25,.25,.25,.6,.6],'f'); e=ctypes.c_float(); t_=np.ascontiguousarray(t,'u4')
-    r=MO.meshopt_simplifyWithAttributes(P(d),P(t_),ctypes.c_size_t(t.size),P(p_),ctypes.c_size_t(len(p)),ctypes.c_size_t(12),P(a_),ctypes.c_size_t(20),P(aw),ctypes.c_size_t(5),None,ctypes.c_size_t(soni*3),ctypes.c_float(xato),ctypes.c_uint(8|16 if 0 else 8),ctypes.byref(e))
+    d=np.zeros(t.size,'u4'); P=lambda a:np.ascontiguousarray(a).ctypes.data_as(ctypes.c_void_p); p_=np.ascontiguousarray(p+mato*np.c_[np.sin(p[:,2]*34+1),np.sin(p[:,2]*46+p[:,0]*17)+np.sin(p[:,0]*41),0*p[:,0]],'f'); a_=np.ascontiguousarray(np.c_[n,u] if sez is None else np.c_[n,u,sez],'f'); aw=np.r_[[.25,.25,.25,.6,.6],np.ones(a_.shape[1]-5)].astype('f'); e=ctypes.c_float(); t_=np.ascontiguousarray(t,'u4')
+    for opt in(8,0): # 8: mayda ajralgan bo'laklarni tashlaydi, lekin yagona bo'lakni ham butunlay o'chirib yuborishi mumkin
+        r=MO.meshopt_simplifyWithAttributes(P(d),P(t_),ctypes.c_size_t(t.size),P(p_),ctypes.c_size_t(len(p)),ctypes.c_size_t(12),P(a_),ctypes.c_size_t(4*a_.shape[1]),P(aw),ctypes.c_size_t(a_.shape[1]),None,ctypes.c_size_t(soni*3),ctypes.c_float(xato),ctypes.c_uint(opt),ctypes.byref(e))
+        if r: break
     if r>soni*3*1.35: r=MO.meshopt_simplifySloppy(P(d),P(t_),ctypes.c_size_t(t.size),P(p_),ctypes.c_size_t(len(p)),ctypes.c_size_t(12),None,ctypes.c_size_t(soni*3),ctypes.c_float(1.),ctypes.byref(e))
     f=d[:r].reshape(-1,3); v,i=np.unique(f,return_inverse=True); return p[v],n[v],u[v],w[v],i.reshape(-1,3).astype('u4')
 def birga(L):
@@ -93,11 +107,17 @@ def tangens(p,n,u,t): # v tepaga qaragan uv
     e1,e2=p[t[:,1]]-p[t[:,0]],p[t[:,2]]-p[t[:,0]]; d1,d2=u[t[:,1]]-u[t[:,0]],u[t[:,2]]-u[t[:,0]]; r=d1[:,0]*d2[:,1]-d2[:,0]*d1[:,1]; r=np.where(np.abs(r)<1e-12,np.nan,r)[:,None]; T=np.nan_to_num((e1*d2[:,1:]-e2*d1[:,1:])/r); B=np.nan_to_num((e2*d1[:,:1]-e1*d2[:,:1])/r); a=np.zeros_like(p,dtype=float); b=a.copy()
     for i in range(3): np.add.at(a,t[:,i],T); np.add.at(b,t[:,i],B)
     a-=n*(a*n).sum(1,keepdims=True); l=np.linalg.norm(a,axis=1,keepdims=True); a=np.where(l>1e-9,a/(l+1e-12),np.cross(n,[0,1,.01])); a/=np.linalg.norm(a,axis=1,keepdims=True)+1e-9; return np.c_[a,np.where((np.cross(n,a)*b).sum(1)<0,-1.,1.)]
-def yoz(nom,lod,A,J,klip,**q):
+def yoz(nom,lod,A,J,klip,mim=None,**q): # mim: (D[28,n,3], DN[28,nn,3]) - yaqin modelning birinchi n nuqtasi mimikali, birinchi nn tasining normali ham o'zgaradi
     A,asos=A
     if FAQAT_KLIP: open(f'{FAQAT_KLIP}/{nom}.klip','wb').write(A.astype('<f2').tobytes()); json.dump(dict(nom=nom,eni=A.shape[1],klip=klip,asos=asos.round(5).ravel().tolist()),open(f'{FAQAT_KLIP}/{nom}.json','w')); return
     D={'nom':nom,'lod':[],'klip':klip,'boy':float(J.get('boy',0)),'suyak':A.shape[0]//2,'eni':A.shape[1],'asos':asos.round(5).ravel().tolist(),**q}; b=b''
+    if mim is not None: # har kanal o'z o'lchovida int8: 128 - siljish yo'q
+        n_=len(mim[0][0]); mb=b''
+        for k,x in(('mk',mim[0]),('mnk',mim[1])): x=x@G.T; m=np.abs(x).max((1,2)).clip(1e-6); D[k]=[round(float(a),6) for a in m]; mb+=np.concatenate([np.round(x/m[:,None,None]*127)+128,np.full(x.shape[:2]+(1,),255.)],-1).astype('u1').tobytes()
+        D['mim']=[n_,len(mim[1][0])]; open(f'g/{nom}_m.bin','wb').write(mb)
     for li,(p,n,u,w,t) in enumerate(lod):
-        i,v=og4(w,[3,2,1,1][li]); nn=n@G.T; nn/=np.linalg.norm(nn,axis=1,keepdims=True)+1e-9; pp=p@G.T; tg=tangens(pp.astype(float),nn,u.astype(float),t); D['lod'].append([len(p),t.size]); uu=np.c_[u[:,0],1-u[:,1]]
+        i,v=og4(w,[3,2,1,1][li])
+        if mim is not None and li==0: i[:n_,0]+=128 # shu nuqta mimikali: shader/odam.gdshader
+        nn=n@G.T; nn/=np.linalg.norm(nn,axis=1,keepdims=True)+1e-9; pp=p@G.T; tg=tangens(pp.astype(float),nn,u.astype(float),t); D['lod'].append([len(p),t.size]); uu=np.c_[u[:,0],1-u[:,1]]
         b+=b''.join(np.ascontiguousarray(a).tobytes() for a in(pp.astype('<f4'),nn.astype('<f4'),tg.astype('<f4'),uu.astype('<f4'),i,v,t[:,::-1].astype('<i4'))) # Godot: soat mili bo'yicha old tomon
     b+=A.astype('<f2').tobytes(); json.dump(D,open(f'g/{nom}.json','w')); open(f'g/{nom}.bin','wb').write(b); np.savez(f'g/{nom}.npz',A=A,asos=asos,**{f'{k}{i}':m[j] for i,m in enumerate(lod) for j,k in enumerate('pnuwt')})
