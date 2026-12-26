@@ -254,12 +254,12 @@ func _sozlama() -> void:
 	q.add_child(Ui.yozuv("Grafika"))
 	var tg: Array[Button] = []
 	var rang := func() -> void: # Avto yoqiq bo'lsa u ham, tanlagan darajasi ham yonadi
-		for k in 4: tg[k].modulate = Color.WHITE if k == H.s.grafika or k == 3 and H.s.avto else Color(0.6, 0.6, 0.6)
-	for i in 4:
-		tg.append(Ui.tugma(["Tejamkor", "O'rta", "Yuqori", "Avto"][i], func():
-			H.s.avto = i == 3
-			H.s.grafika = H.asosiy.telefon() if i == 3 else i
-			rang.call(), 125))
+		for k in 5: tg[k].modulate = Color.WHITE if k == H.s.grafika or k == 4 and H.s.avto else Color(0.6, 0.6, 0.6)
+	for i in 5:
+		tg.append(Ui.tugma(["Tejamkor", "O'rta", "Yuqori", "Ultra", "Avto"][i], func():
+			H.s.avto = i == 4
+			H.s.grafika = H.asosiy.telefon() if i == 4 else i
+			rang.call(), [125, 95, 105, 95, 95][i]))
 		q.add_child(tg[i])
 	rang.call()
 	v.add_child(q)

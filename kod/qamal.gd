@@ -28,7 +28,6 @@ var mashina: Array = [] # [tugun, yelka, vaqt, otildimi]
 var narvon := 0 # hali qo'yilmagan narvonlar
 var narvonlar: Array = [] # [x, navbat]
 var tosh: Array = [] # uchayotgan: [bosh, tezlik, t, davom, bo'lak yoki -1]
-var yogoch: ShaderMaterial
 var tosh_mm: MultiMesh
 var xalq: Array = [] # maydondagi shaharliklar: {p, uy, qoch, yon, f, v, t, r, kal}
 var uslub := "" # "x": Xitoy shahri, "r": shimol shahri
@@ -42,11 +41,6 @@ func _model(n: String, o: Node3D, p := Vector3.ZERO, uz := "") -> MeshInstance3D
 	var m := MeshInstance3D.new()
 	m.mesh = Yer.mesh_ol(load("res://model/qamal%s_%s.glb" % ["" if n in ["manjaniq", "yelka", "narvon"] else uslub, n]))
 	m.material_override = Dunyo._shahar_mat(int(uslub == "r" and not n in ["manjaniq", "yelka", "narvon"]))
-	if n in ["manjaniq", "yelka", "narvon"] or (n == "eshik" and uslub == ""): # yog'och soyada qorayib ketmasin
-		if not yogoch:
-			yogoch = Dunyo._shahar_mat().duplicate()
-			yogoch.set_shader_parameter("rang", Vector3(2.1, 1.95, 1.75))
-		m.material_override = yogoch
 	m.position = p
 	if uz: # uzoq modeli bilan
 		var q := _model(uz, o, p)

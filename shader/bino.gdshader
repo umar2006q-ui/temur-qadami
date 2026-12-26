@@ -3,6 +3,8 @@ shader_type spatial;
 #include "bulut.gdshaderinc"
 uniform sampler2D rasm : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D nor : hint_normal, filter_linear_mipmap;
+uniform sampler2DArray qat : source_color, filter_linear_mipmap_anisotropic, repeat_enable; // 24 material, UV metrda (asbob/qatlam.py, asbob/usta.py)
+uniform sampler2DArray qat_n : filter_linear_mipmap, repeat_enable; // r,g bo'rtma, b g'adirlik
 uniform sampler2DArray mayda : filter_linear_mipmap, repeat_enable; // loy, g'isht, yog'och bo'rtmasi (asbob/material.py)
 uniform vec4 fasl = vec4(0.0); // bahor, kuz, qish, tun
 uniform bool yogoch = false; // shimol atlasi (asbob/shimol.py)
@@ -14,21 +16,34 @@ varying float tik;
 varying float tekis;
 varying float hovuz; // rangi (0,0,1): suv yuzasi (asbob/ichkari.py)
 varying float fonus; // rangi (1,0,0): fonus oynasi (asbob/tabiat.py)
+varying flat int qv; // nuqta alfasidagi qatlam raqami, 32: eski atlas
 void vertex() {
+	qv = int(COLOR.a * 32.0 + 0.5);
 	if (yogoch) for (int i = 0; i < 3; i++) if (distance(VERTEX.xz, yashir[i].xy) < yashir[i].z) VERTEX = vec3(yashir[i].x, -30.0, yashir[i].y);
 	w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	ly = VERTEX.y;
 	tik = 1.0 - abs(NORMAL.y);
 	tekis = 1.0 - tik;
-	fonus = step(0.5, COLOR.r - COLOR.b);
-	hovuz = step(0.5, COLOR.b - COLOR.r);
-	COLOR.rgb = mix(COLOR.rgb, vec3(1.0), max(fonus, hovuz));
-	if (VERTEX.y < 0.02 && tik > 0.9 && dot(VERTEX.xz, VERTEX.xz) > 130.0) VERTEX.y -= 1.3; // qiya yerda uy va devor havoda qolmaydi
+	fonus = qv < 32 ? 0.0 : step(0.5, COLOR.r - COLOR.b);
+	hovuz = qv < 32 ? 0.0 : step(0.5, COLOR.b - COLOR.r);
+	COLOR.rgb = qv < 32 ? COLOR.rgb * 2.0 : mix(COLOR.rgb, vec3(1.0), max(fonus, hovuz));
+	if (VERTEX.y < (qv < 32 ? -0.2 : 0.02) && tik > 0.9 && dot(VERTEX.xz, VERTEX.xz) > 130.0) VERTEX.y -= 1.3; // qiya yerda uy va devor havoda qolmaydi
 }
 void fragment() {
 	vec2 y = vec2((w.x + w.z) * 0.7, w.y); // devor bo'ylab
 	vec3 a = texture(bsh, y * vec2(0.021, 0.027)).rgb, b = texture(bsh, y * vec2(0.17, 0.011)).rgb, d = texture(bsh, (tik > 0.5 ? y.yx + 0.37 : w.xz) * 0.23).rgb;
-	vec3 c = texture(rasm, UV).rgb * COLOR.rgb * rang;
+	vec3 c, n;
+	float g = 0.93;
+	if (qv < 32) { // yangi modellar: suratdan olingan material, soya burchaklari nuqta rangida
+		c = texture(qat, vec3(UV, float(qv))).rgb * COLOR.rgb;
+		n = texture(qat_n, vec3(UV, float(qv))).rgb;
+		g = n.b;
+		float devor = qv < 4 || qv == 7 || qv == 9 || qv == 12 || qv == 21 || qv == 23 ? 1.0 : 0.35; // devorda dog' va yomg'ir izi ko'proq
+		c *= mix(vec3(1.0), mix(vec3(0.80, 0.77, 0.74), vec3(1.12, 1.09, 1.03), smoothstep(0.3, 0.7, a.r)), devor);
+		c *= 1.0 - 0.30 * devor * tik * smoothstep(0.52, 0.72, b.g) * smoothstep(0.35, 0.65, a.g);
+		c *= 1.0 + (d.b - 0.5) * 0.24;
+	} else {
+	c = texture(rasm, UV).rgb * COLOR.rgb * rang;
 	ivec2 yk = ivec2(floor(UV * 8.0));
 	bool mato = !yogoch && yk == ivec2(4, 3); // rasta soyaboni va gilam: rangi oftobda o'ngan, har biri boshqacha, matosi to'lqinli
 	if (mato) {
@@ -42,7 +57,7 @@ void fragment() {
 	c *= 1.0 - 0.38 * tik * smoothstep(0.52, 0.72, b.g) * smoothstep(0.35, 0.65, a.g); // yomg'ir oqqan izlar
 	c *= 0.80 + 0.40 * d.b; // mayda don
 	// yaqindan: har materialning o'z bo'rtmasi, atlas katagiga mos
-	vec3 n = texture(nor, UV).rgb;
+	n = texture(nor, UV).rgb;
 	float yq = smoothstep(26.0, 7.0, -VERTEX.z), yq2 = smoothstep(11.0, 3.0, -VERTEX.z), loyli = 0.0;
 	vec2 u = UV * 4.0, gx = dFdx(u), gy = dFdy(u);
 	if (yq > 0.0) {
@@ -76,15 +91,16 @@ void fragment() {
 			c *= 1.0 + yq2 * ((m2.z - 0.5) * 0.45 + 0.22 * smoothstep(0.60, 0.72, som) - 0.22 * smoothstep(0.014, 0.0, abs(yor - 0.5)) * smoothstep(0.45, 0.6, d.r));
 		}
 	}
+	}
 	float past = tik * smoothstep(2.6, 0.0, ly + (a.b - 0.5) * 3.0 + (d.g - 0.5) * 1.2);
 	c = mix(c, c * vec3(0.52, 0.47, 0.40), past * 0.6);
 	c = mix(c, vec3(0.70, 0.74, 0.80), fasl.z * smoothstep(3500.0, -300.0, w.z) * smoothstep(0.55, 0.2, tik + (d.r - 0.5) * 0.6) * 0.9); // tomda qor
 	ALBEDO = c * bulut(w.xz);
 	EMISSION = c * vec3(0.72, 0.76, 0.84) * (1.0 - fasl.w) + vec3(3.2, 1.55, 0.45) * fonus * fasl.w; // yerdan qaytgan yorug': soyadagi devor qorayib ketmasin
-	NORMAL_MAP = n;
+	NORMAL_MAP = vec3(n.xy, 1.0);
 	NORMAL_MAP_DEPTH = 1.0;
-	ROUGHNESS = 0.93;
-	SPECULAR = 0.25;
+	ROUGHNESS = g;
+	SPECULAR = qv < 32 ? 0.35 : 0.25;
 	if (hovuz > 0.5) { // hovuz suvi
 		vec2 t1 = texture(bsh, w.xz * 0.16 + TIME * vec2(0.012, 0.009)).rg + texture(bsh, w.xz * 0.27 - TIME * vec2(0.010, 0.014)).gb - 1.0;
 		NORMAL_MAP = vec3(0.5 + t1 * 0.10, 1.0);

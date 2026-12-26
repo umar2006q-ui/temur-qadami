@@ -215,7 +215,7 @@ func _ot(urug: int) -> void:
 		for k: String in olam: om.set_shader_parameter(k, olam[k])
 		ot_mat.append(om)
 		var ts: Array[Transform3D] = []
-		for k in [[2400, 5000, 8000], [1500, 3400, 7200]][tur][H.s.grafika]:
+		for k in [[2400, 5000, 8000, 12000], [1500, 3400, 7200, 10800]][tur][H.s.grafika]:
 			ts.append(Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3.ONE * (g.randf_range(0.3, 0.75) if tur == 0 else g.randf_range(0.7, 1.3))), Vector3(g.randf() * may, 0, g.randf() * may)))
 		if tur == 0:
 			_mm(st.commit(), om, ts, 0.0).custom_aabb = CHEKSIZ
@@ -299,7 +299,7 @@ func _mm(mesh: Mesh, mat: Material, ts: Array[Transform3D], uzoq: float) -> Mult
 	add_child(mi)
 	return mi
 
-static func soya(m: float) -> float: return m if H.s.grafika else m * 0.6 # Tejamkor: soya xaritasi yarim (kod/asosiy.gd), yaqinda bir xil aniq
+static func soya(m: float) -> float: return m * [0.6, 1.0, 1.0, 1.35][H.s.grafika] # Tejamkorda soya xaritasi yarim, Ultrada ikki barobar katta (kod/asosiy.gd)
 
 func _osmon(ob: String) -> void:
 	var sky := Sky.new()
@@ -332,6 +332,9 @@ func _osmon(ob: String) -> void:
 	muhit.fog_aerial_perspective = 0.35
 	muhit.glow_enabled = H.s.grafika > 0
 	muhit.glow_intensity = 0.5
+	muhit.ssao_enabled = H.s.grafika == 3 # burchak, ravoq va oyoq ostidagi yumshoq soya
+	muhit.ssao_radius = 1.4
+	muhit.ssao_intensity = 2.2
 	muhit.glow_bloom = 0.04
 	muhit.glow_hdr_threshold = 1.1
 	muhit.adjustment_enabled = true
@@ -437,7 +440,7 @@ func _yomgir(qormi := false) -> MultiMeshInstance3D:
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = q
-	mm.instance_count = 1100 if H.s.grafika else 550
+	mm.instance_count = [550, 1100, 1100, 1800][H.s.grafika]
 	for i in mm.instance_count:
 		mm.set_instance_transform(i, Transform3D.IDENTITY)
 		mm.set_instance_custom_data(i, Color(randf(), randf(), randf()))
@@ -464,14 +467,15 @@ func _process(dt: float) -> void:
 		var f := Vector2(-k.global_basis.z.x, -k.global_basis.z.z).normalized()
 		var kp := Vector2(k.global_position.x, k.global_position.z)
 		var mk := kp + Vector2(-k.global_basis.z.x, -k.global_basis.z.z) * 12.5 # shaderdagi maydon markazi
+		var yq := 9.5 if H.s.grafika == 3 else 6.5
 		for q: Array in ot_k:
 			var c: Vector2 = q[0] - mk
 			c = Vector2(fposmod(c.x + 15.0, 30.0) - 15.0, fposmod(c.y + 15.0, 30.0) - 15.0)
 			var d := c + mk - kp
 			var uz := d.length()
 			var bor := c.length() < 18.6 * zich and d.dot(f) > uz * 0.42 - 3.8
-			q[1].visible = bor and uz < 6.5
-			q[2].visible = bor and uz >= 6.5
+			q[1].visible = bor and uz < yq
+			q[2].visible = bor and uz >= yq
 	if not yomgir: return
 	if k: yomgir.material_override.set_shader_parameter("kam", k.global_position)
 	chaqmoq = maxf(0.0, chaqmoq - dt * 2.5)
@@ -505,7 +509,7 @@ static func gulxan(ota: Node3D, o: Vector3, b := 1.0) -> OmniLight3D: # o'tin, a
 		m.vertex_color_use_as_albedo = true
 		s.material = m
 		p.mesh = s
-		p.amount = q[2]
+		p.amount = roundi(q[2] * (1.6 if H.s.grafika == 3 else 1.0))
 		p.lifetime = q[1]
 		p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 		p.emission_sphere_radius = 0.25 * b

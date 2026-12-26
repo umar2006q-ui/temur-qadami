@@ -436,7 +436,8 @@ func _sozlama(H) -> void: # grafika darajasi: telefonni tanish, avto pasayish, t
 	A.set_process(false)
 	var x := func(b: bool, m: String) -> void: if not b: print("XATO: sozlama ", m)
 	for q: Array in [[11000, "Adreno (TM) 650", 2], [11000, "Mali-G77 MC11", 2], [7600, "Samsung Xclipse 920", 2], [7600, "Mali-G715-Immortalis MC11", 2], [5600, "Adreno (TM) 619", 0],
-			[3700, "Mali-G57 MC2", 1], [5600, "Adreno (TM) 710", 1], [3700, "Mali-G76", 1], [2800, "Mali-G76", 0], [2800, "PowerVR Rogue GE8320", 0], [7600, "?", 1], [-1, "Adreno (TM) 740", 2]]:
+			[3700, "Mali-G57 MC2", 1], [5600, "Adreno (TM) 710", 1], [3700, "Mali-G76", 1], [2800, "Mali-G76", 0], [2800, "PowerVR Rogue GE8320", 0], [7600, "?", 1], [-1, "Adreno (TM) 740", 2],
+			[11000, "Adreno (TM) 740", 3], [11000, "Adreno (TM) 830", 3], [11000, "Adreno (TM) 730", 2], [5600, "Adreno (TM) 750", 2], [11000, "Immortalis-G720 MC12", 3], [7600, "Samsung Xclipse 940", 3]]:
 		x.call(A.daraja(q[0], q[1]) == q[2], "daraja %s" % [q])
 	var yur := func(fps: float, n: int) -> void: for i in n: A._moslash(minf(fps, A.maqsad(60.0)), A.maqsad(60.0), 60.0)
 	for avto: bool in [false, true]:

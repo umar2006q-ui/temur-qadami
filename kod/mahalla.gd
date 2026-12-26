@@ -1,6 +1,7 @@
 extends Node3D
 # Qishloq va shaharlarning atrofi: hovlilar, ko'chalar, dalalar, bog' va teraklar. Joylashuvini asbob/mahalla.py tayyorlaydi.
 # Hovlilar o'z joyining balandligida turadi, katta yo'l va suv ustiga tushgani qo'yilmaydi. Dalani yer va o't shaderi chizadi (shader/dala.gdshaderinc)
+const H = preload("res://kod/holat.gd")
 const Olam = preload("res://kod/olam.gd")
 const Yer = preload("res://kod/yer.gd")
 const Siqiq = preload("res://kod/siqiq.gd")
@@ -23,7 +24,8 @@ static var ICH: Dictionary # qal'a ichi: buyumlar, daraxtlar, uy eshiklari, odam
 var chigirlar: Array = [] # aylanib turgan g'ildiraklar joyi
 var joylar := {} # nom -> {c, a, q: joylashuv, uy: [[model, joyi, burchak, balandlik]], kat: 64 m katak -> daraxtlar}
 var mm: Array = [] # har modelning yaqin va uzoq MultiMeshi
-var bm: Array[MultiMesh] = [] # BUYUM tartibida
+var soya: Array = [] # yaqin hovlilarning soyasi (o'rta model), rus hovlilarida null
+var bm: Array[MultiMesh] = [] # BUYUM tartibida, har biriga ikkitadan: yaqindagisi va 24 m dan narida yengili
 var matlar: Array = []
 var yaqin: Array = [] # shaderdagi joylar, eng yaqini birinchi
 var tun := 0.0
@@ -36,28 +38,39 @@ func _init() -> void:
 	if J.is_empty(): J = Siqiq.json("mahalla.json")
 	if ICH.is_empty(): ICH = Siqiq.json("ichkari.json")
 
+static func _model(nom: String, u: int) -> String: # o'rta modeli yo'q bo'lsa (rus hovlilari) yaqini
+	var y := "res://model/%s%s.glb" % [nom, ["", "_orta", "_uzoq"][u]]
+	return y if u != 1 or ResourceLoader.exists(y) else "res://model/%s.glb" % nom
+
 func boshla(mat: Material, rus: Material) -> void:
 	for nom: String in NOM:
 		var q := []
-		for u in 2:
+		for u in 3: # yaqin, o'rta va uzoq modeli
 			var m := MultiMesh.new()
 			m.transform_format = MultiMesh.TRANSFORM_3D
-			m.mesh = Yer.mesh_ol(load("res://model/%s%s.glb" % [nom, ["", "_uzoq"][u]]))
-			m.instance_count = [30, 260][u]
+			m.mesh = Yer.mesh_ol(load(_model(nom, u)))
+			m.instance_count = [16, 40, 260][u]
 			m.visible_instance_count = 0
 			var i := MultiMeshInstance3D.new()
 			i.multimesh = m
 			i.material_override = rus if nom in ["hovli8", "hovli9", "hovli10", "cherkovx"] else mat
 			i.custom_aabb = Yer.CHEKSIZ
-			if u: i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if u == 2 or u == 0 and _model(nom, 1) != _model(nom, 0): i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(i)
 			q.append(m)
+			if u == 1: # yaqindagisining soyasini ham o'rta model tushiradi: uch barobar yengil
+				var s := i.duplicate()
+				s.multimesh = m.duplicate()
+				s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+				add_child(s)
+				soya.append(s.multimesh if _model(nom, 1) != _model(nom, 0) else null)
 		mm.append(q)
-	for nom: String in BUYUM:
+	for ni in BUYUM.size() * 2:
+		var nom: String = BUYUM[ni / 2]
 		var i := MultiMeshInstance3D.new()
 		i.multimesh = MultiMesh.new()
 		i.multimesh.transform_format = MultiMesh.TRANSFORM_3D
-		i.multimesh.mesh = Yer.mesh_ol(load("res://model/%s.glb" % nom))
+		i.multimesh.mesh = Yer.mesh_ol(load(_model(nom, ni % 2)))
 		i.multimesh.instance_count = 200 if nom == "fasadd" else 60
 		i.multimesh.visible_instance_count = 0
 		i.material_override = rus if nom == "fasadr" else mat
@@ -298,30 +311,34 @@ func tosiq(k: Vector2i, ts: RefCounted, tos: Dictionary, qy: Array) -> void: # h
 				if o.grow(maxf(t[2], t[3])).has_point(p): ts.qosh(p, t[2], t[3], u[2] + t[4], u[3] + t[5])
 
 func chiz(kp: Vector2, kf: Vector2) -> void: # uzoq hovlilardan faqat kamera oldidagilari chiziladi
-	for i in chigirlar.size(): bm[BUYUM.find("chigir")].set_instance_transform(i, chigirlar[i] * Transform3D(Basis(Vector3.BACK, Time.get_ticks_msec() * 0.00045), Vector3.ZERO))
+	for c: Array in chigirlar: c[0].set_instance_transform(c[1], c[2] * Transform3D(Basis(Vector3.BACK, Time.get_ticks_msec() * 0.00045), Vector3.ZERO))
 	for l in nurlar:
 		l.visible = tun > 0.15 and l.get_meta("bor", false)
 		l.light_energy = 2.6 * tun
 	var n := []
-	for i in NOM.size(): n.append([0, 0])
+	for i in NOM.size(): n.append([0, 0, 0])
 	for u: Array in kor:
-		if u[1] == 1:
+		if u[1] == 2:
 			var f: Vector2 = u[3] - kp
 			if f.dot(kf) < f.length() * 0.4 - 14.0: continue
+		elif (u[3] - kp).dot(kf) < -30.0: continue # orqada: soyasi ham kadrga yetmaydi
 		var s: Array = n[u[0]]
 		var m: MultiMesh = mm[u[0]][u[1]]
 		if s[u[1]] >= m.instance_count: continue
 		m.set_instance_transform(s[u[1]], u[2])
+		if u[1] == 0 and soya[u[0]]: soya[u[0]].set_instance_transform(s[0], u[2])
 		s[u[1]] += 1
-	for i in NOM.size(): for u in 2: mm[i][u].visible_instance_count = n[i][u]
+	for i in NOM.size():
+		for u in 3: mm[i][u].visible_instance_count = n[i][u]
+		if soya[i]: soya[i].visible_instance_count = n[i][0]
 
 func yangila(tp: Vector2) -> void:
 	if oxirgi.distance_to(tp) < 6.0: return
 	oxirgi = tp
 	kor.clear()
 	var soni := []
-	for i in NOM.size(): soni.append(0)
-	var L: float = Jangchilar.lod
+	for i in NOM.size(): soni.append([0, 0])
+	var L: float = Jangchilar.lod * [0.6, 0.8, 1.0, 1.5][H.s.grafika]
 	var tr := []
 	for k: String in joylar:
 		var j: Dictionary = joylar[k]
@@ -335,8 +352,9 @@ func yangila(tp: Vector2) -> void:
 		for u: Array in j.uy:
 			var d2: float = u[1].distance_squared_to(tp)
 			if d2 > UZOQ * UZOQ: continue
-			var yq := 0 if d2 < 5600.0 * L * L and soni[u[0]] < mm[u[0]][0].instance_count else 1
-			if yq == 0: soni[u[0]] += 1
+			var yq := 0 if d2 < 1000.0 * L * L else 1 if d2 < 5600.0 * L * L else 2
+			while yq < 2 and soni[u[0]][yq] >= mm[u[0]][yq].instance_count: yq += 1
+			if yq < 2: soni[u[0]][yq] += 1
 			kor.append([u[0], yq, Transform3D(Basis(Vector3.UP, u[2]), Vector3(u[1].x, u[3], u[1].y)), u[1]])
 	for m in bm: m.visible_instance_count = 0
 	var fonus := []
@@ -346,12 +364,12 @@ func yangila(tp: Vector2) -> void:
 		if j.c.distance_to(tp) > j.q.R + B_UZOQ: continue
 		for b: Array in j.by:
 			var uz: float = b[1].distance_to(tp)
-			var m := bm[b[0]]
+			var m := bm[b[0] * 2 + int(uz > 24.0 * L)]
 			if uz > (50.0 if b[4] == "fasadd" else B_UZOQ) or m.visible_instance_count >= m.instance_count: continue
 			var t := Transform3D(Basis(Vector3.UP, b[2]), Vector3(b[1].x, b[3], b[1].y))
 			m.visible_instance_count += 1
 			m.set_instance_transform(m.visible_instance_count - 1, t)
-			if b[4] == "chigir": chigirlar.append(t)
+			if b[4] == "chigir": chigirlar.append([m, m.visible_instance_count - 1, t])
 			if b[4] == "chiroq": fonus.append([uz, t * Vector3(0, 2.4, 1.1)])
 	fonus.sort_custom(func(a, b): return a[0] < b[0])
 	for i in nurlar.size():

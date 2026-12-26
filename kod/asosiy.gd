@@ -67,19 +67,20 @@ func _ekran_tez() -> void: # Android ilovaga ko'pincha 60 Hz beradi: ekranning e
 
 static func telefon() -> int: return daraja(OS.get_memory_info().physical / 1048576.0, RenderingServer.get_video_adapter_name())
 
-static func daraja(mb: float, gpu: String) -> int: # 0 Tejamkor, 1 O'rta, 2 Yuqori. shortcut: nomiga qarab taxmin, xatosini _moslash haqiqiy kadr tezligidan tuzatadi
+static func daraja(mb: float, gpu: String) -> int: # 0 Tejamkor, 1 O'rta, 2 Yuqori, 3 Ultra. shortcut: nomiga qarab taxmin, xatosini _moslash haqiqiy kadr tezligidan tuzatadi
 	var r := RegEx.create_from_string("(Adreno|Mali-G|Mali-T|Mali-4|Immortalis|Xclipse|PowerVR|IMG)\\D*(\\d*)").search(gpu)
 	var t := r.get_string(1) if r else ""
 	var n := int(r.get_string(2)) if r else 0
 	var u := 1
 	match t:
-		"Adreno": u = 2 if n >= 630 and n % 100 >= 25 else 1 if n >= 620 and n % 100 >= 10 or n >= 530 and n < 600 else 0
+		"Adreno": u = 3 if n >= 740 and n % 100 >= 30 else 2 if n >= 630 and n % 100 >= 25 else 1 if n >= 620 and n % 100 >= 10 or n >= 530 and n < 600 else 0
 		"Mali-G": u = 2 if n in [76, 77, 78] or n >= 610 else 1 if n in [57, 68, 71, 72] else 0
 		"Mali-T", "Mali-4": u = 0
 		"PowerVR": u = 0 if gpu.contains("Rogue") else 1
-		"Immortalis", "Xclipse": u = 2
-	if mb <= 0.0: return u # xotira noma'lum
-	return 0 if mb < 3400.0 else mini(u, 1) if mb < 5400.0 else u # 4 va 6 GB li telefon tizimga shundan sal kam ko'rsatadi
+		"Immortalis": u = 3 if n >= 720 else 2
+		"Xclipse": u = 3 if n >= 940 else 2
+	if mb <= 0.0: return mini(u, 2) # xotira noma'lum
+	return 0 if mb < 3400.0 else mini(u, 1) if mb < 5400.0 else mini(u, 2) if mb < 7000.0 else u # 4 va 6 GB li telefon tizimga shundan sal kam ko'rsatadi
 
 func maqsad(hz := DisplayServer.screen_get_refresh_rate()) -> int: # shu ekranda nechta kadr kerak
 	hz = 60.0 if hz < 1.0 else minf(hz, 120.0)
@@ -184,8 +185,11 @@ func _och_sekin(nom: String, param: Dictionary) -> void:
 
 func _yangi(nom: String, param: Dictionary) -> void:
 	var g: int = H.s.grafika
-	get_viewport().msaa_3d = Viewport.MSAA_2X if g else Viewport.MSAA_DISABLED
-	RenderingServer.directional_shadow_atlas_set_size(ProjectSettings.get_setting_with_override("rendering/lights_and_shadows/directional_shadow/size") if g else 1024, true)
+	var v := get_viewport()
+	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_2X, Viewport.MSAA_4X][g]
+	v.anisotropic_filtering_level = Viewport.ANISOTROPY_16X if g == 3 else ProjectSettings.get_setting("rendering/textures/default_filters/anisotropic_filtering_level")
+	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 2048, 4096][g], true)
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if g == 3 else ProjectSettings.get_setting_with_override("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality"))
 	if g < 2 or Siqiq.yarim: EKRAN.dunyo._sm.clear() # keshdagi material eski teksturani ushlab turmasin
 	if Siqiq.yarim != (g == 0):
 		Siqiq.yarim = g == 0
@@ -215,8 +219,8 @@ func _process(dt: float) -> void:
 func _moslash(fps: float, m: int, hz := DisplayServer.screen_get_refresh_rate()) -> void: # avval uzoqdagilar, keyin aniqlik yengillashadi. Maqsad 60 dan pastga tushmaydi, yengil joyda hammasi qaytib ko'tariladi
 	var v := get_viewport()
 	var g: int = H.s.grafika
-	var tk := minf(1.0, 1080.0 / maxf(720.0, minf(v.size.x, v.size.y))) # 1440p ekranda ham 3D 1080p dan oshmaydi
-	var yuqori: float = [0.75, 0.9, 1.0][g] * tk
+	var tk := minf(1.0, (1440.0 if g == 3 else 1080.0) / maxf(720.0, minf(v.size.x, v.size.y))) # 1440p ekranda 3D faqat Ultrada to'liq, boshqasida 1080p
+	var yuqori: float = [0.75, 0.9, 1.0, 1.0][g] * tk
 	var past := yuqori - 0.1 if m > 61 else PAST * tk # 120 uchun tasvir xiralashtirilmaydi: 60 ga tushiladi
 	Engine.max_fps = m
 	if fps_y: fps_y.text = "%d / %d FPS   tiniqlik %d%%   uzoqdagilar %d%%" % [roundi(fps), m, roundi(v.scaling_3d_scale * 100.0), roundi(Jangchilar.lod * 100.0)] if H.s.fps else ""
@@ -255,6 +259,7 @@ func _moslash(fps: float, m: int, hz := DisplayServer.screen_get_refresh_rate())
 			_sabr *= 2 # har safar kamroq: sakrab turmaydi
 	v.scaling_3d_scale = clampf(v.scaling_3d_scale, past, yuqori)
 	Jangchilar.Yer.zich = Jangchilar.lod
+	EKRAN.dunyo.yaqin_masofa(get_tree())
 
 func _exit_tree() -> void:
 	if is_instance_valid(ostki) and not ostki.is_inside_tree(): ostki.free()

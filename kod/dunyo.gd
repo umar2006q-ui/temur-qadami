@@ -24,16 +24,16 @@ const RUS := Olam.RUS
 const SHIMOL := Olam.SHIMOL
 const DEVOR := Olam.DEVOR
 const SHAHAR := {
-	"xitoy": [preload("res://model/xitoy.glb"), preload("res://model/xitoy_uzoq.glb")],
-	"shahar": [preload("res://model/shahar.glb"), preload("res://model/shahar_uzoq.glb")], "qala": [preload("res://model/qala.glb"), preload("res://model/qala_uzoq.glb")],
-	"orda": [preload("res://model/orda.glb"), preload("res://model/orda_uzoq.glb")], "xaroba": [preload("res://model/xaroba.glb"), preload("res://model/xaroba_uzoq.glb")],
-	"qishloq0": [preload("res://model/qishloq0.glb"), preload("res://model/qishloq0_uzoq.glb")],
-	"qishloq1": [preload("res://model/qishloq1.glb"), preload("res://model/qishloq1_uzoq.glb")],
-	"qishloq2": [preload("res://model/qishloq2.glb"), preload("res://model/qishloq2_uzoq.glb")],
-	"ovul0": [preload("res://model/ovul0.glb"), preload("res://model/ovul0_uzoq.glb")],
-	"ovul1": [preload("res://model/ovul1.glb"), preload("res://model/ovul1_uzoq.glb")],
-	"xqishloq0": [preload("res://model/xqishloq0.glb"), preload("res://model/xqishloq0_uzoq.glb")],
-	"xqishloq1": [preload("res://model/xqishloq1.glb"), preload("res://model/xqishloq1_uzoq.glb")],
+	"xitoy": [preload("res://model/xitoy.glb"), preload("res://model/xitoy_orta.glb"), preload("res://model/xitoy_uzoq.glb")],
+	"shahar": [preload("res://model/shahar.glb"), preload("res://model/shahar_orta.glb"), preload("res://model/shahar_uzoq.glb")], "qala": [preload("res://model/qala.glb"), preload("res://model/qala_orta.glb"), preload("res://model/qala_uzoq.glb")],
+	"orda": [preload("res://model/orda.glb"), preload("res://model/orda_orta.glb"), preload("res://model/orda_uzoq.glb")], "xaroba": [preload("res://model/xaroba.glb"), preload("res://model/xaroba_orta.glb"), preload("res://model/xaroba_uzoq.glb")],
+	"qishloq0": [preload("res://model/qishloq0.glb"), preload("res://model/qishloq0_orta.glb"), preload("res://model/qishloq0_uzoq.glb")],
+	"qishloq1": [preload("res://model/qishloq1.glb"), preload("res://model/qishloq1_orta.glb"), preload("res://model/qishloq1_uzoq.glb")],
+	"qishloq2": [preload("res://model/qishloq2.glb"), preload("res://model/qishloq2_orta.glb"), preload("res://model/qishloq2_uzoq.glb")],
+	"ovul0": [preload("res://model/ovul0.glb"), preload("res://model/ovul0_orta.glb"), preload("res://model/ovul0_uzoq.glb")],
+	"ovul1": [preload("res://model/ovul1.glb"), preload("res://model/ovul1_orta.glb"), preload("res://model/ovul1_uzoq.glb")],
+	"xqishloq0": [preload("res://model/xqishloq0.glb"), preload("res://model/xqishloq0_orta.glb"), preload("res://model/xqishloq0_uzoq.glb")],
+	"xqishloq1": [preload("res://model/xqishloq1.glb"), preload("res://model/xqishloq1_orta.glb"), preload("res://model/xqishloq1_uzoq.glb")],
 	"rus": [preload("res://model/rus.glb"), preload("res://model/rus_uzoq.glb")],
 	"rqishloq0": [preload("res://model/rqishloq0.glb"), preload("res://model/rqishloq0_uzoq.glb")],
 	"rqishloq1": [preload("res://model/rqishloq1.glb"), preload("res://model/rqishloq1_uzoq.glb")]}
@@ -458,7 +458,7 @@ func _daraxt(nechta: int) -> void:
 	if m != katak_m:
 		katak_m = m
 		katak_nav.clear()
-		var R: int = [5, 7, 9][H.s.grafika]
+		var R: int = [5, 7, 9, 11][H.s.grafika]
 		for z in range(-R, R + 1):
 			for x in range(-R, R + 1):
 				var k := m + Vector2i(x, z)
@@ -600,7 +600,7 @@ func _qishloqlar() -> void: # yo'l bo'ylab, tekis joylarda: har doim o'sha joyda
 				kut = g.randf_range(520.0, 1100.0)
 				break
 
-const ESHIK := {"shahar": [47.44, 3.95, 10.8, preload("res://model/qamal_eshik.glb")], "qala": [30.35, 3.24, 8.95, preload("res://model/qamal_eshik.glb")],
+const ESHIK := {"shahar": [47.44, 3.95, 9.2, preload("res://model/qamal_eshik.glb")], "qala": [30.35, 3.24, 7.58, preload("res://model/qamal_eshik.glb")],
 	"xitoy": [41.23, 4.4, 8.6, preload("res://model/qamalx_eshik.glb")], "rus": [45.58, 2.6, 6.8, preload("res://model/qamalr_eshik.glb")]} # z, yarim eni (asbob/ichkari.py D), ravoqni to'ldiradigan balandlik
 func ochiqmi(k: String) -> bool: # dushman shahrining darvozasi yopiq; ichida qolib ketgan bo'lsa qamalib qolmaydi
 	return not H.dushmanmi(H.egasi(k)) or Olam.joy(k).distance_to(tp) < ESHIK[qolip(k)][0] - 1.5
@@ -626,7 +626,7 @@ func _shahar(k: String, p: Vector2, tur: String) -> Node3D:
 			mi.position = Vector3(q[1] * (1.0 if e else -1.0), 0.0, q[0])
 			mi.scale = Vector3(q[1] / o.x, q[2] / o.y, 1.0)
 			mi.rotation.y = _tabaqa(e, n.get_meta("ochiq"))
-			mi.visibility_range_end = [260.0, 420.0, 620.0][H.s.grafika]
+			mi.visibility_range_end = [260.0, 420.0, 620.0, 900.0][H.s.grafika]
 			n.add_child(mi)
 		var ms := Node3D.new()
 		ms.name = "mashal"
@@ -653,16 +653,33 @@ static func _masjid(n: Node3D, p: Vector3, b: float) -> void: # xodadan qurilgan
 
 static func shahar_yasa(tur: String, masjid := false) -> Node3D: # yaqin va uzoq modeli bilan; darvoza +z tomonda
 	var n := Node3D.new()
-	for u in 2:
+	var ch: Array = [0.0, (105.0 if DEVOR.get(tur, 0.0) > 0.0 or tur == "orda" else 75.0) * [0.45, 0.7, 1.0, 1.6][H.s.grafika], [150.0, 300.0, 620.0, 900.0][H.s.grafika], 0.0] # yaqin, o'rta va uzoq modelining chegaralari
+	var m: Array = SHAHAR[tur]
+	if m.size() < 3: ch.remove_at(1) # rus shaharlari: o'rta modeli yo'q
+	for u in m.size():
 		var mi := MeshInstance3D.new()
-		mi.mesh = Yer.mesh_ol(SHAHAR[tur][u])
+		mi.mesh = Yer.mesh_ol(m[u])
 		mi.material_override = _shahar_mat(2 if masjid else int(tur == "rus" or tur.begins_with("rq")))
-		if u == 0: mi.visibility_range_end = [260.0, 420.0, 620.0][H.s.grafika]
-		else:
-			mi.visibility_range_begin = [260.0, 420.0, 620.0][H.s.grafika]
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_begin = ch[u]
+		mi.visibility_range_end = ch[u + 1]
+		if m.size() == 3 and u < 2: # telefon ulgurmasa o'rta model yaqinroqdan boshlanadi: yaqin_masofa()
+			mi.set_meta("yaqin", ch[1])
+			mi.add_to_group("shahar_yaqin")
+		if u == m.size() - 1 or m.size() == 3 and u == 0: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		elif u == 1 and m.size() == 3: # yaqinda soyani ham o'rta model tushiradi: ikki barobar yengil, yuzasi yaqin modelnikidan chiqmaydi (asbob/meros.py)
+			var s := mi.duplicate()
+			s.visibility_range_begin = 0.0
+			s.visibility_range_end = ch[1]
+			s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			n.add_child(s)
 		n.add_child(mi)
 	return n
+
+static func yaqin_masofa(t: SceneTree) -> void: # kod/asosiy.gd har soniyada chaqiradi
+	for m: MeshInstance3D in t.get_nodes_in_group("shahar_yaqin"):
+		var r: float = m.get_meta("yaqin") * Jangchilar.lod
+		if m.visibility_range_begin > 0.0: m.visibility_range_begin = r
+		else: m.visibility_range_end = r
 
 static var _sm: Array[ShaderMaterial] = []
 static func _shahar_mat(rus := 0) -> ShaderMaterial: # 0 sharq, 1 shimol yog'och me'morchiligi, 2 o'sha, cherkovsiz
@@ -674,6 +691,8 @@ static func _shahar_mat(rus := 0) -> ShaderMaterial: # 0 sharq, 1 shimol yog'och
 		m.set_shader_parameter("yogoch", r > 0)
 		if r == 2: m.set_shader_parameter("yashir", PackedVector3Array([Vector3(-15, -14, 12.5), Vector3(20, 8, 8), Vector3(-2, -22, 4)]))
 		m.set_shader_parameter("mayda", Siqiq.rasm("mayda.png"))
+		m.set_shader_parameter("qat", Siqiq.rasm("bino.jpg"))
+		m.set_shader_parameter("qat_n", Siqiq.rasm("bino_n.jpg"))
 		m.set_shader_parameter("bsh", Yer.SHOVQIN)
 		_sm.append(m)
 	return _sm[rus]

@@ -1,7 +1,7 @@
 # Temur qadami: ish holati
 Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtiring, birinchi tugamagan bosqichdan davom eting.
 
-- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.35 (25.12.2026). Undan oldingi qaytish nuqtasi: 0.34, `b8c6456`.
+- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.36 (26.12.2026). Undan oldingi qaytish nuqtasi: 0.35, `cdce0b4`.
 - Hajm qoidasi (egasi 25.12.2026 da aniqlashtirdi): o'yinning umumiy hajmi muhim emas (1 GB ham mayli), HAR BIR YANGILANISH 97 MB dan oshmasin.
 - Yangilanish tizimi (0.32 dan): `yangilanish/oyin.pck` (0.32, 96,76 MB) asos bo'lib qoladi va O'ZGARTIRILMAYDI, `versiya.json` ham (0.31 va eskilar shu orqali 0.32 ga o'tadi). Keyingi versiyalar: `bash asbob/chiqar.sh` -> `yangilanish/q<versiya>.pck`, faqat o'zgargan fayllar (`godot --export-patch`), ro'yxati `qismlar.json`. Telefonda `kod/qismlar.gd` ularni ketma-ket ulaydi; ikki marta ochilmagan oxirgi qism o'zi olib tashlanadi. Versiya raqami har safar aniq 1 ga oshadi. `asosiy.tscn`, `kod/qismlar.gd`, `yuklovchi.gd` ni qism bilan yangilab bo'lmaydi.
 - Ehtiyot: `.godot` papkasi yo'qolsa va hamma narsa qayta import qilinsa, o'zgarmagan modellar ham qismga tushib, hajmni oshirishi mumkin. Tayyor qism ichini ko'rib chiqing.
@@ -98,6 +98,44 @@ Tezlashtirish rasmni ham, o'yinni ham o'zgartirmaydi. Biror narsani kamaytirish 
 - `kod/qarorgoh.gd`: Sozlamalarda "Avto" va "Batareyani tejash (30 FPS)".
 - `asbob/sinov.gd`: `sozlama` sinovi; `mahalla` dagi suruv tekshiruvi chegara masofasida (4 m) edi, 3 m ga olindi.
 
+## 3D modellarni qayta yasash (0.36 dan)
+Egasining talabi (26.12.2026): sifati yetmagan modellar noldan yasaladi, o'yin tizimlari, joylar va tarixiy mazmun saqlanadi; ikki pog'onali grafika (Yuqori va Ultra). Uch chiqarishga bo'lindi.
+
+**1-qism, 0.36: me'morchilik, qamal, buyumlar (bajarildi)**
+- `asbob/usta.py` (qismlar to'plami), `asbob/meros.py` (modellar), `asbob/qatlam.py` (24 qatlamli material: `rasm/bino.jpg`, `rasm/bino_n.jpg`, 1024x1024 har biri). Eski `asbob/qala.py, tabiat.py, ibodat.py` faqat joylashuv va o'lchamni beradi; ulardan KEYIN `meros.py` yursin, aks holda eski modellar qaytadi.
+- Buyruq: `MESHOPT=<libmeshoptimizer.so> python3 asbob/meros.py [nom ...]` (bpy moduli kerak: burchak soyalari). MESHOPT berilmasa o'rta modellar ~40% og'irroq chiqadi.
+- Har binoda uch daraja: yaqin, `_orta`, `_uzoq`. Yaqin modelning soyasini `_orta` tushiradi. Buyumlarda ikki daraja.
+- To'siqlar (`malumot/tosiq.json`, `ichkari.json`) o'zgarmagan: yangi modellar eski o'rniga aniq tushadi.
+- Uchburchak soni, 0.35 -> 0.36 (yaqin/o'rta/uzoq): Samarqand turidagi shahar 25,7 ming -> 118/37/4,3 ming; qal'a 8,4 -> 63/21/2,2; hovli 1,6-3,9 -> 7-25/2,8-5/0,2; mahalla masjidi 1,2 -> 11,5/3; rasta 0,6 -> 6,4/1,3.
+- Uzoqdagi odam va ot: `asbob/odam/uzoq.gd` va `uzoq.py`. 0.35 gacha 24 m dan uzoqdagi odamlarning ko'pi boshsiz, 64 m dan uzoqdagi ot tanasiz edi (soddalashtirgich mayda bo'lakni tashlab yuborgan). Endi har bo'lak o'z ulushi bilan yengillashadi. Yaqin modellari o'zgarmagan.
+
+**2-qism, 0.37: tabiat (qilinmagan):** qoya va xarsanglar, daraxtlar, butalar; shimoliy yog'och shahar (`rus`, `rqishloq*`, `qamalr_*`, `asbob/shimol.py`) hali eski modellarda va o'rta darajasi yo'q.
+**3-qism, 0.38: odamlar (qilinmagan):** dubulg'a va bosh kiyimlar silliqligi, zirh halqalari, mo'yna va pat chetlari, qo'l va poyabzal, ot anjomlari. Qurol modellari ham shu qismda ko'riladi.
+
+**Ultra darajasi (`H.s.grafika` 3).** Avto uni faqat Adreno 740+, Immortalis G720+, Xclipse 940+ va kamida 7 GB xotirada tanlaydi (`kod/asosiy.gd daraja`), sig'masa `_moslash` o'zi Yuqoriga tushiradi. S20 Ultra Avto da Ultra olmaydi, qo'lda tanlash mumkin.
+| | Yuqori (2) | Ultra (3) |
+|---|---|---|
+| 3D tiniqligi, eng ko'pi | 1080p | 1440p |
+| MSAA / qiya tekstura tiniqligi | 2x / loyiha sozlamasi | 4x / 16x |
+| Soya xaritasi, masofasi, cheti | 2048, 100% | 4096, 135%, yumshoqroq |
+| Burchak soyasi (SSAO) | yo'q | bor |
+| Yaqin o't, zarralar | 100% | 150%, 160% |
+| Batafsil bino masofasi | 105 m | 168 m |
+| Ko'rinish masofasi (uzoq shaharlar) | 620 m | 900 m |
+| Bozor xaridorlari | 26 | 32 |
+
+Ekran aksi (SSR), global yorug'lik (SDFGI, VoxelGI) va hajmli tuman Godot Compatibility chizgichida yo'q. Chizgichni Vulkan ga o'tkazish yangi APK talab qiladi: egasidan so'raladi.
+
+**O'lchov (serverda, telefonda emas; 0.35 -> 0.36).** Chizish buyrug'i, uchburchak, videoxotira:
+| Sahna | Yuqori 0.35 | Yuqori 0.36 | Ultra 0.36 |
+|---|---|---|---|
+| Dunyo, Samarqand | 161, 898 ming, 265 MB | 176, 1294 ming, 353 MB | 194, 1451 ming, 355 MB |
+| Dunyo, Xonbaliq | 109, 845 ming | 111, 1128 ming | 112, 1328 ming |
+| Jang, Ilyos | 92, 579 ming | 91, 685 ming | 91, 848 ming |
+| Jang, Samarqand | 117, 793 ming | 117, 872 ming | 115, 998 ming |
+
+Tejamkor, Samarqand: 696 -> 990 ming uchburchak, 149 -> 213 MB. Bu oshish batafsil modellar va butun odamlar hisobiga; kuchsiz telefonda FPS pasayishi mumkin.
+
 ## Tekshirildi, o'zgartirish kerak bo'lmadi (0.35)
 Chizish buyrug'i 53-161 (juda kam), shu sababli HLOD va to'siq ortini kesish foyda bermaydi. LOD, MultiMesh, ETC2 siqish, 64 m bo'lakli dunyo, fonda yuklash, shaderni oldindan qizdirish, navbatlab o'ylaydigan askarlar oldin ham bor edi. 30 000 kishilik jangda skript kadrga o'rtacha 3,8-6,0 ms (serverda, o'lchagich bilan), fizika 0,8 ms dan kam.
 
@@ -107,6 +145,9 @@ Chizish buyrug'i 53-161 (juda kam), shu sababli HLOD va to'siq ortini kesish foy
 - Balandlik xaritasi va uning nusxasi ~46 MB operativ xotira (`kod/olam.gd yer_yukla`): har kadr kerak.
 - Dunyo birinchi ochilishi serverda ~4 soniya, ko'pi teksturani ochishga ketadi.
 - Videokartani nomidan tanish taxminiy; xatosini `_moslash` tuzatadi, lekin faqat pastga.
+
+## Sinov natijasi (0.36)
+To'liq to'plam: 16 yo'l, darvoza, to'siq, jang va qamallar joyida. "karvondan o'ta olmadi" (Suchjou) bir marta chiqdi, qayta ikki yurishda chiqmadi: avvaldan bor tasodifiy holat. O'rta modellar ixchamlangach `sozlama, mahalla, uy, yuklash, darvoza, tosiq, qamal` qayta o'tdi. Telefonda FPS o'lchanmagan.
 
 ## Sinov natijasi (0.35)
 To'liq to'plam: yo'llar 16 dan 16, janglar va qamallar joyida. Bitta qator chiqdi, "suruv hurkmadi": sinovning o'zi chegarada edi (0.34 kodida ham 20 dan 2). To'plam ketgandan keyin `kod/asosiy.gd` da ikki joy (bir sahnada bir pog'ona, tozalash faqat dunyoda) o'zgardi; `sozlama`, `yuklash`, `jism` qayta o'tdi.
@@ -156,4 +197,4 @@ To'liq to'plam o'tdi, faqat karvon sinovi bir joyda yiqildi (yuqoridagi ma'lum k
 To'liq to'plam o'tdi, faqat yuqoridagi karvon sinovi bir joyda (suchjou) yiqildi. Paket ichidan dunyo, jang va saroy ochildi. Buyruqlar: `asbob/sinov.sh`, `TQ_KALIT=<kalit papkasi> asbob/chiqar.sh`.
 
 ## Keyingi qadam
-Egasidan telefon natijasini (S20 Ultra 5G: FPS, tiniqlik foizi) olish: 0.34 va 0.35 faqat serverda o'lchangan. Keyin 3-bosqichning qolgani (yuz shakllari, qo'l, poyabzal), so'ng 6-bosqich (yorug'lik).
+Egasidan telefon natijasini olish (S20 Ultra 5G, shahar yonida FPS: Yuqori va Ultra). Keyin 0.37: tabiat va shimoliy shaharlar, 0.38: odamlar (yuqoridagi "3D modellarni qayta yasash" bo'limi). So'ng eski rejadagi 6-bosqich (yorug'lik), 7 (HUD va kamera), 8 (telefon sinovi).
