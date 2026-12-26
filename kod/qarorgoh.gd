@@ -250,6 +250,7 @@ func _sozlama() -> void:
 			O.fonlar({"yurish": 0.9}))
 		q.add_child(s)
 		v.add_child(q)
+	var masofa: Array[Callable] = [] # ko'rish va hisob masofasi bir-biridan mustaqil
 	var q := Ui.qator()
 	q.add_child(Ui.yozuv("Grafika"))
 	var tg: Array[Button] = []
@@ -257,19 +258,38 @@ func _sozlama() -> void:
 		for k in 5: tg[k].modulate = Color.WHITE if k == H.s.grafika or k == 4 and H.s.avto else Color(0.6, 0.6, 0.6)
 	for i in 5:
 		tg.append(Ui.tugma(["Tejamkor", "O'rta", "Yuqori", "Ultra", "Avto"][i], func():
-			H.s.avto = i == 4
-			H.s.grafika = H.asosiy.telefon() if i == 4 else i
+			H.s.avto = false
+			H.s.grafika = mini(i, 3)
+			if i == 4: H.asosiy.avto_sozla()
+			for f: Callable in masofa: f.call()
 			rang.call(), [125, 95, 105, 95, 95][i]))
 		q.add_child(tg[i])
 	rang.call()
 	v.add_child(q)
-	for x: Array in [["Batareyani tejash (30 FPS)", "tejash"], ["Zarbada tebranish", "titra"], ["FPS va tiniqlikni ko'rsatish", "fps"]]:
+	for x: Array in [["Ko'rish masofasi", "korish", ["Yaqin", "O'rta", "Uzoq", "Juda uzoq"]], ["Hisob masofasi", "hisob", ["Yaqin", "O'rta", "Uzoq"]]]:
+		var qm := Ui.qator()
+		var lm := Ui.yozuv(x[0])
+		lm.custom_minimum_size.x = 230
+		qm.add_child(lm)
+		var tm: Array[Button] = []
+		masofa.append(func() -> void: for i in tm.size(): tm[i].modulate = Color.WHITE if i == H.s[x[1]] else Color(0.6, 0.6, 0.6))
+		var yangila: Callable = masofa[-1]
+		for i in x[2].size():
+			tm.append(Ui.tugma(x[2][i], func():
+				H.s[x[1]] = i
+				yangila.call(), 125 if i == 3 else 100))
+			qm.add_child(tm[i])
+		yangila.call()
+		v.add_child(qm)
+	var qk := Ui.qator()
+	v.add_child(qk)
+	for x: Array in [["Tejash (30 FPS)", "tejash", 250], ["Tebranish", "titra", 200], ["FPS ko'rsat", "fps", 220]]:
 		var c := CheckButton.new()
 		c.text = x[0]
 		c.button_pressed = H.s[x[1]]
-		c.custom_minimum_size.y = 56
+		c.custom_minimum_size = Vector2(x[2], 56)
 		c.toggled.connect(func(k): H.s[x[1]] = k)
-		v.add_child(c)
+		qk.add_child(c)
 	var oxir := Ui.qator()
 	v.add_child(oxir)
 	oxir.add_child(Ui.tugma("Mualliflar", func():

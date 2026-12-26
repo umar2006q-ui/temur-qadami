@@ -33,8 +33,7 @@ func _ready() -> void:
 	H.yukla()
 	H.asosiy = self
 	if yuk and not FileAccess.file_exists(H.FAYL): # ilk ochilish: telefonga qarab. Eski saqlovda o'yinchi tanlagani qoladi
-		H.s.avto = true
-		H.s.grafika = telefon()
+		avto_sozla()
 	add_child(O.new())
 	var q := CanvasLayer.new()
 	q.layer = 90
@@ -65,6 +64,26 @@ func _ekran_tez() -> void: # Android ilovaga ko'pincha 60 Hz beradi: ekranning e
 		l.preferredRefreshRate = hz
 		oy.setAttributes(l)))
 
+func avto_sozla() -> void: # telefonning xotirasi, grafika chipi va protsessoriga qarab
+	H.s.avto = true
+	H.s.grafika = telefon()
+	H.s.korish = [0, 1, 1, 2][H.s.grafika]
+	var mhz := 0
+	for i in OS.get_processor_count(): mhz = maxi(mhz, int(FileAccess.get_file_as_string("/sys/devices/system/cpu/cpu%d/cpufreq/cpuinfo_max_freq" % i)) / 1000)
+	H.s.hisob = protsessor(OS.get_processor_count(), mhz)
+
+static func protsessor(yadro: int, mhz: int) -> int: # hisob masofasi: 0 yaqin, 1 o'rta, 2 uzoq. Chastotani tizim bermasa (0) yadro soniga qaraladi
+	return 0 if yadro < 6 or mhz > 0 and mhz < 2100 else 2 if yadro >= 8 and mhz >= 3000 else 1
+
+var issiq := 0 # Android: 0 salqin ... 3 kuchli qizigan, 4 xavfli
+var _issiq_t := 0
+func _harorat() -> void: # telefon qizib ketsa tizim o'zi protsessorni qattiq bo'g'adi: undan oldin yukni o'zimiz kamaytiramiz (Android 10 dan boshlab)
+	_issiq_t = (_issiq_t + 1) % 5
+	if _issiq_t != 1 or not Engine.has_singleton("AndroidRuntime"): return
+	var a = Engine.get_singleton("AndroidRuntime").getActivity()
+	var x = a.getSystemService("power") if a else null
+	if x and x.has_java_method("getCurrentThermalStatus"): issiq = int(x.getCurrentThermalStatus())
+
 static func telefon() -> int: return daraja(OS.get_memory_info().physical / 1048576.0, RenderingServer.get_video_adapter_name())
 
 static func daraja(mb: float, gpu: String) -> int: # 0 Tejamkor, 1 O'rta, 2 Yuqori, 3 Ultra. shortcut: nomiga qarab taxmin, xatosini _moslash haqiqiy kadr tezligidan tuzatadi
@@ -84,7 +103,8 @@ static func daraja(mb: float, gpu: String) -> int: # 0 Tejamkor, 1 O'rta, 2 Yuqo
 
 func maqsad(hz := DisplayServer.screen_get_refresh_rate()) -> int: # shu ekranda nechta kadr kerak
 	hz = 60.0 if hz < 1.0 else minf(hz, 120.0)
-	if H.s.tejash: hz = minf(hz, 30.0)
+	if H.s.tejash or issiq >= 4: hz = minf(hz, 30.0)
+	elif issiq == 3: hz = minf(hz, 60.0)
 	return roundi(minf(hz, _shift.get(_ekran, hz)))
 
 func sabab() -> String: # Android ilova nega yopilganini aytadi (Android 11 dan boshlab)
@@ -214,16 +234,17 @@ func _process(dt: float) -> void:
 	var fps := _kadr / _vaqt
 	_vaqt = 0.0
 	_kadr = 0
+	_harorat()
 	_moslash(fps, maqsad())
 
 func _moslash(fps: float, m: int, hz := DisplayServer.screen_get_refresh_rate()) -> void: # avval uzoqdagilar, keyin aniqlik yengillashadi. Maqsad 60 dan pastga tushmaydi, yengil joyda hammasi qaytib ko'tariladi
 	var v := get_viewport()
 	var g: int = H.s.grafika
 	var tk := minf(1.0, (1440.0 if g == 3 else 1080.0) / maxf(720.0, minf(v.size.x, v.size.y))) # 1440p ekranda 3D faqat Ultrada to'liq, boshqasida 1080p
-	var yuqori: float = [0.75, 0.9, 1.0, 1.0][g] * tk
-	var past := yuqori - 0.1 if m > 61 else PAST * tk # 120 uchun tasvir xiralashtirilmaydi: 60 ga tushiladi
+	var yuqori: float = [0.75, 0.9, 1.0, 1.0][g] * tk * (0.85 if issiq >= 3 else 1.0)
+	var past := yuqori - 0.1 if m > 61 else minf(yuqori, PAST * tk) # 120 uchun tasvir xiralashtirilmaydi: 60 ga tushiladi
 	Engine.max_fps = m
-	if fps_y: fps_y.text = "%d / %d FPS   tiniqlik %d%%   uzoqdagilar %d%%" % [roundi(fps), m, roundi(v.scaling_3d_scale * 100.0), roundi(Jangchilar.lod * 100.0)] if H.s.fps else ""
+	if fps_y: fps_y.text = "%d / %d FPS   tiniqlik %d%%   uzoqdagilar %d%%%s" % [roundi(fps), m, roundi(v.scaling_3d_scale * 100.0), roundi(Jangchilar.lod * 100.0), "   telefon qizidi" if issiq >= 3 else ""] if H.s.fps else ""
 	_kut = maxi(0, _kut - 1)
 	if fps < m * 0.92:
 		_kut = 20
@@ -241,6 +262,7 @@ func _moslash(fps: float, m: int, hz := DisplayServer.screen_get_refresh_rate())
 			elif _tushdi: pass
 			elif _past >= 8 and g and H.s.avto: # shu sahnada hammasi eng yengil, baribir ulgurmayapti: keyingi sahna bir daraja past ochiladi
 				H.s.grafika = g - 1
+				H.s.hisob = maxi(0, H.s.hisob - 1)
 				_tushdi = true
 				_past = 0
 			elif _past >= 8 and not g and m > 31 and fps < 50.0: # faqat Tejamkorda: sakrab turgan 40 dan tekis 30 yaxshi

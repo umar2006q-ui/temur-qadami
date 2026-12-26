@@ -18,11 +18,13 @@ const ESHIK := { # uy eshigining yuzi: x, z, burchak, eni, bo'yi, pasti (modella
 const FASAD := {"hovli4": ["fasadx", 1.2, -2.2, 0.0], "hovli5": ["fasadx", 1.2, -1.9, 0.0], "hovli10": ["fasadr", -3.4, 3.1, 0.0]} # modelida eshigi yo'q hovlilarga
 const ICH_UY := {"xitoy": "hovli4", "rus": "hovli8"} # qal'a ichidagi uyda kim yashaydi (Oila.tuz)
 const Jangchilar = preload("res://kod/jangchilar.gd")
+const Motor = preload("res://kod/motor.gd")
 const N := 6 # shader bir vaqtda ko'radigan joylar
 static var J: Dictionary
 static var ICH: Dictionary # qal'a ichi: buyumlar, daraxtlar, uy eshiklari, odam yuradigan nuqtalar
 var chigirlar: Array = [] # aylanib turgan g'ildiraklar joyi
-var joylar := {} # nom -> {c, a, q: joylashuv, uy: [[model, joyi, burchak, balandlik]], kat: 64 m katak -> daraxtlar}
+var motor := Motor.new()
+var joylar := {} # nom -> {c, a, q: joylashuv, uy: [[model, joyi, burchak, balandlik, nomi, Transform3D]], kat: 64 m katak -> daraxtlar}. Kalitlari qosh() da to'liq ochiladi: orqa ip o'qiyotganda lug'at qayta tuzilmaydi
 var mm: Array = [] # har modelning yaqin va uzoq MultiMeshi
 var soya: Array = [] # yaqin hovlilarning soyasi (o'rta model), rus hovlilarida null
 var bm: Array[MultiMesh] = [] # BUYUM tartibida, har biriga ikkitadan: yaqindagisi va 24 m dan narida yengili
@@ -30,11 +32,13 @@ var matlar: Array = []
 var yaqin: Array = [] # shaderdagi joylar, eng yaqini birinchi
 var tun := 0.0
 var oxirgi := Vector2.INF
+var R_KAT := 0.0 # eng katta joyning radiusi
 var kor: Array = [] # atrofdagi hovlilar: [model, yaqin yoki uzoq, joylashuvi, joyi]
 var nurlar: Array[OmniLight3D] = [] # tunda eng yaqin ikki fonus chindan yoritadi
 const UZOQ := 1000.0 # bundan narida hovli bir necha piksel
 
 func _init() -> void:
+	motor.olindi = tasdiq
 	if J.is_empty(): J = Siqiq.json("mahalla.json")
 	if ICH.is_empty(): ICH = Siqiq.json("ichkari.json")
 
@@ -49,7 +53,7 @@ func boshla(mat: Material, rus: Material) -> void:
 			var m := MultiMesh.new()
 			m.transform_format = MultiMesh.TRANSFORM_3D
 			m.mesh = Yer.mesh_ol(load(_model(nom, u)))
-			m.instance_count = [16, 40, 260][u]
+			m.instance_count = [16, 40, int(260 * maxf(1.0, Motor.korish() ** 2))][u]
 			m.visible_instance_count = 0
 			var i := MultiMeshInstance3D.new()
 			i.multimesh = m
@@ -87,14 +91,20 @@ func boshla(mat: Material, rus: Material) -> void:
 		nurlar.append(l)
 
 func qosh(nom: String, tur: String, c: Vector2, a: float) -> void:
+	motor.qosh(nom, c)
 	if not J.has(tur): return
-	joylar[nom] = {"c": c, "a": a, "q": J[tur], "uy": [], "by": [], "ich": [], "kat": {}, "tayyor": false, "tur": tur, "ib": []}
+	joylar[nom] = {"c": c, "a": a, "q": J[tur], "tur": tur, "din": ""}
+	bosh(nom)
+	R_KAT = maxf(R_KAT, J[tur].R)
 	var R: float = J[tur].R # atrofi sug'oriladi: o't va daraxt ko'proq o'sadi
 	var k := Olam.K * 2.0
 	for z in range(int(-R / k), int(R / k) + 1):
 		for x in range(int(-R / k), int(R / k) + 1):
 			var p := c + Vector2(x, z) * k
 			Olam.yashart(p.x, p.y, 0.85 * smoothstep(R, R * 0.62, c.distance_to(p)))
+
+func bosh(nom: String) -> void: # xotiradan chiqadi; kerak bo'lsa aynan o'zi qayta quriladi. ish: qurilish holati, yo va uyl: ko'chalar tarmog'i va uylar ro'yxati (kod/aholi.gd)
+	joylar[nom].merge({"uy": [], "by": [], "ich": [], "kat": {}, "ib": [], "tayyor": false, "qur": false, "ish": [], "yo": null, "uyl": null}, true)
 
 static func dunyo(j: Dictionary, x: float, z: float) -> Vector2: return j.c + Vector2(x, z).rotated(-j.a)
 
@@ -103,11 +113,19 @@ static func eshik(m: String, p: Vector2, a: float, y: float) -> Dictionary: # p 
 	return {"p": p + Vector2(e[0], e[1]).rotated(-a), "a": a + e[2], "t": Vector2(sin(a + e[2]), cos(a + e[2])), "en": e[3], "b": e[4], "y": y + e[5]}
 
 static var _yol: Array = [] # katta yo'llar: [chegarasi, nuqtalari]
-func _yasa(j: Dictionary) -> void:
-	while not j.tayyor: _bolak(j)
+var qurildi: Array = [] # orqa ip qurib bo'lgan, asosiy ip hali olmagan joylar
+func tasdiq() -> void: # asosiy ip joyni shundan keyingina ishlatadi: chala ko'rinib qolmaydi
+	for j: Dictionary in qurildi: j.tayyor = true
+	qurildi.clear()
 
-func _bolak(j: Dictionary) -> void: # joy qurilishining bitta bo'lagi: yaqinlashguncha har kadrda bittadan, kadr qotmaydi
-	if not j.has("ish"):
+func _yasa(j: Dictionary) -> void:
+	var asosiy := OS.get_thread_caller_id() == OS.get_main_thread_id()
+	if asosiy: motor.kut()
+	while not j.qur: _bolak(j)
+	if asosiy: tasdiq()
+
+func _bolak(j: Dictionary) -> void: # joy qurilishining bitta bo'lagi
+	if j.ish.is_empty():
 		var yl := [] # yaqindan o'tgan katta yo'llar
 		if _yol.is_empty(): for y: Array in Olam.J.yol:
 			var p := PackedVector2Array()
@@ -119,7 +137,7 @@ func _bolak(j: Dictionary) -> void: # joy qurilishining bitta bo'lagi: yaqinlash
 		for y: Array in _yol: if y[0].grow(j.q.R + 21.0).has_point(j.c):
 			var p: PackedVector2Array = y[1]
 			for i in range(1, p.size()): if Geometry2D.get_closest_point_to_segment(j.c, p[i - 1], p[i]).distance_to(j.c) < j.q.R + 20.0: yl.append([p[i - 1], p[i]])
-		j["ish"] = [yl, joylar.values().filter(func(o): return o != j and o.c.distance_to(j.c) < o.q.R + j.q.R), 0, 0, 0] # yo'llar, yaqin qo'shnilar (yerni teng bo'lishadi), nechta uy, qaysi bosqich, ibodatxona uchun nechta joy ko'rildi
+		j.ish = [yl, joylar.values().filter(func(o): return o != j and o.c.distance_to(j.c) < o.q.R + j.q.R), 0, 0, 0] # yo'llar, yaqin qo'shnilar (yerni teng bo'lishadi), nechta uy, qaysi bosqich, ibodatxona uchun nechta joy ko'rildi
 		return
 	var ish: Array = j.ish
 	var yl: Array = ish[0]
@@ -146,8 +164,10 @@ func _bolak(j: Dictionary) -> void: # joy qurilishining bitta bo'lagi: yaqinlash
 				if j.ib.any(func(b): return b[0].distance_to(p) < 14.0): continue # ibodat maydonida daraxt bo'lmaydi
 				if not qosh_.any(func(o): return o.c.distance_to(p) < j.c.distance_to(p)) and not yl.any(func(s): return Geometry2D.get_closest_point_to_segment(p, s[0], s[1]).distance_to(p) < 6.0):
 					j.kat.get_or_add(Vector2i((p / 64.0).floor()), []).append([int(d[0]), p, d[3]])
-			j.erase("ish")
-			j.tayyor = true
+			for u: Array in j.uy: u.append(Transform3D(Basis(Vector3.UP, u[2]), Vector3(u[1].x, u[3], u[1].y)))
+			j.ish = []
+			j.qur = true
+			qurildi.append(j)
 
 func _uy(j: Dictionary, u: Array, yl: Array, qosh_: Array) -> void:
 	var p := dunyo(j, u[1], u[2])
@@ -172,10 +192,11 @@ func _uy(j: Dictionary, u: Array, yl: Array, qosh_: Array) -> void:
 		var f: Array = FASAD[u[0]]
 		j.by.append([BUYUM.find(f[0]), p + Vector2(f[1], f[2]).rotated(-j.uy[-1][2]), j.uy[-1][2] + f[3], j.uy[-1][3], f[0], p])
 
-var navbat: Array[String] = [] # yaqinlashib kelayotgan, hali qurilmagan joylar
-func oldindan() -> void: # har kadrda chaqiriladi
-	while navbat and joylar[navbat[-1]].tayyor: navbat.pop_back()
-	if navbat: _bolak(joylar[navbat[-1]])
+func mintaqalar(tp: Vector2) -> void: # yaqin mintaqalarning joylari orqa ipda oldindan quriladi, uzoqdagisi chiqadi
+	if not motor.bosh(): return # orqa ip o'qiyotgan joy ostidan olib qo'yilmasin
+	var r := motor.yangila(tp, UZOQ * maxf(1.0, Motor.korish()) + R_KAT + 300.0)
+	for k: String in r[1]: if joylar.has(k): bosh(k)
+	for k: String in r[0]: if joylar.has(k): motor.ber(1, "joy", _yasa.bind(joylar[k]), func(_n): pass)
 
 func _buyumlar(j: Dictionary, u: Array) -> void: # hovlining ko'cha devori yoniga; joyi doim bir xil
 	var nom: String = u[4]
@@ -295,9 +316,11 @@ func _ibodatxona(j: Dictionary, yl: Array, qosh_: Array, boshi: int) -> bool: # 
 func katakda(k: Vector2i) -> Array: # shu katakka tegadigan joylar
 	var o := Vector2(k) * 64.0 + Vector2(32, 32)
 	var r := []
-	for j: Dictionary in joylar.values():
+	for n in motor.atrof(o, R_KAT + 48.0):
+		if not joylar.has(n): continue
+		var j: Dictionary = joylar[n]
 		if j.c.distance_to(o) > j.q.R + 48.0: continue
-		if not j.tayyor: _yasa(j)
+		if not j.qur: _yasa(j)
 		r.append(j)
 	return r
 
@@ -332,50 +355,70 @@ func chiz(kp: Vector2, kf: Vector2) -> void: # uzoq hovlilardan faqat kamera old
 		for u in 3: mm[i][u].visible_instance_count = n[i][u]
 		if soya[i]: soya[i].visible_instance_count = n[i][0]
 
-func yangila(tp: Vector2) -> void:
-	if oxirgi.distance_to(tp) < 6.0: return
+func yangila(tp: Vector2) -> void: # darrov: dunyo ochilayotganda
+	motor.kut()
 	oxirgi = tp
-	kor.clear()
+	_qoy(_tanla(tp, _batafsil()))
+
+func yangila_ort(tp: Vector2) -> void: # yurganda: tanlash orqa ipda
+	if oxirgi.distance_to(tp) < 6.0 or motor.bor("uylar"): return
+	oxirgi = tp
+	motor.ber(3, "uylar", _tanla.bind(tp, _batafsil()), _qoy)
+
+func _batafsil() -> float: return Jangchilar.lod * [0.6, 0.8, 1.0, 1.5][H.s.grafika]
+
+func _tanla(tp: Vector2, L: float) -> Array: # atrofdagi uy va buyumlar qaysi modelda chiziladi: faqat hisob, sahnaga tegmaydi
+	var uy := []
 	var soni := []
 	for i in NOM.size(): soni.append([0, 0])
-	var L: float = Jangchilar.lod * [0.6, 0.8, 1.0, 1.5][H.s.grafika]
+	var chek := UZOQ * Motor.korish()
 	var tr := []
-	for k: String in joylar:
+	for k in motor.atrof(tp, maxf(2600.0, chek + R_KAT)):
+		if not joylar.has(k): continue
 		var j: Dictionary = joylar[k]
 		var uz: float = j.c.distance_to(tp)
-		if uz > 2600.0: continue
 		tr.append([uz - j.q.R, k])
-		if uz > j.q.R + UZOQ:
-			if uz < j.q.R + UZOQ + 300.0 and not j.tayyor and not k in navbat: navbat.append(k)
-			continue
-		if not j.tayyor: _yasa(j)
+		if uz > j.q.R + chek: continue
+		if not j.qur: _yasa(j)
 		for u: Array in j.uy:
 			var d2: float = u[1].distance_squared_to(tp)
-			if d2 > UZOQ * UZOQ: continue
+			if d2 > chek * chek: continue
 			var yq := 0 if d2 < 1000.0 * L * L else 1 if d2 < 5600.0 * L * L else 2
 			while yq < 2 and soni[u[0]][yq] >= mm[u[0]][yq].instance_count: yq += 1
 			if yq < 2: soni[u[0]][yq] += 1
-			kor.append([u[0], yq, Transform3D(Basis(Vector3.UP, u[2]), Vector3(u[1].x, u[3], u[1].y)), u[1]])
-	for m in bm: m.visible_instance_count = 0
-	var fonus := []
-	chigirlar.clear()
-	for k: String in joylar:
+			uy.append([u[0], yq, u[5], u[1]])
+	var by := [] # [bm raqami, joylashuvi, nomi, masofa]
+	var bn := PackedInt32Array()
+	bn.resize(bm.size())
+	for k in motor.atrof(tp, R_KAT + B_UZOQ):
+		if not joylar.has(k): continue
 		var j: Dictionary = joylar[k]
 		if j.c.distance_to(tp) > j.q.R + B_UZOQ: continue
 		for b: Array in j.by:
 			var uz: float = b[1].distance_to(tp)
-			var m := bm[b[0] * 2 + int(uz > 24.0 * L)]
-			if uz > (50.0 if b[4] == "fasadd" else B_UZOQ) or m.visible_instance_count >= m.instance_count: continue
-			var t := Transform3D(Basis(Vector3.UP, b[2]), Vector3(b[1].x, b[3], b[1].y))
-			m.visible_instance_count += 1
-			m.set_instance_transform(m.visible_instance_count - 1, t)
-			if b[4] == "chigir": chigirlar.append([m, m.visible_instance_count - 1, t])
-			if b[4] == "chiroq": fonus.append([uz, t * Vector3(0, 2.4, 1.1)])
+			var i: int = b[0] * 2 + int(uz > 24.0 * L)
+			if uz > (50.0 if b[4] == "fasadd" else B_UZOQ) or bn[i] >= bm[i].instance_count: continue
+			bn[i] += 1
+			by.append([i, Transform3D(Basis(Vector3.UP, b[2]), Vector3(b[1].x, b[3], b[1].y)), b[4], uz])
+	tr.sort()
+	return [uy, by, tr]
+
+func _qoy(n: Array) -> void:
+	kor = n[0]
+	var tr: Array = n[2]
+	for m in bm: m.visible_instance_count = 0
+	var fonus := []
+	chigirlar.clear()
+	for b: Array in n[1]:
+		var m := bm[b[0]]
+		m.visible_instance_count += 1
+		m.set_instance_transform(m.visible_instance_count - 1, b[1])
+		if b[2] == "chigir": chigirlar.append([m, m.visible_instance_count - 1, b[1]])
+		if b[2] == "chiroq": fonus.append([b[3], b[1] * Vector3(0, 2.4, 1.1)])
 	fonus.sort_custom(func(a, b): return a[0] < b[0])
 	for i in nurlar.size():
 		nurlar[i].set_meta("bor", i < fonus.size())
 		if i < fonus.size(): nurlar[i].position = fonus[i][1]
-	tr.sort()
 	yaqin.clear()
 	var jo := PackedVector4Array()
 	var jr := PackedVector4Array()

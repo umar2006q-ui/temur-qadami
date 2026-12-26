@@ -34,6 +34,9 @@ func _yur() -> void:
 	if tak[0] == "karvon":
 		await _karvon(H)
 		return
+	if tak[0] == "motor":
+		await _motor(H)
+		return
 	if tak[0] == "mahalla":
 		await _mahalla(H)
 		return
@@ -1314,6 +1317,131 @@ func _tosiq(H, joy: String) -> void: # har tomondan shaharga ot choptirib: Temur
 	for k in xato: if xato[k] > n * 0.01: print("XATO: ", k, " ichiga kiryapti")
 	quit()
 
+func _motor(H) -> void: # dunyo motori: mintaqalar, orqa ip, hisob masofasi. Natija eski usuldagidan farq qilmasligi kerak
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"otliq": 20, "dunyo_organdi": true, "soat": 9.0, "kun": 95}, true)
+	var W = load("res://kod/dunyo.gd")
+	W.Olam.yer_yukla()
+	var c: Vector2 = W.Olam.joy("samarqand")
+	H.s.joyim = [c.x + 100.0, c.y + 100.0]
+	var A = load("res://oyin.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	A.och("dunyo")
+	var j = A.joriy
+	await process_frame
+	j.set_process(false)
+	j.toxta = 1e9
+	var mt = j.mah.motor
+	mt.kut()
+	mt.navbat.clear()
+	var x := func(ok: bool, nima: String) -> void: if not ok: print("XATO: motor, ", nima)
+	seed(5)
+	# 1) mintaqa indeksi butun ro'yxatni aylanish bilan bir xil
+	x.call(mt.nomlar.size() == W.Olam.J.joy.size() + j.qishloqlar.size(), "indeksda %d joy" % mt.nomlar.size())
+	for i in 400:
+		var p: Vector2 = mt.joyi[randi() % mt.joyi.size()] + Vector2(randf_range(-2000, 2000), randf_range(-2000, 2000))
+		var r := randf_range(50.0, 4200.0)
+		var q := []
+		for n in mt.nomlar.size(): if mt.joyi[n].distance_squared_to(p) <= r * r: q.append(mt.nomlar[n])
+		x.call(Array(mt.atrof(p, r)) == q, "atrof %s %d" % [p.round(), r])
+	# 2) joylar va daraxt kataklari orqa ipda ham, asosiy ipda ham, qayta qurilganda ham bir xil
+	var surat := func(m: Dictionary) -> int: return hash([m.uy, m.by, m.ich, m.kat, m.ib, m.din])
+	for k: String in ["samarqand", "kesh", "xonbaliq", "moskva", "qaroqchi", "q3_1", "q40_0"]:
+		if not j.mah.joylar.has(k): continue
+		var m: Dictionary = j.mah.joylar[k]
+		if not m.tayyor: j.mah._yasa(m)
+		var h: int = surat.call(m)
+		j.mah.bosh(k)
+		x.call(m.uy.is_empty() and not m.tayyor, "chiqarilmadi " + k)
+		mt.ber(1, "joy", j.mah._yasa.bind(m), func(_n): pass)
+		mt.yur()
+		mt.kut()
+		x.call(m.tayyor and surat.call(m) == h, "qayta qurilgani boshqacha " + k)
+	var kt := Vector2i((j.tp / 64.0).floor())
+	for i in 12:
+		var k := kt + Vector2i(i % 4 - 2, i / 4 - 1)
+		var a: Array = j._katak_yarat(k)
+		mt.ber(1, "katak", j._katak_yarat.bind(k), func(n): x.call(hash([n[1], n[3]]) == hash([a[1], a[3]]), "daraxt katagi %s" % k))
+		mt.yur()
+		mt.kut()
+	# 3) yuklash va chiqarish: uzoqda hech narsa qolmaydi, chegarada yuklab-chiqarib turmaydi
+	for k: String in j.mah.joylar: j.mah.bosh(k)
+	mt.faol.clear()
+	for k: String in ["xonbaliq", "samarqand"]:
+		var p: Vector2 = W.Olam.joy(k)
+		j.mah.mintaqalar(p)
+		while mt.navbat:
+			mt.yur()
+			mt.kut()
+		var bor: Array = j.mah.joylar.keys().filter(func(n): return j.mah.joylar[n].tayyor)
+		var eng: float = bor.map(func(n): return j.mah.joylar[n].c.distance_to(p)).max()
+		x.call(bor.has(k) and eng < 4500.0, "%s atrofida %d joy qoldi, eng uzog'i %d m" % [k, bor.size(), eng])
+		j.mah.mintaqalar(p + Vector2(250, 0))
+		j.mah.mintaqalar(p)
+		x.call(not bor.any(func(n): return not j.mah.joylar[n].tayyor), "chegarada joy chiqib ketdi")
+	# 4) hisob masofasi: uzoqdagi jang yaqindagidek tugaydi, yo'ldagi to'da bir xil joyga yetadi (yo'l uchida burilganda yarim soniyalik qadamga, 5 m gacha farq qiladi)
+	var jang := func(uzoq: bool) -> Array: # [birinchi tomon yutgan ulushi, yutganida qolgani, davomiyligi]
+		var g := 0
+		var qol := 0.0
+		var vaqt := 0.0
+		for i in 400:
+			var l := PackedVector2Array([Vector2.ZERO, Vector2(500, 0)])
+			var o: Vector2 = j.tp + Vector2(3000 if uzoq else 0, 5000)
+			var a: Dictionary = j._toda_yasa("j", "buxoro", 30, l)
+			var b: Dictionary = j._toda_yasa("k", "qaroqchi", 24, l)
+			a.merge({"p": o, "raqib": b, "n": 30, "bosh": 30}, true)
+			b.merge({"p": o + Vector2(8, 0), "raqib": a, "n": 24, "bosh": 24}, true)
+			while a.has("raqib") and vaqt < 1e6:
+				j._urish(a, 0.5 if uzoq else 1.0 / 60.0)
+				if b.has("raqib"): j._urish(b, 0.5 if uzoq else 1.0 / 60.0)
+				vaqt += 0.5 if uzoq else 1.0 / 60.0
+			if b.hol == "qoch":
+				g += 1
+				qol += a.n
+		return [g / 400.0, qol / maxi(g, 1), vaqt / 400.0]
+	var y1: Array = jang.call(false)
+	var y2: Array = jang.call(true)
+	x.call(absf(y1[0] - y2[0]) < 0.1 and absf(y1[1] - y2[1]) < 1.5 and absf(y1[2] - y2[2]) < 1.5, "uzoqdagi jang boshqacha: %s %s" % [y1, y2])
+	j.todalar = j.todalar.filter(func(t): return t.p.distance_to(j.tp) > 800.0 and not t.has("ga")).slice(0, 6)
+	var bosh := []
+	for t: Dictionary in j.todalar:
+		var n := t.duplicate(true)
+		for i in 1200: j._qadam(n, 5.0, 1.0 / 60.0)
+		bosh.append([n.p, n.n, n.u])
+	for i in 1200:
+		j.kadr += 1
+		j.jang_kut = 99.0
+		j._toda_yur(1.0 / 60.0)
+	for i in bosh.size(): x.call(j.todalar[i].p.distance_to(bosh[i][0]) < 6.0 and j.todalar[i].n == bosh[i][1], "uzoqdagi to'da adashdi %s %s, yo'lda %.1f %.1f" % [j.todalar[i].p, bosh[i][0], j.todalar[i].u, bosh[i][2]])
+	# 5) joydan chiqib qaytganda odamlar qoldirilgan holida
+	j.kadr += 1
+	j.aho.chiz(1.0 / 60.0, Vector2.ZERO, Vector2.DOWN)
+	var ku: String = j.aho.joylar.keys()[0]
+	var od: Array = j.aho.joylar[ku].od.map(func(o): return o.p)
+	j.aho._chiq(ku)
+	x.call(j.aho._kir(ku).od.map(func(o): return o.p) == od, "odamlar holati saqlanmadi")
+	# tayyor yozuv sanoq boshi ko'chgach ham o'sha joyda chiziladi
+	var son := PackedFloat32Array(range(20))
+	var qat := [null, PackedFloat32Array()]
+	var eski: Vector2 = j.jch.asl
+	j.jch.asl = eski + Vector2(40, -30)
+	j.jch.qayta([[qat, 1, son]], eski)
+	x.call(qat[1].size() == 20 and qat[1][3] == 3.0 - 40.0 and qat[1][11] == 11.0 + 30.0 and qat[1][12] == 12.0, "yozuv siljimadi %s" % qat[1])
+	# 6) ikki masofa bir-biridan mustaqil
+	var M = load("res://kod/motor.gd")
+	for a in 4: for b in 3:
+		H.s.korish = a
+		H.s.hisob = b
+		x.call(is_equal_approx(M.korish(), [0.7, 1.0, 1.35, 1.7][a]) and is_equal_approx(M.hisob(), [0.6, 1.0, 1.6][b]), "masofalar")
+	for q: Array in [[8, 2840, 1], [8, 2730, 1], [8, 3390, 2], [8, 1800, 0], [4, 2400, 0], [8, 0, 1]]: x.call(A.protsessor(q[0], q[1]) == q[2], "protsessor %s" % [q])
+	A.issiq = 3
+	x.call(A.maqsad(120.0) == 60, "qizigan telefonda 60 emas")
+	A.issiq = 4
+	x.call(A.maqsad(120.0) == 30, "juda qizigan telefonda 30 emas")
+	print("Qoidalar: motor tamom, uzoqdagi jang %s, yaqindagisi %s" % [y2, y1])
+	quit()
+
 func _mahalla(H) -> void: # hovlilar yo'l, suv va qo'shni shahar ustida emas; to'p, tovuq va bolalar jonli
 	H.s = H.YANGI.duplicate(true)
 	H.s.merge({"otliq": 20, "dunyo_organdi": true, "soat": 9.0, "kun": 95}, true)
@@ -1465,7 +1593,7 @@ func _aholi(H) -> void: # kun tartibi: kechasi uyda, tongda chiqadi, ibodatda sa
 	var tashqari := func(): return x.od.filter(func(o): return o.has("azo") and not o.uyda and o.ish != "posbon")
 	var orol: Dictionary = j.mah.joylar.issiqkol # bozori bor, uyi yo'q joy
 	if not orol.tayyor: j.mah._yasa(orol)
-	if j.aho._tuz("issiqkol").od.any(func(o): return not o.has("eshik") and (o.uyda or o.ish == "xaridor")): print("XATO: uysiz joyda xaridor bor")
+	if j.aho._kir("issiqkol").od.any(func(o): return not o.has("eshik") and (o.uyda or o.ish == "xaridor")): print("XATO: uysiz joyda xaridor bor")
 	yur.call(2.0, 60)
 	var kech: Array = tashqari.call().filter(func(o): return not o.has("tungi") and not o.has("toy"))
 	if kech.size() or not x.od.any(func(o): return o.has("tungi") and not o.uyda): print("XATO: kechasi ko'chada ", kech.size())
@@ -1531,6 +1659,7 @@ func _karvon(H) -> void: # karvonlar: yetib boradi, narxni o'zgartiradi, jonlisi
 		if c[1].size() < 3 or c[2][-1] < 300.0: print("XATO: karvon yo'li ", kv.dan, " ", kv.ga)
 	var kv: Dictionary = H.s.karvon[0] # Temurning yoniga keltiramiz
 	kv.merge({"dan": "samarqand", "ga": "buxoro", "m": "ipak", "u": 30.0, "hol": "yol", "soq": 0, "ozim": 0, "r": 77}, true)
+	j.todalar = j.todalar.filter(func(q): return q.davlat != "qaroqchi") # quvib kelgan to'da karvonni qochirsa, tunashini tekshirib bo'lmaydi
 	j.odamlar.clear()
 	K.jonli.clear()
 	j._karvonlar()

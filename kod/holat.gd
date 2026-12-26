@@ -3,7 +3,7 @@ extends RefCounted
 const Olam = preload("res://kod/olam.gd")
 const FAYL := "user://saqlov.json"
 const YANGI := {"kun": 1, "otliq": 6, "kamonchi": 2, "oltin": 60, "husayn": 50, "ittifoq": false,
-	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "avto": false, "tejash": false, "titra": true, "fps": false, "sezgir": 1.0, "boshlangan": false, "organdi": false,
+	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "avto": false, "tejash": false, "korish": 1, "hisob": 1, "titra": true, "fps": false, "sezgir": 1.0, "boshlangan": false, "organdi": false,
 	"egalik": {}, "kuch": {}, "munosabat": {}, "todalar": {}, "joyim": [], "nishon": "", "yol": 0.0, "soat": 8.0, "kuch_ot": 100.0, "dunyo_organdi": false,
 	"uylar": {}, "mol": {}, "sovut": 0, "oq": 0, # xonadonlar (kod/oila.gd), bozordan olingan mol, sovut darajasi va qo'shimcha o'q (kod/bozor.gd)
 	"olcham": 0, "yurish": [], "xabar": [], "usul": {}, "soliq": true, "karvon": [], "ombor": {}, "talangan": {}, # karvonlar va shaharlardagi mol (kod/karvon.gd)
@@ -529,7 +529,7 @@ static func saqla() -> void:
 static func yangi_oyin() -> void:
 	var eski := s
 	s = YANGI.duplicate(true)
-	for k in ["ovoz", "musiqa", "grafika", "avto", "tejash", "titra", "fps", "sezgir", "organdi"]: s[k] = eski[k]
+	for k in ["ovoz", "musiqa", "grafika", "avto", "tejash", "korish", "hisob", "titra", "fps", "sezgir", "organdi"]: s[k] = eski[k]
 	s.boshlangan = true
 	s.olcham = 2
 	Olam.yukla()

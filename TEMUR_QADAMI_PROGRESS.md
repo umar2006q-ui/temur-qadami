@@ -1,11 +1,13 @@
 # Temur qadami: ish holati
 Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtiring, birinchi tugamagan bosqichdan davom eting.
 
-- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.36 (26.12.2026). Undan oldingi qaytish nuqtasi: 0.35, `cdce0b4`.
+- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.37 (26.12.2026). Undan oldingi qaytish nuqtasi: 0.36, `93c745e`.
 - Hajm qoidasi (egasi 25.12.2026 da aniqlashtirdi): o'yinning umumiy hajmi muhim emas (1 GB ham mayli), HAR BIR YANGILANISH 97 MB dan oshmasin.
 - Yangilanish tizimi (0.32 dan): `yangilanish/oyin.pck` (0.32, 96,76 MB) asos bo'lib qoladi va O'ZGARTIRILMAYDI, `versiya.json` ham (0.31 va eskilar shu orqali 0.32 ga o'tadi). Keyingi versiyalar: `bash asbob/chiqar.sh` -> `yangilanish/q<versiya>.pck`, faqat o'zgargan fayllar (`godot --export-patch`), ro'yxati `qismlar.json`. Telefonda `kod/qismlar.gd` ularni ketma-ket ulaydi; ikki marta ochilmagan oxirgi qism o'zi olib tashlanadi. Versiya raqami har safar aniq 1 ga oshadi. `asosiy.tscn`, `kod/qismlar.gd`, `yuklovchi.gd` ni qism bilan yangilab bo'lmaydi.
 - Ehtiyot: `.godot` papkasi yo'qolsa va hamma narsa qayta import qilinsa, o'zgarmagan modellar ham qismga tushib, hajmni oshirishi mumkin. Tayyor qism ichini ko'rib chiqing.
 - APK 97 MB ga sig'maydi: 0.20 APK qoldi, yangi o'rnatgan odam ilova ichida yangilaydi.
+
+- **XARITA QULFI (egasining qat'iy talabi, 26.12.2026):** dunyo xaritasi, joylar o'rni, davlat chegaralari, yo'llar, daryo, tog', masshtab va koordinatalar HECH QACHON o'zgarmaydi. Optimallashtirish xaritani o'zgartirishni talab qilsa, qilinmaydi. `asbob/xarita_qulf.gd` hammasini 0.35 dan yozib olingan `asbob/xarita_qulf.json` bilan solishtiradi; `asbob/chiqar.sh` uni o'zi yurgizadi va farq bo'lsa chiqarmaydi. Bu json qayta yozilmasin.
 
 ## Bosqichlar
 1. [x] Temurga boshqa odam harakati o'tishi, ot tizzasi (sinov: `jism`, `mahalla`). Telefonda tasdiqlanishi kutilmoqda.
@@ -65,7 +67,7 @@ Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtirin
 ## Tezlik qoidalari (0.34)
 Tezlashtirish rasmni ham, o'yinni ham o'zgartirmaydi. Biror narsani kamaytirish (tiniqlik, soya, odam, daraxt, masofa) faqat egasidan so'rab qilinadi.
 - Ko'rinmaydigan askar `kod/jangchilar.gd boshla(kam)` da ajraladi: ekranga chizilmaydi, soyasi qoladi. Yangi olomon shu yo'ldan o'tsin.
-- Og'ir qurilish bir kadrda qilinmaydi: `kod/mahalla.gd oldindan()` va `_bolak()` joyni 300 m oldindan bo'laklab quradi, `kod/aholi.gd _tayyor()` ko'cha va uylar ro'yxatini bir marta hisoblaydi.
+- Og'ir qurilish asosiy ipda qilinmaydi: `kod/motor.gd` orqa ipida (pastda "Dunyo motori").
 - Daraxt katagi `PackedFloat32Array` bo'lib tayyor turadi (`kod/dunyo.gd _katak_yarat`, `_daraxt`): yuzlab `set_instance_transform` o'rniga bitta `buffer`.
 - `shader/ot.gdshaderinc`: ko'rinmaydigan o't erta to'xtaydi. `bor` ning ko'paytirish tartibi o'zgarmasin: yaxlitlash farqidan ingichka barg siljiydi.
 - Odam modeli yig'ilgach `asbob/odam/kesh.gd` yursin (`oyinga.sh` o'zi chaqiradi): har nuqta kamroq marta hisoblanadi.
@@ -109,8 +111,8 @@ Egasining talabi (26.12.2026): sifati yetmagan modellar noldan yasaladi, o'yin t
 - Uchburchak soni, 0.35 -> 0.36 (yaqin/o'rta/uzoq): Samarqand turidagi shahar 25,7 ming -> 118/37/4,3 ming; qal'a 8,4 -> 63/21/2,2; hovli 1,6-3,9 -> 7-25/2,8-5/0,2; mahalla masjidi 1,2 -> 11,5/3; rasta 0,6 -> 6,4/1,3.
 - Uzoqdagi odam va ot: `asbob/odam/uzoq.gd` va `uzoq.py`. 0.35 gacha 24 m dan uzoqdagi odamlarning ko'pi boshsiz, 64 m dan uzoqdagi ot tanasiz edi (soddalashtirgich mayda bo'lakni tashlab yuborgan). Endi har bo'lak o'z ulushi bilan yengillashadi. Yaqin modellari o'zgarmagan.
 
-**2-qism, 0.37: tabiat (qilinmagan):** qoya va xarsanglar, daraxtlar, butalar; shimoliy yog'och shahar (`rus`, `rqishloq*`, `qamalr_*`, `asbob/shimol.py`) hali eski modellarda va o'rta darajasi yo'q.
-**3-qism, 0.38: odamlar (qilinmagan):** dubulg'a va bosh kiyimlar silliqligi, zirh halqalari, mo'yna va pat chetlari, qo'l va poyabzal, ot anjomlari. Qurol modellari ham shu qismda ko'riladi.
+**2-qism, 0.38: tabiat (qilinmagan; 0.37 dunyo motoriga ketdi):** qoya va xarsanglar, daraxtlar, butalar; shimoliy yog'och shahar (`rus`, `rqishloq*`, `qamalr_*`, `asbob/shimol.py`) hali eski modellarda va o'rta darajasi yo'q.
+**3-qism, 0.39: odamlar (qilinmagan):** dubulg'a va bosh kiyimlar silliqligi, zirh halqalari, mo'yna va pat chetlari, qo'l va poyabzal, ot anjomlari. Qurol modellari ham shu qismda ko'riladi.
 
 **Ultra darajasi (`H.s.grafika` 3).** Avto uni faqat Adreno 740+, Immortalis G720+, Xclipse 940+ va kamida 7 GB xotirada tanlaydi (`kod/asosiy.gd daraja`), sig'masa `_moslash` o'zi Yuqoriga tushiradi. S20 Ultra Avto da Ultra olmaydi, qo'lda tanlash mumkin.
 | | Yuqori (2) | Ultra (3) |
@@ -134,10 +136,38 @@ Ekran aksi (SSR), global yorug'lik (SDFGI, VoxelGI) va hajmli tuman Godot Compat
 | Jang, Ilyos | 92, 579 ming | 91, 685 ming | 91, 848 ming |
 | Jang, Samarqand | 117, 793 ming | 117, 872 ming | 115, 998 ming |
 
+**Tuzatish (0.37 da topildi):** yuqoridagi uchburchak sonlari oshirib ko'rsatilgan. Nusxasi 0 ta MultiMesh chizilmaydi, lekin Godot hisoblagichi uni bir marta sanaydi. Bo'shlari yashirib o'lchanganda 0.36 Yuqori: Samarqand 200 m 782 ming, Xonbaliq 90 m 691 ming, Moskva 15 m 587 ming.
+
 Tejamkor, Samarqand: 696 -> 990 ming uchburchak, 149 -> 213 MB. Bu oshish batafsil modellar va butun odamlar hisobiga; kuchsiz telefonda FPS pasayishi mumkin.
 
+## Dunyo motori (0.37)
+Xarita ma'lumotini faqat o'qiydi. Hammasi `kod/motor.gd` da, sinovi `motor`.
+- **Bo'laklar.** Dunyo 512 m li mintaqalarga bo'lingan. Yaqinlashgan mintaqaning shaharcha va qishloqlari orqa ipda oldindan quriladi, uzoqlashgani (yana 1,5 mintaqa narida) xotiradan chiqadi. Hammasi urug'dan quriladi: qaytganda aynan o'zi chiqadi. Daraxtlar 64 m li kataklarda, shu orqa ipda 4 tadan tayyorlanadi. Shahar modeli bir chaqiriqda bittadan qo'yiladi. Yer to'ri oldingidek: markazga qarab yiriklashadigan halqalar, choksiz.
+- **Orqa ip qoidasi.** Bitta navbat, bir vaqtda bitta ish (`ber(muhimligi, kalit, hisob, qabul)`). `hisob` orqa ipda, faqat o'qiydi; `qabul` asosiy ipda. Asosiy ip `katak`, `kat_b`, `joylar` ro'yxatini faqat `motor.bosh()` bo'lganda o'zgartiradi. Darrov kerak bo'lsa `motor.kut()`.
+- **Ko'rish masofasi** (`H.s.korish`, 0,7 / 1 / 1,35 / 1,7): daraxt, uy, shahar modeli, odam va to'da qayergacha chiziladi. **Hisob masofasi** (`H.s.hisob`, 0,6 / 1 / 1,6): kim to'liq yashaydi. Ikkalasi Sozlamalarda alohida. "O'rta" 0.36 dagidek.
+- **Uch pog'onali hisob.** Yaqinda: hammasi har kadrda. O'rtada: o'ylashi 2-4 kadrda bir, joylashuvi 1/30-1/15 soniyada bir (`Motor.oraliq`, siljishi 2 pikseldan oshmaydi), orada tayyor yozuvi qayta chiziladi (`kod/jangchilar.gd yozuv, qayta`); sanoq boshi ko'chsa yozuv bekor qilinmaydi, siljitiladi. Uzoqda: to'da yarim soniyada bir marta, o'tgan vaqtiga yarasha yuradi; jangi zarbalab, yaqindagi ehtimol bilan davom etadi. 0.36 da 700 m dan uzoqlashsangiz begona jang qatnashchilari o'chib ketardi, endi jang oxirigacha boradi.
+- **Holat saqlanadi.** Joydan chiqib 3 o'yin soati ichida qaytsangiz, odamlar qoldirgan holida (`kod/aholi.gd xotira`, oxirgi 4 joy).
+- **Tuzatilgan xato.** Uzoq daraxtlar uchun joy (1100 dona) zich o'rmonda to'lib, ortiqchasi tasodifiy tashlab yuborilardi (Chunsin yonida keraklisi 4219). Joy kengaytirildi (4300), to'lsa eng uzoqdagisi tushib qoladi.
+- **Telefonga moslash.** Avto grafika bilan birga hisob masofasini ham tanlaydi (`protsessor()`: yadro soni va chastotasi). Android 10+ harorat darajasi (`_harorat`): 3 dan 60 kadr va tiniqlik 85%, 4 dan 30 kadr; sovisa qaytadi. Haqiqiy telefonda tekshirilmagan.
+- **Sinab ko'rilib, olinmadi: to'siq ortini yashirish.** Devor va uylar ufqi orqa ipda hisoblangan namuna yozildi. Yashiringan ulush kadrning 4-11% i, burchakdan chiqqan odam esa kechikib ko'rinardi.
+
+**O'lchov (0.36 -> 0.37), server, Yuqori, dunyo skriptining kadrga vaqti, yonma-yon, yadrolar almashtirilib 2 juftdan.** Telefonda o'lchanmagan.
+
+| Yo'l (10 s, 13 m/s) | o'rtacha, ms | p99, ms | eng uzun, ms | 8 ms dan og'ir kadr (600 dan) |
+|---|---|---|---|---|
+| qaroqchi -> samarqand | 3,67-4,08 -> 3,17-3,53 | 5,5-6,4 -> 4,2-5,4 | 10,7-11,4 -> 5,2-6,0 | 1 -> 0 |
+| kesh -> hirot | 6,79-7,07 -> 6,12-6,38 | 8,9-9,6 -> 7,7-9,1 | 10,2-12,1 -> 8,5-9,9 | 40-60 -> 2-24 |
+| xonbaliq -> datun | 5,07-5,17 -> 4,48-4,57 | 7,7-8,0 -> 6,9-7,2 | 9,2-9,8 -> 7,7-7,8 | 3-6 -> 0 |
+
+- Dunyo ochilishi (tekstura ochilgandan keyingi qismi): 2,7-3,0 -> 1,5-1,6 s.
+- Mintaqalararo safar 2,4 km (60 m/s, ot tezligidan ~5 barobar): kech qurilgan joy va shahar yo'q. 21 km safarda tayyor joylar 79 -> 26 ta. Xotira: qisqa yo'lda 6-9 MB ko'proq (ko'proq joy oldindan tayyor), 21 km dan keyin 207 -> 204 MB.
+- 550 m/s da (o'yinda bunday tezlik yo'q) shahar modellari 0.36 dagidan ko'proq kechikadi: bir chaqiriqda bittadan qo'yiladi.
+- Uchburchak (haqiqiy, bo'sh MultiMesh siz): Samarqand 200 m 782 -> 784 ming, Chunsin 658 -> 674 (qaytgan daraxtlar), Moskva 15 m 598 -> 602. Videokarta yuki kamaymagan: 0.37 protsessor va qotishlar haqida.
+- Tejab chizilgan kadr to'liq hisoblangani bilan solishtirildi (Kesh, Samarqand, Xonbaliq): o'rtacha siljish 0,07-0,15 piksel. Farq faqat 230 m dan narida, kadr chetida (30 600 dan 51 ta, 3 kadrgacha kechikish).
+- Uzoqdagi jang (zarbalab hisob) 400 jangda yaqindagisi bilan: g'alaba 89,5% va 91%, omon qolgani 17,5 va 17,8, davomi 22,6 va 22,4 s.
+
 ## Tekshirildi, o'zgartirish kerak bo'lmadi (0.35)
-Chizish buyrug'i 53-161 (juda kam), shu sababli HLOD va to'siq ortini kesish foyda bermaydi. LOD, MultiMesh, ETC2 siqish, 64 m bo'lakli dunyo, fonda yuklash, shaderni oldindan qizdirish, navbatlab o'ylaydigan askarlar oldin ham bor edi. 30 000 kishilik jangda skript kadrga o'rtacha 3,8-6,0 ms (serverda, o'lchagich bilan), fizika 0,8 ms dan kam.
+Chizish buyrug'i 53-161 (juda kam), shu sababli HLOD foyda bermaydi. LOD, MultiMesh, ETC2 siqish, 64 m bo'lakli dunyo, fonda yuklash, shaderni oldindan qizdirish, navbatlab o'ylaydigan askarlar oldin ham bor edi. 30 000 kishilik jangda skript kadrga o'rtacha 3,8-6,0 ms (serverda, o'lchagich bilan), fizika 0,8 ms dan kam.
 
 ## Qolgan og'ir joylar
 - Haqiqiy telefonda FPS, qizish va batareya hali o'lchanmagan: hamma son serverdan.
@@ -145,6 +175,10 @@ Chizish buyrug'i 53-161 (juda kam), shu sababli HLOD va to'siq ortini kesish foy
 - Balandlik xaritasi va uning nusxasi ~46 MB operativ xotira (`kod/olam.gd yer_yukla`): har kadr kerak.
 - Dunyo birinchi ochilishi serverda ~4 soniya, ko'pi teksturani ochishga ketadi.
 - Videokartani nomidan tanish taxminiy; xatosini `_moslash` tuzatadi, lekin faqat pastga.
+
+## Sinov natijasi (0.37)
+To'liq to'plam yakuniy kodda: 16 yo'ldan 16 tasi, darvoza, to'siq, jang va qamallar joyida. Bitta qator chiqdi, "karvon tunamadi": to'da yo'lovchini quvib, tunayotgan karvonga ~107 m yaqinlashsa karvon qochadi (o'yinning o'z qoidasi). Teng sharoitda 0.36 kodida ham, 0.37 da ham 94 tadan 6 marta. Sinovda endi qaroqchisiz tekshiriladi: 20 dan 20. `jism` dagi eski "sakrash" holati: urug' bilan 0.36 da 16 tadan 4, 0.37 da 16 tadan 3 marta.
+Yangi `motor` sinovi: indeks, yuklash va chiqarish, qaytganda aynan o'zi, orqa ip navbati, uzoqdagi jang, ikki masofaning mustaqilligi, yozuvni siljitish. Rasm (odamsiz) 0.36 bilan: Samarqand 56, Moskva 0, qaroqchi yo'li (Ultra) 0, Buxoro ichi (Ultra) 63 piksel farq; Chunsin 0,72% (qaytgan daraxtlar). Xarita qulfi: 191 joy, 72 davlat, 272 yo'l, 193 qishloq, 10716 uy, farq 0. Telefonda hech narsa o'lchanmagan (FPS, qizish, batareya).
 
 ## Sinov natijasi (0.36)
 To'liq to'plam: 16 yo'l, darvoza, to'siq, jang va qamallar joyida. "karvondan o'ta olmadi" (Suchjou) bir marta chiqdi, qayta ikki yurishda chiqmadi: avvaldan bor tasodifiy holat. O'rta modellar ixchamlangach `sozlama, mahalla, uy, yuklash, darvoza, tosiq, qamal` qayta o'tdi. Telefonda FPS o'lchanmagan.
@@ -197,4 +231,4 @@ To'liq to'plam o'tdi, faqat karvon sinovi bir joyda yiqildi (yuqoridagi ma'lum k
 To'liq to'plam o'tdi, faqat yuqoridagi karvon sinovi bir joyda (suchjou) yiqildi. Paket ichidan dunyo, jang va saroy ochildi. Buyruqlar: `asbob/sinov.sh`, `TQ_KALIT=<kalit papkasi> asbob/chiqar.sh`.
 
 ## Keyingi qadam
-Egasidan telefon natijasini olish (S20 Ultra 5G, shahar yonida FPS: Yuqori va Ultra). Keyin 0.37: tabiat va shimoliy shaharlar, 0.38: odamlar (yuqoridagi "3D modellarni qayta yasash" bo'limi). So'ng eski rejadagi 6-bosqich (yorug'lik), 7 (HUD va kamera), 8 (telefon sinovi).
+Egasidan telefon natijasini olish (S20 Ultra 5G, shahar yonida FPS: Yuqori va Ultra). Keyin 0.38: tabiat va shimoliy shaharlar, 0.39: odamlar (yuqoridagi "3D modellarni qayta yasash" bo'limi). So'ng eski rejadagi 6-bosqich (yorug'lik), 7 (HUD va kamera), 8 (telefon sinovi).

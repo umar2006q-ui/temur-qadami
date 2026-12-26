@@ -9,10 +9,18 @@ const Olam = preload("res://kod/olam.gd")
 const Yer = preload("res://kod/yer.gd")
 const Jangchilar = preload("res://kod/jangchilar.gd")
 const H = preload("res://kod/holat.gd")
+const Motor = preload("res://kod/motor.gd")
 const TOLA := {"tovuq": 0.9, "xoroz": 0.9, "it": 5.0, "sigir": 3.2, "qoy": 3.0, "echki": 3.0, "tuya": 3.0}
 const CHAQQON := {"it": 6.0, "sigir": 1.3, "qoy": 3.6, "echki": 4.2, "tuya": 1.0} # burilish tezligi, rad/s: faqat bosh qaragan tomonga yuradi
 var d: Node3D # dunyo sahnasi
 var joylar := {} # nom -> {od: odamlar, top, varrak...}
+var tayyorlar := {} # yaqinlashib kelayotgan joyning odamlari oldindan, bo'lib-bo'lib tuziladi: kirganda kadr qotmaydi
+var tuzilyapti := {}
+var xotira := {} # yaqinda chiqib ketilgan joy: [odamlari, soat]. Qaytilsa, hamma o'z ishi va holati bilan turadi
+const ESLA := 3.0 # shuncha o'yin soati; undan keyin kun vaqtiga qarab qaytadan tuziladi
+signal davom
+var shoshil := false
+var bolak := 0 # shu kadrdagi ish boshlangan vaqt, mks
 var tov_t := 3.0 # navbatdagi jonivor ovozigacha, soniya
 var top_m: MeshInstance3D
 var var_m: MeshInstance3D
@@ -85,24 +93,62 @@ func _uyli(x: Dictionary, o: Dictionary, h: Array, k: String) -> void: # odam sh
 	var azo: Dictionary = a[o.i % a.size()] if a else oi.azo[0]
 	o.merge({"uy_i": h[0], "eshik": h[1], "azo": azo, "kech": fposmod(o.r * 37.0, 1.0) * 1.2, "ibodatli": fposmod(o.r * 91.0, 1.0) < 0.75 and o.ish != "don"}, true)
 
-func _tuz(k: String) -> Dictionary: # shu joyning odamlari: har safar bir xil
+func _nafas() -> void: # bir kadrda ko'pi bilan 1 ms: qolgani keyingi kadrda davom etadi
+	if not shoshil and Time.get_ticks_usec() - bolak > 1000: await davom
+
+func _kir(k: String) -> Dictionary: # joyga kirildi: tayyor bo'lmasa shu yerning o'zida tugatiladi
+	var soat: float = H.s.kun * 24.0 + H.s.soat
+	var x: Dictionary = xotira[k][0] if xotira.has(k) and absf(soat - xotira[k][1]) < ESLA else {}
+	xotira.erase(k)
+	if x.is_empty():
+		shoshil = true
+		if not tayyorlar.has(k) and not tuzilyapti.has(k): _tuz(k)
+		davom.emit()
+		shoshil = false
+		x = tayyorlar[k]
+	tayyorlar.erase(k)
+	x.yangi = d.kadr + 45
+	return x
+
+func _chiq(k: String) -> void:
+	if joylar[k].toy.get("olov"): joylar[k].toy.olov.queue_free()
+	joylar[k].toy.erase("olov")
+	xotira[k] = [joylar[k], H.s.kun * 24.0 + H.s.soat]
+	if xotira.size() > 4: xotira.erase(xotira.keys()[0])
+	joylar.erase(k)
+
+func _oldindan(k: String, j: Dictionary) -> void: # joy yaqinlashyapti: ko'chalar tarmog'i orqa ipda, odamlari bo'lib-bo'lib
+	if joylar.has(k): return # hali yashayapti, hozir chiqadi
+	var m: RefCounted = d.mah.motor
+	if j.yo == null or j.uyl == null:
+		if not m.bor("odam"): m.ber(2, "odam", func(): return [_yollar(j), _uylar(j)], func(n):
+			j.yo = n[0]
+			j.uyl = n[1])
+	elif tuzilyapti.is_empty() and not tayyorlar.has(k) and not xotira.has(k):
+		for q: String in tayyorlar.keys(): if not q in d.mah.yaqin: tayyorlar.erase(q) # boshqa tomonga ketildi
+		_tuz(k)
+
+func _tuz(k: String) -> void: # shu joyning odamlari: har safar bir xil. Natijasi: tayyorlar[k]
+	tuzilyapti[k] = true
+	bolak = Time.get_ticks_usec()
 	var j: Dictionary = d.mah.joylar[k]
 	var q: Dictionary = j.q
 	var g := RandomNumberGenerator.new()
 	g.seed = hash(k)
-	var x := {"k": k, "j": j, "od": [], "top": Vector3.INF, "tv": Vector3.ZERO, "burul": Basis(), "yollar": _tayyor(j, "yo"), "yangi": d.kadr + 45, "oila": {}, "quvlar": {}, "toy": {}, "xavf": false, "ib": j.ib.map(func(b): return [b[0], b[1], 0]), "din": j.get("din", "islom"), "rasta": j.uy.filter(func(h): return h[4] == "bozor")}
+	var x := {"k": k, "j": j, "od": [], "top": Vector3.INF, "tv": Vector3.ZERO, "burul": Basis(), "yollar": _tayyor(j, "yo"), "yangi": 0, "oila": {}, "quvlar": {}, "toy": {}, "xavf": false, "ib": j.ib.map(func(b): return [b[0], b[1], 0]), "din": j.get("din", "islom"), "rasta": j.uy.filter(func(h): return h[4] == "bozor")}
 	var uylar: Array = _tayyor(j, "uyl")
 	var katta: bool = q.R > 150.0
 	var dasht: bool = q.dala.is_empty()
 	var ona := Mahalla.dunyo(j, 0.0, 34.0 if not katta else 96.0) # bolalar maydoni: qishloq oldida, shaharda darvoza ko'chasida
 	x.top_joy = Mahalla.dunyo(j, 22.0, 24.0) if not katta else Mahalla.dunyo(j, 27.0, q.kocha[1][0][1] if q.kocha.size() > 1 else 104.0)
 	var qosh := func(tur: String, ish: String, p: Vector2, bo: float, m := {}) -> Dictionary:
-		var o := {"tur": tur + "0", "tn": tur, "ish": ish, "p": p, "v": Vector2.ZERO, "yon": g.randf() * TAU, "f": g.randf() * 9.0, "r": g.randf_range(0.72, 1.15), "bo": bo, "u": g.randf() * 200.0, "t": g.randf_range(0.0, 6.0), "uy": p, "zb": 0.0, "i": x.od.size(), "am": ["", 0.0, 0.0], "fr": 0.0, "ot": 0.0, "oti": false, "uyda": false}
+		var o := {"tur": tur + "0", "tn": tur, "ish": ish, "p": p, "v": Vector2.ZERO, "yon": g.randf() * TAU, "f": g.randf() * 9.0, "r": g.randf_range(0.72, 1.15), "bo": bo, "u": g.randf() * 200.0, "t": g.randf_range(0.0, 6.0), "uy": p, "zb": 0.0, "kut": 0, "vq": -1.0, "yoq": false, "kesh": [], "ka": Vector2.ZERO, "i": x.od.size(), "am": ["", 0.0, 0.0], "fr": 0.0, "ot": 0.0, "oti": false, "uyda": false}
 		o["yk"] = o.yon
 		o.merge(m, true)
 		if Olam.tur(p.x, p.y).x < 0.2: x.od.append(o) # daryoda odam turmaydi
 		return o
 	for i in (26 if katta else 9): # ko'chada yurganlar
+		await _nafas()
 		var ki: int = g.randi() % q.kocha.size()
 		var u := g.randf() * 220.0
 		qosh.call("ayol" if i % 5 in [1, 3] else "yolovchi", "kocha", Mahalla.dunyo(j, _nuqta(q.kocha[ki], u).x, _nuqta(q.kocha[ki], u).y), g.randf_range(0.9, 0.96) if i % 5 in [1, 3] else g.randf_range(0.95, 1.06), {"k": ki, "u": u, "tz": g.randf_range(1.0, 1.5) * (1.0 if g.randf() < 0.5 else -1.0)})
@@ -120,6 +166,7 @@ func _tuz(k: String) -> Dictionary: # shu joyning odamlari: har safar bir xil
 	var kocha_uy := {} # ko'cha -> uylari
 	for h: Array in uylar: kocha_uy.get_or_add(h[2], []).append(h)
 	for o: Dictionary in x.od:
+		await _nafas()
 		if o.ish != "kocha": continue
 		var L: float = x.kocha[o.k].L
 		o.u = pingpong(o.u, L)
@@ -137,6 +184,7 @@ func _tuz(k: String) -> Dictionary: # shu joyning odamlari: har safar bir xil
 	var dalali := uylar.duplicate()
 	var bant := {}
 	for i in mini(12 if katta else 8, mini(dl.size(), dalali.size())): # har dehqonning o'z dalasi bor: uyiga eng yaqin bo'shi
+		await _nafas()
 		var h: Array = dalali.pop_at(g.randi() % dalali.size())
 		var hl: Vector2 = (h[1] - j.c).rotated(j.a)
 		var e := []
@@ -152,6 +200,7 @@ func _tuz(k: String) -> Dictionary: # shu joyning odamlari: har safar bir xil
 		var yaqinlar := uylar.duplicate() # bozorga yaqin xonadonlar
 		yaqinlar.sort_custom(func(a, b): return a[1].distance_squared_to(x.rasta[0][1]) < b[1].distance_squared_to(x.rasta[0][1]))
 		for i in [12, 18, 26, 32][H.s.grafika]:
+			await _nafas()
 			var ay: bool = i % 3 == 1
 			var o: Dictionary = qosh.call("ayol" if ay else "yolovchi", "xaridor", _rasta_oldi(x.rasta[i % x.rasta.size()], g.randf()), g.randf_range(0.9, 0.96) if ay else g.randf_range(0.95, 1.06))
 			o["ri"] = i % x.rasta.size()
@@ -161,6 +210,7 @@ func _tuz(k: String) -> Dictionary: # shu joyning odamlari: har safar bir xil
 		o.merge({"eshik": b[0] + Vector2(-sin(b[1]), -cos(b[1])) * 4.5, "ibodatli": true, "kech": 0.6, "saf": b}, true)
 	for i in 7: qosh.call("qiz" if i % 3 == 2 else "bola", "quv", ona + Vector2.from_angle(i * 0.9) * g.randf_range(2.0, 7.0), g.randf_range(0.60, 0.76), {"g": 0, "myd": ona, "mr": 7.0}) # quvlashmachoq
 	for td in (3 if katta else 1): # ko'chalarda yana bir necha to'da bola: biri quvlashadi, biri davra qurib oshiq o'ynaydi
+		await _nafas()
 		if uylar.is_empty(): break
 		var h: Array = uylar[g.randi() % uylar.size()]
 		var l := _nuqta(j.q.kocha[h[2]], h[3] + g.randf_range(-6.0, 6.0))
@@ -175,6 +225,7 @@ func _tuz(k: String) -> Dictionary: # shu joyning odamlari: har safar bir xil
 		qosh.call("sigir", "otla", Mahalla.dunyo(j, o[0] + o[3] + 1.8, o[1] + g.randf_range(-6, 6)), g.randf_range(0.88, 1.02))
 	var qr := Mahalla.dunyo(j, -46.0 if not katta else -30.0, 62.0 if not katta else 120.0)
 	for i in (3 if dasht else 0): qosh.call("tuya", "otla", Mahalla.dunyo(j, g.randf_range(-75, 75), g.randf_range(60, 90)), g.randf_range(0.94, 1.04))
+	await _nafas()
 	for i in (22 if dasht else 12): qosh.call("echki" if i % 4 == 3 else "qoy", "suruv", qr + Vector2(g.randfn(0.0, 3.5), g.randfn(0.0, 3.5)), g.randf_range(0.85, 1.05), {"cho": qr})
 	qosh.call("yolovchi", "gap", qr + Vector2(6, 2), 1.0)
 	qosh.call("it", "it", qr + Vector2(4, 4), 1.08)
@@ -183,7 +234,8 @@ func _tuz(k: String) -> Dictionary: # shu joyning odamlari: har safar bir xil
 		qosh.call("xoroz" if i % 5 == 0 else "tovuq", "don", t, g.randf_range(0.95, 1.15))
 	for i in 2: qosh.call("it", "it", Mahalla.dunyo(j, 4.0 - i * 24.0, 27.0 if not katta else 108.0), g.randf_range(0.92, 1.08))
 	for i in 2: qosh.call("nogora", "sozanda", ona, 1.0, {"eshik": ona, "kech": 0.0, "uyda": true}) # to'yda chiqadi
-	_ichkilar(x, k, g, qosh)
+	await _ichkilar(x, k, g, qosh)
+	await _nafas()
 	for b: Array in j.by: if b[4] == "kir" and uylar: # qirg'oqda kir yuvayotgan ayol, yonida suvga kelgan sigir
 		var o: Dictionary = qosh.call("ayol", "oshiq", b[1] + Vector2(0.1, -0.95).rotated(-b[2]), 0.94, {"myd": b[1] + Vector2(0.1, 3.0).rotated(-b[2]), "kir": true})
 		var yq := uylar.duplicate()
@@ -195,6 +247,7 @@ func _tuz(k: String) -> Dictionary: # shu joyning odamlari: har safar bir xil
 		var o: Dictionary = qosh.call("yolovchi", "kocha", h[1], 1.02, {"k": h[2], "u": h[3], "uyi": h[3], "ishi": h[3], "tz": 1.15, "hol": "", "t": 0.0, "tungi": true})
 		_uyli(x, o, h, k)
 	for o: Dictionary in x.od:
+		await _nafas()
 		if not o.has("eshik") and uylar and o.ish in ["quv", "top", "varrak", "oshiq", "don"]: # bola va tovuqning uyi: eng yaqin hovlilardan biri
 			var yq := []
 			for i in uylar.size(): yq.append([uylar[i][1].distance_squared_to(o.p), i])
@@ -206,7 +259,8 @@ func _tuz(k: String) -> Dictionary: # shu joyning odamlari: har safar bir xil
 	x["guruh"] = {} # ish bo'yicha ro'yxat: har safar hammani ko'rib chiqmaslik uchun
 	for o: Dictionary in x.od: x.guruh.get_or_add(o.ish, []).append(o)
 	x.top = Vector3(x.top_joy.x, Olam.bal(x.top_joy.x, x.top_joy.y) + 1.0, x.top_joy.y)
-	return x
+	tuzilyapti.erase(k)
+	tayyorlar[k] = x
 
 const SHAHARLIK := {"shahar": 16, "xitoy": 16, "rus": 14, "qala": 8}
 func _ichkilar(x: Dictionary, k: String, g: RandomNumberGenerator, qosh: Callable) -> void: # qal'a ichida yashaydiganlar: rastadan rastaga, hovuzga, uyiga yuradi
@@ -219,6 +273,7 @@ func _ichkilar(x: Dictionary, k: String, g: RandomNumberGenerator, qosh: Callabl
 	x["ichyol"] = a
 	var sot: Array = q.sot.slice(0, 6)
 	for i in SHAHARLIK[j.tur] + sot.size():
+		await _nafas()
 		var ei: int = g.randi() % q.eshik.size()
 		var e: Array = q.eshik[ei]
 		var ay: bool = i >= sot.size() and i % 3 == 1
@@ -244,7 +299,7 @@ func _ichkilar(x: Dictionary, k: String, g: RandomNumberGenerator, qosh: Callabl
 static func _rasta_oldi(r: Array, t: float) -> Vector2: return r[1] + Vector2(lerpf(-7.4, 7.4, t), 2.5 + fposmod(t * 7.3, 1.0) * 1.3).rotated(-r[2])
 
 func _tayyor(j: Dictionary, nom: String) -> Variant: # joy o'zgarmaydi: ko'chalar tarmog'i va uylar ro'yxati bir marta hisoblanadi
-	if not j.has(nom): j[nom] = _yollar(j) if nom == "yo" else _uylar(j)
+	if j[nom] == null: j[nom] = _yollar(j) if nom == "yo" else _uylar(j)
 	return j[nom]
 
 func _yollar(j: Dictionary) -> AStar2D: # ko'chalar tarmog'i: odamlar uylar orasidan emas, ko'chadan yuradi
@@ -461,26 +516,31 @@ func _amal(x: Dictionary, o: Dictionary) -> Array: # [harakat, fazasi, kuchi]
 
 func chiz(dt: float, kp: Vector2, kf: Vector2) -> void:
 	d.yaqin_aholi = {}
+	bolak = Time.get_ticks_usec()
+	davom.emit()
 	_tovush(dt)
 	var eng := 3.6
 	var tp: Vector2 = d.tp # bular siklda yuzlab marta o'qiladi
 	var kadr: int = d.kadr
 	var sekin: bool = d.tv.length() < 4.0
 	var burish := 1.0 - exp(-11.0 * dt)
+	var hm := Motor.hisob()
+	var chek := 230.0 * Motor.korish()
 	var kerak := []
-	for k: String in d.mah.yaqin.slice(0, 2):
+	var jch: Node3D = d.jch
+	var yq4: Array = d.mah.yaqin.slice(0, 4)
+	for i in yq4.size(): # eng yaqin ikkitasi yashaydi, keyingilari tayyorlab turiladi
+		var k: String = yq4[i]
 		var j: Dictionary = d.mah.joylar[k]
 		if not j.tayyor: continue
 		var uzoq: float = j.c.distance_to(tp) - j.q.R
-		if uzoq < 90.0: kerak.append(k)
-		elif uzoq < 260.0 and kadr % 5 == 0: _tayyor(j, "uyl" if j.has("yo") else "yo") # kirib borguncha navbat bilan tayyorlanadi: kadr qotmaydi
-	for k: String in joylar.keys(): if not k in kerak:
-		if joylar[k].toy.get("olov"): joylar[k].toy.olov.queue_free()
-		joylar.erase(k)
+		if uzoq < 90.0 and i < 2: kerak.append(k)
+		elif uzoq < 260.0: _oldindan(k, j)
+	for k: String in joylar.keys(): if not k in kerak: _chiq(k)
 	for m in [top_m, var_m, ip_m]: m.visible = false
 	for i in kerak.size():
 		var k: String = kerak[i]
-		if not joylar.has(k): joylar[k] = _tuz(k)
+		if not joylar.has(k): joylar[k] = _kir(k)
 		var x: Dictionary = joylar[k]
 		_top(x, dt, i == 0)
 		if d.kadr % 120 == 0:
@@ -489,46 +549,66 @@ func chiz(dt: float, kp: Vector2, kf: Vector2) -> void:
 			if Din.vaqt(x.din, H.s.soat) < 0: for b: Array in x.ib: b[2] = 0
 			if i == 0: _toy(x, k)
 		x["ichda"] = x.j.c.distance_to(d.tp) < Olam.DEVOR.get(x.j.tur, 0.0) + 18.0
-		var yq := [] # itarish va suhbat faqat yaqindagilar orasida qidiriladi
-		for o: Dictionary in x.od: if o.p.distance_squared_to(tp) < 900.0 and not o.uyda: yq.append(o)
-		x["yq"] = yq
+		if kadr % 8 == 0 or not x.has("yq"): # itarish va suhbat faqat yaqindagilar orasida qidiriladi: 30 m, sakkiz kadrlik zaxirasi bilan
+			var yq := []
+			for o: Dictionary in x.od: if o.p.distance_squared_to(tp) < 1100.0 and not o.uyda: yq.append(o)
+			x["yq"] = yq
 		var n := 0
 		var ichda: bool = x.ichda
-		for o: Dictionary in x.od:
+		var tinch: bool = jch.tinch
+		for o: Dictionary in x.od: # kim qachon hisoblanadi: o.kut kadrigacha o'tgan safargi holida turadi, vaqti yo'qolmaydi
 			n += 1
+			if o.kut > kadr and (o.yoq or tinch):
+				if o.kesh: o.ka = jch.qayta(o.kesh, o.ka)
+				if i == 0 and o.ish == "varrak" and not o.yoq: _varrak(o)
+				continue
 			var ish: String = o.ish
-			if not ichda and ish == "ichki": continue # devor ortida ko'rinmaydi
+			o.kesh = []
+			o.yoq = true
+			if not ichda and ish == "ichki": # devor ortida ko'rinmaydi
+				o.vq = d.sek
+				continue
 			if o.uyda:
+				o.kut = kadr + 20 - (kadr + n) % 20
+				o.vq = d.sek
 				if (kadr + n) % 20 == 0 and not _uyqu(x, o):
-					o.merge({"uyda": false, "p": o.eshik, "v": Vector2.ZERO, "hol": "", "t": randf_range(0.0, 2.0), "ot": 0.0, "oti": false, "nima": ""}, true)
+					o.merge({"uyda": false, "p": o.eshik, "v": Vector2.ZERO, "hol": "", "t": randf_range(0.0, 2.0), "ot": 0.0, "oti": false, "nima": "", "kut": 0}, true)
 					o.erase("niyat")
 					o.erase("nuq")
 					if o.has("uyi"): o.u = o.uyi
 				continue
 			var uz: float = o.p.distance_to(tp)
-			o.f = fmod(o.f + o.fr * dt, 64.0) # qadam har kadrda siljiydi, uzoqdagisi ham silkinmaydi
-			o.yk = lerp_angle(o.yk, o.yon, burish)
 			if uz < eng and o.has("azo") and ish != "don" and d.tez < 3.0:
 				eng = uz
 				d.yaqin_aholi = {"o": o, "x": x, "k": k}
-			var har := 1 if uz < 11.0 or uz < 18.0 and ish in ["quv", "top", "it"] else 2 if uz < 32.0 else 4 if uz < 170.0 else 40 # necha kadrda bir o'ylaydi
+			var bol := 40 if uz >= chek else Motor.oraliq(uz, o.v.length(), dt, hm) if tinch else 1 # o'rta va uzoq masofada joylashuvi 2-4 kadrda bir yangilanadi
+			var dt1: float = d.sek - o.vq if o.vq >= 0.0 else dt
+			o.vq = d.sek
+			o.kut = kadr + bol - (kadr + n) % bol
+			o.yoq = uz >= chek
+			o.ka = jch.asl
+			o.f = fmod(o.f + o.fr * dt1, 64.0) # qadam har kadrda siljiydi, uzoqdagisi ham silkinmaydi
+			o.yk = lerp_angle(o.yk, o.yon, burish if dt1 <= dt else 1.0 - exp(-11.0 * dt1))
+			var har := 1 if uz < 11.0 * hm or uz < 18.0 * hm and ish in ["quv", "top", "it"] else 2 if uz < 32.0 * hm else 4 if uz < 170.0 * hm else 40 # necha kadrda bir o'ylaydi
 			if har < 8 and uz > 6.0 and Jangchilar.lod < 0.8: har *= 2 # telefon ulgurmayapti
 			var ot: float = o.ot
 			if ot > 0.0 and ot < 1.0 and uz < 60.0: har = 1 # o'tirib-turishi silliq ko'rinsin
 			elif har < 4 and sekin and o.v == Vector2.ZERO: har = 4 # turgan odam kam o'ylaydi
-			if (kadr + n) % har == 0: _yur(x, o, dt * har, uz, i == 0, dt)
-			elif uz < 170.0: # uzoqdagisi to'rt kadrda bir o'ylaydi, orada to'g'ri yuradi
-				if ish != "varrak": o.p += o.v * dt
+			if (kadr + n) % har == 0: _yur(x, o, dt * har, uz, i == 0, dt1)
+			elif uz < chek: # uzoqdagisi kam o'ylaydi, orada to'g'ri yuradi. Ko'rinmaydigani har 40 kadrda o'tgan vaqtiga yarasha yo'l bosadi
+				if ish != "varrak": o.p += o.v * dt1
 				elif i == 0: _varrak(o)
-			if uz >= 230.0: continue
+			if uz >= chek: continue
 			var p: Vector2 = o.p
 			if uz >= 16.0 and (p - kp).dot(kf) <= (p - kp).length() * 0.4: continue # kadrda bo'lsagina
 			var a: String = o.tn
 			var tola: float = TOLA.get(a, 0.0)
 			if tola == 0.0: # odam
 				var am := _amal(x, o)
-				d.jch.odam_amal = Jangchilar.silliq(o.am, am[0], am[1], am[2], dt, 3.5)
+				d.jch.odam_amal = Jangchilar.silliq(o.am, am[0], am[1], am[2], dt1, 3.5)
+			if bol > 1: jch.yozuv = o.kesh
 			d._ot_chiz(o.tur, p, o.yk, o.r, o.f, o.get("qad", o.v.length()), kp, kf, tola if tola else 3.6 if o.bo < 0.85 else 4.4, uz > 60.0, o.zb if tola else 0.0, 0.0, o.bo)
+			jch.yozuv = null
 
 var jar_t := 6.0
 func _tovush(dt: float) -> void: # atrofdagi jonivorlar: xo'roz tongda ko'p qichqiradi, qo'y va echkilar ma'raydi

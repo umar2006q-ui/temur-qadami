@@ -31,8 +31,11 @@ const CHEGARA := [[4.0, 15.0, 40.0], [5.5, 19.0, 52.0], [7.0, 24.0, 64.0], [10.0
 const Yer = preload("res://kod/yer.gd")
 const H = preload("res://kod/holat.gd")
 static var lod := 1.0 # telefon ulgurmasa batafsil modellar yaqinroqda almashadi (kod/asosiy.gd)
+var yozuv: Variant = null # massiv bo'lsa, chizilgani shunga ham yoziladi: [[qatlam, bufer raqami, 20 son], ...]; keyingi kadrda qayta() shuni qo'yadi
+var tinch := true # kamera tez burilmayapti: chetdan kirgan odam kechikib ko'rinmasin (kod/motor.gd oraliq)
 var asl := Vector2.ZERO: # ochiq dunyoda sanoq boshi Temur bilan yuradi: soya aniq, uzoqda titramaydi
 	set(v):
+		if asl.distance_squared_to(v) < 32.0 * 32.0: return
 		asl = v
 		position = Vector3(v.x, 0, v.y)
 var mat := {} # tur -> material
@@ -130,7 +133,7 @@ func _yasa(nom: String, meshlar: Array, mt: ShaderMaterial) -> void:
 			si.custom_aabb = mi.custom_aabb
 			si.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 			add_child(si)
-		qat[nom + str(u)] = [mm, PackedFloat32Array(), 0, sy, PackedFloat32Array()]
+		qat[nom + str(u)] = [mm, PackedFloat32Array(), 0, sy, PackedFloat32Array(), true]
 
 static func qadam(v: float) -> float: # ot: shu tezlikda soniyasiga necha to'liq qadam. Uzunliklar (m) kliplardan o'lchangan, tuyoq yerda sirpanmaydi (asbob/tuyoq.py, sinov: harakat); chegaralar shader/odam.gdshader bilan bir xil
 	var y := v / 7.5
@@ -207,8 +210,9 @@ func chiz(kalit: String, daraja_: int, x: float, y: float, z: float, yon: float,
 	var bl := float(k[1])
 	var fz := fposmod(faza, 1.0) # videokartada yarim aniqlikdagi son: katta faza sakrab-sakrab yurardi
 	if o.is_empty(): # hayvon
+		tr.append_array(PackedFloat32Array([1.0, 1.0, 1.0, rang, fz, tez, zarba, olim]))
 		q[bufer].append_array(tr)
-		q[bufer].append_array(PackedFloat32Array([1.0, 1.0, 1.0, rang, fz, tez, zarba, olim]))
+		if yozuv != null: yozuv.append([q, bufer, tr])
 		return
 	var yiq := fmod(olim, 2.0)
 	if ot:
@@ -217,6 +221,7 @@ func chiz(kalit: String, daraja_: int, x: float, y: float, z: float, yon: float,
 		b.append_array(tr)
 		if a[0]: b.append_array(PackedFloat32Array([KLIP_OT.find(a[0]) + 1.0, a[1], bl + minf(a[2], 1.0) * 0.97, rang, fz, tez, boyin, maxf(0.0, yiq)]))
 		else: b.append_array(PackedFloat32Array([0.0, 0.0, bl, rang, fz, tez, boyin, maxf(0.0, yiq)]))
+		if yozuv != null: yozuv.append([k[3][daraja_], bufer, b.slice(-20)])
 		bl += 8.0
 	if olim >= 0.0:
 		var a: Array = odam_amal
@@ -227,7 +232,15 @@ func chiz(kalit: String, daraja_: int, x: float, y: float, z: float, yon: float,
 		b.append_array(tr)
 		if a[0]: b.append_array(PackedFloat32Array([KLIP.find(a[0]) + 1.0, a[1], bl + minf(a[2], 1.0) * 0.97, rang, fz, tez, zarba, yiq])) # rang: har kimga xos son
 		else: b.append_array(PackedFloat32Array([0.0, 0.0, bl, rang, fz, tez, zarba, yiq]))
+		if yozuv != null: yozuv.append([q, bufer, b.slice(-20)])
 	amal_och()
+
+func qayta(l: Array, eski: Vector2) -> Vector2: # o'tgan safar chizilgani o'zgarishsiz; sanoq boshi eski dan ko'chgan bo'lsa siljitiladi
+	if eski != asl: for e: Array in l:
+		e[2][3] += eski.x - asl.x
+		e[2][11] += eski.y - asl.y
+	for e: Array in l: e[0][e[1]].append_array(e[2])
+	return asl
 
 func amal_och() -> void:
 	odam_amal[0] = ""
@@ -239,12 +252,14 @@ func amal_och() -> void:
 func tugat() -> void:
 	for q: Array in qat.values():
 		var b: PackedFloat32Array = q[1]
+		if b.is_empty() and q[4].is_empty() and not q[5]: continue # o'tgan kadrda ham bo'sh edi
 		var n := b.size() / 20
 		var j: int = n + q[4].size() / 20 # soyasi bilan
 		if j > q[0].instance_count:
 			for m: MultiMesh in [q[0], q[3]]: if m: m.instance_count = nearest_po2(j)
 		var joy: int = q[0].instance_count * 20
 		q[2] = n
+		q[5] = j > 0
 		q[0].visible_instance_count = n
 		if q[3]: q[3].visible_instance_count = j
 		if j == 0: continue # bo'sh turlar videokartaga yuborilmaydi
