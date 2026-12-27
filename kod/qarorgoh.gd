@@ -296,6 +296,9 @@ func _sozlama() -> void:
 		var m := Ui.oyna(ui, "Mualliflar")
 		m[1].add_child(Ui.matn(FileAccess.get_file_as_string("res://litsenziya.txt"), 860, 15))
 		m[1].add_child(Ui.tugma("Yopish", func(): m[0].queue_free(), 860)), 270))
+	oxir.add_child(Ui.tugma("Sinov (1 daqiqa)", func():
+		o[0].queue_free()
+		load("res://kod/olchov.gd").new().boshla(H.asosiy), 270))
 	oxir.add_child(Ui.tugma("Saqlash", func():
 		H.saqla()
 		o[0].queue_free(), 270))

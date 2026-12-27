@@ -27,6 +27,7 @@ const JOY := {
 }
 static var s: Dictionary = YANGI.duplicate(true)
 static var asosiy: Node
+static var sinov := false # Sozlamalar -> Sinov paytida saqlov yozilmaydi (kod/olchov.gd)
 static var toda := {} # hozir jang qilinayotgan yo'ldagi to'da: {id, nom, davlat, n}
 
 # ---------- Ochiq dunyo: joylar, davlatlar, munosabat ----------
@@ -520,6 +521,7 @@ static func yukla() -> void:
 		s.olcham = 2
 
 static func saqla() -> void:
+	if sinov: return
 	var f := FileAccess.open(FAYL + ".yangi", FileAccess.WRITE) # yarim yozilgan fayl eski saqlovni buzmasin
 	if not f: return
 	f.store_string(JSON.stringify(s))

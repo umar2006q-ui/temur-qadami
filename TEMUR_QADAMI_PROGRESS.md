@@ -1,7 +1,7 @@
 # Temur qadami: ish holati
 Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtiring, birinchi tugamagan bosqichdan davom eting.
 
-- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.38 (26.12.2026). Undan oldingi qaytish nuqtasi: 0.37, `150d522`.
+- Tarmoq: `main`. Oxirgi chiqarilgan versiya: 0.39 (27.12.2026). Undan oldingi qaytish nuqtasi: 0.38, `4cffaa5`.
 - Hajm qoidasi (egasi 25.12.2026 da aniqlashtirdi): o'yinning umumiy hajmi muhim emas (1 GB ham mayli), HAR BIR YANGILANISH 97 MB dan oshmasin.
 - Yangilanish tizimi (0.32 dan): `yangilanish/oyin.pck` (0.32, 96,76 MB) asos bo'lib qoladi va O'ZGARTIRILMAYDI, `versiya.json` ham (0.31 va eskilar shu orqali 0.32 ga o'tadi). Keyingi versiyalar: `bash asbob/chiqar.sh` -> `yangilanish/q<versiya>.pck`, faqat o'zgargan fayllar (`godot --export-patch`), ro'yxati `qismlar.json`. Telefonda `kod/qismlar.gd` ularni ketma-ket ulaydi; ikki marta ochilmagan oxirgi qism o'zi olib tashlanadi. Versiya raqami har safar aniq 1 ga oshadi. `asosiy.tscn`, `kod/qismlar.gd`, `yuklovchi.gd` ni qism bilan yangilab bo'lmaydi.
 - Ehtiyot: `.godot` papkasi yo'qolsa va hamma narsa qayta import qilinsa, o'zgarmagan modellar ham qismga tushib, hajmni oshirishi mumkin. Tayyor qism ichini ko'rib chiqing.
@@ -193,9 +193,32 @@ Chizish buyrug'i 53-161 (juda kam), shu sababli HLOD foyda bermaydi. LOD, MultiM
 - Dunyo birinchi ochilishi serverda ~4 soniya, ko'pi teksturani ochishga ketadi.
 - Videokartani nomidan tanish taxminiy; xatosini `_moslash` tuzatadi, lekin faqat pastga.
 
+## Tezlik tekshiruvi (0.39)
+Egasi S20 Ultra 5G da ~20 FPS deb aytdi (o'zining taxmini, o'lchanmagan). Hamma son pastda serverdan (4 yadro, videokartasiz llvmpipe): uchburchak va buyruq soni ishonchli, videokarta vaqti emas.
+
+**Hisoblagich xatosi (0.37 da yozilgan, 0.38 da yana unutilgan):** bo'sh (0 nusxali) MultiMesh chizilmaydi (Godot 4.8 `rasterizer_scene_gles3.cpp`: `instance_count == 0` bo'lsa o'tkaziladi), lekin statistika uni bir nusxa deb sanaydi. Samarqand darvozasi 230 m, Yuqori, bitta muzlatilgan kadr: ko'rsatilgan 1 468 163 uchburchak, haqiqiysi 653 232; buyruq ikkalasida 256. 0.38 dagi "1,45 -> 1,49 mln" ham shishgan. 0.39 dan `kod/jangchilar.gd tugat` bo'shlarini yashiradi: hisoblagich endi haqiqiy sonni ko'rsatadi, saralanadigan obyekt 838 -> 573. Rasm: vaqt va shader soati muzlatilganda 0 piksel farq (>2/255), shovqin ham 0. Skript vaqti farqsiz (chizmasdan o'lchangan, 5 sahna, navbatma-navbat 2 juft, farq shovqin ichida). Telefonda tezligi o'lchanmagan.
+
+**Skript vaqti (0.38, chizmasdan, bir kadr):** yugurish 3,0 ms, yon kamera 2,1, jang 5,8, qamal 8,6, bozor 4,5. Profil: qamalda `jang.gd _askarlar` 75% (`jangchilar.chiz` 1,8 ms, askar o'ylashi 0,7, urushi 0,5, qolgani yuzlab askar uchun mayda hisoblar); dunyoda `dunyo.gd _chiz` 60-80% (`aholi.chiz` 1,2-2,7 ms, `jangchilar.chiz` 0,8-0,9). `chiz` dagi vaqtinchalik massivlarni olib tashlash bir odamga 0,3 mks (kadrga ~0,1 ms) beradi: arzimaydi, qilinmadi.
+
+**Tekshirilib, qilinmaganlar:**
+- Odam va ot uchun oraliq model (Godot `generate_lods`, 50%): 3-5 m da ko'rinadi (ot ko'kragidagi shokilalar yo'qoladi, yol shakli o'zgaradi). Rad.
+- Ko'rinmaydigan odamlar soyasi: kadrga 9-13 kishi (~13 ming uchburchak). Arzimaydi.
+- O't soyasi: o't umuman soya tashlamaydi. Oldingi "+268 ming" o'lchovi xato edi: yer guruhini yashirganda unda turgan quyosh ham o'chib, butun soya yo'qolgan.
+- Teksturalar allaqachon siqilgan va mipmapli (`kod/siqiq.gd`).
+- `project.godot` sozlamalari (chizish oqimi, Jolt fizikasi) qism orqali yetib bormaydi: dvijok ularni qism ulanishidan oldin o'qiydi. Faqat yangi APK bilan.
+- Yer guruhlari (server, Yuqori, Samarqand darvozasi, soya bilan, shishgan hisoblagich bilan): odam va otlar 0,62 mln, uylar 0,39, o't va yer 0,50, relyef 0,06. Soya hammasi bo'lib ~17%.
+
+**Sinov tugmasi (`kod/olchov.gd`, Sozlamalar):** yangi dunyoda (har telefonda bir xil: Samarqand darvozasidan 230 m, 95-kun, 10:00, 14 otliq, 6 kamonchi) kamera qimirlamay turadi; o'zi moslashuv o'chiriladi, kadr chegarasi va V-Sync olinadi. 4 s isinish, keyin 7 sinov, har biri 1,5 s kutish va 6,5 s o'lchash: hozirgi, yarim tiniqlik, soyasiz, o'tsiz, odamlarsiz, shahar uylarisiz, 3D chizilmasa. Jadval: FPS, kadr, sekin 5%, skript, chizish (protsessor), videokarta (Android'da bo'lmasa "-"), uchburchak, buyruq va bitta xulosa. Sinov paytida `H.sinov` saqlovni to'sadi; yopilganda dunyo daraxtdan olinadi, `H.s` aynan eski lug'at qaytadi, tiniqlik, `Jangchilar.lod`, kadr chegarasi, V-Sync qaytadi. Serverda oxirigacha yurgizildi (`sinov_t`): saqlov fayli yozilmadi, holat teng, qarorgohga qaytdi.
+
+## Sinov natijasi (0.39)
+Qism `q40.pck` 134 076 bayt (o'zgargan 4 skript, yangi `kod/olchov.gd`, `versiya.json` va oldingi commitdagi `malumot/lab.json` 45 KB: lab-sinxron tahlili, hali hech kim o'qimaydi). Xarita qulfi: 191 joy, 72 davlat, 272 yo'l, 193 qishloq, 10716 uy, farq 0.
+To'liq to'plam: 16 yo'ldan 16 tasi yetdi, 29 jang va qamal oxirigacha bordi, darvoza 8 dan 8, to'siq 6 dan 6. Uch jangda yutqazildi (`turish qaroqchi`, `turish_temur husayn`, `tepalik_temur_hujum ilyos`): natija tasodifga bog'liq: qayta yurgizilganda toza 0.38 `tepalik_temur_hujum` ni yutqazdi, 0.39 yutdi, `turish qaroqchi` da aksincha; `turish_temur husayn` (45 ga 240) ikkalasida yutqazildi.
+`uy` sinovida eski tasodifiy holatlar chiqdi: eshik oldida odam turib qolsa chiqish tugmasi chiqmaydi (odamlar `randf` bilan yuradi), uydagi odam bir joyda (-4,35; 2,42) to'siq ichiga kiradi, dunyoga qaytmay bozor oynasi xato beradi. Ikki bir xil nusxada navbatma-navbat 30 tadan: toza 0.38 kodida 2 marta, faqat `jangchilar.gd` o'zgarishi bilan ham 2 marta. Hammasi bo'lib yangi kodda 39 tadan 6, toza 0.38 da 59 tadan 2. `jangchilar.gd` faqat chizishga tegadi, tasodifiy son olmaydi. "To'siq ichida" 0.38 kodida ham chiqdi: oldin yozilmagan, tuzatish kerak (sinov xatosimi yoki o'yindami, aniqlanmagan).
+Sinov tugmasi serverda oxirigacha yurgizildi (yuqorida). Telefonda hech narsa o'lchanmagan.
+
 ## Sinov natijasi (0.38)
 To'liq to'plam: 16 yo'ldan 16 tasi, darvoza, to'siq, jang va qamallar joyida. Ikki eski tasodifiy holat chiqdi: `uy` (eshikda chiqish tugmasi; teng sharoitda 0.37 da 5 tadan 1, 0.38 da 7 tadan 1 marta) va `jism` sakrash balandligi. Xarita qulfi: farq 0.
-21 yuzning hammasi ko'zi ochiq va yumuq holda rasmda ko'rildi; o'yin shaderida ko'z qisish 90 kadrlik ketma-ketlikda tekshirildi. Uchburchak (yaqin model): Temur 45 303, boshqalar 14 400-23 700. Samarqand yonida Yuqori darajada: uchburchak 1,45 -> 1,49 mln, chizish buyrug'i 323 -> 336, videoxotira 540 -> 580 MB (0.37 -> 0.38). Telefonda hech narsa o'lchanmagan. Lab-sinxron o'yinda YO'Q.
+21 yuzning hammasi ko'zi ochiq va yumuq holda rasmda ko'rildi; o'yin shaderida ko'z qisish 90 kadrlik ketma-ketlikda tekshirildi. Uchburchak (yaqin model): Temur 45 303, boshqalar 14 400-23 700. Samarqand yonida Yuqori darajada: uchburchak 1,45 -> 1,49 mln (0.39: hisoblagich xatosi bilan shishgan, haqiqiysi ~0,65 mln), chizish buyrug'i 323 -> 336, videoxotira 540 -> 580 MB (0.37 -> 0.38). Telefonda hech narsa o'lchanmagan. Lab-sinxron o'yinda YO'Q.
 
 ## Sinov natijasi (0.37)
 To'liq to'plam yakuniy kodda: 16 yo'ldan 16 tasi, darvoza, to'siq, jang va qamallar joyida. Bitta qator chiqdi, "karvon tunamadi": to'da yo'lovchini quvib, tunayotgan karvonga ~107 m yaqinlashsa karvon qochadi (o'yinning o'z qoidasi). Teng sharoitda 0.36 kodida ham, 0.37 da ham 94 tadan 6 marta. Sinovda endi qaroqchisiz tekshiriladi: 20 dan 20. `jism` dagi eski "sakrash" holati: urug' bilan 0.36 da 16 tadan 4, 0.37 da 16 tadan 3 marta.
@@ -252,4 +275,4 @@ To'liq to'plam o'tdi, faqat karvon sinovi bir joyda yiqildi (yuqoridagi ma'lum k
 To'liq to'plam o'tdi, faqat yuqoridagi karvon sinovi bir joyda (suchjou) yiqildi. Paket ichidan dunyo, jang va saroy ochildi. Buyruqlar: `asbob/sinov.sh`, `TQ_KALIT=<kalit papkasi> asbob/chiqar.sh`.
 
 ## Keyingi qadam
-Egasidan telefon natijasini olish (S20 Ultra 5G: yuzlar qanday ko'rinadi, shahar yonida va jangda FPS). Keyin: yuz boshqaruvchisi va lab-sinxron ("Yuzlar va mimika" bo'limi), so'ng odamlar, kiyim va otlar, so'ng tabiat va shimoliy shaharlar. Undan keyin eski rejadagi 6-bosqich (yorug'lik), 7 (HUD va kamera), 8 (telefon sinovi).
+Egasidan Sozlamalar -> "Sinov (1 daqiqa)" jadvalining rasmini olish (S20 Ultra 5G). Keyingi tezlashtirish o'sha sonlarga qarab: 3D chizilmaganda ham sekin bo'lsa skript (qamal `_askarlar`, dunyo `aholi.chiz`), bo'lmasa eng katta yengillik bergan qatlam. Keyin: yuz boshqaruvchisi va lab-sinxron ("Yuzlar va mimika" bo'limi), so'ng odamlar, kiyim va otlar, so'ng tabiat va shimoliy shaharlar. Undan keyin eski rejadagi 6-bosqich (yorug'lik), 7 (HUD va kamera), 8 (telefon sinovi).

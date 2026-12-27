@@ -129,18 +129,21 @@ func _yasa(nom: String, meshlar: Array, mt: ShaderMaterial) -> void:
 		mi.material_override = mt
 		mi.custom_aabb = mm.custom_aabb
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visible = false # bo'sh turgani videokartaga baribir bormaydi, lekin har kadr saralanadi va statistikada uchburchak bo'lib sanaladi (kod/olchov.gd)
 		add_child(mi)
+		var si: MultiMeshInstance3D = null
 		var sy: MultiMesh = null # soyani bir pog'ona yengil model tashlaydi: ko'zga farqi yo'q, ish ancha kam
 		if u < 2 and not (u == 1 and H.s.grafika == 0):
 			sy = mm.duplicate()
 			sy.mesh = meshlar[u + 1]
-			var si := MultiMeshInstance3D.new()
+			si = MultiMeshInstance3D.new()
+			si.visible = false
 			si.multimesh = sy
 			si.material_override = mt
 			si.custom_aabb = mi.custom_aabb
 			si.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 			add_child(si)
-		qat[nom + str(u)] = [mm, PackedFloat32Array(), 0, sy, PackedFloat32Array(), true]
+		qat[nom + str(u)] = [mm, PackedFloat32Array(), 0, sy, PackedFloat32Array(), true, mi, si]
 
 static func qadam(v: float) -> float: # ot: shu tezlikda soniyasiga necha to'liq qadam. Uzunliklar (m) kliplardan o'lchangan, tuyoq yerda sirpanmaydi (asbob/tuyoq.py, sinov: harakat); chegaralar shader/odam.gdshader bilan bir xil
 	var y := v / 7.5
@@ -269,6 +272,8 @@ func tugat() -> void:
 		q[5] = j > 0
 		q[0].visible_instance_count = n
 		if q[3]: q[3].visible_instance_count = j
+		q[6].visible = n > 0
+		if q[7]: q[7].visible = j > 0
 		if j == 0: continue # bo'sh turlar videokartaga yuborilmaydi
 		if q[3]:
 			var sb := b.duplicate()
