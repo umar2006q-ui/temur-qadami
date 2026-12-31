@@ -1907,7 +1907,7 @@ func _istehkom_qur() -> void: # tanlangan yog'och chapar qatori va oldidagi hand
 	for g in guruh: if g.tomon == 0 and not g.husayn: chiziq = minf(chiziq, g.langar.y)
 	chiziq -= 8.0
 	var m := StandardMaterial3D.new()
-	m.albedo_texture = preload("res://rasm/s_yogoch.jpg")
+	m.albedo_texture = Jangchilar.Siqiq.rasm("s_yogoch.jpg") # paketda siqiq: preload telefonda ochilmaydi
 	m.albedo_color = Color(0.72, 0.66, 0.5)
 	m.roughness = 0.95
 	var mm := func(b: Mesh, l: Array) -> void:
