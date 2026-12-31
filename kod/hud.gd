@@ -34,9 +34,12 @@ func _joylar() -> Dictionary: # nom -> [markaz, radius]
 		"hujum": [Vector2(w - 392, 58), 36.0], "ergash": [Vector2(w - 302, 58), 36.0], "chekin": [Vector2(w - 212, 58), 36.0], "pauza": [Vector2(44, 44), 30.0],
 		"tepa": [Vector2(w - 212, 164), 36.0], "avto": [Vector2(w - 302, 164), 36.0], "sakra": [Vector2(w - 128, h - 268), 42.0]}
 	r["ot"] = [Vector2(w - 238, h - 340), 38.0]
+	if j.yarador_bor(): r["yarador"] = [Vector2(w - 342, h - 330), 42.0]
+	if j.get("tur") == "ov": r["lochin"] = [Vector2(w - 342, h - 330), 42.0]
 	if j.tpiy: r["ogir"] = [Vector2(w - 402, h - 190), 46.0]
 	if not j.qm: r["saf"] = [Vector2(w - 482, 58), 36.0]
 	if j.get("qm") and j.qm.mashina.size(): r["nishon"] = [Vector2(w - 482, 58), 36.0]
+	if j.has_method("_otsiz") and j._otsiz(): for n: String in ["hujum", "ergash", "chekin", "tepa", "avto", "saf"]: r.erase(n)
 	return r
 
 func _input(e: InputEvent) -> void:
@@ -50,6 +53,8 @@ func _input(e: InputEvent) -> void:
 					match n:
 						"qilich": j.zarba_ber()
 						"kamon": j.kamon_ot()
+						"yarador": j.yarador_ol()
+						"lochin": j.lochin_sol()
 						"ogir": j.zarba_ber(true)
 						"ot": j.ot_tugma()
 						"saf": j.saf_qoy()
@@ -109,7 +114,7 @@ func _process(dt: float) -> void:
 	xab = xab.filter(func(x): return x[1] > 0.0)
 	queue_redraw()
 
-func _kalit() -> Array: return [bosilgan.values(), j.toq, j.tkamon_kut > 0.0, size, j.avto, j.tpiy]
+func _kalit() -> Array: return [bosilgan.values(), j.toq, j.tkamon_kut > 0.0, size, j.avto, j.tpiy, _tugma.keys()]
 
 func toxtat() -> void:
 	joy = Vector2.ZERO
@@ -163,7 +168,7 @@ func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 			_yoz(c, m + Vector2(0, r + 20), "Tepadan", 18, Ui.QOGOZ)
 		"ot": # taqa
 			c.draw_arc(m, r * 0.45, PI * 0.72, PI * 2.28, 20, Ui.QOGOZ, 6.0, true)
-			_yoz(c, m + Vector2(0, r + 18), "Minish" if j.tpiy else "Tushish", 17, Ui.QOGOZ)
+			_yoz(c, m + Vector2(0, r + 18), ("Pastga" if j.tdev else "Devorga") if j.has_method("_chiqish_joyi") and j._chiqish_joyi() != Vector2.INF else "Minish" if j.tpiy else "Tushish", 17, Ui.QOGOZ)
 		"ogir": # ikki qo'llab zarba
 			_chiziq(c, m, r, [Vector2(-0.45, 0.5), Vector2(0.45, -0.5)], Ui.OLTIN, 9.0)
 			_yoz(c, m + Vector2(0, r + 18), "Og'ir zarba", 17, Ui.QOGOZ)
@@ -171,6 +176,12 @@ func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 			for x: float in [-0.4, 0.0, 0.4]:
 				for y: float in [-0.2, 0.25]: c.draw_circle(m + Vector2(x, y) * r, 4.5, Ui.QOGOZ if y > 0.0 else Ui.OLTIN)
 			_yoz(c, m + Vector2(0, r + 20), "Saf", 18, Ui.QOGOZ)
+		"yarador": # yurak
+			_chiziq(c, m, r, [Vector2(0, 0.45), Vector2(-0.45, -0.05), Vector2(-0.25, -0.4), Vector2(0, -0.15), Vector2(0.25, -0.4), Vector2(0.45, -0.05), Vector2(0, 0.45)], Color(1, 0.5, 0.4), 5.0)
+			_yoz(c, m + Vector2(0, r + 18), "Yarador", 17, Ui.QOGOZ)
+		"lochin": # qanot yozgan qush
+			_chiziq(c, m, r, [Vector2(-0.55, -0.2), Vector2(-0.2, -0.3), Vector2(0, 0.1), Vector2(0.2, -0.3), Vector2(0.55, -0.2)], Ui.QOGOZ, 5.0)
+			_yoz(c, m + Vector2(0, r + 18), "Lochin", 17, Ui.QOGOZ)
 		"sakra": # to'siq ustidan yoy
 			_sakra_belgi(c, m, r)
 		"avto":
@@ -207,12 +218,8 @@ func _draw() -> void:
 	# jon
 	_shkala(Rect2(88, 26, 250, 16), j.tjon / 100.0, Color(0.7, 0.13, 0.09))
 	_yoz(self, Vector2(213, 66), "Temur", 20, Ui.QOGOZ)
-	# ikki tomon kuchi
-	_shkala(Rect2(w / 2 - 256, 24, 150, 14), j.kuch(0), Color(0.2, 0.42, 0.85), true)
-	_shkala(Rect2(w / 2 - 86, 24, 150, 14), j.kuch(1), Color(0.75, 0.16, 0.12))
-	if j.bir > 1.0: # butun qo'shin sonlari
-		_yoz(self, Vector2(w / 2 - 181, 58), "%d" % (j.kuch(0) * H.jami()), 18, Ui.QOGOZ)
-		_yoz(self, Vector2(w / 2 - 11, 58), "%d" % (j.kuch(1) * j.dushman_jami), 18, Ui.QOGOZ)
+	if j.has_method("_otsiz") and j._otsiz(): _yoz(self, Vector2(w / 2, 44), j.qoldi(), 26, Ui.OLTIN)
+	else: _kuchlar(w)
 	# kichik xarita
 	var xm := Vector2(w - 92, 88)
 	draw_circle(xm, 72, Color(0.12, 0.13, 0.08, 0.72))
@@ -257,6 +264,13 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([e + o * 22, e + o.orthogonal() * 13, e - o.orthogonal() * 13]), Color(1, 0.3, 0.2, 0.8))
 	_xabarlar()
 	if j.tjon < 30.0: draw_rect(Rect2(Vector2.ZERO, size), Color(0.6, 0, 0, 0.16 * (1.0 - j.tjon / 30.0)))
+
+func _kuchlar(w: float) -> void: # ikki tomon kuchi
+	_shkala(Rect2(w / 2 - 256, 24, 150, 14), j.kuch(0), Color(0.2, 0.42, 0.85), true)
+	_shkala(Rect2(w / 2 - 86, 24, 150, 14), j.kuch(1), Color(0.75, 0.16, 0.12))
+	if j.bir > 1.0: # butun qo'shin sonlari
+		_yoz(self, Vector2(w / 2 - 181, 58), "%d" % (j.kuch(0) * H.jami()), 18, Ui.QOGOZ)
+		_yoz(self, Vector2(w / 2 - 11, 58), "%d" % (j.kuch(1) * j.dushman_jami), 18, Ui.QOGOZ)
 
 func _shkala(r: Rect2, q: float, c: Color, teskari := false) -> void:
 	draw_rect(r.grow(2), Color(0, 0, 0, 0.65))

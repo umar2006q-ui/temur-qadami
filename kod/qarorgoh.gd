@@ -8,6 +8,8 @@ const Yer = preload("res://kod/yer.gd")
 const Siqiq = preload("res://kod/siqiq.gd")
 const Jangchilar = preload("res://kod/jangchilar.gd")
 const Yollash = preload("res://kod/yollash.gd")
+const Oyna = preload("res://kod/temur_oyna.gd")
+const Boblar = preload("res://kod/boblar.gd")
 const Tamga = preload("res://kod/tamga.gd")
 const Yangilash = preload("res://kod/yangilash.gd")
 var param := {}
@@ -310,6 +312,7 @@ func _asosiy() -> void:
 	v.add_child(Ui.yozuv(Solnoma.ogoh(), 20))
 	v.add_child(Ui.lenta("Yo'lga chiqish", func(): H.asosiy.och("dunyo"), 440, "Shaharlar, karvonlar va janglar", true))
 	v.add_child(Ui.lenta("Xarita", func(): H.asosiy.och("xarita"), 420))
+	v.add_child(Ui.lenta("Temur", func(): Oyna.och(ui), 420, Boblar.maslahat().left(46) + "..."))
 	v.add_child(Ui.lenta("Solnoma", func(): Solnoma.och(ui, func(_j): H.asosiy.och("xarita")), 420))
 	v.add_child(Ui.lenta("Saroy", func(): H.asosiy.och("saroy"), 420, "Vazirlar, sarkardalar" + (", %d elchi kutyapti" % H.s.elchi.size() if H.s.elchi.size() else "") + (", %d nomzod" % H.nomzodlar().size() if H.nomzodlar() else "")))
 	v.add_child(Ui.lenta("Askar yollash", func(): Yollash.och(ui, func():

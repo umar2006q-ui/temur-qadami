@@ -8,6 +8,7 @@ const Qushlar = preload("res://kod/qushlar.gd")
 const Yer = preload("res://kod/yer.gd")
 const Qissa = preload("res://kod/qissa.gd")
 const Solnoma = preload("res://kod/solnoma.gd")
+const Sahnalar = preload("res://kod/sahnalar.gd")
 const Oila = preload("res://kod/oila.gd")
 const Bozor = preload("res://kod/bozor.gd")
 const Olam = preload("res://kod/olam.gd")
@@ -953,6 +954,7 @@ func _qissalar() -> void: # ochiq voqealarning odami shahar oldida turadi
 		qissalar.append([o, p, Qissa.tarif(o)])
 
 func _qissa_oyna(o: Dictionary) -> void:
+	if Sahnalar.S.has(o.k) and not o.k in H.s.korilgan: return H.asosiy.och("sahna", {"k": o.k, "voqea": o, "keyin": ["dunyo", {}]})
 	var w := _oyna(Qissa.tarif(o).nom)
 	Solnoma.suhbat(w[1], o, func():
 		_qissalar()
@@ -2222,6 +2224,8 @@ func qaytdi() -> bool: # xaritadan qaytish; boshqa shaharga ko'chilgan bo'lsa fa
 	ksurish = Vector2.ZERO
 	O.fonlar({"kuy": 0.6, "dam": 38.0})
 	_nishon_yol()
+	_qissalar()
+	yaqin_qissa = {}
 	toxta = maxf(toxta, 2.0)
 	if kir: # uydan chiqib kelyapti: eshik hali ochiq
 		var e: Dictionary = kir.e

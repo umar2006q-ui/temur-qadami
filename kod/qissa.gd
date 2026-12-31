@@ -58,6 +58,7 @@ static func mumkin() -> Array:
 	if sh >= 10 and H.davlat_shaharlari("usmonli") > 0: q.call("rum", 10.0, ozim("sivas"))
 	if sh >= 14 and H.meniki("otror") and not H.meniki("xonbaliq") and H.fasl_nomi() == "qish": q.call("qish", 30.0, "otror")
 	if sh >= 4 and not H.husayn_tirik(): q.call("qurultoy", 30.0, "samarqand" if H.meniki("samarqand") else "kesh")
+	if sh >= 3: q.call("xoin", 14.0, "samarqand" if H.meniki("samarqand") else "kesh", {"kim": randi() % 3})
 	if sh >= 5: q.call("shohruh", 9.0, "samarqand" if H.meniki("samarqand") else "kesh")
 	if sh >= 3 and H.egasi("urganch") == "xorazm" and H.munosabat("xorazm") > -20: q.call("xonzoda", 14.0, "kesh")
 	if boldi("xonzoda", 0) and _otdi("xonzoda") >= 14: q.call("jahongir", 30.0, "samarqand" if H.meniki("samarqand") else "kesh")
@@ -142,6 +143,23 @@ static func tarif(o: Dictionary) -> Dictionary:
 			["Suyurg'atmish xon bo'lsin, ishni men yuritaman", {"mun": {"mogul": 20, "oqorda": 20, "duglat": 15, "oltin": 15}, "otliq": 180}, "Xon oq kigizda ko'tarildi. Farmonlar uning nomidan, qarorlar esa sizdan chiqadi."],
 			["Xon kerak emas. Men o'zim hukmdorman", {"mun": {"mogul": -30, "oqorda": -25, "oltin": -20}, "otliq": 420}, "Bir nechta bek indamay chiqib ketdi. Yoshlar esa ismingizni osmonga ko'tardi."],
 			["Har yurt o'z kengashini tuzsin", {"oltin": -b, "mun": {"sarbador": 30, "badaxshon": 15, "xuttalon": 15, "hisor": 15}}, "Qo'shnilar hayron: bunday amirni hali ko'rmagan edilar."]]}
+		"xoin": # izlar aybdorga qarab chiqadi: diqqat bilan o'qigan topadi
+			var iz: Array = [["Xat turkiycha, xatosiz yozilgan. Muhri xazina mumidan, sanasi esa boj yig'ilgan kun.", "Mirzo Barot"], ["Xatda qaysi darvozani qaysi yuzboshi qo'riqlashi yozilgan. Qog'ozidan ot teri hidi keladi.", "Yuzboshi Qutlug'"], ["Xatda faqat kechki dasturxonda aytgan gaplaringiz bor. Chetiga osh yog'i tomgan.", "Dasturxonchi Nodir"]][int(d.get("kim", 0))]
+			var r := []
+			for i: int in 3:
+				var nom: String = ["Mirzo Barot", "Yuzboshi Qutlug'", "Dasturxonchi Nodir"][i]
+				r.append(["%s xoin" % ["Xazinachi " + nom, nom, nom][i], {"oltin": b * 3, "otliq": 60}, "%s tiz cho'kdi: hammasini tan oldi. Uning sandig'idan begona oltin chiqdi." % nom] if i == int(d.get("kim", 0)) else ["%s xoin" % ["Xazinachi " + nom, nom, nom][i], {"oltin": -b * 2, "foiz": 6}, "%s begunoh ekan. Haqiqiy xoin %s o'sha kecha xazinaning bir qismini olib qochdi." % [nom, iz[1]]])
+			return {"nom": "Saroydagi xoin", "kal": "soqchi0", "m": "Chegarada tutilgan chopardan xat topildi: kimdir sirlaringizni dushmanga sotyapti. Unga uch kishi yaqin edi: xazinachi Mirzo Barot, darvoza yuzboshisi Qutlug' va dasturxonchi Nodir.\n\n%s" % iz[0], "t": r}
+		"mironshoh": return {"nom": "Mironshohning taqdiri", "kal": "amir0", "m": "O'g'lingiz Sultoniyada xazinani sochgan, imoratlarni buzgan. Beklar jim, hukmingizni kutyapti.",
+			"asl": "Tarixda Temur 1399-yilda o'g'lini noiblikdan olgan, uning bir necha ulfatini esa osgan.", "t": [
+			["Noiblikdan olaman, yonimda yuradi", {"mun": {"jaloiriy": 10, "shirvon": 15}, "otliq": 200}, "Mironshoh qilichini oyog'ingiz ostiga qo'ydi. Keyingi yurishda u oldingi safda bo'ladi."],
+			["Kechiraman, xazinani o'zim to'ldiraman", {"oltin": -b * 3}, "O'g'lingiz yig'ladi. Beklar esa bir-biriga qaradi."],
+			["Ulfatlari jazolansin, o'zi tuzatsin", {"oltin": b * 2, "mun": {"jaloiriy": -10}}, "Ulfatlar uyidan sochilgan oltinning yarmi topildi."]]}
+		"boyazid": return {"nom": "Asir sulton", "kal": "usmonli0", "m": "Sulton Boyazid qarshingizda. Butun Rum yurti sizning so'zingizni kutyapti.",
+			"asl": "Tarixda Boyazid 1403-yil mart oyida asirlikda vafot etgan. Temir qafas haqidagi hikoya keyinroq to'qilgan deb hisoblanadi.", "t": [
+			["Izzat bilan mehmon qilaman", {"mun": {"usmonli": 40, "misr": 15, "qaramon": 15}, "oltin": -b}, "Sultonga alohida chodir va o'z odamlari berildi. Rum beklari bunday hurmatni kutmagan edi."],
+			["To'lov evaziga ozod qilaman", {"oltin": b * 8, "mun": {"usmonli": 15}}, "O'g'illari uch karvon oltin yubordi. Sulton ketayotib bir marta orqasiga qaradi."],
+			["Yurtini o'g'illariga bo'lib beraman", {"kuch": {"anqara": 0.4, "bursa": 0.5}, "mun": {"usmonli": -30, "qaramon": 40, "vizantiya": 25}}, "Aka-ukalar bir-biriga qilich ko'tardi. Rumda endi bitta sulton yo'q."]]}
 		"shohruh": return {"nom": "Shatranj ustidagi xushxabar", "kal": "yolovchi0", "m": "Shatranjda shohga rux bilan kisht berib turganingizda chopar yugurib kirdi.\n\n«Amirim, suyunchi! O'g'il ko'rdingiz!»",
 			"asl": "Rivoyatga ko'ra, Shohruhning ismi 1377-yilda aynan shu shatranj o'yinidan kelib chiqqan: shoh va rux.", "t": [
 			["Ismi Shohruh bo'lsin. Shaharga osh tortilsin", {"oltin": -b, "otliq": 90, "mun": {"kart": 10}}, "Uch kun qozon tushmadi. Raqibingiz ham o'yinni durang deb topdi."],

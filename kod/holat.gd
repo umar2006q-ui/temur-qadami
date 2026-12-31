@@ -3,7 +3,7 @@ extends RefCounted
 const Olam = preload("res://kod/olam.gd")
 const FAYL := "user://saqlov.json"
 const YANGI := {"kun": 1, "otliq": 6, "kamonchi": 2, "nayzachi": 0, "qalqonchi": 0, "oltin": 60, "husayn": 50, "ittifoq": false,
-	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "avto": false, "tejash": false, "korish": 1, "hisob": 1, "titra": true, "fps": false, "sezgir": 1.0, "boshlangan": false, "organdi": false, "tuman": {}, "talafot": {}, "qamal": {}, "voris": {}, "choqqi": 0,
+	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "avto": false, "tejash": false, "korish": 1, "hisob": 1, "titra": true, "fps": false, "sezgir": 1.0, "boshlangan": false, "organdi": false, "tuman": {}, "talafot": {}, "qamal": {}, "voris": {}, "choqqi": 0, "korilgan": [], "shaxs": {}, "qiyin": 1,
 	"egalik": {}, "kuch": {}, "munosabat": {}, "todalar": {}, "joyim": [], "nishon": "", "yol": 0.0, "soat": 8.0, "kuch_ot": 100.0, "dunyo_organdi": false,
 	"uylar": {}, "mol": {}, "sovut": 0, "oq": 0, # xonadonlar (kod/oila.gd), bozordan olingan mol, sovut darajasi va qo'shimcha o'q (kod/bozor.gd)
 	"olcham": 0, "yurish": [], "xabar": [], "usul": {}, "soliq": true, "karvon": [], "ombor": {}, "talangan": {}, # karvonlar va shaharlardagi mol (kod/karvon.gd)
@@ -31,6 +31,7 @@ const JOY := {
 static var s: Dictionary = YANGI.duplicate(true)
 static var asosiy: Node
 static var sinov := false # Sozlamalar -> Sinov paytida saqlov yozilmaydi (kod/olchov.gd)
+static var asl_qoshin := {} # mashq paytida haqiqiy qo'shin shu yerda: saqlovga doim shu yoziladi
 static var toda := {} # hozir jang qilinayotgan yo'ldagi to'da: {id, nom, davlat, n}
 
 # ---------- Ochiq dunyo: joylar, davlatlar, munosabat ----------
@@ -50,7 +51,7 @@ static var _zor := [-1, 1.0] # [egalik xeshi, shaharlar hissasi]
 static func zor() -> float: # siz kuchaygan sari raqiblar ham qo'shinini ko'paytiradi: shaharlaringizdan 2, eng katta qo'shiningizdan 5 barobargacha qo'shiladi
 	var h: int = s.egalik.hash()
 	if h != _zor[0]: _zor = [h, minf(2.0, shaharlar() / 25.0)]
-	return 1.0 + _zor[1] + minf(5.0, int(s.choqqi) / 40000.0)
+	return (1.0 + _zor[1] + minf(5.0, int(s.choqqi) / 40000.0)) * [0.8, 1.0, 1.25][clampi(int(s.qiyin), 0, 2)]
 static func choqqi() -> void: # shu paytgacha to'plangan eng katta qo'shin (sarkardalar bilan): askarni yashirib raqibni kuchsizlantirib bo'lmaydi
 	var n := jami()
 	for k: String in s.tuman: n += int(s.tuman[k])
@@ -66,8 +67,8 @@ static func garnizon(k: String) -> int:
 	if JOY.has(k): return soni(k)
 	return 0 if meniki(k) else int(s.kuch.get(k, toliq(k)))
 static func posbon(k: String) -> int: # o'z shahringiz himoyasi: 1000 otliq, 500 piyoda va mahalliy soqchilar; jangdagi talafot kun sayin to'ladi
-	return maxi(0, SHAHAR_OTLIQ + SHAHAR_PIYODA + int(kishi(k) * 0.6) - int(s.talafot.get(k, 0)))
-static func shahar_boji(k: String) -> int: return maxi(SOLIQ if s.soliq else 0, int(Olam.J.joy[k].boj * BOJ * maxf(1.0, kishi(k) * 0.5 / maxf(1.0, Olam.J.joy[k].asos)))) # kuniga
+	return maxi(0, SHAHAR_OTLIQ + SHAHAR_PIYODA + 350 * shaxs().bino(k, "devor") + int(kishi(k) * 0.6) - int(s.talafot.get(k, 0)))
+static func shahar_boji(k: String) -> int: return maxi(SOLIQ if s.soliq else 0, int(Olam.J.joy[k].boj * BOJ * maxf(1.0, kishi(k) * 0.5 / maxf(1.0, Olam.J.joy[k].asos)) * (1.0 + 0.15 * shaxs().bino(k, "bozor") + 0.04 * shaxs().qobil("siyosat")))) # kuniga
 static func munosabat(d: String) -> int: return 100 if d == "temur" or (d == "husayn" and s.ittifoq) else int(s.munosabat.get(d, Olam.J.davlat[d].munosabat))
 static func munosabat_ozgar(d: String, n: int) -> void:
 	if d != "temur": s.munosabat[d] = clampi(munosabat(d) + n, -100, 100)
@@ -122,6 +123,11 @@ static func qamal_qil(k: String, usul: String) -> String: # bir kun o'tadi; nati
 
 static func qissa() -> GDScript: return load("res://kod/qissa.gd") # preload bo'lsa, ikki skript bir-birini kutib qoladi
 
+static var _shx: GDScript
+static func shaxs() -> GDScript:
+	if not _shx: _shx = load("res://kod/shaxs.gd")
+	return _shx
+
 static var _kv: GDScript
 static func karvon() -> GDScript:
 	if not _kv: _kv = load("res://kod/karvon.gd")
@@ -157,6 +163,7 @@ static func kunlar(n: int) -> void: # vaqt o'tdi: boj yig'iladi, qamaldagi shaha
 		_urushlar()
 		_buyruqlar()
 		karvon().kun_otdi()
+		shaxs().kun_otdi(int(s.kun) - mini(n, 20) + i + 1)
 	for i in mini(n, 4): qissa().kun_otdi()
 	s.elchi = s.elchi.filter(func(e): return s.kun < int(e.kun) + ELCHI_KUN)
 	for k: String in s.aytilgan.keys(): if s.kun - int(s.aytilgan[k][0]) > 12: s.aytilgan.erase(k)
@@ -635,14 +642,33 @@ static func saqla() -> void:
 	if sinov: return
 	var f := FileAccess.open(FAYL + ".yangi", FileAccess.WRITE) # yarim yozilgan fayl eski saqlovni buzmasin
 	if not f: return
-	f.store_string(JSON.stringify(s))
+	f.store_string(JSON.stringify(s if asl_qoshin.is_empty() else s.merged(asl_qoshin, true)))
 	f.close()
 	DirAccess.rename_absolute(FAYL + ".yangi", FAYL)
+
+# ---------- Uch alohida nusxa: asosiy saqlov bilan bir xil fayl ----------
+static func _nfayl(i: int) -> String: return "user://nusxa%d.json" % i
+static func nusxa(i: int) -> Dictionary: # ro'yxatda ko'rsatish uchun; bo'sh: nusxa yo'q yoki buzilgan
+	if not FileAccess.file_exists(_nfayl(i)): return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(_nfayl(i)))
+	if not d is Dictionary or not d.has("kun") or not d.has("egalik"): return {}
+	return {"kun": int(d.kun), "shahar": d.egalik.values().count("temur"), "askar": TURLAR.reduce(func(a, t): return a + int(d.get(t, 0)), 0)}
+static func nusxa_yoz(i: int) -> void:
+	saqla()
+	if not sinov: DirAccess.copy_absolute(FAYL, _nfayl(i))
+static func nusxa_och(i: int) -> bool:
+	if nusxa(i).is_empty() or DirAccess.copy_absolute(_nfayl(i), FAYL) != OK: return false
+	var eski := s
+	s = YANGI.duplicate(true)
+	yukla()
+	for k in ["ovoz", "musiqa", "grafika", "tejash", "korish", "hisob", "titra", "fps", "sezgir"]: s[k] = eski[k] # sozlama telefonniki, nusxaniki emas
+	saqla()
+	return true
 
 static func yangi_oyin() -> void:
 	var eski := s
 	s = YANGI.duplicate(true)
-	for k in ["ovoz", "musiqa", "grafika", "avto", "tejash", "korish", "hisob", "titra", "fps", "sezgir", "organdi"]: s[k] = eski[k]
+	for k in ["ovoz", "musiqa", "grafika", "avto", "tejash", "korish", "hisob", "titra", "fps", "sezgir", "organdi", "qiyin"]: s[k] = eski[k]
 	s.boshlangan = true
 	s.olcham = 3
 	Olam.yukla()
@@ -672,8 +698,8 @@ static func soni(joy_: String) -> int:
 static func husayn_tirik() -> bool: return int(s.yengilgan.get("husayn", 0)) == 0
 
 static func yolla(tur: String, n := 1) -> int: # nechta yollandi: oltin va joy yetganicha
-	n = maxi(0, mini(n, mini(int(s.oltin / float(NARX[tur])), sigim() - jami())))
-	s.oltin -= NARX[tur] * n
+	n = maxi(0, mini(n, mini(int(s.oltin / float(shaxs().narx(tur))), sigim() - jami())))
+	s.oltin -= shaxs().narx(tur) * n
 	s[tur] += n
 	saqla()
 	return n
@@ -691,6 +717,7 @@ static func yakunla(joy_: String, n: Dictionary) -> Dictionary:
 	var gar := 0 if joy_ == "toda" else garnizon(joy_) # kunlar o'tib garnizon to'lishidan oldin
 	var r := {"oltin": 0, "davlat": {"toda": toda.get("davlat", ""), "qaroqchi": "qaroqchi", "husayn": "husayn"}.get(joy_, "mogul" if JOY.has(joy_) else ("" if joy_ == "toda" else egasi(joy_))), "asir": 0, "olindi": false, "qoldi": 0, "yoqotish": jami() - n.otliq - n.get("nayzachi", 0) - n.get("qalqonchi", 0) - n.kamonchi, "ketdi": 0}
 	for t: String in TURLAR: s[t] = n.get(t, 0)
+	shaxs().jang_tugadi(n.galaba, bor, r.davlat, int(n.get("yarador", 0)))
 	var malham: bool = n.yaralandi and int(s.malham) > 0
 	if malham: s.malham = int(s.malham) - 1
 	soat_ot((7.0 if malham else 20.0) if n.yaralandi else 3.0) # yarador bo'lsa bir kun davolanadi, tabib malhami bo'lsa yetti soat

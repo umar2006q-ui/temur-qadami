@@ -8,8 +8,10 @@ const EKRAN := {"saroy": preload("res://kod/saroy.gd"),
 	"xarita": preload("res://kod/xarita.gd"),
 	"dunyo": preload("res://kod/dunyo.gd"),
 	"jang": preload("res://kod/jang.gd"),
+	"sahna": preload("res://kod/sahna.gd"),
+	"mashq": preload("res://kod/mashq.gd"),
 }
-const NOM := {"saroy": "Saroyga kiryapmiz", "qarorgoh": "Qarorgohga qaytyapmiz", "xarita": "Xarita ochilmoqda", "dunyo": "Yo'lga chiqyapmiz", "jang": "Jangga tayyorlanyapmiz"}
+const NOM := {"saroy": "Saroyga kiryapmiz", "qarorgoh": "Qarorgohga qaytyapmiz", "xarita": "Xarita ochilmoqda", "dunyo": "Yo'lga chiqyapmiz", "jang": "Jangga tayyorlanyapmiz", "mashq": "Maydon tayyorlanyapti", "sahna": "Tarix sahifasi ochilmoqda"}
 const Siqiq = preload("res://kod/siqiq.gd")
 const PAST := 0.6 # 3D tasvir hech qachon bundan xira bo'lmaydi
 const BELGI := "user://yuklash.belgi" # yuklash boshlanib tugamasa fayl qoladi: keyingi safar yengil sozlama bilan ochiladi
@@ -144,8 +146,8 @@ func och(nom: String, param := {}) -> void:
 		joriy.param = param
 		add_child(joriy)
 		return
-	if nom == "uy":
-		_uyga(param)
+	if nom == "uy" or nom == "sahna" and joriy is Node3D and joriy.get_script() == EKRAN.dunyo and joriy.tayyor:
+		_uyga(param, nom)
 		return
 	if ostki:
 		joriy.queue_free()
@@ -162,10 +164,10 @@ func och(nom: String, param := {}) -> void:
 	if joriy: joriy.queue_free()
 	_yangi(nom, param)
 
-func _uyga(param: Dictionary) -> void: # uy ichi: dunyo daraxtdan olinadi, lekin yo'qolmaydi. Chiqilganda darrov qaytadi
+func _uyga(param: Dictionary, nom := "uy") -> void: # uy ichi: dunyo daraxtdan olinadi, lekin yo'qolmaydi. Chiqilganda darrov qaytadi
 	ostki = joriy
 	remove_child(ostki)
-	joriy = load("res://kod/uy.gd").new()
+	joriy = load("res://kod/%s.gd" % nom).new()
 	joriy.param = param
 	add_child(joriy)
 	_vaqt = -2.0

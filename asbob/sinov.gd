@@ -20,6 +20,13 @@ func _yur() -> void:
 	if tak[0] == "piyoda":
 		await _piyoda(H)
 		return
+	if tak[0] == "shaxs": return _shaxs(H)
+	if tak[0] == "mashq":
+		await _mashq(H, tak[1])
+		return
+	if tak[0] == "istehkom":
+		await _istehkom(H)
+		return
 	if tak[0] == "itoat":
 		await _itoat(H)
 		return
@@ -1995,4 +2002,188 @@ func _qissa(H) -> void: # voqealar holatdan chiqadi; har tanlov ishlaydi; 300 ku
 	S.suhbat(v, {"k": "baraka", "joy": "kesh", "kun": 1, "d": {}}, func(): pass)
 	v.get_child(1).pressed.emit()
 	tek.call(Q.boldi("baraka", 0), "suhbat tugmasi ishlamadi")
+	quit()
+
+func _shaxs(H) -> void: # Temurning o'zi: tajriba, imorat, josus, oziq, oila, hamroh, yakun, boblar va sahnalar ma'lumoti
+	H.s = H.YANGI.duplicate(true)
+	H.sinov = true
+	H.Olam.yukla()
+	var S = load("res://kod/shaxs.gd")
+	var B = load("res://kod/boblar.gd")
+	H.s.merge({"otliq": 3000, "oltin": 100000}, true)
+	if S.tajriba(3) != 1 or S.tajriba(4) != 0 or S.tajriba(1) != 1: print("XATO: tajriba ", S.x())
+	var b0: int = H.shahar_boji("kesh")
+	var p0: int = H.posbon("kesh")
+	if S.qur("kesh", "bozor") or S.qur("kesh", "devor"): print("XATO: qurilmadi")
+	H.s.soliq = false
+	if H.posbon("kesh") != p0 + 350: print("XATO: devor ", H.posbon("kesh"), " ", p0)
+	if S.qur("samarqand", "bozor") == "": print("XATO: begona shaharga qurildi")
+	var g0: int = H.garnizon("samarqand")
+	S.josus("ombor", "samarqand", 0.0)
+	if absi(H.garnizon("samarqand") - int(g0 * 0.75)) > 1: print("XATO: ombor ", g0, " ", H.garnizon("samarqand"))
+	S.josus("darvoza", "samarqand", 0.0)
+	if not S.darvoza_ochiq("samarqand") or S.darvoza_ochiq("buxoro"): print("XATO: darvoza")
+	var o0: int = H.s.oltin
+	if not "qo'lga" in S.josus("darvoza", "buxoro", 1.0) or H.s.oltin >= o0: print("XATO: josus omadsiz")
+	H.s.joyim = [60000.0, 60000.0] # uyidan juda uzoqda
+	S.x().oziq = 1
+	S.oziq_kun()
+	var n0: int = H.jami()
+	S.oziq_kun()
+	if H.jami() >= n0: print("XATO: ochlik")
+	H.s.joyim = []
+	for k in S.HAMROH: S.x().hamroh[k] = 1
+	S.sana("yarador", 8)
+	S.sanoqni_kor()
+	if not S.sodiq("dovud") or S.sodiq("joku"): print("XATO: hamroh topshirig'i")
+	H.kunlar(45)
+	if S.x().bola.size() != 4: print("XATO: farzandlar ", S.x().bola.size())
+	S.x().voris = "Shohruh"
+	for i in 9:
+		S.tarbiya("Shohruh", "ilm")
+		S.x().bola[3].kun = -9
+	if S.voris_kuchi() != 9: print("XATO: tarbiya ", S.voris_kuchi())
+	if S.yakun().size() != 2: print("XATO: yakun")
+	for k in H.TURLAR: if S.narx(k) < 1: print("XATO: narx")
+	H.s.shaxs = JSON.parse_string(JSON.stringify(H.s.shaxs)) # saqlovdan keyin sonlar kasr bo'lib keladi
+	if S.qobil("jang") != 0 or S.kerak() < 3 or S.bino("kesh", "devor") != 1: print("XATO: saqlovdan keyin")
+	var Sah = load("res://kod/sahnalar.gd")
+	var Odam = load("res://kod/jangchilar.gd").ODAM
+	var hiss: Array = load("res://kod/yuz.gd").HISS.keys() + ["baqir"]
+	for k in B.B:
+		var b: Dictionary = B.B[k]
+		if b.has("sahna") and not Sah.S.has(b.sahna) or b.has("keyin") and not Sah.S.has(b.keyin): print("XATO: bob sahnasi ", k)
+		if b.has("mashq") and not load("res://kod/mashq.gd").TUR.has(b.mashq): print("XATO: bob mashqi ", k)
+		if b.has("jang") and not H.Olam.J.davlat.has(b.jang[0]): print("XATO: bob davlati ", k)
+		for d in b.muk.get("kuch", {}): if not H.Olam.J.joy.has(d): print("XATO: bob joyi ", d)
+	B.maslahat()
+	var ovozsiz := 0
+	for k in Sah.S:
+		var x: Dictionary = Sah.S[k]
+		for a in x.odam: if not Odam.has(a[1].left(-1)): print("XATO: sahna modeli ", k, " ", a[1])
+		for g in x.gap:
+			if g[0] >= x.odam.size() or not g[2] in hiss: print("XATO: sahna gapi ", k, " ", g)
+			if not FileAccess.file_exists(Sah.ovoz(x.odam[g[0]][4], g[1])): ovozsiz += 1
+	for k in ["mironshoh", "boyazid", "xoin"]:
+		var t: Dictionary = load("res://kod/qissa.gd").tarif({"k": k, "joy": "kesh", "kun": 1, "d": {"kim": 1}})
+		if t.t.size() != 3 or t.nom == "Keksa ona": print("XATO: voqea ", k)
+	print("shaxs: %d sahna, ovozi yo'q gaplar %d, yakun: %s" % [Sah.S.size(), ovozsiz, S.yakun()[0]])
+	quit()
+
+func _mashq(H, tur: String) -> void: # maxsus o'yin: boshlanadi, haqiqiy qo'shin saqlanadi, g'alaba sharti ishlaydi
+	var A = load("res://oyin.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	H.sinov = true
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"otliq": 777, "kamonchi": 55, "oltin": 500, "organdi": true}, true)
+	A.och("mashq", {"mashq": tur})
+	var j = A.joriy
+	for n in 5: await process_frame
+	j.boshla()
+	for c in j.ui.get_children(): if c is ColorRect: c.queue_free()
+	for n in 60: await process_frame
+	if j.bosqich != "jang": print("XATO: boshlanmadi yoki darrov tugadi ", j.bosqich)
+	if H.s.otliq == 777 or H.asl_qoshin.get("otliq", 0) != 777: print("XATO: mashq qo'shini ", H.s.otliq)
+	var bos := func(p: Vector2) -> void: j.hud.joy = (p - j.tp).normalized().rotated(j.kyon)
+	for n in 2400:
+		if j.bosqich != "jang": break
+		match tur:
+			"kopkari":
+				if j.uloq.men: bos.call(j.MARRA)
+				else:
+					bos.call(j.uloq.p)
+					if j.tp.distance_to(j.uloq.p) < 4.0: j.zarba_ber()
+			"yakka":
+				var p = j.pahlavon()
+				bos.call(p.p)
+				if n % 25 == 0: j.zarba_ber(n % 50 == 0)
+				j.qalqon = n % 25 > 14
+			"tungi": bos.call(j.DARVOZA)
+			"ov":
+				j.lochin_sol()
+				if j.mol: j.kamon_ot()
+				var e = j._eng_yaqin(200.0)
+				if e: bos.call(e.p)
+			"nishon":
+				if j.mol: j.kamon_ot()
+				var e = j._eng_yaqin(200.0)
+				if e: bos.call(e.p)
+			"oquv":
+				match j.qadam_n:
+					0: j.hud.joy = Vector2(0, -1)
+					1: j.kyon += 0.02
+					2: j.kamon_ot()
+					3:
+						j.hud.joy = Vector2.ZERO
+						if not j.tmin_y and not j.tpiy: j.ot_tugma()
+					4: if not j.tmin_y and j.tpiy: j.ot_tugma()
+					5:
+						if n % 200 == 0: j._buyruq("hujum")
+						var e = j._eng_yaqin(300.0)
+						if e: bos.call(e.p)
+						j.zarba_ber()
+			"askar":
+				var e = j._eng_yaqin(300.0)
+				if e: bos.call(e.p)
+				j.zarba_ber()
+		await process_frame
+	print("%s: %s, vaqt %.0f, ball %d, ularniki %d, o'quv %d, jon %.0f, sezilish %.2f" % [tur, j.bosqich, j.vaqt, j.ball, j.ularniki, j.qadam_n, j.tjon, j.bezov])
+	if j.bosqich == "jang": j.tamom(true)
+	if tur == "kopkari" and j.ball == 0: print("XATO: uloqni marraga eltib bo'lmadi")
+	if H.s.otliq != 777 or H.s.kamonchi != 55 or H.asl_qoshin: print("XATO: qo'shin qaytmadi ", H.s.otliq)
+	for n in 60: await process_frame
+	quit()
+
+func _istehkom(H) -> void: # chapar, handaq, yaradorni olib chiqish; qamalda ochiq darvoza va devorga chiqish
+	var A = load("res://oyin.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	H.sinov = true
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"otliq": 120, "kamonchi": 40, "oltin": 5000, "organdi": true}, true)
+	A.och("jang", {"joy": "ilyos"})
+	var j = A.joriy
+	await process_frame
+	j.istehkom = {"chapar": 1, "handaq": 1}
+	j.boshla()
+	if H.s.oltin != 5000 - 180: print("XATO: istehkom narxi ", H.s.oltin)
+	if j._panoh(Vector2(0, j.chiziq + 5), Vector2(0, j.chiziq - 40), 0) > 0.5 or j._panoh(Vector2(0, j.chiziq + 5), Vector2(0, j.chiziq + 40), 0) < 1.0: print("XATO: chapar")
+	if not j._handaqda(Vector2(0, j.chiziq - 7)) or j._handaqda(Vector2(0, j.chiziq)): print("XATO: handaq")
+	var y
+	for a in j.hamma: if a.g.tomon == 0 and a.kim < 0 and not a.sarkarda: y = a
+	y.olim = 1.0
+	y.p = Vector2(70, 92)
+	j.tp = Vector2(69, 92)
+	for g in j.guruh: g.hol = "kut"
+	for a in j.hamma: if a.g.tomon == 1: a.p = Vector2(-90, -90)
+	if j.yarador_bor() != y: print("XATO: yarador ko'rinmadi")
+	j.yarador_ol()
+	for n in 20: await process_frame
+	if j.qutqar != 1 or j.yarador: print("XATO: yarador qutqarilmadi ", j.qutqar)
+	A.och("qarorgoh")
+	for n in 5: await process_frame
+	H.shaxs().x().josus["samarqand"] = 99
+	A.och("jang", {"joy": "samarqand"})
+	j = A.joriy
+	for n in 3: await process_frame
+	j.boshla()
+	for n in 5: await process_frame
+	if not j.qm.yol_bor(): print("XATO: josus ochgan darvoza yopiq")
+	j.qm.narvon_qoy(30.0)
+	j.tp = Vector2(30, -36)
+	j.ot = [Vector2(34, -30), 0.0, 0.0, 0.0]
+	j.tpiy = true
+	if not j.qm.ustida(30.0): print("XATO: 30 da devor yo'q")
+	j.ot_tugma()
+	for n in 60:
+		j.tjon = 100.0
+		await process_frame
+	if not j.tdev or absf(j.tdevh - 7.5) > 0.1 or j._ttom() != 2: print("XATO: devorga chiqmadi ", j.tdev, j.tdevh)
+	j.hud.joy = Vector2(1, 0).rotated(j.kyon)
+	for n in 60:
+		j.tjon = 100.0
+		await process_frame
+	if absf(j.tp.x - 30.0) < 3.0 or absf(j.tp.y + 42.0) > 1.3: print("XATO: devorda yurish ", j.tp)
+	print("istehkom: bajarildi ", j.tp)
 	quit()
