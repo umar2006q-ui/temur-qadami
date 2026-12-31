@@ -16,6 +16,7 @@ func _yur() -> void:
 		await _sarkarda(H)
 		return
 	if tak[0] == "maslahat": return _maslahat(H)
+	if tak[0] == "yuz": return _yuz()
 	if tak[0] == "piyoda":
 		await _piyoda(H)
 		return
@@ -921,6 +922,24 @@ func _itoat(H) -> void: # sarkardalar buyruqni o'zicha o'zgartirmaydi: chekin hu
 				elif hol == "kut" and g.mar.distance_to(g.joyi) > 60.0: buzdi += 1
 		print("Qoida itoat ga %s: buzilgan %.1f%%, hujumda %.0f%%" % [hol, 100.0 * buzdi / maxi(1, jami), 100.0 * hujum / maxi(1, jami)])
 		if jami < 100 or buzdi > jami * 0.03 or hol == "hujum" and hujum < jami * 0.5: print("XATO: buyruqqa bo'ysunmadi: ", hol)
+	quit()
+
+func _yuz() -> void: # har yozuvning har tovushi og'iz shakliga ega, b/p/m da lab yopiladi, a da ochiladi
+	var Y = load("res://kod/yuz.gd")
+	Y.lab = JSON.parse_string(FileAccess.get_file_as_string("res://malumot/lab.json"))
+	var yopiq := 0
+	var m_soni := 0
+	for n: String in Y.lab:
+		var y: Array = Y.lab[n]
+		for i in y[2].size():
+			var g: Dictionary = Y.ovoz_lab(n, (float(y[2][i]) - 3.0) / 100.0)
+			if y[1][i] == "m":
+				m_soni += 1
+				if g.get(Y.LAB, 0.0) > 0.9 and g.get(Y.JAG, 0.0) < 0.1: yopiq += 1
+		if not Y.ovoz_lab(n, float(y[0]) / 1000.0 + 0.1).is_empty(): print("XATO: gap tugagach og'iz ochiq ", n)
+	if m_soni < 50 or yopiq < m_soni * 0.95: print("XATO: b, p, m da lab yopilmadi: ", yopiq, "/", m_soni)
+	if Y.tovushlar("O'g'lim, shoh!") != "wktim___xoh___": print("XATO: matndan tovush: ", Y.tovushlar("O'g'lim, shoh!"))
+	print("Qoida yuz ga ", Y.lab.size(), " yozuv, lab yopilishi ", yopiq, "/", m_soni)
 	quit()
 
 func _piyoda(H) -> void: # nayzachi otliqni to'xtatadi, qalqonchi o'qni to'sadi, saf himoyasi, Temur tushadi, uradi, chap beradi, minadi

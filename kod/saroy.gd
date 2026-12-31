@@ -10,6 +10,7 @@ const Bino = preload("res://kod/saroy_bino.gd")
 const Hud = preload("res://kod/saroy_hud.gd")
 const Maslahat = preload("res://kod/maslahat.gd")
 const Yollash = preload("res://kod/yollash.gd")
+const Yuz = preload("res://kod/yuz.gd")
 const KUZ := 1.5
 # xona, joyi, tugma yozuvi, vazifa, qaysi masofadan
 const ISH := [["zal", Vector2(0, -42.4), "Taxtga o'tirish", "taxt", 2.6], ["zal", Vector2(0, -29.5), "Dunyo xaritasi", "xarita", 3.2], ["xazina", Vector2(-23.2, 7.6), "Hisob-kitob", "xazina", 2.2],
@@ -48,6 +49,7 @@ var odam: Array = [] # {tur, nom, kim, p, uy, yon, qara, amal, h, yol, kut, faza
 var yaqin := {} # yonidagi odam
 var yaqin_ish: Array = [] # yonidagi ish joyi
 var suhbat := {} # hozir gaplashilayotgan odam
+var yuz: RefCounted # suhbatdosh va Temurning yuzi (kod/yuz.gd)
 var gap_t := 0.0 # suhbatdosh og'zi shuncha soniya qimirlaydi
 var sp: Control # suhbat paneli
 var tugun := AStar2D.new() # odamlar yuradigan yo'llar
@@ -397,6 +399,7 @@ func _process(dt: float) -> void:
 	if bino.yangila(tp, Vector2(kam.position.x, kam.position.z), 1.0 - yer.tun, dt): O.chal("eshik", 0.4)
 	_koz(dt)
 	_yaqinlar()
+	if suhbat: yuz.yur(dt)
 	jch.boshla()
 	_pat_n = 0
 	for m in patnis: m.hide()
@@ -619,12 +622,15 @@ func _suhbat(o: Dictionary) -> void:
 	sp.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	ui.add_child(sp)
 	O.chal("bosish", 0.4)
+	if not yuz: yuz = Yuz.new(jch)
+	yuz.qoy([[o.tur, o.r], ["temurp0", 1.0]])
 	_salom(o)
 
 func _suhbat_tugat(m := "") -> void:
 	if not suhbat: return
 	kyon = tyon
 	suhbat = {}
+	yuz.qoy([])
 	if is_instance_valid(sp): sp.queue_free()
 	hud.show()
 	hud.toxtat()
@@ -641,6 +647,7 @@ func _gap(m: String, tugmalar: Array) -> void: # tugmalar: [[yozuv, ish]]; ish s
 	var l := Ui.matn(m, 1080, 24)
 	v.add_child(l)
 	gap_t = clampf(m.length() * 0.055, 1.2, 9.0)
+	yuz.gapir(0, m.left(120), {"sarkarda": "jiddiy", "soqchi": "jiddiy", "lashkar": "jiddiy", "jasur": "gurur", "kanizak": "quvonch", "olim": "tinch"}.get(suhbat.kim, "tinch"))
 	l.visible_ratio = 0.0
 	if _tw: _tw.kill()
 	_tw = create_tween()
