@@ -428,7 +428,7 @@ func _yaqinlar() -> void:
 		if x[0] == xona and x[1].distance_to(tp) < x[4] and (yaqin.is_empty() or x[1].distance_to(tp) < eng + 0.9): yaqin_ish = x
 
 func _fon() -> void: # har joyning o'z ovozi
-	var d := {"kuy": 0.35, "kuylar": ["yurish"], "dam": 40.0}
+	var d := {"kuy": 0.35, "dam": 40.0}
 	var tashqari: bool = not Bino.XONA.has(xona)
 	if xona in ["hovli", "bog"]: d.favvora = 0.42 if xona == "hovli" else 0.2
 	if tashqari: d["tun" if yer.tun > 0.5 else "kunduz"] = 0.4
@@ -895,6 +895,17 @@ func _sarkardalar() -> void:
 		q.alignment = BoxContainer.ALIGNMENT_BEGIN
 		v.add_child(q)
 		var b: Array = H.s.buyruq.filter(func(x): return int(x.kim) == i)
+		if b.is_empty():
+			var tq := Ui.qator()
+			tq.alignment = BoxContainer.ALIGNMENT_BEGIN
+			v.add_child(tq)
+			tq.add_child(Ui.matn("O'z qo'shini: %d / %d otliq" % [H.tuman(i), H.tuman_sigim(H.sarkarda_nomi(i))], 330, 19))
+			for n: int in [500, 2000, -H.tuman(i)]:
+				if n == 0: continue
+				tq.add_child(Ui.tugma("+%d" % n if n > 0 else "Qaytarib olish", func():
+					var x: String = H.tuman_ber(i, n)
+					if x: _xat(x)
+					else: qayta.call(), 120 if n > 0 else 210))
 		var m := "%s   mahorat %.1f\n%s\n" % [H.sarkarda_nomi(i), H.mahorat(i), H.daftar(H.sarkarda_nomi(i))]
 		q.add_child(Ui.tugma("Daftari", func(): _daftar(H.sarkarda_nomi(i)), 130))
 		if b.is_empty():
@@ -960,17 +971,19 @@ func _nishon(i: int) -> void:
 		q.alignment = BoxContainer.ALIGNMENT_BEGIN
 		v.add_child(q)
 		var himoya: bool = H.meniki(k)
-		q.add_child(Ui.matn("%s\n%s" % [H.Olam.J.joy[k].nom, "Sizniki: himoya qilsin" if himoya else "%s, %d himoyachi" % [H.Olam.J.davlat[H.egasi(k)].nom, H.garnizon(k)]], 330, 20))
-		for u: float in [0.25, 0.5, 0.75]:
+		q.add_child(Ui.matn("%s\n%s" % [H.Olam.J.joy[k].nom, "Sizniki: himoya qilsin" if himoya else "%s, %d himoyachi" % [H.Olam.J.davlat[H.egasi(k)].nom, H.garnizon(k)]], 270, 20))
+		for u: float in [0.0, 0.25, 0.5, 0.75]:
 			var n := int(H.s.otliq * u)
-			var b := Ui.tugma("%d otliq" % n, func():
+			var jm: int = n + H.tuman(i) # o'z qo'shini har doim u bilan ketadi
+			if n == 0 and jm == 0: continue
+			var b := Ui.tugma("%d otliq" % jm, func():
 				var x: String = H.yubor(i, k, n)
 				o[0].queue_free()
 				_suhbat_tugat()
 				_yangila()
 				if x != "": _xat(x)
-				else: O.chal("karnay", 0.6), 150)
-			b.disabled = n < 20 or H.s.oltin < n * H.YUR_NARX
+				else: O.chal("karnay", 0.6), 128)
+			b.disabled = jm < 20 or H.s.oltin < jm * H.YUR_NARX
 			q.add_child(b)
 	v.add_child(Ui.matn("Yurish xarajati: har ikki otliqqa bir oltin. Manzilga ikki kunda yetadi, keyin qamal boshlanadi.", 800, 19))
 

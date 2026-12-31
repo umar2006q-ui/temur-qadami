@@ -16,6 +16,9 @@ func _yur() -> void:
 		await _sarkarda(H)
 		return
 	if tak[0] == "maslahat": return _maslahat(H)
+	if tak[0] == "itoat":
+		await _itoat(H)
+		return
 	if tak[0] == "saroy":
 		await _saroy(H)
 		return
@@ -204,7 +207,7 @@ func _qoida(H) -> void:
 	H.s = H.YANGI.duplicate(true)
 	H.Olam.J = {} # ilova endi ochilgandek
 	H.yukla()
-	t.call(H.s.kun == k.kun and H.s.otliq == k.otliq + 1000 and H.s.olcham == 2 and H.s.yengilgan.size() == 2, "saqlash va yuklash")
+	t.call(H.s.kun == k.kun and H.s.otliq == k.otliq and H.s.olcham == 3 and H.s.yengilgan.size() == 2, "saqlash va yuklash")
 	H.s = H.YANGI.duplicate(true)
 	var W = load("res://kod/olam.gd")
 	W.yer_yukla()
@@ -252,16 +255,17 @@ func _qoida(H) -> void:
 	for q: String in H.Olam.J.joy: bosh[q] = H.egasi(q)
 	for i in 60: H.kunlar(1)
 	print("Qoida dunyo 60 kun: ", H.Olam.J.joy.keys().filter(func(q): return bosh[q] != H.egasi(q)).size(), " shahar qo'ldan qo'lga o'tdi, xabarlar: ", H.s.xabar.map(func(x): return x[1]))
+	_garnizon(H, t)
 	H.s = eski_s
 	t.call(H.shahar_boji("andxud") == 300, "kichik shahar ham kamida 300 to'laydi")
 	H.s.soliq = false
 	t.call(H.shahar_boji("andxud") < 300, "katta soliqni o'chirish mumkin")
 	H.s.soliq = true
 	H.s.oltin = 0
-	t.call(H.s.otliq == 1030 and H.maosh() == 30 and H.sigim() > 1060, "shahar 1000 otliq berdi, ularni o'zi boqadi")
+	t.call(H.s.otliq == 230 and H.maosh() == 0 and H.sigim() > 1060 and H.posbon("samarqand") > 1500, "shahar safga 200 otliq berdi, 1500 kishi garnizonda qoldi")
 	H.munosabat_ozgar("kart", -200)
 	t.call(H.munosabat("kart") == -100 and H.dushmanmi("kart"), "munosabat chegarasi")
-	H.s.merge({"otliq": 100}, true)
+	H.s.merge({"otliq": 400}, true)
 	t.call(H.taslim("sarahs") and not H.taslim("hirot"), "kuchsiz shahar taslim bo'ladi, kuchlisi yo'q")
 	for b: String in W.J.joy: t.call(b == "kesh" or W.yol_top("kesh", b).size() > 1, "yo'l bor: " + b)
 	W.yer_yukla()
@@ -288,7 +292,7 @@ func _qoida(H) -> void:
 	H.s = H.YANGI.duplicate(true)
 	H.s.merge({"otliq": 20000, "egalik": {"samarqand": "temur"}}, true)
 	r = H.yakunla("hirot", {"galaba": true, "otliq": 12000, "kamonchi": 0, "yaralandi": false, "dushman": 0})
-	t.call(H.s.otliq == 13000 and r.olindi, "katta qo'shin hisobi")
+	t.call(H.s.otliq == 12200 and r.olindi, "katta qo'shin hisobi")
 	H.s.usul = {"hujum": 4, "kut": 1}
 	t.call(H.odat() == "hujum", "dushman odatni biladi")
 	H.s.usul = {"hujum": 1, "kut": 1, "kamon": 1}
@@ -407,8 +411,7 @@ func _musiqa(H) -> void: # qaysi joyda qaysi kuy: menyu, saroy, safar, reja, jan
 		for i in int(sek * 10.0): o._process(0.1)
 		return O.MUSIQA.filter(func(n): return o.hozir[n] > 0.02)
 	H.s.soat = 12.0
-	for q: Array in [["menyu", {"yurish": 0.9}, ["yurish"]], ["safar", {"kuy": 0.6, "dam": 38.0}, ["dasht"]], ["xarita", {"kuy": 0.8}, ["dasht"]], ["saroy", {"kuy": 0.35, "kuylar": ["yurish"], "dam": 40.0}, ["yurish"]],
-			["reja", {"yurish": 0.45}, ["yurish"]], ["jang", {"dasht": 0.4, "olomon": 0.45}, ["dasht"]], ["mag'lubiyat", {"kuy_tun": 0.8}, ["kuy_tun"]]]:
+	for q: Array in [["reja", {"yurish": 0.45}, ["yurish"]], ["jang", {"dasht": 0.4, "olomon": 0.45}, ["dasht"]], ["mag'lubiyat", {"yurish": 0.45}, ["yurish"]]]:
 		O.fonlar(q[1])
 		var r: Array = kut.call(4.0)
 		if r != q[2]:
@@ -421,15 +424,16 @@ func _musiqa(H) -> void: # qaysi joyda qaysi kuy: menyu, saroy, safar, reja, jan
 		var r: Array = kut.call(10.0)
 		if r.is_empty(): jim += 1
 		for n in r: hamma[n] = true
-	if hamma.size() != 3 or hamma.has("yurish") or jim < 5: # safarda uch kuy navbat bilan, orasida jimlik
+	if hamma.size() != 2 or jim < 5: # safarda ikki kuy navbat bilan, orasida jimlik
 		xato += 1
 		print("XATO: safar kuylari %s, jim %d" % [hamma.keys(), jim])
 	H.s.soat = 23.0
 	O.fonlar({"kuy": 0.0})
 	O.fonlar({"kuy": 0.6, "dam": 38.0})
-	if kut.call(4.0) != ["kuy_tun"]:
+	var tungi: Array = kut.call(4.0)
+	if tungi.size() != 1 or not tungi[0] in ["dasht", "yurish"]: # tunda ham faqat shu ikki kuydan biri
 		xato += 1
-		print("XATO: tungi kuy chalinmadi")
+		print("XATO: tungi kuy ", tungi)
 	print("Qoidalar: musiqa tamom, xato %d, dasht %.0f s, yurish %.0f s" % [xato, O.F.dasht.get_length(), O.F.yurish.get_length()])
 	quit()
 
@@ -728,7 +732,7 @@ func _uchrashuv(H) -> void: # yo'ldagi hujum -> to'lov, qochish, jang -> dunyoga
 		await process_frame
 		_bos(j.ui.get_child(j.ui.get_child_count() - 1), "Yo'lda davom")
 		await process_frame
-	H.s.merge({"otliq": 100, "oltin": 100}, true)
+	H.s.merge({"otliq": 400, "oltin": 100}, true)
 	j._joy_oyna("sarahs")
 	_bos(j.ui, "Taslim")
 	if not H.meniki("sarahs"): print("XATO: taslim")
@@ -846,6 +850,74 @@ func _harakat(H) -> void: # plash fizikasi buzilmaydi va otga kirmaydi; tuyoq, t
 			if j.tzarba <= 0.0 and j.tzarba_kut <= 0.0: break
 	if tur.size() < 3: print("XATO: zarba turlari ", tur.keys())
 	print("Qoida: harakatlar tekshirildi")
+	quit()
+
+func _garnizon(H, t: Callable) -> void: # shahar himoyasi, uzoq qamal, sarkardaning o'z qo'shini, vorislar
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"boshlangan": true, "otliq": 5000, "oltin": 9000, "egalik": {"samarqand": "temur"}}, true)
+	var pos: int = H.posbon("samarqand")
+	H.s.yurish = [{"dan": "toshkent", "ga": "samarqand", "davlat": "mogul", "n": int(pos * 0.5), "kun": H.s.kun - 2}]
+	H._qamal(H.s.yurish[0])
+	t.call(pos >= 1500 and H.meniki("samarqand") and H.posbon("samarqand") < pos, "garnizon kuchsiz yovni o'zi qaytaradi: %d -> %d" % [pos, H.posbon("samarqand")])
+	H._qamal({"dan": "toshkent", "ga": "samarqand", "davlat": "mogul", "n": 30000, "kun": H.s.kun})
+	t.call(not H.meniki("samarqand"), "katta qo'shinga garnizon yetmaydi")
+	H.s.egalik.samarqand = "temur"
+	t.call(H.tuman_ber(0, 800) == "" and H.tuman(0) == 800 and H.s.otliq == 4200, "sarkardaga o'z qo'shini berildi")
+	H._yordam("samarqand", 90000)
+	t.call(H.s.buyruq.size() == 1 and H.s.buyruq[0].n == 800 and H.s.otliq == 4200, "sarkarda buyruqsiz himoyaga jo'nadi: %s" % [H.s.buyruq])
+	H.qaytar(H.s.buyruq[0])
+	for i in 8: H.kunlar(1)
+	t.call(H.tuman(0) >= 700 and H.s.buyruq.is_empty(), "qo'shini o'zi bilan qaytdi: %d" % H.tuman(0))
+	for u: String in H.QAMAL:
+		var g: int = H.garnizon("hirot")
+		H.s.merge({"otliq": 40000, "oltin": 90000}, true)
+		H.qamal_qil("hirot", u)
+		t.call(H.meniki("hirot") or H.garnizon("hirot") < g, "qamal kuni garnizonni kamaytiradi: %s %d -> %d" % [u, g, H.garnizon("hirot")])
+	H.s.otliq = 10
+	var dh: String = H.qamal_qil("hirot", "och")
+	t.call(H.meniki("hirot") or "yetmaydi" in dh, "oz qo'shin qamal qila olmaydi")
+	t.call(H.SARKARDA.size() + H.YANGI_SARKARDA == 30, "30 sarkarda")
+	H.s.kun = 61
+	H.vorislar()
+	t.call("Boyazid" in H.Olam.J.davlat.usmonli.hukmdor, "Boyazid taxtga o'tirdi")
+	H.s.choqqi = 0
+	H._zor = [-1, 1.0]
+	var z0: float = H.zor()
+	for k: String in H.Olam.J.joy.keys().slice(0, 50): H.s.egalik[k] = "temur"
+	t.call(z0 < 1.2 and H.zor() > 2.9, "raqiblar sizga qarab kuchayadi: %.2f -> %.2f" % [z0, H.zor()])
+	H.s.kun = 1
+	H.vorislar()
+
+func _itoat(H) -> void: # sarkardalar buyruqni o'zicha o'zgartirmaydi: chekin hujumga, kut quvishga aylanmaydi
+	H.s = H.YANGI.duplicate(true)
+	var A = load("res://oyin.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	for hol: String in ["chekin", "kut", "ergash", "hujum"]:
+		seed(3)
+		H.s = H.YANGI.duplicate(true)
+		H.s.merge({"otliq": 1500, "kamonchi": 300, "oltin": 5000}, true)
+		A.och("jang", {"joy": "ilyos"})
+		var j = A.joriy
+		await process_frame
+		j.boshla()
+		for n in 6 * 20: await process_frame
+		j._buyruq(hol)
+		var buzdi := 0
+		var jami := 0
+		var hujum := 0
+		for n in 40 * 20:
+			await process_frame
+			if j.bosqich != "jang" or j.tolim >= 0.0: break
+			for g in j.guruh:
+				if g.tomon != 0 or g.husayn or g.tirik == 0 or g.hol == "qoch": continue
+				jami += 1
+				if g.hol == "hujum": hujum += 1
+				if g.amr != hol: buzdi += 1
+				elif hol in ["chekin", "ergash"] and g.hol == "hujum": buzdi += 1
+				elif hol == "kut" and g.mar.distance_to(g.joyi) > 60.0: buzdi += 1
+		print("Qoida itoat ga %s: buzilgan %.1f%%, hujumda %.0f%%" % [hol, 100.0 * buzdi / maxi(1, jami), 100.0 * hujum / maxi(1, jami)])
+		if jami < 100 or buzdi > jami * 0.03 or hol == "hujum" and hujum < jami * 0.5: print("XATO: buyruqqa bo'ysunmadi: ", hol)
 	quit()
 
 func _sarkarda(H) -> void: # yaratish, saqlash va jang: Temur yiqilganda sarkardalar qo'shinni ushlab turadi

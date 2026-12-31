@@ -40,7 +40,7 @@ func _ready() -> void:
 	kam.far = 820.0
 	add_child(kam)
 	ui = Ui.ildiz(self)
-	O.fonlar({"yurish": 0.9})
+	O.fonlar({"kuy": 0.9})
 	if param.get("menyu", false):
 		if not kirdi and H.asosiy.yuk and H.asosiy.yiqildi == "": kirish = 0.0 # menyu animatsiya oxirida chiqadi
 		else: _menyu()
@@ -228,7 +228,7 @@ func _hikoya() -> void:
 	_askarlar()
 	for c in ui.get_children(): c.queue_free()
 	var o := Ui.oyna(ui, "Kesh, 1360-yillar")
-	o[1].add_child(Ui.matn("Movarounnahr parchalangan. Har bir amir o'zi uchun jang qiladi, dashtdan esa mo'g'ullar bostirib kelyapti.\n\nSizda davlat yo'q. 8 sodiq askar, 60 oltin va o'z aqlingiz bor, xolos.\n\nKimga hujum qilish, kim bilan do'st bo'lish, qachon chekinish: hammasini o'zingiz hal qilasiz.", 720, 25))
+	o[1].add_child(Ui.matn("Movarounnahr parchalangan. Har bir amir o'zi uchun jang qiladi, dashtdan esa mo'g'ullar bostirib kelyapti.\n\nHozircha davlatingiz yo'q. Bor-yo'g'i 8 sodiq askar, 60 oltin va o'z aqlingiz.\n\nKimga hujum qilish, kim bilan do'st bo'lish, qachon chekinish: hammasini o'zingiz hal qilasiz.", 720, 25))
 	o[1].add_child(Ui.tugma("Yo'lga chiqdik", func(): H.asosiy.och("qarorgoh"), 720))
 
 func _sozlama() -> void:
@@ -247,7 +247,7 @@ func _sozlama() -> void:
 		s.custom_minimum_size = Vector2(380, 56)
 		s.value_changed.connect(func(k):
 			H.s[x[1]] = k
-			O.fonlar({"yurish": 0.9}))
+			O.fonlar({"kuy": 0.9}))
 		q.add_child(s)
 		v.add_child(q)
 	var masofa: Array[Callable] = [] # ko'rish va hisob masofasi bir-biridan mustaqil
@@ -307,23 +307,27 @@ func _asosiy() -> void:
 	var v := _yon()
 	_soya(false)
 	v.add_child(Ui.yozuv("QARORGOH", 40, Ui.OLTIN, true))
-	v.add_child(Ui.lenta("Yo'lga chiqish", func(): H.asosiy.och("dunyo"), 440, "Ochiq dunyo: shaharlar, karvonlar, janglar", true))
+	v.add_child(Ui.yozuv(Solnoma.ogoh(), 20))
+	v.add_child(Ui.lenta("Yo'lga chiqish", func(): H.asosiy.och("dunyo"), 440, "Shaharlar, karvonlar va janglar", true))
 	v.add_child(Ui.lenta("Xarita", func(): H.asosiy.och("xarita"), 420))
-	v.add_child(Ui.lenta("Solnoma", func(): Solnoma.och(ui, func(_j): H.asosiy.och("xarita")), 420, Solnoma.ogoh()))
+	v.add_child(Ui.lenta("Solnoma", func(): Solnoma.och(ui, func(_j): H.asosiy.och("xarita")), 420))
 	v.add_child(Ui.lenta("Saroy", func(): H.asosiy.och("saroy"), 420, "Vazirlar, sarkardalar" + (", %d elchi kutyapti" % H.s.elchi.size() if H.s.elchi.size() else "") + (", %d nomzod" % H.nomzodlar().size() if H.nomzodlar() else "")))
 	v.add_child(Ui.lenta("Askar yollash", func(): Yollash.och(ui, func():
 		_askarlar()
 		_holat()), 420))
 	v.add_child(Ui.lenta("Bosh menyu", orqaga, 420))
-	var c := CheckButton.new()
-	c.text = "Katta soliq (har shahar %d+)" % H.SOLIQ
+	var c := CheckButton.new() # tugmalar ustunidan alohida: bu buyruq emas, sozlama
+	c.text = "Katta soliq: har shahardan kuniga kamida %d oltin" % H.SOLIQ
 	c.button_pressed = H.s.soliq
-	c.custom_minimum_size.y = 56
+	c.add_theme_font_size_override("font_size", 20)
+	c.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
+	c.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	c.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	c.toggled.connect(func(k):
 		H.s.soliq = k
 		H.saqla()
 		_holat())
-	v.add_child(c)
+	ui.add_child(c)
 	holat = Ui.yozuv("", 22) # tepadagi yo'lak: hisob bir qarashda
 	holat.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	holat.offset_top = 18
@@ -333,5 +337,5 @@ func _asosiy() -> void:
 	_holat()
 
 func _holat() -> void:
-	holat.text = "%d-kun      Otliq %d      Kamonchi %d      Sig'im %d      Oltin %d (kuniga +%d)" % [H.s.kun, H.s.otliq, H.s.kamonchi, H.sigim(), H.s.oltin, H.boj()]
+	holat.text = "%d-kun      Qo'shin %d / %d  (otliq %d, kamonchi %d)      Oltin %d  (kuniga +%d)" % [H.s.kun, H.jami(), H.sigim(), H.s.otliq, H.s.kamonchi, H.s.oltin, H.boj()]
 	if H.s.ittifoq: holat.text += "\nHusayn bilan ittifoqdasiz (ishonch: %d)" % H.s.husayn

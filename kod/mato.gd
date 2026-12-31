@@ -14,7 +14,10 @@ var eski := Transform3D()
 var otda := false
 var vaqt := 0.0
 var sek := 0.0
-var kor := 0.0 # 1: shakl fizikadan, 0: modelning o'z harakatidan (o'tirganda, minayotganda, yiqilganda)
+var kor := 0.0 # 1: shakl shu yerdan, 0: modelning o'z harakatidan (yiqilganda)
+var yetakda := false
+var ichki_y := PackedVector3Array()
+const VAZN := [[0.6, 0.4, 0.0], [0.0, 1.0, 0.0], [0.0, 0.94, 0.06], [0.0, 0.33, 0.67]] # modelda plash qatorlarining 1, 17, 18-suyakka vazni; pastrog'i faqat 18
 # suyaklar
 var S: PackedFloat32Array
 var eni := 0
@@ -25,6 +28,7 @@ var tq := Quaternion() # gavda
 var tt := Vector3.ZERO
 var oq := Quaternion() # ot tanasi
 var ot := Vector3.ZERO
+var kap: Array = [] # qo'l va oyoq kapsulalari: [boshi, yo'nalishi, uzunligi kvadratda, radius]. Plash ularning ustidan sirg'aladi
 var oy: Array[Vector3] = [] # chap son, tizza, to'piq, keyin o'ng
 
 static func tinch(s: float, v: float) -> Vector3: # shader/odam.gdshader plash0() bilan bir xil
@@ -124,6 +128,10 @@ func _suyaklar(boyin: float) -> void:
 	else:
 		oy.clear()
 		for b: int in [9, 10, 11, 12, 13, 14]: oy.append(suyak(b)[1])
+	kap.clear()
+	var u: Array = [[suyak(3)[1], suyak(4)[1], 0.075], [suyak(4)[1], suyak(5)[1], 0.07], [suyak(6)[1], suyak(7)[1], 0.075], [suyak(7)[1], suyak(8)[1], 0.07]]
+	if not otda: for k: int in [0, 3]: u.append_array([[oy[k], oy[k + 1], 0.16], [oy[k + 1], oy[k + 2], 0.16], [oy[k + 2], oy[k + 2] + (oy[k + 2] - oy[k + 1]) * 0.25, 0.14]])
+	for x: Array in u: kap.append([x[0], x[1] - x[0], maxf(1e-4, x[0].distance_squared_to(x[1])), x[2]])
 
 static func _oraliq(a: Transform3D, b: Transform3D, k: float) -> Transform3D: # interpolate_with qiyalikdagi qiyshaygan matritsani buzadi: plash uzilib ketardi
 	return Transform3D(Basis(a.basis.x.lerp(b.basis.x, k), a.basis.y.lerp(b.basis.y, k), a.basis.z.lerp(b.basis.z, k)), a.origin.lerp(b.origin, k))
@@ -131,7 +139,8 @@ static func _oraliq(a: Transform3D, b: Transform3D, k: float) -> Transform3D: # 
 func yur(dt: float, t: Transform3D, otda_: bool, y: float, faza: float, zarba: float, olim: float, amal: Array, boyin: float, mat: ShaderMaterial, shamol: Vector3) -> void:
 	sek += dt
 	var tin := fposmod(sek * 0.165, 1.0)
-	var qayta := p.is_empty() or otda_ != otda or t.origin.distance_squared_to(eski.origin) > 9.0 # minish, tushish yoki ko'chish: qaytadan osiladi
+	var yetak: bool = amal[0] in ["min", "chok", "otir"] and amal[2] > 0.0 # shu paytda plashni modelning o'z harakati olib boradi, orqaga o'tayotgan oyoqqa yo'l berib yonga yig'iladi
+	var qayta := p.is_empty() or otda_ != otda or yetakda and not yetak or t.origin.distance_squared_to(eski.origin) > 9.0 # minish, tushish yoki ko'chish: qaytadan osiladi
 	holat(otda_, y, fposmod(faza, 1.0), tin, zarba, amal)
 	_suyaklar(boyin)
 	var bosh := PackedVector3Array() # yelkaga tikilgan qator
@@ -149,24 +158,64 @@ func yur(dt: float, t: Transform3D, otda_: bool, y: float, faza: float, zarba: f
 	vaqt = minf(vaqt + dt, QADAM * 3.0)
 	var n := int(vaqt / QADAM)
 	vaqt -= n * QADAM
-	for i in n: _qadam(_oraliq(eski, t, float(i) / n), _oraliq(eski, t, (i + 1.0) / n), bosh, shamol)
-	if n: eski = t
+	if yetak:
+		if not yetakda or qayta: ichki_y = PackedVector3Array(eski.affine_inverse() * p)
+		_yetakla(1.0 - exp(-14.0 * dt), t)
+	else: for i in n: _qadam(_oraliq(eski, t, float(i) / n), _oraliq(eski, t, (i + 1.0) / n), bosh, shamol)
+	yetakda = yetak
+	if n or yetak: eski = t
 	var ichki: PackedVector3Array = eski.affine_inverse() * p
 	for i in NX: ichki[i] = bosh[i]
-	kor = move_toward(kor, 0.0 if olim > 0.0 or amal[0] in ["otir", "chok", "min"] and amal[2] > 0.0 else 1.0, dt * 4.0)
+	kor = move_toward(kor, 0.0 if olim > 0.0 else 1.0, dt * 4.0)
 	mat.set_shader_parameter("plash", ichki)
 	mat.set_shader_parameter("mato_bor", smoothstep(0.0, 1.0, kor))
 	mat.set_shader_parameter("tin_", tin)
 
+func _yetakla(k: float, t: Transform3D) -> void:
+	var s := [suyak(1), suyak(17), suyak(18)]
+	var son := [suyak(9)[1], suyak(12)[1]]
+	var kaft := [suyak(11)[1], suyak(14)[1]]
+	var q := 0 if kaft[0].z > kaft[1].z else 1 # qaysi oyoq orqaga ko'tarildi
+	var yig := smoothstep(0.1, 0.45, kaft[q].z - son[q].z)
+	var tomon := signf(son[q].x - son[1 - q].x)
+	for i in range(NX, asl.size()):
+		var v := (i / NX) / (NY - 1.0)
+		var w: Array = VAZN[i / NX] if i / NX < 4 else [0.0, 0.0, 1.0]
+		var d := Vector3.ZERO
+		for j in 3: if w[j] > 0.0: d += (s[j][0] * (asl[i] - asos[[1, 17, 18][j]]) + s[j][1]) * w[j]
+		var x := d.x * tomon # shu oyoq tomoni musbat
+		var chet := minf(0.38, lerpf(son[q].x, kaft[q].x, 0.6) * tomon - 0.20)
+		d.x = lerpf(d.x, (-0.38 + (x + 0.38) * (chet + 0.38) / 0.76) * tomon, yig * smoothstep(0.25, 0.7, v)) # yelkada mato keng turadi
+		d = ichki_y[i].lerp(d, k)
+		ichki_y[i] = d
+		d.z = maxf(d.z, _tana(d) + 0.01)
+		p[i] = t * d
+	o = p.duplicate()
+
+func _tegma(d: Vector3) -> Vector3: # qo'l va oyoq kapsulalaridan tashqariga; matoning oldiga o'tib qolmasin deb orqaga ko'proq
+	for x: Array in kap:
+		if absf(d.y - x[0].y - x[1].y * 0.5) > absf(x[1].y) * 0.5 + x[3]: continue
+		var c: Vector3 = d - x[0]
+		c -= x[1] * clampf(c.dot(x[1]) / x[2], 0.0, 1.0)
+		var u := c.length_squared()
+		if u < x[3] * x[3]:
+			c.z += 0.04
+			d += c.normalized() * (x[3] - sqrt(u))
+	return d
+
 func _yoyiq(i: int, bosh: PackedVector3Array) -> Vector3: # otda: yelkadan sag'riga yoyilgan
 	return Vector3((tq * (asl[i] - asos[1]) + tt).x, bosh[i % NX].y, bosh[i % NX].z) + Vector3(0, -0.70, 1.06) * (i / NX) / (NY - 1.0)
 
-func _orqa(q: Vector3) -> float: # gavda va oyoqlarning orqa sirti: plash shundan oldinga o'tmaydi
+func _tana(q: Vector3) -> float: # gavdaning orqa sirti
 	var z := -0.3
 	var a := tq * (Vector3(0, 1.0, 0.0) - asos[1]) + tt
 	var b := tq * (Vector3(0, 1.45, 0.015) - asos[1]) + tt
 	var x := (q.x - lerpf(a.x, b.x, clampf((q.y - a.y) / (b.y - a.y), 0.0, 1.0))) / 0.29
 	if q.y > a.y - 0.25 and absf(x) < 1.0: z = lerpf(a.z, b.z, clampf((q.y - a.y) / (b.y - a.y), -0.3, 1.0)) + 0.13 * sqrt(1.0 - x * x)
+	return z
+
+func _orqa(q: Vector3) -> float: # gavda va oyoqlarning orqa sirti: plash shundan oldinga o'tmaydi
+	var z := _tana(q)
 	if otda or q.y > oy[0].y: return z
 	var l: Array[float] = [0.0, 0.0]
 	for k in 2:
@@ -174,7 +223,7 @@ func _orqa(q: Vector3) -> float: # gavda va oyoqlarning orqa sirti: plash shunda
 		var tz := oy[k * 3 + 1]
 		var tp := oy[k * 3 + 2]
 		l[k] = lerpf(tz.z, s.z, (q.y - tz.y) / maxf(0.05, s.y - tz.y)) if q.y > tz.y else lerpf(tp.z, tz.z, clampf((q.y - tp.y) / maxf(0.05, tz.y - tp.y), 0.0, 1.0))
-	x = maxf(0.0, absf(q.x) - 0.11) / 0.26
+	var x := maxf(0.0, absf(q.x) - 0.11) / 0.26
 	if x >= 1.0: return z
 	return maxf(z, lerpf(l[0], l[1], smoothstep(-0.10, 0.10, q.x)) + (0.13 + 0.06 * clampf((oy[0].y - q.y) / 0.5, 0.0, 1.0)) * sqrt(1.0 - x * x)) # to'n etagi pastga kengayadi
 
@@ -242,6 +291,10 @@ func _qadam(t0: Transform3D, t: Transform3D, bosh: PackedVector3Array, shamol: V
 						u = (u / r if r > 0.05 else Vector2(0, 1)) * yuz * e
 						d = oq * (Vector3(u.x, u.y + 1.02, l.z) - asos[28]) + ot
 			d.z = maxf(d.z, maxf(_orqa(d), bosh[i % NX].z - 0.03) if otda else _orqa(d)) # tormozlanganda yelkadan oldinga o'tib, yonga ilashmaydi
+			if k == 2: # faqat oxirgi yurishda: arzonroq
+				var e := _tegma(d)
+				o[i] += t.basis * (e - d) # turtki matoga tezlik bermaydi: uchirib yubormaydi
+				d = e
 			if d.y < 0.05: d.y = 0.05
 			q[i] = d
 	for i in range(NX, q.size()): # tushayotganda bosh ustiga chiqmaydi

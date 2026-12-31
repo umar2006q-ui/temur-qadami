@@ -215,8 +215,8 @@ func _ot(urug: int) -> void:
 		for k: String in olam: om.set_shader_parameter(k, olam[k])
 		ot_mat.append(om)
 		var ts: Array[Transform3D] = []
-		for k in [[2400, 5000, 8000, 12000], [1500, 3400, 7200, 10800]][tur][H.s.grafika]:
-			ts.append(Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3.ONE * (g.randf_range(0.3, 0.75) if tur == 0 else g.randf_range(0.7, 1.3))), Vector3(g.randf() * may, 0, g.randf() * may)))
+		for k in [[1800, 3800, 6000, 9500], [1000, 2200, 4600, 7600]][tur][H.s.grafika]:
+			ts.append(Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3.ONE * (g.randf_range(0.3, 0.75) if tur == 0 else g.randf_range(0.85, 1.5))), Vector3(g.randf() * may, 0, g.randf() * may)))
 		if tur == 0:
 			_mm(st.commit(), om, ts, 0.0).custom_aabb = CHEKSIZ
 			continue
@@ -467,7 +467,7 @@ func _process(dt: float) -> void:
 		var f := Vector2(-k.global_basis.z.x, -k.global_basis.z.z).normalized()
 		var kp := Vector2(k.global_position.x, k.global_position.z)
 		var mk := kp + Vector2(-k.global_basis.z.x, -k.global_basis.z.z) * 12.5 # shaderdagi maydon markazi
-		var yq := 9.5 if H.s.grafika == 3 else 6.5
+		var yq: float = [4.5, 5.0, 5.5, 8.0][H.s.grafika]
 		for q: Array in ot_k:
 			var c: Vector2 = q[0] - mk
 			c = Vector2(fposmod(c.x + 15.0, 30.0) - 15.0, fposmod(c.y + 15.0, 30.0) - 15.0)

@@ -924,7 +924,7 @@ func _toda_yur(dt: float) -> void:
 					t.v = (t.p - oldin) / maxf(dt, 0.001)
 					t.p = oldin
 		if Olam.tur(t.p.x + t.v.x * 0.5, t.p.y + t.v.y * 0.5).x > 0.9: t.v = -t.v * 0.5
-		t.p += t.v * dt
+		t.p = _tik(t.p, t.p + t.v * dt) if t.hol != "yol" else t.p + t.v * dt # quvgan ham, qochgan ham tik qoyani aylanib o'tadi: Temur chiqolmagan joyga ular ham chiqmaydi
 		if t.v.length() > 0.5: t.yon = lerp_angle(t.yon, atan2(-t.v.x, -t.v.y), minf(1.0, 5.0 * dt))
 		t.faza = fmod(t.faza + dt * Jangchilar.qadam(t.v.length()), 64.0)
 		if uz < eng:
@@ -1154,7 +1154,7 @@ func _odam_yur(dt: float) -> void:
 		o.v = o.v.move_toward(ist, 7.0 * dt)
 		var yangi: Vector2 = o.p + o.v * dt
 		if Olam.tur(yangi.x, yangi.y).x > 0.9: o.v = Vector2.ZERO
-		else: o.p = _devor(yangi)
+		else: o.p = _devor(_tik(o.p, yangi) if o.hol in ["qoch", "hujum", "panoh", "chet"] else yangi)
 		if o.v.length() > 0.3: o.yon = lerp_angle(o.yon, atan2(-o.v.x, -o.v.y), minf(1.0, 3.0 * dt))
 		o.faza = fmod(o.faza + dt * (Jangchilar.qadam(o.v.length()) if o.tur == "soqchi" else Jangchilar.odam(o.v.length())), 64.0)
 		if o.tur == "karvon":
@@ -2321,6 +2321,26 @@ static func soz(d: String) -> String:
 	var m := H.munosabat(d)
 	return "do'st" if m >= 50 else ("yaxshi" if m >= 15 else ("betaraf" if m >= -30 else "dushman"))
 
+func _qamal_oyna(k: String, natija: String) -> void: # har tugma: qal'a ostida bir kun
+	var o := _oyna(Olam.J.joy[k].nom + " qamali")
+	var v: VBoxContainer = o[1]
+	if natija: v.add_child(Ui.matn(natija, 700, 23))
+	if not H.meniki(k):
+		v.add_child(Ui.matn("Himoyachilar: %d. Siz: %d. Oltin: %d. Vaqt o'tgan sari qal'ada ochlik kuchayadi, lekin tunda sizga hujum qilishlari mumkin." % [H.garnizon(k), H.jami(), H.s.oltin], 700, 21))
+		for u: String in H.QAMAL:
+			var nx: int = H.qamal_narxi(u)
+			var b := Ui.tugma("%s%s" % [H.QAMAL[u][3], " (%d oltin)" % nx if nx else ""], func():
+				var m: String = H.qamal_qil(k, u)
+				_hamrohlar()
+				_yop(o)
+				_qamal_oyna(k, m), 700)
+			b.disabled = H.s.oltin < nx
+			v.add_child(b)
+		v.add_child(Ui.tugma("Hujum qilish", func():
+			_yop(o)
+			och("jang", {"joy": k}), 700))
+	v.add_child(Ui.tugma("Yo'lda davom etish", func(): _yop(o), 700))
+
 func _joy_oyna(k: String) -> void:
 	var maxsus := {"balx": "husayn"}
 	var j: Dictionary = Olam.J.joy[k]
@@ -2363,18 +2383,22 @@ func _joy_oyna(k: String) -> void:
 		var d := H.egasi(k)
 		var dn: Dictionary = Olam.J.davlat[d]
 		var g := H.garnizon(k)
-		v.add_child(Ui.matn("%s\n\nEgasi: %s (%s), munosabat: %s.\nHimoyachilar: %d. Siz: %d.\nOlsangiz: kuniga %d oltin boj va %d otliq." % [j.izoh, dn.nom, dn.hukmdor, soz(d), g, H.jami(), H.shahar_boji(k), H.SHAHAR_OTLIQ], 700, 23))
+		v.add_child(Ui.matn("%s\n\nEgasi: %s (%s), munosabat: %s.\nHimoyachilar: %d. Siz: %d.\nOlsangiz: kuniga %d oltin boj va safingizga %d otliq." % [j.izoh, dn.nom, dn.hukmdor, soz(d), g, H.jami(), H.shahar_boji(k), H.SAFGA], 700, 23))
 		if H.taslim(k):
 			v.add_child(Ui.tugma("Taslim bo'lishni talab qilish (jangsiz)", func():
 				H.munosabat_ozgar(d, -30)
 				H.egalla(k)
 				_saqla()
 				O.chal("karnay", 0.9, 1.2)
-				hud.xabar("%s darvozasini ochdi! Shahar sizniki, +%d otliq" % [j.nom, H.SHAHAR_OTLIQ], true)
+				hud.xabar("%s darvozasini ochdi! Shahar sizniki, safingizga %d otliq qo'shildi" % [j.nom, H.SAFGA], true)
 				yop.call(), 700))
 		v.add_child(Ui.tugma("Hujum qilish", func():
 			yop.call()
 			och("jang", {"joy": k}), 700))
+		var qn := H.qamal_kuni(k)
+		v.add_child(Ui.tugma("Qamal qilish (%s)" % ("%d kundan beri qamalda" % qn if qn else "kunlab holdan toydirish"), func():
+			yop.call()
+			_qamal_oyna(k, ""), 700))
 		var s := Ui.tugma("Hukmdorga sovg'a (50 oltin, munosabat +20)", func():
 			H.s.oltin -= 50
 			H.munosabat_ozgar(d, 20)

@@ -75,7 +75,7 @@ static func mavzular() -> Array: # hozirgi vaziyatdan kelib chiqadigan hamma gap
 		var ish := []
 		if yet and sar and otliq > 25: ish.append(["%s %d otliq bilan borsin" % [H.sarkarda_nomi(sar[0]), n], func(): return H.yubor(sar[0], eng, n)])
 		r.append(_t("nishon:" + eng, 44.0 if yet else 22.0, "lashkar", ("%s ustiga yursak bo'ladi: qal'ada %d himoyachi, bizda %d otliq." if yet else "%s eng yaqin nishon, lekin unda %d himoyachi bor, bizda %d otliq. Hali erta.") % [_nom(eng), d, otliq],
-			"Olsak, kuniga %d oltin boj keladi va %d otliq qo'shiladi. Egasi: %s, munosabat %d." % [H.shahar_boji(eng), H.SHAHAR_OTLIQ, _dnom(H.egasi(eng)), H.munosabat(H.egasi(eng))], d, ish, {"d": H.egasi(eng), "n": n, "dn": d, "narx": int(n * H.YUR_NARX)}))
+			"Olsak, kuniga %d oltin boj keladi va %d otliq qo'shiladi. Egasi: %s, munosabat %d." % [H.shahar_boji(eng), H.SAFGA, _dnom(H.egasi(eng)), H.munosabat(H.egasi(eng))], d, ish, {"d": H.egasi(eng), "n": n, "dn": d, "narx": int(n * H.YUR_NARX)}))
 	var xavf := {} # chegaramizdagi dushman qo'shni
 	for k: String in Olam.J.joy:
 		if not H.meniki(k): continue
