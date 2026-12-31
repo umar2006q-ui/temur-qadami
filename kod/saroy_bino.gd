@@ -46,6 +46,7 @@ func _material(n: String) -> Material:
 		return s
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shader/saroy.gdshader")
+	m.set_shader_parameter("sh", Yer.SHOVQIN)
 	if TEK[n] > 0.0:
 		m.set_shader_parameter("rasm", Siqiq.rasm("s_%s.jpg" % n))
 		m.set_shader_parameter("qiya", Siqiq.rasm("s_%s_n.jpg" % n))
@@ -391,6 +392,11 @@ func _hovli() -> void:
 		var l := nur(Vector3(x[0], 2.6, x[1]), 13.0, 2.6)
 		add_child(l)
 		hovli_ch.append(l)
+	_och = 1.0
+	_gulzor([[Rect2(-15, -14.6, 7.6, 3.2), "c2182b"], [Rect2(7.4, -14.6, 7.6, 3.2), "c2182b"], [Rect2(-15, 19.4, 7.6, 3.0), "e8a0b4"], [Rect2(7.4, 19.4, 7.6, 3.0), "e8a0b4"], [Rect2(-13, -7.4, 3.4, 9.4), "e9c84a"], [Rect2(9.6, 6.2, 3.4, 9.4), "e9c84a"]])
+	for x: Array in [[Rect2(-6.4, -5.4, 12.8, 0.7), 0], [Rect2(-6.4, 12.7, 12.8, 0.7), 0], [Rect2(-6.4, -4.7, 0.7, 17.4), 0], [Rect2(5.7, -4.7, 0.7, 17.4), 0], [Rect2(-15.9, -15.9, 0.6, 39.8), 0], [Rect2(15.3, -15.9, 0.6, 39.8), 0]]: pol("koshin", x[0], 0.012, OQ, false) # hovuz va hovli hoshiyasi
+	for x: Rect2 in [Rect2(-1.6, -15.6, 3.2, 10.2), Rect2(-1.6, 13.4, 3.2, 10.4)]: pol("gisht", x, 0.012, Color(0.9, 0.84, 0.76), false) # darvozadan taxt zaligacha g'isht yo'lak
+	_och = 0.7
 	for i in 8: fonus(Vector3(-18 if i % 2 else 18, 3.9, -14 + int(i / 2.0) * 12), 1.0, 1.1)
 	_yolak()
 
@@ -692,7 +698,7 @@ func _bog() -> void:
 	# mevali daraxtlar qator-qator
 	var g := RandomNumberGenerator.new()
 	g.seed = 4
-	var dm := Yer.daraxt_mat()
+	var dm: Material = mat.get("daraxt", Yer.daraxt_mat())
 	mat["daraxt"] = dm
 	var ts: Array = [[] as Array[Transform3D], [] as Array[Transform3D]]
 	for i in 5: for j in 6:
@@ -711,7 +717,17 @@ func _bog() -> void:
 		mi.multimesh = mm
 		mi.material_override = dm
 		ich.bog.add_child(mi)
-	var em := StandardMaterial3D.new() # maysa
+	var em := _maysa_mat()
+	_yer_qoy(r, em, -0.01, ich.bog)
+	_maysa(r, 5200, func(p): return absf(p.x - 29) < 1.7 or absf(p.y + 55) < 1.7 or p.x < 21.6 and p.y > -43.8 or tos.itar(p, 0.15) != p, g)
+	var tm: StandardMaterial3D = em.duplicate() # peshtoq oldi: shag'al maydon va uzoq dala
+	tm.albedo_texture = Siqiq.rasm("yer_shagal.jpg")
+	tm.normal_texture = Siqiq.rasm("yer_shagal_n.jpg")
+	tm.albedo_color = Color(0.66, 0.6, 0.52)
+	_yer_qoy(Rect2(-300, 48, 600, 300), tm, -0.02, ich.yolak)
+
+func _maysa_mat() -> StandardMaterial3D:
+	var em := StandardMaterial3D.new()
 	em.albedo_texture = Siqiq.rasm("yer_maysa.jpg")
 	em.normal_enabled = true
 	em.normal_texture = Siqiq.rasm("yer_maysa_n.jpg")
@@ -720,8 +736,32 @@ func _bog() -> void:
 	em.uv1_scale = Vector3.ONE * 0.35
 	em.albedo_color = Color(0.4, 0.52, 0.27)
 	em.roughness = 0.95
-	_yer_qoy(r, em, -0.01, ich.bog)
-	var st := SurfaceTool.new() # maysa tuplari: yer tekis surat bo'lib ko'rinmasin
+	return em
+
+func _sochma(mesh: Mesh, tl: Array[Transform3D], rl: Array = []) -> void: # mayda o'simliklar: bittada chiziladi
+	var tp := MultiMesh.new()
+	tp.transform_format = MultiMesh.TRANSFORM_3D
+	tp.use_colors = rl.size() > 0
+	tp.mesh = mesh
+	tp.instance_count = tl.size()
+	for i in tl.size():
+		tp.set_instance_transform(i, tl[i])
+		if rl: tp.set_instance_color(i, rl[i])
+	if not mat.has("osimlik"):
+		var tpm := StandardMaterial3D.new()
+		tpm.vertex_color_use_as_albedo = true
+		tpm.vertex_color_is_srgb = true
+		tpm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		tpm.roughness = 0.9
+		mat["osimlik"] = tpm
+	var tpi := MultiMeshInstance3D.new()
+	tpi.multimesh = tp
+	tpi.material_override = mat.osimlik
+	tpi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ich[_x].add_child(tpi)
+
+func _maysa(r: Rect2, soni: int, yoq: Callable, g: RandomNumberGenerator, y := 0.0) -> void: # maysa tuplari: yer tekis surat bo'lib ko'rinmasin
+	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in 9:
 		var c := Vector3(g.randf_range(-0.2, 0.2), 0, g.randf_range(-0.2, 0.2))
@@ -731,31 +771,72 @@ func _bog() -> void:
 			st.set_normal(Vector3.UP)
 			st.set_color(Color(0.20, 0.27, 0.07) * v[1])
 			st.add_vertex(v[0])
-	var tp := MultiMesh.new()
-	tp.transform_format = MultiMesh.TRANSFORM_3D
-	tp.mesh = st.commit()
 	var tl: Array[Transform3D] = []
-	for i in 5200:
+	for i in soni:
 		var p := Vector2(g.randf_range(r.position.x + 0.4, r.end.x - 0.4), g.randf_range(r.position.y + 0.4, r.end.y - 0.4))
-		if absf(p.x - 29) < 1.7 or absf(p.y + 55) < 1.7 or p.x < 21.6 and p.y > -43.8 or tos.itar(p, 0.15) != p: continue
-		tl.append(Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3.ONE * g.randf_range(0.7, 1.35)), Vector3(p.x, 0, p.y)))
-	tp.instance_count = tl.size()
-	for i in tl.size(): tp.set_instance_transform(i, tl[i])
-	var tpm := StandardMaterial3D.new()
-	tpm.vertex_color_use_as_albedo = true
-	tpm.vertex_color_is_srgb = true
-	tpm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	tpm.roughness = 0.9
-	var tpi := MultiMeshInstance3D.new()
-	tpi.multimesh = tp
-	tpi.material_override = tpm
-	tpi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ich.bog.add_child(tpi)
-	var tm: StandardMaterial3D = em.duplicate() # peshtoq oldi: shag'al maydon va uzoq dala
-	tm.albedo_texture = Siqiq.rasm("yer_shagal.jpg")
-	tm.normal_texture = Siqiq.rasm("yer_shagal_n.jpg")
-	tm.albedo_color = Color(0.66, 0.6, 0.52)
-	_yer_qoy(Rect2(-300, 48, 600, 300), tm, -0.02, ich.yolak)
+		if yoq.call(p): continue
+		tl.append(Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3.ONE * g.randf_range(0.7, 1.35)), Vector3(p.x, y, p.y)))
+	_sochma(st.commit(), tl)
+
+func _gulzor(l: Array) -> void: # hovlidagi gulzorlar: marmar hoshiya, maysa, atirgul tuplari va teraklar
+	var g := RandomNumberGenerator.new()
+	g.seed = 7
+	var em := _maysa_mat()
+	var st := SurfaceTool.new() # atirgul tupi: barglar va beshta gul
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	for i in 26:
+		var c := Vector3(g.randf_range(-0.2, 0.2), g.randf_range(0.04, 0.42), g.randf_range(-0.2, 0.2))
+		var u := Vector3.RIGHT.rotated(Vector3.UP, g.randf() * TAU) * 0.07
+		var w := Vector3(-u.z, g.randf_range(0.02, 0.06), u.x) * 0.8
+		st.set_color(Color(0.16, 0.29, 0.09) * g.randf_range(0.8, 1.7))
+		for v: Vector3 in [c - u, c + w, c + u, c - u, c + u, c - w]: st.add_vertex(v)
+	var barg := st.commit()
+	st.clear()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	for i in 9:
+		var c := Vector3(g.randf_range(-0.2, 0.2), g.randf_range(0.3, 0.52), g.randf_range(-0.2, 0.2))
+		for k in 5:
+			var a := Vector3(0.085, 0.035, 0).rotated(Vector3.UP, k * TAU / 5.0)
+			st.set_color(Color.WHITE * (0.75 + 0.06 * k))
+			for v: Vector3 in [c, c + a.rotated(Vector3.UP, -0.6), c + a.rotated(Vector3.UP, 0.6)]: st.add_vertex(v)
+	var gul := st.commit()
+	var tl: Array[Transform3D] = []
+	var rl := []
+	var tr: Array[Transform3D] = []
+	for q: Array in l:
+		var r: Rect2 = q[0]
+		var c := r.get_center()
+		for h: Array in [[0.0, r.size.y / 2, r.size.x + 0.3, 0.3], [0.0, -r.size.y / 2, r.size.x + 0.3, 0.3], [r.size.x / 2, 0.0, 0.3, r.size.y], [-r.size.x / 2, 0.0, 0.3, r.size.y]]: quti("marmar", Vector3(c.x + h[0], 0, c.y + h[1]), Vector3(h[2], 0.32, h[3]), 0.0, Color(0.8, 0.79, 0.76))
+		tos.qosh(c, r.size.x / 2 + 0.15, r.size.y / 2 + 0.15, 0.0, 0.4)
+		_yer_qoy(r, em, 0.2, ich[_x])
+		_maysa(r, int(r.get_area() * 9.0), func(_p): return false, g, 0.2)
+		var yol := r.size.x > r.size.y
+		var uz := r.size.x if yol else r.size.y
+		var rang := Color(q[1])
+		for i in int(uz / 0.42):
+			for tom: float in [-1.0, 1.0]: # ikki chetida gul qatori
+				var o := (i + 0.7) * 0.42 - uz / 2
+				var e := tom * ((r.size.y if yol else r.size.x) / 2 - 0.45)
+				tl.append(Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3.ONE * g.randf_range(0.8, 1.2)), Vector3(c.x + (o if yol else e), 0.2, c.y + (e if yol else o))))
+				rl.append(rang.lerp(Color.WHITE, g.randf() * 0.25))
+		for i in 2: # shortcut: gulzorda 2 terak, kuchli telefonlar ko'paysa 3 ta qo'yiladi
+			var o := (i - 0.5) * uz * 0.5
+			var b := g.randf_range(6.2, 7.4)
+			tr.append(Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3(2.6, b, 2.6)), Vector3(c.x + (o if yol else 0.0), 0.15, c.y + (0.0 if yol else o))))
+	_sochma(barg, tl)
+	_sochma(gul, tl, rl)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = Yer.mesh_ol(preload("res://model/daraxt1.glb"))
+	mm.instance_count = tr.size()
+	for i in tr.size(): mm.set_instance_transform(i, tr[i])
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mat["daraxt"] = mat.get("daraxt", Yer.daraxt_mat())
+	mi.material_override = mat.daraxt
+	ich[_x].add_child(mi)
 
 func _yer_qoy(r: Rect2, m: Material, y: float, ota: Node3D) -> MeshInstance3D:
 	var p := PlaneMesh.new()
