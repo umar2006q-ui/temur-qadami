@@ -1908,7 +1908,7 @@ func _istehkom_qur() -> void: # tanlangan yog'och chapar qatori va oldidagi hand
 	chiziq -= 8.0
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = preload("res://rasm/s_yogoch.jpg")
-	m.albedo_color = Color(0.5, 0.36, 0.22)
+	m.albedo_color = Color(0.72, 0.66, 0.5)
 	m.roughness = 0.95
 	var mm := func(b: Mesh, l: Array) -> void:
 		var x := MultiMeshInstance3D.new()
@@ -1934,6 +1934,28 @@ func _istehkom_qur() -> void: # tanlangan yog'och chapar qatori va oldidagi hand
 	if istehkom.handaq: for i in 90:
 		var x := (i - 44.5) * 0.9
 		q.append(Transform3D(Basis(Vector3.RIGHT, -0.75), Vector3(x, yer.bal(x, chiziq - 7.0) + 0.35, chiziq - 7.0 + (i % 3) * 0.5)))
+	if istehkom.handaq: # qora chuqur va orqasiga uyulgan tuproq. shortcut: yer kesilmaydi, rang va uyum bilan ko'rsatiladi; haqiqiy chuqur kerak bo'lsa bal_m o'zgartiriladi
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var kes := [[-2.0, 0.02, 0.75], [-1.5, 0.05, 0.16], [-0.3, 0.05, 0.12], [0.0, 0.10, 0.45], [0.7, 0.55, 1.0], [1.7, 0.02, 0.8]]
+		for i in 84: for k in kes.size() - 1: for v: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+			var c: Array = kes[k + v.y]
+			var x := i + v.x - 42.0
+			var z: float = chiziq - 7.4 + c[0] + 0.22 * sin(x * 1.7 + k + v.y)
+			st.set_color(Color.WHITE * c[2])
+			st.set_uv(Vector2(x, z) * 0.35)
+			st.add_vertex(Vector3(x, yer.bal(x, z) + c[1] * (1.0 + 0.3 * sin(x * 2.3)), z))
+		st.generate_normals()
+		var tm := StandardMaterial3D.new()
+		tm.albedo_texture = Jangchilar.Siqiq.rasm("yer_quruq.jpg")
+		tm.albedo_color = Color(0.36, 0.31, 0.25)
+		tm.vertex_color_use_as_albedo = true
+		tm.roughness = 1.0
+		tm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var ti := MeshInstance3D.new()
+		ti.mesh = st.commit()
+		ti.material_override = tm
+		add_child(ti)
 	if t: mm.call(taxta, t)
 	if q: mm.call(qoziq, q)
 

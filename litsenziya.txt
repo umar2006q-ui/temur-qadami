@@ -52,6 +52,7 @@ BigSoundBank, Joseph Sardin, bigsoundbank.com
 OpenGameArt, opengameart.org: StarNinjas (qilich, tosh), Jan Schupke (Weapons and Apparel SFX Library), qubodup (eshik, siltash), Kenney (RPG sounds), independent.nu (Hits and punches, Wood crack), rubberduck (RPG SFX, Breaking and falling), Fantozzi (qadam), Nenad Simic (portlash), William Hector (Horde war drums), "War horns", "Male grunt/yelling sounds", "Grunts male death and pain"
 
 Jang, dasht, menyu va saroy musiqasi (dasht.ogg, yurish.ogg): o'yin egasi Suno (suno.com) yordamida yaratgan
+Temur va tarixiy sahnalardagi ovozlar: OmniVoice (k2-fsa), notijorat foydalanish; hech bir haqiqiy odam ovozi nusxalanmagan
 Suhbat ovozlari, sokin kuylar va qush sayrashi: ElevenLabs (elevenlabs.io), bepul tarif: notijorat foydalanish
 
 Odam tanasi, teri asosi, tish, til va mimika nishonlari: MakeHuman jamoasi (CC0), makehumancommunity.org

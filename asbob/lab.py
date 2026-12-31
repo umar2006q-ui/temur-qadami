@@ -6,6 +6,8 @@ import sys,json,re,subprocess,hashlib,numpy as np,torch
 from concurrent.futures import ThreadPoolExecutor
 P=sys.argv[1]; sys.argv[1:]=['.']; sys.path.insert(0,'asbob')
 from gap import L
+from temur_ovoz import matnlar
+L=list(dict.fromkeys(L+[(k,m) for k,_,m in matnlar()])) # sahnalar va Temurning yangi gaplari
 from transformers import Wav2Vec2ForCTC
 V=json.load(open(P+'/vocab.json')); HZ=16000; QADAM=320/HZ
 SINF=dict(a='a',e='e',i='i',o='o',u='u',b='m',p='m',m='m',f='f',v='f',w='f',t='t',d='t',n='t',l='t',r='r',s='s',z='s',c='x',j='x',k='k',g='k',q='k',x='k',h='h',y='y')
@@ -30,7 +32,7 @@ def viterbi(E,H): # E: (vaqt, harf) log-ehtimol -> har harfning (boshi, oxiri) k
     for t in range(len(E)-1,-1,-1): y[t]=j; j-=B[t,j]
     return [(np.flatnonzero(y==2*k+1)[[0,-1]]) for k in range(len(H))],bal
 def ishla(q):
-    k,m=q; n=hashlib.md5((k+m).encode()).hexdigest()[:12]; x=ol(n); H,T=tovush(m)
+    k,m=q; n=hashlib.md5((k+m).encode()).hexdigest()[:12]; x=ol(n); H,T=tovush(m.replace("[sigh] ",""))
     with torch.no_grad(): E=torch.log_softmax(M(torch.tensor((x-x.mean())/(x.std()+1e-7))[None]).logits[0],-1).double().numpy()
     g=''; o=-1
     for c in E.argmax(1):
