@@ -29,7 +29,7 @@ def viterbi(E,H): # E: (vaqt, harf) log-ehtimol -> har harfning (boshi, oxiri) k
     for t in range(1,len(E)):
         a=np.stack([D,np.r_[-1e9,D[:-1]],np.r_[-1e9,-1e9,D[:-2]]]); a[2,(s==30)|(np.r_[0,0,s[:-2]]==s)]=-1e9; b=a.argmax(0); B[t]=b; D=a[b,np.arange(n)]+E[t,s]
     j=n-1 if D[n-1]>D[n-2] else n-2; bal=D[j]/len(E); y=np.zeros(len(E),int)
-    for t in range(len(E)-1,-1,-1): y[t]=j; j-=B[t,j]
+    for t in range(len(E)-1,-1,-1): y[t]=j; j-=int(B[t,j])
     return [(np.flatnonzero(y==2*k+1)[[0,-1]]) for k in range(len(H))],bal
 def ishla(q):
     k,m=q; n=hashlib.md5((k+m).encode()).hexdigest()[:12]; x=ol(n); H,T=tovush(m.replace("[sigh] ",""))
