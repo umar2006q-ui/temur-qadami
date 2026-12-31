@@ -112,6 +112,7 @@ func _manzara() -> void:
 	var g := RandomNumberGenerator.new()
 	g.seed = hash(param.k)
 	var otov := preload("res://model/otov.glb")
+	jch.zirh = sh.joy in ["dasht", "qala"] # jang oldidan zirhda
 	match sh.joy:
 		"qarorgoh", "bog":
 			for i in 6: _model(otov, Vector2(-17 + i * 7.5, -15 - 4.0 * (i % 2)), 0.4 + i, "otov.jpg")

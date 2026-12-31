@@ -107,3 +107,6 @@ func yur(dt: float) -> void: # har kadrda bir marta
 		m.set_shader_parameter("mv", mv)
 		m.set_shader_parameter("mx", mx)
 		m.set_shader_parameter("mb", mb)
+		if jch.zirh and m == jch.mat.temur: # dubulg'a bosh bilan birga buriladi
+			jch.mat.zirh.set_shader_parameter("mx", mx)
+			jch.mat.zirh.set_shader_parameter("mb", mb)

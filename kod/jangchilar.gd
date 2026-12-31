@@ -21,6 +21,7 @@ const ODAM := {
 	"amir": [false, ["amir"], false, 1.0], "vazir": [false, ["vazir"], true, 1.0], "olim": [false, ["olim"], true, 1.0], "nogora": [false, ["nogora"], true, 1.0], "temirchi": [false, ["temirchi"], true, 1.0], "bobo": [false, ["bobo"], true, 1.0], "chopon": [false, ["chopon"], true, 1.0],
 	"usmonli": [false, ["usmonli"], true, 1.0], "xitoy": [false, ["xitoy"], true, 1.0], "mogul": [false, ["mogul"], true, 1.0], "sarkarda": [true, ["amir"], false, 1.0], "elchi": [true, ["usmonli", "xitoy", "mogul"], true, 1.0],
 }
+const YUZLAR := ["amir", "vazir", "olim", "bobo", "usmonli", "mogul", "xitoy"] # saroy va qo'shin boshliqlari: har biri o'z yuzi bilan
 const FUQARO := ["savdogar", "dehqon", "temirchi", "bobo", "chopon", "ona", "qiz", "bola"]
 const RANG := {0: Color(0.07, 0.16, 0.42), 1: Color(0.46, 0.07, 0.05), 2: Color(0.08, 0.3, 0.16)}
 const KLIP := ["tik", "yur", "yugur", "sakra", "yiqil", "zarba1", "zarba2", "qalqon", "ottik", "otyur", "otyort", "otchop", "otzarba", "otsakra", "min", "otyiqil", "ish", "gap", "otir", "qin", "chok", "otyel", "otzarba2", "otzarba3", "ottoxta"]
@@ -49,6 +50,10 @@ var yashir := false # qo'lidagi quroli ko'rinmaydi; Temurda qilich belidagi qind
 var yot := Vector2.ZERO # x burilishda ichkariga yotishi, y to'xtaganda orqasiga o'tirishi; oyoqlar joyida qoladi
 var boyin := 0.0 # burilish -1..1 (+ chapga): ot bo'ynini, chavandoz gavdasini shu tomonga buradi
 var mato: Mato # Temurning plashi
+var zirh := false: # Temur jangovar zirhda: ustki qavat o'sha suyaklar bilan yuradi (asbob/odam/zirh.py)
+	set(v):
+		zirh = v
+		if v and not mat.has("zirh"): _yasa("zirh", range(4).map(func(_i): return model("zirh")), material("zirh", 0.0))
 var shamol := Vector3(1.6, 0.0, 1.2)
 var kal := {} # kalit -> [ODAM qatori, jamoa, modellarining qatlamlari, otining qatlamlari]
 
@@ -56,7 +61,7 @@ static func model(nom: String) -> ArrayMesh: return load("res://model/odam/%s.re
 
 static func material(nom: String, namlik: float) -> ShaderMaterial: # nom: model/odam dagi model; "temur_ot" - Temurning oti
 	var asl_ := "ot" if nom == "temur_ot" else nom
-	var m := model(asl_)
+	var m := model("temur" if nom == "zirh" else asl_)
 	var mt := ShaderMaterial.new()
 	mt.shader = preload("res://shader/odam.gdshader")
 	var ultra: bool = H.s.grafika == 3
@@ -67,7 +72,7 @@ static func material(nom: String, namlik: float) -> ShaderMaterial: # nom: model
 	if nom == "temur":
 		mt.set_shader_parameter("yuz_r", Siqiq.rasm("o_temur_y.webp", not ultra))
 		mt.set_shader_parameter("yuz_n", Siqiq.rasm("o_temur_y_n.webp", not ultra))
-	if m.has_meta("mim"):
+	if m.has_meta("mim") and nom != "zirh":
 		for k in ["mim", "mn", "mk", "kozy"]: mt.set_shader_parameter(k, m.get_meta(k))
 	var t: Texture2D = m.get_meta("suyak")
 	mt.set_shader_parameter("suyak", t)
@@ -82,8 +87,9 @@ static func material(nom: String, namlik: float) -> ShaderMaterial: # nom: model
 		if i < hamma.size(): k[i] = maxi(0, bor.find(hamma[i] if hamma[i] in bor or not hamma[i].begins_with("otzarba") else "otzarba")) # kamonchida zarba bitta
 	mt.set_shader_parameter("klip", k)
 	mt.set_shader_parameter("ot", 1.0 if ot else 0.0)
-	mt.set_shader_parameter("temur", 1.0 if nom.begins_with("temur") else 0.0)
+	mt.set_shader_parameter("temur", 1.0 if nom.begins_with("temur") or nom == "zirh" else 0.0)
 	mt.set_shader_parameter("fuqaro", 1.0 if nom in FUQARO else 0.0)
+	mt.set_shader_parameter("yuzlar", 1.0 if nom in YUZLAR else 0.0)
 	mt.set_shader_parameter("namlik", namlik)
 	return mt
 
@@ -242,6 +248,7 @@ func chiz(kalit: String, daraja_: int, x: float, y: float, z: float, yon: float,
 		b.append_array(tr)
 		if a[0]: b.append_array(PackedFloat32Array([KLIP.find(a[0]) + 1.0, a[1], bl + minf(a[2], 1.0) * 0.97, rang, fz, tez, zarba, yiq])) # rang: har kimga xos son
 		else: b.append_array(PackedFloat32Array([0.0, 0.0, bl, rang, fz, tez, zarba, yiq]))
+		if temur and zirh: qat["zirh%d" % daraja_][bufer].append_array(b.slice(-20))
 		if yozuv != null: yozuv.append([q, bufer, b.slice(-20)])
 	amal_och()
 

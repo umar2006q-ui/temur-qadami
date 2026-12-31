@@ -250,6 +250,7 @@ func _ready() -> void:
 	for k: String in soni: jch.qosh(k.left(-1), int(k.right(1)), soni[k], yer.namlik)
 	jch.qosh("temur", 0, 1, yer.namlik)
 	jch.qosh("temurp", 0, 1, yer.namlik)
+	jch.zirh = int(H.s.sovut) > 0 or param.get("bob", "") != "" # o'z zirhi yo'q yosh amir jangga choponda kiradi
 	if qm: for k: String in ["yolovchi", "ayol"]: jch.qosh(k, 0, 8, yer.namlik)
 	await H.asosiy.qadam(0.7, "Qurol-yarog'")
 	jsm = Jism.new()

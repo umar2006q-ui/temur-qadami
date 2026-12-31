@@ -15,6 +15,7 @@ uniform float fuqaro = 0.0;
 uniform float temur = 0.0;
 uniform float olka = 0.0; // 0 Turon, 1 dasht, 2 janub, 3 Xitoy: kiyim bo'yoqlari
 uniform float namlik = 0.0;
+uniform float yuzlar = 0.0; // 1: har kimning yuz tuzilishi, soqoli va soch rangi o'ziga xos (kod/jangchilar.gd)
 uniform vec3 plash[56]; // Temurning plashi: 7 x 8 nuqta, kod/mato.gd fizikasidan
 uniform float mato_bor = 0.0; // 1: plash shakli fizikadan
 uniform float tin_ = -1.0; // turgandagi nafas fazasi (Temurda kod/mato.gd bilan bir xil)
@@ -33,6 +34,7 @@ varying float xos;
 varying vec3 joy;
 varying flat vec3 tus;
 varying flat float jam;
+varying flat float otli; // otda: saf rangi o'zgarmaydi
 varying flat float qinda; // tig' ustidagi charm qin
 varying float orqa; // otning old va orqaga qaragan terisi: yon rasm bu yerda cho'zilib ketadi
 float ts(float k) { return fract(xos * k); }
@@ -84,6 +86,7 @@ void vertex() {
 	vec4 k = INSTANCE_CUSTOM;
 	int bl = int(COLOR.b);
 	float kuch = min(fract(COLOR.b) * 1.02, 1.0);
+	otli = float((bl & 8) >> 3);
 	bool otda = (bl & 8) != 0, yashir = (bl & 4) != 0;
 	jam = float(bl & 3);
 	float tin = tin_ >= 0.0 ? tin_ : fract(TIME * (0.13 + 0.05 * ts(3.7)) + xos * 13.0), y = k.y, og = ot > 0.5 ? k.z : k.z < 0.0 ? k.z * 2.0 + 2.0 : 0.0; // og: burilish
@@ -152,6 +155,13 @@ void vertex() {
 			float pe = smoothstep(0.044, 0.052, VERTEX.y - kozy), yo = smoothstep(0.036, 0.046, abs(VERTEX.x)); // peshona, ko'z burchagi; qolgani qosh orasi
 			ajin += c == 5 || c == 6 ? w * pe : c == 4 ? w * (1.0 - pe) * (1.0 - yo) : c == 3 || c == 8 || c == 9 ? 0.6 * w * yo * (1.0 - pe) : 0.0;
 		}
+	}
+	if (yuzlar > 0.5 && (ib.x == 2 || ib.x == 1) && abs(VERTEX.x) < 0.12) { // bosh: kengligi, jag'i, burni, qoshi, soqoli
+		float yk = VERTEX.y - kozy, old = smoothstep(-0.02, -0.09, VERTEX.z), past = smoothstep(-0.015, -0.085, yk) * smoothstep(-0.30, -0.16, yk), w = float(ib.x == 2);
+		vj.x *= 1.0 + w * ((ts(3.1) - 0.5) * 0.18 * smoothstep(0.09, 0.03, yk) + (ts(5.7) - 0.5) * 0.34 * past);
+		vj.z -= w * (ts(7.9) - 0.35) * 0.024 * smoothstep(0.021, 0.006, abs(VERTEX.x)) * smoothstep(-0.062, -0.040, yk) * smoothstep(0.012, -0.012, yk) * smoothstep(-0.10, -0.12, VERTEX.z); // burun
+		vj.y -= w * old * (ts(13.7) - 0.45) * 0.055 * smoothstep(-0.075, -0.15, yk); // iyak va soqol uzunligi
+		vj.z -= w * old * (ts(19.3) - 0.5) * 0.012 * smoothstep(0.045, 0.022, yk) * smoothstep(0.004, 0.018, yk); // qosh usti
 	}
 	vec3 p = vec3(0.0), n = vec3(0.0), tg = vec3(0.0), mp = vec3(0.0);
 	mat3 mr = mat3(1.0);
@@ -283,6 +293,12 @@ void fragment() {
 			y = vec3(mix(min(y.r, y.g * 1.15), y.r, qz), y.g, mix(y.b, min(y.b, y.g * 0.95), qz)); // o'sha davr bo'yoqlarida pushti yo'q: ro'yan qizili, nil, jigarrang, zangori
 			c = mix(c, y * (0.72 + 0.5 * ts(29.1)), mt * smoothstep(0.20, 0.46, (kt - min(c.r, min(c.g, c.b))) / (kt + 0.001)) * 0.85); // oq salla va ro'mol oqligicha qoladi
 		} else c = mix(c, tus * l, o.r * mt * 0.85);
+		if (yuzlar > 0.5) {
+			c = mix(c, tusla(c, (ts(43.1) - 0.5) * 1.9), mt * (1.0 - otli)); // yaqinlarning choponi har xil
+			float oq = smoothstep(0.45, 0.80, ts(23.9)), so = (1.0 - mt) * step(0.004, UV.y) * step(UV.y, 0.78) * step(UV.x, UV.y < 0.29 ? 0.91 : 1.0) * smoothstep(0.075, 0.022, l);
+			c = mix(c, vec3(0.44, 0.42, 0.39) * (0.55 + 9.0 * l), so * oq);
+			c *= mix(vec3(1.0), mix(vec3(0.74, 0.70, 0.68), vec3(1.16, 1.13, 1.10), ts(31.7)), (1.0 - mt) * (1.0 - so)); // bug'doyrang va oqish teri
+		}
 		c *= 0.86 + 0.24 * ts(11.3);
 	}
 	if (qinda > 0.5) {
