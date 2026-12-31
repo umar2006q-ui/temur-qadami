@@ -28,7 +28,7 @@ const S := {
 		[1, "Taxt sizniki, Temur. Jonimni qoldir, Makkaga ketay.", "gam", "keng"], [0, "[sigh] Bir qozondan osh ichgan edik, Husayn...", "gam", "yuz"], [1, "Men seni tog'da qutqargan edim.", "gam", "yuz"], [0, "Bor. Mening qilichim senga tegmaydi. Lekin ortingdan kelganlarni to'xtata olmayman.", "jiddiy", "past"]]},
 	"qurultoy": {"nom": "Balx qurultoyi, 1370-yil", "joy": "bog", "soat": 11.0, "ob": "kunduz", "odam": [T, ["Oqsoqol", "bobo0", 0.2, -1.9, "qariya", 0.4], ["Amir Dovud", "amir0", 1.6, -1.2, "sarkarda", 0.3]], "gap": [
 		[1, "Oq kigizga kimni o'tqazamiz? Yaso faqat Chingiz avlodini taniydi.", "jiddiy", "keng"], [2, "Biz faqat bitta odamga ergashganmiz. U shu yerda turibdi!", "gurur", "yuz"], [0, "Menga taxt emas, tartib kerak. Kuch adolatdadir!", "gurur", "past"]]},
-	"xonzoda": {"nom": "Urganch elchisi, 1374-yil", "joy": "bog", "soat": 16.0, "ob": "kunduz", "odam": [T, ["Xorazm elchisi", "savdogar0", 0.2, -1.8, "elchi", 0.2]], "gap": [
+	"xonzoda": {"nom": "Urganch elchisi, 1374-yil", "joy": "bog", "soat": 16.0, "ob": "kunduz", "odam": [T, ["Xorazm elchisi", "savdogarp0", 0.2, -1.8, "elchi", 0.2]], "gap": [
 		[1, "Malikamiz oq tuyada yo'lga chiqishga tayyor, amir.", "tinch", "yon"], [0, "Urush ming beva qoldiradi, to'y esa ming qarindosh.", "quvonch", "yuz"]]},
 	"jahongir": {"nom": "Samarqand, 1376-yil", "joy": "bog", "soat": 19.4, "ob": "shom", "odam": [T, ["Tabib", "olim0", 0.2, -1.7, "qariya", 0.9]], "gap": [
 		[1, "Amirim... qo'limdan kelgani shu edi.", "gam", "keng"], [0, "[sigh] Jahongirim... O'g'lim...", "gam", "yuz"], [1, "U sizni so'radi. Otam jangdan qaytdimi, dedi.", "gam", "yuz"], [0, "[sigh] Yuz qal'a oldim. Bitta jonni ololmadim.", "gam", "past"]]},
@@ -54,7 +54,7 @@ const S := {
 		[1, "Kulma, Temur. Xudo sindirgan odam ustidan kulinmaydi.", "gam", "keng"], [0, "Senga kulmayman, sulton. Dunyoga kulaman.", "tinch", "yuz"], [0, "Xudo uni menday cho'loq bilan senday bir ko'zliga bo'lib berdi.", "gam", "yuz"], [1, "Bolalarimni toping. Boshqa tilagim yo'q.", "gam", "yuz"], [0, "[sigh] Zanjirini yeching. Sulton mening dasturxonimda o'tiradi.", "tinch", "past"]]},
 	"xaldun": {"nom": "Dimashq, 1401-yil", "joy": "bog", "soat": 17.0, "ob": "kunduz", "odam": [T, ["Ibn Xaldun", "olim0", 0.2, -1.8, "elchi", 0.5]], "gap": [
 		[1, "Davlatni birdamlik quradi, hashamat yemiradi.", "tinch", "yon"], [0, "Menikini nima yemiradi, olim? Qo'rqmay ayt.", "shubha", "yuz"], [1, "Sizdan keyingi kun, amir.", "jiddiy", "yuz"], [0, "[sigh] To'g'ri aytding...", "gam", "past"]]},
-	"klavixo": {"nom": "Samarqand bog'lari, 1404-yil", "joy": "bog", "soat": 16.0, "ob": "kunduz", "odam": [T, ["Elchi Klavixo", "savdogar0", 0.2, -1.8, "elchi", 0.8]], "gap": [
+	"klavixo": {"nom": "Samarqand bog'lari, 1404-yil", "joy": "bog", "soat": 16.0, "ob": "kunduz", "odam": [T, ["Elchi Klavixo", "savdogarp0", 0.2, -1.8, "elchi", 0.8]], "gap": [
 		[1, "Bunday bog'ni yetti qirol saroyida ko'rmaganman!", "hayrat", "keng"], [0, "Kuchimizga shubha qilsang, qurgan imoratlarimizga boq.", "gurur", "past"], [0, "Qirolingga salom ayt. O'g'lim ishlari qalay?", "quvonch", "yuz"]]},
 	"qarshi": {"nom": "Qarshi, 1366-yil. Tun", "joy": "qala", "soat": 21.5, "ob": "shom", "odam": [T, ["Amir Joku", "amir0", -0.3, -1.7, "sarkarda", 0.6]], "gap": [
 		[1, "Ichkarida o'n ikki ming, biz esa ikki yuz qirq uch kishimiz.", "qorquv", "yon"], [0, "Shuning uchun bizni kutishmayapti.", "tinch", "yuz"], [0, "Handaqdan o'zim o'taman. Darvoza ochilganda karnay chaling.", "jiddiy", "past"]]},

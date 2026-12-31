@@ -17,6 +17,7 @@ var ot_mat: Array[ShaderMaterial] = [] # [uzoq tuplar, yaqin barglar]
 var tus := Vector3.ONE
 var ot_k: Array = [] # yaqin o't kataklari: [markazi, yaqin mesh, uzoq mesh]
 var quruqlik := 0.5
+var otsiz := 0.0 # sahnada odamlar turgan joy: shu radiusda o't toptalgan
 var devor := INF # qamalda devor o'qi (z): atrofi tekis, orqasi shahar ko'chasi
 var osmon_m: ShaderMaterial
 static var tun := 0.0 # 0 kunduz, 1 tun
@@ -191,7 +192,7 @@ func _qosh(v: PackedVector3Array, n: PackedVector3Array, c: PackedColorArray, ix
 func _ot(urug: int) -> void:
 	var bl := Image.create_empty(N, N, false, Image.FORMAT_RGH) # o't yerga aniq o'tirishi uchun balandlik xaritasi
 	for j in (N if olam.is_empty() else 0):
-		for i in N: bl.set_pixel(i, j, Color(bal_m[j * N + i], maxf(loy_m[j * N + i], _yalang(j * K - YARIM)), 0))
+		for i in N: bl.set_pixel(i, j, Color(bal_m[j * N + i], maxf(maxf(loy_m[j * N + i], _yalang(j * K - YARIM)), smoothstep(otsiz + 1.5, otsiz, Vector2(i * K - YARIM, j * K - YARIM + 1.0).length()) if otsiz else 0.0), 0))
 	var g := RandomNumberGenerator.new()
 	g.seed = urug
 	var bt := ImageTexture.create_from_image(bl)

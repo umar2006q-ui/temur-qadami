@@ -8,6 +8,7 @@ const B := {
 	"oquv": {"nom": "Ilk mashg'ulot", "izoh": "Qisqa o'quv jangi: ot, qilich, kamon, buyruq va otdan tushish.", "kerak": "Boshidan ochiq", "mashq": "oquv", "muk": {"oltin": 40}},
 	"dost": {"nom": "Husayn: do'stlik", "izoh": "Balx amiri bilan ahd.", "kerak": "Balxda Husaynga ittifoq taklif qiling", "sahna": "husayn_dost", "muk": {"husayn": 10}},
 	"shubha": {"nom": "Husayn: shubha", "izoh": "Ittifoqchingiz beklaringizga ko'z tikkan.", "kerak": "Ittifoqda bo'ling va ishonch 45 dan tushsin yoki uchta shahar oling", "sahna": "husayn_shubha", "muk": {"otliq": 30}},
+	"yov": {"nom": "Husayn: so'nggi suhbat", "izoh": "Ittifoqdan yovlikka: Balx devori ostida.", "kerak": "Amir Husaynni yenging", "sahna": "husayn_yov", "muk": {"oltin": 300}},
 	"qarshi": {"nom": "Qarshi: 243 kishi", "izoh": "Tunda qorovullar orasidan o'tib, darvozani oching.", "kerak": "Kamida 60 askar", "sahna": "qarshi", "mashq": "tungi", "muk": {"oltin": 400, "otliq": 120}},
 	"askar": {"nom": "Oddiy askar ko'zi bilan", "izoh": "Bir jangni Temur emas, safdagi yigit bo'lib o'tkazasiz.", "kerak": "Kamida 100 askar", "mashq": "askar", "muk": {"otliq": 25, "oltin": 80}},
 	"yakkama": {"nom": "Yakkama-yakka", "izoh": "Yov pahlavoni bilan ikki qo'shin o'rtasida olishuv.", "kerak": "Uchta g'alaba", "sahna": "yakkama", "mashq": "yakka", "muk": {"oltin": 150, "otliq": 60}},
@@ -23,6 +24,7 @@ static func ochiqmi(k: String) -> bool:
 	match k:
 		"dost": return H.s.ittifoq
 		"shubha": return H.s.ittifoq and tugagan("dost") and (int(H.s.husayn) < 45 or sh >= 3)
+		"yov": return not H.husayn_tirik()
 		"qarshi": return n >= 60
 		"askar": return n >= 100
 		"yakkama": return H.s.yengilgan.values().reduce(func(a, b): return int(a) + int(b), 0) >= 3 or sh >= 2

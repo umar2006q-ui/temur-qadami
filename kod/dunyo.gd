@@ -2,6 +2,7 @@ extends Node3D
 # Ochiq dunyo: Temur otda qayerga xohlasa boradi. Yer haqiqiy relyefdan, shaharlar tarixiy joyida.
 const Siqiq = preload("res://kod/siqiq.gd")
 const H = preload("res://kod/holat.gd")
+const Shaxs = preload("res://kod/shaxs.gd")
 const O = preload("res://kod/ovoz.gd")
 const Ui = preload("res://kod/ui.gd")
 const Qushlar = preload("res://kod/qushlar.gd")
@@ -1421,7 +1422,7 @@ func _ot_yur(dt: float, j: Vector2) -> void:
 	toxt = Jangchilar.toxta(toxt, 0.0 if havoda else (tez - t0) / maxf(dt, 0.001), tez, dt)
 	var oldin := Vector2(-sin(tyon), -cos(tyon))
 	tv = (oldin if tez < 1.0 or tv.length() < 0.5 else tv.normalized().slerp(oldin, 1.0 - exp(-lerpf(11.0, 4.5, sirpan) * dt))) * tez # og'ir gavda burilishda eski yo'nalishida bir oz suriladi
-	if tez > 14.0: kuch -= dt * 3.6 * (1.0 + 2.0 * maxf(0.0, qiya))
+	if tez > 14.0: kuch -= dt * 3.6 * (1.0 - 0.05 * Shaxs.qurol("ot")) * (1.0 + 2.0 * maxf(0.0, qiya))
 	else: kuch += dt * ((0.5 if tez > 8.0 else (2.6 if tez > 0.5 else 5.0)) - (2.0 * maxf(0.0, qiya) + 1.5 * suv) * minf(1.0, tez / 3.0)) # tepalik va suv ham charchatadi
 	H.s.kuch_ot = clampf(kuch, 0.0, 100.0)
 	if kuch <= 0.0 and not charchadi:
@@ -1687,6 +1688,10 @@ func _dam_oyna() -> void:
 				yer.fasl_qoy()
 				_saqla())
 			t.tween_property(parda, "color:a", 0.0, 1.2), 560))
+	v.add_child(Ui.tugma("Amir Temur kundaligi", func():
+		_yop(ol)
+		_saqla() # oynadan bob yoki mashqqa o'tilsa, joyimiz yo'qolmasin
+		load("res://kod/temur_oyna.gd").och(ui), 560))
 	v.add_child(Ui.tugma("Turish", func(): _yop(ol), 560))
 
 func _vaqt(dt: float) -> void: # 24 soat = 10 daqiqa
@@ -2219,7 +2224,7 @@ func _sotuvchilar(kp: Vector2, kf: Vector2) -> void: # har rastada uch sotuvchi 
 func orqaga() -> void: och("qarorgoh")
 
 func qaytdi() -> bool: # xaritadan qaytish; boshqa shaharga ko'chilgan bo'lsa false: u yer yangidan yuklanadi
-	if Vector2(H.s.joyim[0], H.s.joyim[1]).distance_to(tp) > 60.0: return false
+	if H.s.joyim and Vector2(H.s.joyim[0], H.s.joyim[1]).distance_to(tp) > 60.0: return false
 	hud.toxtat()
 	ksurish = Vector2.ZERO
 	O.fonlar({"kuy": 0.6, "dam": 38.0})

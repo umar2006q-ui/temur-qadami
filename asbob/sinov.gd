@@ -21,6 +21,9 @@ func _yur() -> void:
 		await _piyoda(H)
 		return
 	if tak[0] == "shaxs": return _shaxs(H)
+	if tak[0] == "bob":
+		await _bob(H, tak[1])
+		return
 	if tak[0] == "mashq":
 		await _mashq(H, tak[1])
 		return
@@ -2068,6 +2071,44 @@ func _shaxs(H) -> void: # Temurning o'zi: tajriba, imorat, josus, oziq, oila, ha
 		var t: Dictionary = load("res://kod/qissa.gd").tarif({"k": k, "joy": "kesh", "kun": 1, "d": {"kim": 1}})
 		if t.t.size() != 3 or t.nom == "Keksa ona": print("XATO: voqea ", k)
 	print("shaxs: %d sahna, ovozi yo'q gaplar %d, yakun: %s" % [Sah.S.size(), ovozsiz, S.yakun()[0]])
+	quit()
+
+func _bob(H, k: String) -> void: # tarixiy bob boshidan oxirigacha: sahna -> jang -> mukofot -> keyingi ekran. "dunyo": dunyodagi voqea sahnasi va qaytish
+	var A = load("res://oyin.tscn").instantiate()
+	root.add_child(A)
+	H.sinov = true
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"otliq": 5000, "kamonchi": 2500, "sovut": 3, "oltin": 9000, "boshlangan": true, "organdi": true, "dunyo_organdi": true}, true)
+	for i in 5: await process_frame
+	var B = load("res://kod/boblar.gd")
+	if k == "dunyo":
+		A.och("dunyo")
+		while not (A.joriy and A.joriy.get("tayyor")): await process_frame
+		H.asosiy.och("sahna", {"k": "hoji", "voqea": {"k": "hoji", "joy": "kesh", "kun": 1, "d": {}}, "keyin": ["dunyo", {}]})
+	else: B.boshla(k)
+	var iz := []
+	for i in 20 * 330:
+		await process_frame
+		var j = A.joriy
+		if not j or not is_instance_valid(j): continue
+		var nom: String = j.get_script().resource_path.get_file()
+		if iz.is_empty() or iz[-1] != nom: iz.append(nom)
+		if j.get("tayyor") == false: continue
+		if nom == "sahna.gd":
+			if not j.tugadi: j._tugat()
+			for b in j.find_children("*", "Button", true, false): if j.tugadi and b.is_visible_in_tree() and not b.disabled and b.name != "otkaz":
+				b.pressed.emit()
+				break
+		elif nom == "jang.gd":
+			if j.bosqich == "reja":
+				j.boshla()
+				j.avto_qoy(true)
+			elif j.bosqich == "tamom":
+				var b: Array = j.find_children("*", "Button", true, false).filter(func(x): return x.is_visible_in_tree())
+				if b: b[-1].pressed.emit()
+		elif iz.size() > 1: break
+	print("bob %s: %s, tugagan %s, qoldi %d" % [k, " -> ".join(iz), B.tugagan(k), H.jami()])
+	if iz.size() < 2 or iz[-1] == "sahna.gd" or iz[-1] == "jang.gd": print("XATO: bob oxiriga yetmadi")
 	quit()
 
 func _mashq(H, tur: String) -> void: # maxsus o'yin: boshlanadi, haqiqiy qo'shin saqlanadi, g'alaba sharti ishlaydi

@@ -878,7 +878,7 @@ func _yaqin_guruh(g: Guruh) -> Guruh:
 func _buyruq(hol: String, faqat: Guruh = null) -> void: # faqat: bitta guruhga, bo'lmasa hammaga
 	O.chal("karnay", 0.6, 1.12 if hol == "hujum" else 0.94)
 	if hol == "hujum": O.chal("sur", 0.7)
-	O.gap("temur", [{"hujum": "Olg'a! Hujum!", "kut": "To'xtang! Turib himoyalaning!", "ergash": "Ortimdan yuring!", "chekin": "Chekinamiz!"}.get(hol, "")])
+	O.gap("temur", [{"hujum": ["Olg'a! Hujum!", "Olg'a, bahodirlar! G'alaba bizniki!"].pick_random(), "kut": "To'xtang! Turib himoyalaning!", "ergash": "Ortimdan yuring!", "chekin": "Chekinamiz!"}.get(hol, "")])
 	if avto and not faqat: avto_qoy(false)
 	for g in guruh:
 		if faqat and g != faqat: continue
@@ -961,6 +961,7 @@ func _guruhlar(dt: float) -> void:
 			hud.xabar("%s orqaga chekinib, yangi saf tuzyapti" % g.nom, g.tomon == 1)
 		if g.ruh < 24.0 and g.hol != "qoch" and g.hol != "betaraf":
 			g.hol = "qoch"
+			if g.tomon == 0 and not g.husayn and not oddiy and tolim < 0.0: O.gap("temur", ["Safda turing! Qochgan nomard!"])
 			hud.xabar("%s %s" % [g.nom, "taslim bo'ldi!" if g.ust else "qochyapti!"], g.tomon == 1)
 		match g.hol:
 			"betaraf": # Husayn: sodiqligi yuqori bo'lsa darrov, past bo'lsa faqat siz yutayotganda keladi
@@ -1642,6 +1643,7 @@ func _temur_zarar(z: float, dan: Vector2) -> void:
 	if tjon <= 0.0:
 		tjon = 0.0
 		tolim = 0.0
+		if not oddiy: O.gap("temur", ["Yarador bo'ldim! Meni yoping!"])
 		var sk := _boshliq(tp)
 		hud.xabar("Yaralanib yiqildingiz! %s" % ("Qo'shinni %s boshqaradi" % H.sarkarda_nomi(sk.kim) if sk else "Qo'shin sarosimada"), false)
 		for g in guruh:
@@ -1745,7 +1747,7 @@ func _temur(dt: float) -> void:
 				if a.g.tomon == 1 and yaq > 5.0 and a.yiq <= 0.0: # chopib kelib turtish
 					if a.piyoda: _yiqit(a, tv * 0.8, 1.5 + yaq * 0.2)
 					else: a.v = a.v.lerp(tv, 0.5)
-					_zarar(a, yaq * 2.0, tp)
+					_zarar(a, yaq * (2.0 if oddiy else 2.0 + 0.3 * Shaxs.qurol("ot")), tp)
 					tv *= 0.75
 					ktitra = 0.3
 					O.chal("tan", 0.8, 0.8)
@@ -1971,6 +1973,7 @@ func ot_tugma() -> void: # tushadi, minadi yoki hushtak chaladi
 	else:
 		ot_kel = true
 		O.chal("pishqiriq", 0.6, 0.9)
+		if not oddiy: O.gap("temur", ["Otimni keltiring!"])
 		hud.xabar("Otingiz kelyapti", true)
 
 func saf_qoy() -> void: # oddiy -> halqa -> qalqon devor. Saf turib kutilganda kuchga kiradi
@@ -1979,6 +1982,7 @@ func saf_qoy() -> void: # oddiy -> halqa -> qalqon devor. Saf turib kutilganda k
 	s = (s + 1) % 3
 	for g in guruh: if g.tomon == 0 and not g.husayn: g.saf = s
 	_buyruq("kut")
+	if s: O.gap("temur", [["Halqa bo'ling!", "Qalqon devor! Jips turing!"][s - 1]])
 	hud.xabar(["Oddiy saf", "Halqa: orqadan hujum qilib bo'lmaydi", "Qalqon devor: old tomoni mustahkam"][s], true)
 
 func _chang_tayyorla() -> void:
@@ -2389,6 +2393,7 @@ func _jasurlar(galaba: bool) -> Array: # kuzatuvdagilar va shu jangda eng ko'p h
 		return {"x": a.jas, "tur": a.g.tur, "ball": maxf(0.0, a.hissa * 1.6 + (2.0 if galaba else 1.0) - (4.0 if qochdi else 0.0)), "yiqitgan": a.yiqitgan, "ish": ish, "halok": a.olim >= 0.0 and randf() < 0.35}), galaba) # yiqilganlarning ko'pi yarador bo'lib tirik qoladi
 
 func _natija(galaba: bool, n: Dictionary, r: Dictionary) -> void:
+	if not oddiy and tolim < 0.0 and (galaba or int(r.yoqotish) > 0): O.gap("temur", ["G'alaba! Yurt sizdan rozi bo'lsin!" if galaba else "[sigh] Yana shuncha yigit yotibdi..."])
 	var o := Ui.oyna(ui, "G'ALABA" if galaba else "MAG'LUBIYAT")
 	var v: VBoxContainer = o[1]
 	var t := "Yo'qotish: %d askar\n" % r.yoqotish

@@ -36,6 +36,7 @@ func _ready() -> void:
 	sh = Sahnalar.S[param.k]
 	yer = Yer.new()
 	add_child(yer)
+	yer.otsiz = 4.0
 	yer.qur(absi(hash(param.k)) % 9999, sh.ob)
 	yer.vaqt_qoy(sh.soat)
 	yer.muhit.fog_density *= 0.6
@@ -117,7 +118,7 @@ func _manzara() -> void:
 		"qarorgoh", "bog":
 			for i in 6: _model(otov, Vector2(-17 + i * 7.5, -15 - 4.0 * (i % 2)), 0.4 + i, "otov.jpg")
 			for i in 4: _model(otov, Vector2(-15 if i < 2 else 15, 3.0 - 9.0 * (i % 2)), 1.2 + i, "otov.jpg")
-			if sh.joy == "qarorgoh" or sh.soat > 18.5: olov = Yer.gulxan(self, Vector3(-2.6, yer.bal(-2.6, -3.4), -3.4), 0.8)
+			if sh.joy == "qarorgoh" or sh.soat > 18.5: olov = Yer.gulxan(self, Vector3(-4.5, yer.bal(-4.5, -0.5), -0.5), 0.8) # suhbatdoshning boshi ortida ko'rinmasin
 		"qala":
 			var q := preload("res://kod/dunyo.gd").shahar_yasa("shahar")
 			q.position = Vector3(0, yer.bal(0, -90) - 0.4, -120)
@@ -126,12 +127,18 @@ func _manzara() -> void:
 		var gl := MeshInstance3D.new()
 		var b := PlaneMesh.new()
 		b.size = Vector2(5.2, 7.0)
-		gl.mesh = b
+		b.subdivide_width = 12
+		b.subdivide_depth = 16
+		var qb := b.get_mesh_arrays() # yer notekis: gilam uning ustiga yotadi
+		for i in qb[0].size(): qb[0][i].y = yer.bal(qb[0][i].x, qb[0][i].z - 1.0) + 0.05
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, qb)
+		gl.mesh = am
 		var m := StandardMaterial3D.new()
 		m.albedo_texture = Siqiq.rasm("s_gilam.jpg")
 		m.roughness = 1.0
 		gl.material_override = m
-		gl.position = Vector3(0, yer.bal(0, -1) + 0.05, -1)
+		gl.position.z = -1.0
 		add_child(gl)
 	jch.qosh("piyoda", 0, 40, 0.0)
 	jch.qosh("otliq", 0, 40, 0.0)
@@ -215,7 +222,7 @@ func _process(dt: float) -> void:
 		o.yon = lerp_angle(o.yon, atan2(-d.x, -d.y), 1.0 if n <= 0 and t < 0.2 else minf(1.0, 4.0 * dt))
 		var gp: bool = gapda == i and t < uzun
 		jch.odam_amal = Jangchilar.silliq(o.am, "gap" if gp else "", fposmod(s * (0.3 if n < sh.gap.size() and sh.gap[n][2] in ["baqir", "jahl"] else 0.2) + o.xos, 1.0), 1.0 if gp else 0.0, dt, 4.0)
-		jch.yashir = i == 0 and sh.joy == "bog"
+		jch.yashir = i == 0 # suhbatda qilich qinda
 		jch.chiz(o.kal, 0, o.p.x, yer.bal(o.p.x, o.p.y) + (0.05 if sh.joy == "bog" else 0.0), o.p.y, o.yon, 1.0, 0.0, 0.0, o.xos, s * 0.1 + o.xos, 0.0, 0.0, 0.0)
 		jch.yashir = false
 	for l: Array in lash:
