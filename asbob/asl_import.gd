@@ -2,7 +2,7 @@ extends SceneTree
 # .godot yo'qolib, hammasi qayta import qilingan bo'lsa: chiqarishdan oldin o'zgarmagan modellarni avvalgi paketlardagi asl nusxasiga qaytaradi, aks holda ular ham qismga tushadi.
 # godot --headless --script asbob/asl_import.gd -- <manbasi o'zgargan fayllar...>. siqiq/ ham shu yerdan olinadi (rasm o'zgarmagan bo'lsa siq.py kerak emas)
 func _initialize() -> void:
-	var ozgargan := OS.get_cmdline_user_args()
+	var ozgargan := Array(OS.get_cmdline_user_args()).map(func(x): return x.get_file()) # yo'li bilan ham, faqat nomi bilan ham berish mumkin
 	var L := ["yangilanish/oyin.pck"]
 	for q: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://yangilanish/qismlar.json")).qismlar: L.append("yangilanish/q%d.pck" % q.v)
 	DirAccess.make_dir_absolute("res://siqiq")
