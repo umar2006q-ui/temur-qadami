@@ -2,7 +2,7 @@ extends RefCounted
 # O'yinchining holati va qoidalari. Ssenariy yo'q: hamma narsa shu sonlardan kelib chiqadi.
 const Olam = preload("res://kod/olam.gd")
 const FAYL := "user://saqlov.json"
-const YANGI := {"kun": 1, "otliq": 6, "kamonchi": 2, "oltin": 60, "husayn": 50, "ittifoq": false,
+const YANGI := {"kun": 1, "otliq": 6, "kamonchi": 2, "nayzachi": 0, "qalqonchi": 0, "oltin": 60, "husayn": 50, "ittifoq": false,
 	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "avto": false, "tejash": false, "korish": 1, "hisob": 1, "titra": true, "fps": false, "sezgir": 1.0, "boshlangan": false, "organdi": false, "tuman": {}, "talafot": {}, "qamal": {}, "voris": {}, "choqqi": 0,
 	"egalik": {}, "kuch": {}, "munosabat": {}, "todalar": {}, "joyim": [], "nishon": "", "yol": 0.0, "soat": 8.0, "kuch_ot": 100.0, "dunyo_organdi": false,
 	"uylar": {}, "mol": {}, "sovut": 0, "oq": 0, # xonadonlar (kod/oila.gd), bozordan olingan mol, sovut darajasi va qo'shimcha o'q (kod/bozor.gd)
@@ -15,7 +15,8 @@ const SOLIQ := 300 # katta soliq yoqilganda har shahar kuniga kamida shuncha to'
 const SHAHAR_OTLIQ := 1000 # olingan shaharda qoladigan otliqlar; ularni shaharning o'zi boqadi
 const SHAHAR_PIYODA := 500 # va piyodalar: ikkalasi birga garnizon
 const SAFGA := 200 # shahar olinganda Temurning o'z safiga qo'shiladigan otliqlar
-const NARX := {"otliq": 12, "kamonchi": 9}
+const NARX := {"otliq": 12, "kamonchi": 9, "nayzachi": 7, "qalqonchi": 8}
+const TURLAR := ["otliq", "kamonchi", "nayzachi", "qalqonchi"]
 # Joylar: [uzunlik, kenglik] haqiqiy koordinata
 const JOY := {
 	"qaroqchi": {"nom": "Qaroqchilar", "izoh": "Buxoro yo'lida karvonlarni talayapti. Botqoqni bilmaydi, to'g'ri bostirib keladi.",
@@ -109,9 +110,7 @@ static func qamal_qil(k: String, usul: String) -> String: # bir kun o'tadi; nati
 	var u_d := mini(d - 1, int(d * minf(0.4, u[0] * (1.0 + 0.2 * n)) * randf_range(0.8, 1.2)))
 	var yoq := mini(int(jami() * 0.12), int(d * u[1] * (2.5 if chiqdi else 1.0) * randf_range(0.7, 1.3)))
 	yoq = clampi(yoq, 0, maxi(0, jami() - 3))
-	var ot := mini(yoq, s.otliq)
-	s.otliq -= ot
-	s.kamonchi -= yoq - ot
+	_kamay(yoq)
 	s.kuch[k] = d - u_d
 	var m := "Qamalning %d-kuni. Qal'a %d kishi yo'qotdi, %d qoldi. Bizdan %d kishi ketdi." % [n + 1, u_d, d - u_d, yoq]
 	if chiqdi: m += " Tunda himoyachilar darvozadan chiqib, qarorgohga hujum qilishdi."
@@ -652,7 +651,12 @@ static func yangi_oyin() -> void:
 	qissa().kun_otdi()
 	saqla()
 
-static func jami() -> int: return s.otliq + s.kamonchi
+static func jami() -> int: return s.otliq + s.kamonchi + s.nayzachi + s.qalqonchi
+static func _kamay(n: int) -> void: # yo'qotish: avval otliqdan, keyin qolganlardan
+	for t: String in TURLAR:
+		var k := mini(n, int(s[t]))
+		s[t] -= k
+		n -= k
 static func shaharlar() -> int: return s.egalik.keys().filter(meniki).size()
 static func sigim() -> int: # har bir olingan shahar qancha katta bo'lsa, shuncha ko'p askar boqadi
 	Olam.yukla()
@@ -685,9 +689,8 @@ static func yakunla(joy_: String, n: Dictionary) -> Dictionary:
 	var j := joy(joy_)
 	var bor := soni(joy_)
 	var gar := 0 if joy_ == "toda" else garnizon(joy_) # kunlar o'tib garnizon to'lishidan oldin
-	var r := {"oltin": 0, "davlat": {"toda": toda.get("davlat", ""), "qaroqchi": "qaroqchi", "husayn": "husayn"}.get(joy_, "mogul" if JOY.has(joy_) else ("" if joy_ == "toda" else egasi(joy_))), "asir": 0, "olindi": false, "qoldi": 0, "yoqotish": jami() - n.otliq - n.kamonchi, "ketdi": 0}
-	s.otliq = n.otliq
-	s.kamonchi = n.kamonchi
+	var r := {"oltin": 0, "davlat": {"toda": toda.get("davlat", ""), "qaroqchi": "qaroqchi", "husayn": "husayn"}.get(joy_, "mogul" if JOY.has(joy_) else ("" if joy_ == "toda" else egasi(joy_))), "asir": 0, "olindi": false, "qoldi": 0, "yoqotish": jami() - n.otliq - n.get("nayzachi", 0) - n.get("qalqonchi", 0) - n.kamonchi, "ketdi": 0}
+	for t: String in TURLAR: s[t] = n.get(t, 0)
 	var malham: bool = n.yaralandi and int(s.malham) > 0
 	if malham: s.malham = int(s.malham) - 1
 	soat_ot((7.0 if malham else 20.0) if n.yaralandi else 3.0) # yarador bo'lsa bir kun davolanadi, tabib malhami bo'lsa yetti soat
@@ -731,9 +734,7 @@ static func yakunla(joy_: String, n: Dictionary) -> Dictionary:
 	else:
 		r.ketdi = int((maosh() - s.oltin) / 4.0)
 		s.oltin = 0
-		var k := mini(r.ketdi, s.otliq)
-		s.otliq -= k
-		s.kamonchi = maxi(0, s.kamonchi - (r.ketdi - k))
+		_kamay(r.ketdi)
 	if jami() < 3: s.otliq += 3 - jami() # eng sodiqlari hech qachon tashlab ketmaydi
 	saqla()
 	return r

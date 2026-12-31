@@ -10,7 +10,8 @@ static func och(ui: Control, yangila: Callable) -> void:
 	var yoz := func(): l.text = "Oltin: %d     Askar: %d / %d" % [H.s.oltin, H.jami(), H.sigim()]
 	yoz.call()
 	v.add_child(l)
-	for x: Array in [["otliq", "Otliq", "Yaqin jangda kuchli. Tez kelib urganda zarbasi oshadi, botqoqda sekinlashadi."], ["kamonchi", "Otliq kamonchi", "Uzoqdan otadi, tepalikdan uzoqroqqa yetadi. Yomg'irda kuchsizroq, yaqin jangdan qochadi."]]:
+	for x: Array in [["otliq", "Otliq", "Yaqin jangda kuchli. Tez kelib urganda zarbasi oshadi, botqoqda sekinlashadi."], ["kamonchi", "Otliq kamonchi", "Uzoqdan otadi, tepalikdan uzoqroqqa yetadi. Yomg'irda kuchsizroq, yaqin jangdan qochadi."],
+			["nayzachi", "Nayzachi (piyoda)", "Safda tursa, chopib kelgan otliqni to'xtatadi. Sekin yuradi, ochiqda quvolmaydi."], ["qalqonchi", "Qalqonchi (piyoda)", "Katta qalqoni bilan o'zini va orqasidagilarni o'qdan to'sadi. Zarbasi kuchsizroq."]]:
 		var q := Ui.qator()
 		q.add_child(Ui.matn("%s\n%s" % [x[1], x[2]], 440, 21))
 		for n: int in [1, 10, 100] if H.sigim() < 1000 else [10, 100, 1000]:

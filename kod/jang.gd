@@ -87,6 +87,8 @@ class Guruh:
 	var vaqt := 0.0
 	var husayn := false
 	var piyoda := false
+	var xil := "" # yollangan piyoda: "nayzachi" yoki "qalqonchi"
+	var saf := 0 # 0 oddiy, 1 halqa, 2 qalqon devor
 	var ust := false # devor ustidagi himoyachilar
 	var narvon: Array[int] = []
 	var bayroq: Node3D
@@ -138,6 +140,15 @@ var tushla := 0.0 # tig' tekkanda bir lahza ushlanib qoladi
 var boyin := 0.0
 var toxt := 0.0
 var tkamon_kut := 0.0
+var tpiy := false # Temur otdan tushgan
+var oyoq := 0.0 # 0 otda, 1 piyoda: kamera shunga qarab yaqinlashadi
+var tog_ir := false # hozirgi zarba og'ir
+var tchap := 0.0 # chap berish: shu vaqt ichida zarba tegmaydi
+var tturt := 0.0 # ot turtgandan keyingi tanaffus
+var tmin := 0.0 # 1 egarda, 0 yerda; tmin_y: +1 minyapti, -1 tushyapti
+var tmin_y := 0
+var ot := [Vector2.ZERO, 0.0, 0.0, 0.0] # egasiz oti: joyi, yo'nalishi, fazasi, tezligi
+var ot_kel := false
 var toq: int = 24 + H.s.oq
 var men_yiq := 0 # Temur o'zi yiqitganlar
 var tolim := -1.0
@@ -227,6 +238,7 @@ func _ready() -> void:
 		if a.kal != y: soni[y] = soni.get(y, 0) + 1
 	for k: String in soni: jch.qosh(k.left(-1), int(k.right(1)), soni[k], yer.namlik)
 	jch.qosh("temur", 0, 1, yer.namlik)
+	jch.qosh("temurp", 0, 1, yer.namlik)
 	if qm: for k: String in ["yolovchi", "ayol"]: jch.qosh(k, 0, 8, yer.namlik)
 	await H.asosiy.qadam(0.7, "Qurol-yarog'")
 	jsm = Jism.new()
@@ -257,8 +269,9 @@ func _ready() -> void:
 	tayyor = true
 
 # ---------- Qo'shinlar ----------
-func _guruh(tomon: int, tur: String, n: int, nom: String, x: float, z: float, rang := -1, piyoda := false) -> Guruh:
+func _guruh(tomon: int, tur: String, n: int, nom: String, x: float, z: float, rang := -1, piyoda := false, xil := "") -> Guruh:
 	var q := Guruh.new()
+	q.xil = xil
 	q.tomon = tomon
 	q.tur = tur
 	q.nom = nom
@@ -273,6 +286,10 @@ func _guruh(tomon: int, tur: String, n: int, nom: String, x: float, z: float, ra
 		var a := Askar.new()
 		a.g = q
 		a.piyoda = piyoda
+		if xil:
+			while int(fposmod(a.rang * 97.31, 1.0) * 3.0) != (0 if xil == "nayzachi" else 1): a.rang = randf_range(0.72, 1.15) # quroli turiga mos model (Jangchilar.kim)
+			if xil == "qalqonchi": a.toliq = 85.0
+			a.jon = a.toliq
 		if qm: a.tom = qm.tomon(q.langar)
 		a.p = q.langar + _orin(q, i, n)
 		a.yon = atan2(-q.qara.x, -q.qara.y)
@@ -336,6 +353,10 @@ func _qoshinlar() -> void:
 		_guruh(0, "kamonchi", kn - int(kn / 2.0), "Chap kamonchilar", -21, 73)
 		_guruh(0, "kamonchi", int(kn / 2.0), "O'ng kamonchilar", 21, 73)
 	elif kn > 0: _guruh(0, "kamonchi", kn, "Kamonchilar", 0, 72)
+	for x: Array in [["nayzachi", "Nayzachilar", 47.0], ["qalqonchi", "Qalqonchilar", 65.0]]:
+		var pn := _maydonga(H.s[x[0]])
+		if pn: _guruh(0, "otliq", pn, x[1], 0, x[2], -1, true, x[0])
+		n += pn
 	for q in guruh: q.ruh = 78.0
 	biz_jami = n + kn
 	if H.s.ittifoq and H.husayn_tirik() and param.joy != "husayn":
@@ -374,7 +395,7 @@ func _qoshinlar() -> void:
 	var oddiy: Array = []
 	for g: Guruh in bizniki: for a in g.a: if not a.sarkarda: oddiy.append(a)
 	for x: Dictionary in H.s.jasur:
-		var mos: Array = oddiy.filter(func(a): return a.g.tur == x.tur)
+		var mos: Array = oddiy.filter(func(a): return a.g.tur == x.tur and not a.g.xil)
 		if mos.is_empty(): continue
 		var a: Askar = mos[0]
 		oddiy.erase(a)
@@ -406,12 +427,13 @@ func _boluk(tomon: int, n: int) -> Array[Guruh]: # Temur tuzuklaridagi tartib: q
 	return r
 
 func _orin(q: Guruh, i: int, n: int) -> Vector2:
-	var ust := maxi(3, ceili(sqrt(n * 3.2)))
+	if q.saf == 1: return Vector2.from_angle(TAU * i / n) * maxf(2.5, n * (1.3 if q.piyoda else 2.4) / TAU)
+	var ust := maxi(3, ceili(sqrt(n * 3.2)) if q.saf == 0 else ceili(n / 2.0)) # qalqon devor: ikki qator
 	var qat := int(i / float(ust))
 	var bu := mini(ust, n - qat * ust)
 	var yon := Vector2(-q.qara.y, q.qara.x)
 	# saf markazi langarda: aks holda guruh har kadr orqaga surilib ketardi
-	return yon * ((i % ust) - (bu - 1) / 2.0) * (1.7 if q.piyoda else 2.7) - q.qara * (qat - (ceili(n / float(ust)) - 1) / 2.0) * (2.0 if q.piyoda else 3.7)
+	return yon * ((i % ust) - (bu - 1) / 2.0) * (1.7 if q.piyoda else 2.7) * (0.75 if q.saf == 2 else 1.0) - q.qara * (qat - (ceili(n / float(ust)) - 1) / 2.0) * (2.0 if q.piyoda else 3.7)
 
 func _bayroq(q: Guruh) -> void:
 	q.bayroq = Node3D.new()
@@ -928,7 +950,7 @@ func _guruhlar(dt: float) -> void:
 			"kut":
 				g.langar = g.langar if g.vaqt > 0.0 else g.mar
 				if g.nish: g.qara = g.qara.slerp((g.nish.mar - g.mar).normalized(), 0.06).normalized()
-				if g.tur == "otliq" and g.amr != "chekin" and uz < 24.0:
+				if g.tur == "otliq" and g.amr != "chekin" and uz < (7.0 if g.xil or g.saf else 24.0): # piyoda va qurilgan saf joyida kutib oladi
 					g.hol = "hujum"
 					_hayqir(g, 2)
 			"yol":
@@ -938,7 +960,7 @@ func _guruhlar(dt: float) -> void:
 					if m.length() < 3.0: g.yol.remove_at(0)
 					elif g.langar.distance_to(g.mar) < 9.0: # langar orqada qolganlarni kutadi
 						g.qara = m.normalized()
-						var yn: Vector2 = g.langar + g.qara * (PIYODA_TEZ if g.piyoda else TEZ[g.tur]) * 0.92 * dt * (1.0 - 0.6 * yer.loy(g.mar.x, g.mar.y))
+						var yn: Vector2 = g.langar + g.qara * (PIYODA_TEZ if g.piyoda else TEZ[g.tur]) * (0.6 if g.saf else 0.92) * dt * (1.0 - 0.6 * yer.loy(g.mar.x, g.mar.y))
 						g.langar = yn if not qm else qm.tosiq(g.langar, yn)
 				if qm and g.tomon == 0 and g.langar.y > Qamal.ZD and g.langar.y < Qamal.ZD + 17.0 and (g.yol.is_empty() or g.yol[-1].y < Qamal.ZD + 14.0): _devorga(g)
 				if g.tur == "otliq" and uz < 22.0:
@@ -1158,7 +1180,12 @@ func _toqnash(a: Askar, b: Askar) -> void: # a otda: tezligi va og'irligi bilan 
 	var nv := a.v - b.v
 	var yaq := nv.dot((b.p - a.p).normalized())
 	if yaq < 4.5 or b.yiq > 0.0: return
-	if b.piyoda:
+	if b.g.xil == "nayzachi" and b.g.hol != "qoch" and Vector2(-sin(b.yon), -cos(b.yon)).dot((a.p - b.p).normalized()) > 0.3: # nayza ustiga chopgan ot o'zi yiqiladi
+		b.zarba = 0.01
+		_zarar(a, yaq * 4.0, b.p, b)
+		a.v *= -0.2
+		if a.olim < 0.0 and yaq > 6.0 and not a.sarkarda and randf() < 0.5: _yiqit(a, a.v, 2.4)
+	elif b.piyoda:
 		_yiqit(b, a.v * 0.75, 1.0 + yaq * 0.22)
 		_zarar(b, yaq * 1.0, a.p, a)
 		a.v *= 0.78
@@ -1256,7 +1283,9 @@ func _zarar(a: Askar, z: float, dan: Vector2, urgan: Askar = null) -> void:
 	if a.olim >= 0.0: return
 	# orqadan yoki yondan zarba kuchliroq; jips saf kam zarar oladi
 	var old := Vector2(-sin(a.yon), -cos(a.yon))
-	if old.dot((dan - a.p).normalized()) < -0.2: z *= 1.6
+	var oldi := old.dot((dan - a.p).normalized())
+	if oldi < -0.2 and a.g.saf != 1: z *= 1.6 # halqada orqa yo'q
+	if oldi > 0.2: z *= (0.6 if a.g.xil == "qalqonchi" else 1.0) * (0.7 if a.g.saf == 2 and a.g.hol != "qoch" else 1.0)
 	z *= 1.25 - 0.45 * a.g.tartib
 	a.jon -= z
 	if a.jon > 0.0: return
@@ -1339,6 +1368,7 @@ func _askarlar(dt: float) -> void:
 				a.yon = wrapf(a.yon + a.burt * dt, -PI, PI)
 			elif tz > 0.7: a.yon = lerp_angle(a.yon, atan2(-a.v.x, -a.v.y), minf(1.0, 6.0 * dt))
 			elif a.olim < 0.0 and a.nish: a.yon = lerp_angle(a.yon, atan2(a.p.x - a.nish.p.x, a.p.y - a.nish.p.y), 4.0 * dt)
+			elif g.saf == 1 and a.olim < 0.0: a.yon = lerp_angle(a.yon, atan2(g.mar.x - a.p.x, g.mar.y - a.p.y), 4.0 * dt)
 			elif g.ust and a.olim < 0.0: a.yon = lerp_angle(a.yon, PI, 4.0 * dt)
 			if a.tom == 3: a.yon = 0.0
 			a.faza = fmod(a.faza + dt * (Jangchilar.odam(tz) if a.piyoda else Jangchilar.qadam(tz)), 64.0)
@@ -1380,7 +1410,7 @@ func _askarlar(dt: float) -> void:
 				var q := Vector2(m[0].position.x + [-2.6, 2.5, 1.1][k], m[0].position.z + [1.5, 2.6, 5.6][k])
 				jch.chiz("piyoda0", Jangchilar.daraja(q.distance_to(kp)), q.x, yer.bal(q.x, q.y), q.y, [-0.3, 0.4, 0.1][k], 1.0, 0.0, 0.0, 0.8 + k * 0.13, vaqt * 0.3, 0.25 if m[3] else 0.0, 0.0, 0.0)
 	var ty: float = yer.bal(tp.x, tp.y) + (qm.tepa(tp) if qm else 0.0)
-	if tolim < 0.0: surar[self] = [Vector3(tp.x, ty, tp.y), tyon, false]
+	if tolim < 0.0: surar[self] = [Vector3(tp.x, ty, tp.y), tyon, tpiy]
 	jsm.sur(surar)
 	var tqx: float = (yer.bal(tp.x + 1.0, tp.y) - ty) * (1.0 - sakr)
 	var tqz: float = (yer.bal(tp.x, tp.y + 1.0) - ty) * (1.0 - sakr)
@@ -1394,7 +1424,15 @@ func _askarlar(dt: float) -> void:
 		if tzarba <= 0.0: jch.odam_amal = ["ottoxta", fposmod(tfaza, 1.0), toxt]
 	if tolim < 0.0: jch.boyin = boyin
 	if qalqon and tzarba <= 0.0: jch.odam_amal = ["qalqon", 0.5, 1.0]
-	jch.chiz("temur0", 0, tp.x, ty, tp.y, tyon, 1.03, tqx, tqz, 1.0, tfaza, minf(1.4, maxf(tv.length(), absf(burt) * 0.7) / 7.5), tzarba + tusl if tzarba > 0.0 else 0.0, maxf(0.0, tolim))
+	if tpiy:
+		if tchap > 0.0: jch.odam_amal = ["sakra", 0.5, 1.0]
+		elif tmin_y: jch.odam_amal = ["min", tmin, 1.0]
+		var oy2: float = yer.bal(ot[0].x, ot[0].y)
+		if not tmin_y:
+			jch.yot = Vector2.ZERO
+			jch.chiz("temurp0", 0, tp.x, ty, tp.y, tyon, 1.03, 0.0, 0.0, 1.0, tfaza, minf(1.3, tv.length() / 4.4), tzarba + tusl if tzarba > 0.0 else 0.0, maxf(0.0, tolim))
+		jch.chiz("temur0", 0, ot[0].x, oy2, ot[0].y, ot[1], 1.03, yer.bal(ot[0].x + 1.0, ot[0].y) - oy2, yer.bal(ot[0].x, ot[0].y + 1.0) - oy2, 1.0, ot[2], minf(1.4, ot[3] / 7.5), 0.0, 0.0 if tmin_y else -1.0)
+	else: jch.chiz("temur0", 0, tp.x, ty, tp.y, tyon, 1.03, tqx, tqz, 1.0, tfaza, minf(1.4, maxf(tv.length(), absf(burt) * 0.7) / 7.5), tzarba + tusl if tzarba > 0.0 else 0.0, maxf(0.0, tolim))
 	if qm:
 		qm.xalq_yur(dt, kadr)
 		qm.xalq_chiz(jch, kam.position)
@@ -1477,7 +1515,7 @@ func _urush(a: Askar, _dt: float) -> void:
 			if b.zarba <= 0.0: b.zarba = 0.01
 			_ov("qalqon" if b.g.tur != "kamonchi" and randf() < 0.4 else "qilich", b, 0.7)
 			return
-		_zarar(a.nish, ZARBA[g.tur] * (0.8 if a.piyoda else 1.0) * (0.75 + a.v.length() * 0.11), a.p, a) # tez kelgan otliq kuchliroq uradi
+		_zarar(a.nish, ZARBA[g.tur] * (0.8 if a.piyoda else 1.0) * (2.2 if g.xil == "nayzachi" and not b.piyoda else 1.0) * (0.75 + a.v.length() * 0.11), a.p, a) # tez kelgan otliq kuchliroq uradi
 		_ov("tan" if randf() < 0.55 else "qilich", a.nish, 0.6)
 		if randf() < 0.07: _ov("nara", a, 0.6, randf_range(0.9, 1.1), 0.5)
 
@@ -1535,7 +1573,7 @@ func _tegdi(o: Array) -> void:
 	var ot := b.distance_squared_to(tp)
 	if ot < 3600.0: O.joyda("oqv" if ot < 49.0 and randf() < 0.6 else "oq", Vector3(b.x, 1.0 + o[8], b.y), 0.6, 1.0, 0.07)
 	if o[4] <= 0.0: return
-	if o[5] == 1 and o[8] < 2.0 and tolim < 0.0 and tp.distance_to(b) < 1.4: return _temur_zarar(9.0, o[0])
+	if o[5] == 1 and o[8] < 2.0 and tolim < 0.0 and tp.distance_to(b) < 1.4: return _temur_zarar(9.0 * _panoh(tp, o[0], 0), o[0])
 	var eng: Askar
 	var d := 1.9 if o[6] else 1.5
 	for x in range(floori(b.x / KATAK) - 1, floori(b.x / KATAK) + 2):
@@ -1544,13 +1582,21 @@ func _tegdi(o: Array) -> void:
 				if a.g.tomon != o[5] and a.olim < 0.0 and absf(a.h - o[8]) < 2.6 and a.p.distance_to(b) < d:
 					d = a.p.distance_to(b)
 					eng = a
-	if eng: _zarar(eng, o[4], o[0], o[9])
+	if eng: _zarar(eng, o[4] * _panoh(eng.p, o[0], eng.g.tomon), o[0], o[9])
+
+func _panoh(p: Vector2, dan: Vector2, tomon: int) -> float: # qalqonchilar o'zini va orqasida turganlarni o'qdan to'sadi
+	for g in guruh:
+		if g.xil != "qalqonchi" or g.tomon != tomon or g.tirik == 0 or g.hol == "qoch": continue
+		var m := g.mar - p
+		if m.length() < 5.0: return 0.2
+		if m.length() < 22.0 and m.normalized().dot((dan - p).normalized()) > 0.6: return 0.45
+	return 1.0
 
 # ---------- Temur ----------
 func _ttom() -> int: return Qamal.tomon(tp) if qm else 1
 
 func _temur_zarar(z: float, dan: Vector2) -> void:
-	if tolim >= 0.0 or bosqich != "jang": return
+	if tchap > 0.0 or tolim >= 0.0 or bosqich != "jang": return
 	var old := Vector2(-sin(tyon), -cos(tyon))
 	if qalqon and old.dot((dan - tp).normalized()) > -0.3:
 		O.chal("qalqon", 0.9)
@@ -1572,21 +1618,22 @@ func _temur_zarar(z: float, dan: Vector2) -> void:
 			if sk and g.amr != "chekin": g.amr = ""
 			if sk: g.qol = -1.0 # buyruqlaringiz o'rniga endi sarkardalar o'ylaydi (_aql)
 
-func zarba_ber() -> void:
-	if tolim >= 0.0: return
+func zarba_ber(ogir := false) -> void:
+	if tolim >= 0.0 or tmin_y or tchap > 0.0: return
 	if tzarba > 0.0 or tzarba_kut > 0.0:
 		tnavbat = tzarba > 0.3
 		return
 	tzarba = 0.01
-	tzarba_kut = 0.55
-	nishon = _eng_yaqin(9.0)
+	tog_ir = ogir
+	tzarba_kut = 1.1 if ogir else 0.55
+	nishon = _eng_yaqin(5.0 if tpiy else 9.0)
 	var yn := Vector2(cos(tyon), -sin(tyon)).dot((nishon.p - tp).normalized()) if nishon else 0.0 # dushman qaysi yonda: + o'ngda
 	tusl = ([2, 2, 0] if yn < -0.35 else ([1, 0, 1] if yn > 0.35 else [1 + randi() % 2, randi() % 2 * 2, randi() % 2]))[tusl] # bir xil zarba ketma-ket kelmaydi
 	turgan = false
 	O.chal("siltash", 0.8)
 
 func kamon_ot() -> void:
-	if tkamon_kut > 0.0 or tolim >= 0.0 or toq <= 0: return
+	if tkamon_kut > 0.0 or tmin_y or tolim >= 0.0 or toq <= 0: return
 	toq -= 1
 	tkamon_kut = 0.9
 	O.chal("kamon", 0.8)
@@ -1609,7 +1656,7 @@ func _temur(dt: float) -> void:
 	tkamon_kut -= dt
 	if tzarba > 0.0:
 		tushla -= dt
-		tzarba += dt * (0.2 if tushla > 0.0 else (2.2 if tzarba < 0.36 else 1.9))
+		tzarba += dt * (0.2 if tushla > 0.0 else (2.2 if tzarba < 0.36 else 1.9)) * (0.62 if tog_ir else 1.0)
 		if tzarba >= 0.5 and not turgan:
 			turgan = true
 			var f := Vector2(-sin(tyon), -cos(tyon))
@@ -1617,9 +1664,10 @@ func _temur(dt: float) -> void:
 			for a in hamma:
 				if a.g.tomon == 1 and a.olim < 0.0 and n < 3 and _kor(a, _ttom(), tp):
 					var m := a.p - tp
-					if m.length() < 4.5 and f.dot(m.normalized()) > -0.25:
+					if m.length() < (3.0 if tpiy else 4.5) and f.dot(m.normalized()) > -0.25:
 						n += 1
-						_zarar(a, 42.0 + tv.length() * 3.0, tp)
+						_zarar(a, (95.0 if tog_ir else 42.0) + tv.length() * 3.0, tp)
+						if tog_ir and a.olim < 0.0 and not a.sarkarda: _yiqit(a, f * 3.0, 2.0)
 						_sochil(a.p)
 			if n:
 				O.chal("tan" if n > 1 or randf() < 0.6 else "qilich", 0.9)
@@ -1634,6 +1682,7 @@ func _temur(dt: float) -> void:
 	if tolim >= 0.0:
 		tolim = minf(1.0, tolim + dt * 1.4)
 		tv = tv.move_toward(Vector2.ZERO, 12.0 * dt)
+	elif tpiy: _temur_piyoda(dt)
 	else:
 		var j: Vector2 = hud.joy
 		var ist := Vector2.ZERO
@@ -1697,10 +1746,12 @@ func _temur(dt: float) -> void:
 	tp = yer.tos.tana(tp, tyon, 0.8, 0.7, 0.5, yer.bal(tp.x, tp.y) + th + 0.15 if th > 0.3 else -INF)
 	if qm: tp = qm.tosiq(teski, tp)
 	var tf0 := tfaza
-	tfaza = fmod(tfaza + dt * Jangchilar.qadam(maxf(tv.length(), absf(burt) * 0.7)) * (0.15 if th > 0.06 else 1.0), 64.0)
+	tfaza = fmod(tfaza + dt * Jangchilar.odam(tv.length(), 1.12) if tpiy else tfaza + dt * Jangchilar.qadam(maxf(tv.length(), absf(burt) * 0.7)) * (0.15 if th > 0.06 else 1.0), 64.0)
 	yer.iz_oyna(tp)
 	if tv.length() > 0.5: yer.iz_bos(tp, tv)
-	if th < 0.06: O.tuyoq(tf0, tfaza, tv.length(), yer.loy(tp.x, tp.y) < 0.3, 0.75)
+	if tpiy:
+		if floorf(tf0 * 2.0) != floorf(tfaza * 2.0) and tv.length() > 0.5: O.chal("qt", 0.3 + tv.length() * 0.05)
+	elif th < 0.06: O.tuyoq(tf0, tfaza, tv.length(), yer.loy(tp.x, tp.y) < 0.3, 0.75)
 	tuyoq += dt * tv.length() * 0.21 * 2.0
 	if tuyoq > 1.0:
 		tuyoq -= 1.0
@@ -1717,6 +1768,95 @@ func _temur(dt: float) -> void:
 				if d < eng and f.dot(m.normalized()) > 0.6:
 					eng = d
 					mol = a
+
+func _temur_piyoda(dt: float) -> void: # yerda qilichbozlik: chaqqon buriladi, chap beradi, lekin otliqdan sekin
+	tturt -= dt
+	if tmin_y:
+		tv = Vector2.ZERO
+		tmin = clampf(tmin + tmin_y * dt / 1.1, 0.0, 1.0)
+		tp = _egar_yoni().lerp(ot[0], smoothstep(0.1, 0.9, tmin))
+		if tmin_y > 0 and tmin >= 1.0:
+			tpiy = false
+			tp = ot[0]
+			tyon = ot[1]
+			tfaza = ot[2]
+			tmin_y = 0
+			O.chal("pishqiriq", 0.45)
+		elif tmin_y < 0 and tmin <= 0.0:
+			tmin_y = 0
+			tyon = ot[1] - 1.36
+			O.chal("qy", 0.8, 0.8)
+		return
+	tchap = maxf(-1.0, tchap - dt)
+	var j: Vector2 = hud.joy
+	var ist: Vector2 = j.rotated(-kyon) * 5.4 * (1.0 - 0.5 * yer.loy(tp.x, tp.y)) * (0.55 if qalqon else 1.0) if j.length() > 0.12 else Vector2.ZERO
+	if ist == Vector2.ZERO and avto: ist = _temur_avto() * 5.0
+	if nishon and (tzarba <= 0.0 or nishon.olim >= 0.0): nishon = null
+	if tchap > 0.0: pass
+	elif nishon:
+		var m := nishon.p - tp
+		tyon = lerp_angle(tyon, atan2(-m.x, -m.y), minf(1.0, 14.0 * dt))
+		tv = tv.move_toward(m.normalized() * 6.0 if m.length() > 1.7 else Vector2.ZERO, 36.0 * dt)
+	else:
+		tv = tv.lerp(ist * (0.4 if tzarba > 0.0 else 1.0), 1.0 - exp(-9.0 * dt))
+		if tv.length() > 0.3: tyon = lerp_angle(tyon, atan2(-tv.x, -tv.y), minf(1.0, 10.0 * dt))
+		elif _eng_yaqin(6.0): tyon = lerp_angle(tyon, atan2(tp.x - _eng_yaqin(6.0).p.x, tp.y - _eng_yaqin(6.0).p.y), minf(1.0, 6.0 * dt))
+	for a in hamma:
+		if a.olim >= 0.0 or a.tom >= 2 or absf(a.p.x - tp.x) > 1.8 or absf(a.p.y - tp.y) > 1.8: continue
+		var m := tp - a.p
+		var r := 0.8 if a.piyoda else 1.35
+		if m.length() >= r: continue
+		if a.g.tomon == 1 and not a.piyoda and a.v.length() > 5.0 and tturt <= 0.0 and tchap <= 0.0: # ustiga ot bostirib keldi
+			tturt = 1.2
+			_temur_zarar(a.v.length() * 1.3, a.p)
+			tv += a.v * 0.6
+		tp += m.normalized() * (r - m.length()) * minf(1.0, 12.0 * dt)
+	# oti: chaqirilsa yoki egasi uzoqlashsa ortidan keladi
+	var om: Vector2 = tp - ot[0]
+	var ist_t := clampf((om.length() - 2.2) * 1.3, 0.0, 11.0) if ot_kel or om.length() > 24.0 else 0.0
+	ot[3] = move_toward(ot[3], ist_t, 9.0 * dt)
+	if ot_kel and om.length() < 2.8: ot_kel = false
+	if ot[3] > 0.05:
+		ot[1] = lerp_angle(ot[1], atan2(-om.x, -om.y), minf(1.0, 4.0 * dt))
+		var y: Vector2 = ot[0] + Vector2(-sin(ot[1]), -cos(ot[1])) * ot[3] * dt
+		y = yer.tos.tana(y, ot[1], 0.7, 0.6, 0.45)
+		ot[0] = y if not qm else qm.tosiq(ot[0], y)
+		ot[2] = fmod(ot[2] + dt * Jangchilar.qadam(ot[3]), 64.0)
+
+func _egar_yoni() -> Vector2: return ot[0] + Vector2(-sin(ot[1]), -cos(ot[1])).orthogonal() * Dunyo.EGAR
+
+func ot_tugma() -> void: # tushadi, minadi yoki hushtak chaladi
+	if tolim >= 0.0 or tmin_y or th > 0.0: return
+	if not tpiy:
+		if tv.length() > 3.0: return hud.xabar("Tushish uchun otni sekinlating", false)
+		tpiy = true
+		ot = [tp, tyon, tfaza, 0.0]
+		ot_kel = false
+		tmin = 1.0
+		tmin_y = -1
+		tzarba = 0.0
+		nishon = null
+		burt = 0.0
+		ogish = 0.0
+		gavda = 0.0
+		sakr = 0.0
+		toxt = 0.0
+	elif tp.distance_to(ot[0]) < 3.2:
+		tmin = 0.0
+		tmin_y = 1
+		tzarba = 0.0
+	else:
+		ot_kel = true
+		O.chal("pishqiriq", 0.6, 0.9)
+		hud.xabar("Otingiz kelyapti", true)
+
+func saf_qoy() -> void: # oddiy -> halqa -> qalqon devor. Saf turib kutilganda kuchga kiradi
+	var s := 0
+	for g in guruh: if g.tomon == 0 and not g.husayn: s = g.saf
+	s = (s + 1) % 3
+	for g in guruh: if g.tomon == 0 and not g.husayn: g.saf = s
+	_buyruq("kut")
+	hud.xabar(["Oddiy saf", "Halqa: orqadan hujum qilib bo'lmaydi", "Qalqon devor: old tomoni mustahkam"][s], true)
 
 func _chang_tayyorla() -> void:
 	var rm := Gradient.new() # paydo bo'lib, erib ketadi
@@ -1781,7 +1921,13 @@ func _tutun(p: Vector2, b: float, y := -1.0) -> void:
 
 # ---------- Tepadan 2D ko'rinish: buyruqni jang vaqtida o'zgartirish ----------
 func _sakra() -> void:
-	if th > 0.0 or tolim >= 0.0: return
+	if th > 0.0 or tolim >= 0.0 or tmin_y: return
+	if tpiy: # piyodada: joystik tomonga chap beradi
+		if tchap <= -0.6:
+			tchap = 0.32
+			tv = (hud.joy.rotated(-kyon).normalized() if hud.joy.length() > 0.12 else Vector2(sin(tyon), cos(tyon))) * 9.5
+			O.chal("siltash", 0.5, 0.7)
+		return
 	thv = 4.7 + tv.length() * 0.07
 	th = 0.01
 
@@ -1985,17 +2131,18 @@ func _kamera(dt: float) -> void:
 	elif tolim < 1.0: kuzat = tp
 	tp = kuzat
 	var f := Vector2(-sin(kyon), -cos(kyon))
-	var kd := 4.9 * kuz
+	oyoq = move_toward(oyoq, 1.0 if tpiy else 0.0, 1.6 * dt)
+	var kd := lerpf(4.9, 3.6, oyoq) * kuz
 	var k := tp - f * kd * cos(kqiya) + f.orthogonal() * -0.85
 	if qm: k = qm.tosiq(tp, k)
 	k = yer.tos.itar(k, 0.4)
-	var y: float = maxf(yer.bal(tp.x, tp.y) + th * 0.5 + 2.95 + (kd - 0.4) * sin(kqiya) + (kuz - 1.0) * 1.1, yer.bal(k.x, k.y) + 0.9)
+	var y: float = maxf(yer.bal(tp.x, tp.y) + th * 0.5 + 2.95 - 0.85 * oyoq + (kd - 0.4) * sin(kqiya) + (kuz - 1.0) * 1.1, yer.bal(k.x, k.y) + 0.9)
 	var ay := minf(1.0, dt * (2.2 if vaqt < 2.2 else 15.0))
 	kam.position = kam.position.lerp(Vector3(k.x, y, k.y), ay)
 	kam.fov = lerpf(kam.fov, 58.0 + tv.length() * 0.9, minf(1.0, 3.0 * dt))
 	var tik := smoothstep(0.35, 0.9, kqiya) # tikroq qaralsa, Temur o'rtada
 	var q := tp + (f * 8.0 + f.orthogonal() * -0.5) * (1.0 - tik * 0.9)
-	var t := Transform3D(Basis(), kam.position).looking_at(Vector3(q.x, yer.bal(tp.x, tp.y) + th * 0.5 + 1.75 - 3.0 * kqiya * (1.0 - tik), q.y))
+	var t := Transform3D(Basis(), kam.position).looking_at(Vector3(q.x, yer.bal(tp.x, tp.y) + th * 0.5 + 1.75 - 0.6 * oyoq - 3.0 * kqiya * (1.0 - tik), q.y))
 	kam.basis = Basis(kam.basis.get_rotation_quaternion().slerp(t.basis.get_rotation_quaternion(), ay))
 	ktitra = maxf(0.0, ktitra - dt * 2.5)
 	kam.h_offset = randf_range(-1, 1) * ktitra * 0.12
@@ -2079,14 +2226,14 @@ func tamom(galaba: bool) -> void:
 	O.chal("karnay", 0.9, 1.1 if galaba else 0.8)
 	if galaba: O.chal("sur", 0.9)
 	O.fonlar({"yomgir": 0.25 if joy.ob == "yomgir" else 0.0, "yurish": 0.8 if galaba else 0.45})
-	var n := {"galaba": galaba, "otliq": 0, "kamonchi": 0, "yaralandi": tolim >= 0.0, "dushman": 0}
+	var n := {"galaba": galaba, "otliq": 0, "kamonchi": 0, "nayzachi": 0, "qalqonchi": 0, "yaralandi": tolim >= 0.0, "dushman": 0}
 	for g in guruh:
 		var ul := g.bosh / float(g.hajm) # to'ldiruvchilar bilan birga hisoblangan ulush
 		if g.tomon == 1: n.dushman += int((g.tirik + g.ketgan + g.orqa) * ul)
-		if g.tomon == 0 and not g.husayn: n[g.tur] += int((g.ketgan * 0.8 + (g.tirik + g.orqa) * (1.0 if g.hol != "qoch" else 0.8)) * ul) # qochganlarning ko'pi keyin qaytib keladi
+		if g.tomon == 0 and not g.husayn: n[g.xil if g.xil else g.tur] += int((g.ketgan * 0.8 + (g.tirik + g.orqa) * (1.0 if g.hol != "qoch" else 0.8)) * ul) # qochganlarning ko'pi keyin qaytib keladi
 		if galaba and g.tomon == 1 and g.hol != "yoq": g.hol = "qoch"
 	if bir > 1.0: # butun qo'shin maydondagidek yo'qotish ko'radi
-		for k: String in ["otliq", "kamonchi"]: n[k] = mini(H.s[k], int(n[k] / float(maxi(1, _maydonga(H.s[k]))) * H.s[k]))
+		for k: String in H.TURLAR: n[k] = mini(H.s[k], int(n[k] / float(maxi(1, _maydonga(H.s[k]))) * H.s[k]))
 		n.dushman = mini(dushman_jami, int(n.dushman * bir))
 	if not qm and not avto and dushman_jami >= 15: # dushmanlar usulingizni eshitadi
 		var u := "kamon" if H.s.kamonchi > H.s.otliq else ("hujum" if hujum_v >= 0.0 and hujum_v < 14.0 else ("kut" if hujum_v < 0.0 or hujum_v > 30.0 else "aralash"))
@@ -2106,7 +2253,7 @@ func _jasurlar(galaba: bool) -> Array: # kuzatuvdagilar va shu jangda eng ko'p h
 	var l := []
 	var yangi: Array = []
 	for a: Askar in hamma:
-		if a.g.tomon != 0 or a.g.husayn or a.kim >= 0: continue
+		if a.g.tomon != 0 or a.g.husayn or a.g.xil or a.kim >= 0: continue
 		if a.jas or (a.hissa >= 5.0 and a.olim < 0.0 and a.g.hol != "qoch"): (l if a.jas else yangi).append(a)
 	yangi.sort_custom(func(x, y): return x.hissa > y.hissa)
 	return H.jasorat(joy.nom, (l + yangi.slice(0, 3)).map(func(a: Askar):

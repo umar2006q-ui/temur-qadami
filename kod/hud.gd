@@ -33,6 +33,9 @@ func _joylar() -> Dictionary: # nom -> [markaz, radius]
 	var r := {"qilich": [Vector2(w - 128, h - 122), 82.0], "kamon": [Vector2(w - 292, h - 88), 58.0], "qalqon": [Vector2(w - 262, h - 226), 58.0],
 		"hujum": [Vector2(w - 392, 58), 36.0], "ergash": [Vector2(w - 302, 58), 36.0], "chekin": [Vector2(w - 212, 58), 36.0], "pauza": [Vector2(44, 44), 30.0],
 		"tepa": [Vector2(w - 212, 164), 36.0], "avto": [Vector2(w - 302, 164), 36.0], "sakra": [Vector2(w - 128, h - 268), 42.0]}
+	r["ot"] = [Vector2(w - 238, h - 340), 38.0]
+	if j.tpiy: r["ogir"] = [Vector2(w - 402, h - 190), 46.0]
+	if not j.qm: r["saf"] = [Vector2(w - 482, 58), 36.0]
 	if j.get("qm") and j.qm.mashina.size(): r["nishon"] = [Vector2(w - 482, 58), 36.0]
 	return r
 
@@ -47,6 +50,9 @@ func _input(e: InputEvent) -> void:
 					match n:
 						"qilich": j.zarba_ber()
 						"kamon": j.kamon_ot()
+						"ogir": j.zarba_ber(true)
+						"ot": j.ot_tugma()
+						"saf": j.saf_qoy()
 						"qalqon": j.qalqon = true
 						"pauza":
 							bosilgan.erase(e.index)
@@ -103,7 +109,7 @@ func _process(dt: float) -> void:
 	xab = xab.filter(func(x): return x[1] > 0.0)
 	queue_redraw()
 
-func _kalit() -> Array: return [bosilgan.values(), j.toq, j.tkamon_kut > 0.0, size, j.avto]
+func _kalit() -> Array: return [bosilgan.values(), j.toq, j.tkamon_kut > 0.0, size, j.avto, j.tpiy]
 
 func toxtat() -> void:
 	joy = Vector2.ZERO
@@ -155,6 +161,16 @@ func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 			_chiziq(c, m, r, [Vector2(-0.5, -0.38), Vector2(0.5, -0.38), Vector2(0.5, 0.38), Vector2(-0.5, 0.38), Vector2(-0.5, -0.38)], Ui.QOGOZ, 3.0)
 			_chiziq(c, m, r, [Vector2(-0.28, 0.2), Vector2(0.0, 0.05), Vector2(0.25, -0.18)], Ui.OLTIN, 3.0)
 			_yoz(c, m + Vector2(0, r + 20), "Tepadan", 18, Ui.QOGOZ)
+		"ot": # taqa
+			c.draw_arc(m, r * 0.45, PI * 0.72, PI * 2.28, 20, Ui.QOGOZ, 6.0, true)
+			_yoz(c, m + Vector2(0, r + 18), "Minish" if j.tpiy else "Tushish", 17, Ui.QOGOZ)
+		"ogir": # ikki qo'llab zarba
+			_chiziq(c, m, r, [Vector2(-0.45, 0.5), Vector2(0.45, -0.5)], Ui.OLTIN, 9.0)
+			_yoz(c, m + Vector2(0, r + 18), "Og'ir zarba", 17, Ui.QOGOZ)
+		"saf":
+			for x: float in [-0.4, 0.0, 0.4]:
+				for y: float in [-0.2, 0.25]: c.draw_circle(m + Vector2(x, y) * r, 4.5, Ui.QOGOZ if y > 0.0 else Ui.OLTIN)
+			_yoz(c, m + Vector2(0, r + 20), "Saf", 18, Ui.QOGOZ)
 		"sakra": # to'siq ustidan yoy
 			_sakra_belgi(c, m, r)
 		"avto":
@@ -174,7 +190,7 @@ func _sakra_belgi(c: CanvasItem, m: Vector2, r: float) -> void:
 	c.draw_arc(m + Vector2(0, r * 0.28), r * 0.5, PI * 1.05, PI * 1.95, 18, Ui.QOGOZ, 4.0, true)
 	_chiziq(c, m, r, [Vector2(0.2, 0.0), Vector2(0.5, 0.2), Vector2(0.56, -0.16)], Ui.QOGOZ, 4.0)
 	_chiziq(c, m, r, [Vector2(0.0, 0.42), Vector2(0.0, 0.08)], Ui.OLTIN, 5.0)
-	_yoz(c, m + Vector2(0, r + 18), "Sakrash", 17, Ui.QOGOZ)
+	_yoz(c, m + Vector2(0, r + 18), "Chap berish" if j.get("tpiy") else "Sakrash", 17, Ui.QOGOZ)
 
 func _joystik() -> void:
 	var jm := joy_m if joy_b >= 0 else Vector2(150, size.y - 140)

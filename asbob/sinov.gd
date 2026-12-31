@@ -16,6 +16,9 @@ func _yur() -> void:
 		await _sarkarda(H)
 		return
 	if tak[0] == "maslahat": return _maslahat(H)
+	if tak[0] == "piyoda":
+		await _piyoda(H)
+		return
 	if tak[0] == "itoat":
 		await _itoat(H)
 		return
@@ -918,6 +921,75 @@ func _itoat(H) -> void: # sarkardalar buyruqni o'zicha o'zgartirmaydi: chekin hu
 				elif hol == "kut" and g.mar.distance_to(g.joyi) > 60.0: buzdi += 1
 		print("Qoida itoat ga %s: buzilgan %.1f%%, hujumda %.0f%%" % [hol, 100.0 * buzdi / maxi(1, jami), 100.0 * hujum / maxi(1, jami)])
 		if jami < 100 or buzdi > jami * 0.03 or hol == "hujum" and hujum < jami * 0.5: print("XATO: buyruqqa bo'ysunmadi: ", hol)
+	quit()
+
+func _piyoda(H) -> void: # nayzachi otliqni to'xtatadi, qalqonchi o'qni to'sadi, saf himoyasi, Temur tushadi, uradi, chap beradi, minadi
+	var A = load("res://oyin.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"otliq": 40, "kamonchi": 0, "nayzachi": 30, "qalqonchi": 30, "oltin": 5000, "organdi": true}, true)
+	A.och("jang", {"joy": "ilyos"})
+	var j = A.joriy
+	await process_frame
+	j.boshla()
+	for n in 10: await process_frame
+	var g := {}
+	var yov = null
+	for q in j.guruh:
+		if q.xil: g[q.xil] = q
+		elif q.tomon == 1 and q.tur == "otliq": yov = q
+	if g.size() != 2 or g.nayzachi.tirik < 3: print("XATO: piyodalar maydonga chiqmadi ", g.keys())
+	var a = yov.a[1]
+	var b = g.nayzachi.a[0]
+	b.yon = 0.0 # nayza -y tomonga
+	a.p = b.p + Vector2(0, -2.0)
+	a.v = Vector2(0, 8.0)
+	var j0: float = a.jon
+	j._toqnash(a, b)
+	if a.jon > j0 - 20.0 or a.v.y > 0.0 or b.yiq > 0.0: print("XATO: nayza otliqni to'xtatmadi ", a.jon, a.v)
+	var q0: Vector2 = g.qalqonchi.mar
+	if j._panoh(q0, q0 + Vector2(0, -40), 0) > 0.3 or j._panoh(q0 + Vector2(0, 12), q0 + Vector2(0, -40), 0) > 0.5 or j._panoh(q0 + Vector2(0, -30), q0 + Vector2(0, -70), 0) < 1.0: print("XATO: qalqon o'qdan to'smadi")
+	j.saf_qoy()
+	var hal: float = j._orin(g.nayzachi, 0, 30).length()
+	if g.nayzachi.saf != 1 or absf(hal - j._orin(g.nayzachi, 11, 30).length()) > 0.01: print("XATO: halqa saf")
+	j.tp = Vector2(60, 90)
+	j.tv = Vector2.ZERO
+	j.ot_tugma()
+	for n in 40: await process_frame
+	if not j.tpiy or j.tmin_y or j.tp.distance_to(j.ot[0]) > 1.5: print("XATO: Temur otdan tushmadi")
+	j.hud.joy = Vector2(0, -1)
+	var p0: Vector2 = j.tp
+	for n in 40: await process_frame
+	var y: float = j.tp.distance_to(p0)
+	if y < 6.0 or y > 13.0: print("XATO: piyoda yurishi ", y)
+	j.hud.joy = Vector2.ZERO
+	for n in 10: await process_frame
+	a.olim = -1.0
+	a.jon = 60.0
+	a.yiq = 0.0
+	a.havo = false
+	a.h = 0.0
+	a.p = j.tp + Vector2(-sin(j.tyon), -cos(j.tyon)) * 2.0
+	j.tzarba_kut = 0.0
+	j.zarba_ber(true)
+	for n in 30: await process_frame
+	if a.olim < 0.0 and a.jon >= 60.0: print("XATO: og'ir zarba tegmadi")
+	j.tchap = -1.0
+	j._sakra()
+	var tj: float = j.tjon
+	j._temur_zarar(50.0, j.tp + Vector2(1, 0))
+	if j.tjon != tj: print("XATO: chap bergan Temurga zarba tegdi")
+	j.ot_tugma()
+	for n in 200:
+		await process_frame
+		if not j.ot_kel: break
+	j.ot_tugma()
+	for n in 60: await process_frame
+	if j.tpiy: print("XATO: Temur otga minmadi ", j.tp.distance_to(j.ot[0]))
+	j.tamom(true)
+	if H.s.nayzachi < 20 or H.s.nayzachi > 30: print("XATO: jangdan keyin nayzachilar soni ", H.s.nayzachi)
+	print("Qoida piyoda ga yurdi %.1f m, nayza zarari %.0f" % [y, j0 - a.jon])
 	quit()
 
 func _sarkarda(H) -> void: # yaratish, saqlash va jang: Temur yiqilganda sarkardalar qo'shinni ushlab turadi
