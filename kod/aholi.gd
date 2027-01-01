@@ -27,6 +27,7 @@ var var_m: MeshInstance3D
 var ip_m: MeshInstance3D
 
 func _ready() -> void:
+	qish = H.fasl_nomi() == "qish"
 	top_m = _shakl(SphereMesh.new(), Color(0.30, 0.17, 0.09))
 	top_m.scale = Vector3.ONE * 0.34 # charm to'p
 	var st := SurfaceTool.new() # varrak: ikki uchburchak va dumi
@@ -113,6 +114,8 @@ func _kir(k: String) -> Dictionary: # joyga kirildi: tayyor bo'lmasa shu yerning
 func _chiq(k: String) -> void:
 	if joylar[k].toy.get("olov"): joylar[k].toy.olov.queue_free()
 	joylar[k].toy.erase("olov")
+	if joylar[k].get("isin"): joylar[k].isin.olov.queue_free()
+	joylar[k].erase("isin")
 	xotira[k] = [joylar[k], H.s.kun * 24.0 + H.s.soat]
 	if xotira.size() > 4: xotira.erase(xotira.keys()[0])
 	joylar.erase(k)
@@ -344,9 +347,14 @@ func _uyqu(x: Dictionary, o: Dictionary) -> bool: # hozir uyida bo'ladigan vaqti
 	if o.has("tungi"): return s > 5.0 and s < 20.6
 	if x.xavf: return true
 	if o.has("toy"): return false
+	if qish and not o.has("tungi") and o.ish != "imom": # qishda ko'cha bo'shaydi: varrak va dala yo'q, bolalarning bir qismi qorda o'ynaydi
+		if o.ish in ["varrak", "dala"] or o.has("kir"): return true
+		if absi(hash([o.i, int(s / 3.0)])) % 5 < (3 if o.ish != "don" else 2): return true
+		if s > 16.8 or s < 7.4: return true
 	if o.ish == "don": return s > 18.6 or s < 5.2
 	return s > (17.4 if o.bo < 0.85 else 18.8 if o.ish != "imom" else 20.0) + o.kech or s < (6.6 if o.bo < 0.85 else 4.8) + o.kech * 0.7
 
+var qish := false # hozir qishmi
 const TOY := [16.5, 22.4] # to'y soatlari
 func _toy(x: Dictionary, k: String) -> void: # ba'zi oqshom bir xonadonda to'y bo'ladi: nog'ora, gulxan, mehmonlar
 	var s: float = H.s.soat
@@ -388,6 +396,24 @@ func _toy(x: Dictionary, k: String) -> void: # ba'zi oqshom bir xonadonda to'y b
 		x.toy.ayt = true
 		d.hud.xabar("%sning uyida to'y! Nog'ora chalinyapti, mehmonlar yig'ilgan" % x.toy.uy.ota, true)
 	if x.toy.p.distance_to(d.tp) < 45.0 and d.kadr % 720 == 0: d.O.chal("olqish", 0.35 * (1.0 - x.toy.p.distance_to(d.tp) / 45.0))
+
+func _isin(x: Dictionary) -> void: # qishda ko'chada bitta gulxan: Temurga yaqin gavjum ko'chaning bozorida
+	var yoq: bool = qish and not x.xavf and H.s.soat > 7.0 and H.s.soat < 21.0
+	if x.get("isin") and (not yoq or x.isin.p.distance_to(d.tp) > 160.0):
+		x.isin.olov.queue_free()
+		x.erase("isin")
+	if not yoq or x.get("isin"): return
+	var eng := 0.0
+	for i in x.kocha.size(): # yaqin ko'chalardan odami ko'pi
+		var u: float = x.kocha[i].bozor
+		var l := _nuqta(x.j.q.kocha[i], u)
+		var p := Mahalla.dunyo(x.j, l.x + 2.6, l.y + 1.0)
+		if p.distance_to(d.tp) > 120.0 or p.distance_to(d.tp) < 6.0 or d._sig(p, 0.0, false).distance_to(p) > 0.05: continue
+		var ball: float = 1.0 + x.od.filter(func(o): return o.get("k", -1) == i and not o.uyda and o.bo >= 0.85).size() - p.distance_to(d.tp) / 120.0
+		if ball <= eng or x.od.any(func(o): return not o.uyda and o.p.distance_to(p) < 1.5): continue
+		eng = ball
+		x["isin"] = {"k": i, "u": u, "p": p}
+	if x.get("isin"): x.isin["olov"] = d._gulxan(x.isin.p)
 
 func _saf(x: Dictionary, o: Dictionary) -> Array: # ibodat joyi: yaqinda ibodatxona bo'lsa safda, bo'lmasa turgan yerida
 	if o.has("saf"): return [o.saf[0] + Vector2(-sin(o.saf[1]), -cos(o.saf[1])) * 1.9, o.saf[1], 0]
@@ -494,7 +520,7 @@ func nima(x: Dictionary, o: Dictionary) -> String: # "Hozir nima qilyapsiz?": ha
 		"varrak": return "Qarang, varragim qanday baland!"
 		"imom": return "Shu masjidning imomiman. Eshigimiz hammaga ochiq."
 	if o.has("tungi"): return "Qorovulman. Kechasi ko'chani aylanaman, xalq tinch uxlasin."
-	return {"ish": "Ishim bilan bandman.", "gap": "Qo'shnilar bilan gaplashib turibman.", "otir": "Uyim oldida dam olyapman.", "shod": "Qo'shnimiznikida bola tug'ildi, xursandmiz!"}.get(o.get("hol", ""), "Ishimga ketyapman." if H.s.soat < 12.0 else "Yumush bilan ketyapman.")
+	return {"ish": "Ishim bilan bandman.", "gap": "Qo'shnilar bilan gaplashib turibman.", "otir": "Uyim oldida dam olyapman.", "isin": "Qish qattiq keldi, amirim. Olovda isinib olyapman.", "shod": "Qo'shnimiznikida bola tug'ildi, xursandmiz!"}.get(o.get("hol", ""), "Ishimga ketyapman." if H.s.soat < 12.0 else "Yumush bilan ketyapman.")
 
 func jar(x: Dictionary) -> String: # jarchi dunyodagi haqiqiy yangilikni aytadi, har safar keyingisini
 	var l: Array = H.s.xabar.filter(func(b): return H.s.kun - int(b[0]) < 8).slice(0, 6)
@@ -511,11 +537,13 @@ func _amal(x: Dictionary, o: Dictionary) -> Array: # [harakat, fazasi, kuchi]
 	if o.ish == "dala" and o.p.distance_to(o.uy) < 7.0 or h == "ish": return ["ish", o.zb, 1.0]
 	if d.sek < o.get("jt", 0.0): return ["gap", fmod(d.sek * 0.4, 1.0), 1.0]
 	if h == "shod": return ["gap", fmod(d.sek * 0.45 + o.r, 1.0), 1.0]
+	if h == "isin": return ["gap", fmod(d.sek * 0.21 + o.r * 5.0, 1.0), 0.8] # qo'lini olovga tutadi
 	if h == "gap" and o.get("suhbat", false) or o.ish in ["gap", "xaridor", "imom"] or o.ish == "ichki" and (o.has("sot") or o.get("suhbat", false)): return ["gap", fmod(d.sek * 0.17 + o.r * 7.0, 1.0), smoothstep(-0.2, 0.3, sin(d.sek * 0.45 + o.r * 20.0))] # navbat bilan gapirishadi
 	return ["", 0.0, 0.0]
 
 func chiz(dt: float, kp: Vector2, kf: Vector2) -> void:
 	d.yaqin_aholi = {}
+	if d.kadr % 60 == 0: qish = H.fasl_nomi() == "qish"
 	bolak = Time.get_ticks_usec()
 	davom.emit()
 	_tovush(dt)
@@ -547,7 +575,9 @@ func chiz(dt: float, kp: Vector2, kf: Vector2) -> void:
 			if i == 0: _tugildi(x, k)
 			x.xavf = d.todalar.any(func(t): return t.davlat == "qaroqchi" and t.p.distance_to(x.j.c) < 90.0)
 			if Din.vaqt(x.din, H.s.soat) < 0: for b: Array in x.ib: b[2] = 0
-			if i == 0: _toy(x, k)
+			if i == 0:
+				_toy(x, k)
+				_isin(x)
 		x["ichda"] = x.j.c.distance_to(d.tp) < Olam.DEVOR.get(x.j.tur, 0.0) + 18.0
 		if kadr % 8 == 0 or not x.has("yq"): # itarish va suhbat faqat yaqindagilar orasida qidiriladi: 30 m, sakkiz kadrlik zaxirasi bilan
 			var yq := []
@@ -668,6 +698,9 @@ func _top(x: Dictionary, dt: float, korin: bool) -> void: # to'p fizikasi: og'ir
 func _niyat(x: Dictionary, o: Dictionary) -> Array: # kunning vaqtiga va o'z ehtiyojiga qarab navbatdagi maqsad
 	var kx: Dictionary = x.kocha[o.k]
 	var yon := randf_range(-1.6, 1.6)
+	if x.get("isin") and x.isin.k == o.k and randf() < 0.85: # qishda ko'cha gulxani atrofida isinishadi
+		var a := randf() * TAU
+		return ["isin", clampf(x.isin.u + cos(a) * 2.3, 0.0, kx.L), randf_range(25.0, 70.0), sin(a) * 2.3]
 	if o.bo < 0.85: # bola: bozorga, uyga yoki katta odamning yoniga chopadi
 		return ["gap" if randf() < 0.6 else "tur", randf() * kx.L, randf_range(3.0, 12.0), yon]
 	if o.has("tungi"): return ["tur", randf() * kx.L, randf_range(3.0, 7.0), yon]
@@ -732,7 +765,11 @@ func _yur(x: Dictionary, o: Dictionary, dt: float, uz: float, korin: bool, yd: f
 					for b: Dictionary in x.guruh.kocha: if b.i != o.i and not b.uyda and b.v.length() < 0.3 and b.p.distance_to(o.p) < 4.5 and (qar.is_empty() or b.p.distance_to(o.p) < qar.p.distance_to(o.p)): qar = b
 				o["suhbat"] = not qar.is_empty()
 				o["qi"] = qar.i if qar else -1
-				if o.suhbat:
+				if o.hol == "isin" and x.get("isin"):
+					var f: Vector2 = x.isin.p - o.p
+					o.yon = lerp_angle(o.yon, atan2(-f.x, -f.y), minf(1.0, 4.0 * dt))
+					if f.length() < 1.7: ist = -f.normalized() * 0.7
+				elif o.suhbat:
 					var f: Vector2 = qar.p - o.p
 					o.yon = lerp_angle(o.yon, atan2(-f.x, -f.y), minf(1.0, 4.0 * dt))
 					if f.length() > 1.8: ist = f.normalized() * 0.7
@@ -879,7 +916,7 @@ func _yur(x: Dictionary, o: Dictionary, dt: float, uz: float, korin: bool, yd: f
 				if ist.length() < 0.4: ist = Vector2.ZERO
 			o.zb = move_toward(o.zb, 0.8 if o.v.length() < 1.6 and sin(o.u + d.sek * 0.6) > 0.35 else 0.0, 1.8 * dt) # yer hidlaydi
 	if not TOLA.has(o.tn):
-		if ust == Vector2.INF and o.ish in ["kocha", "dala"]: o.oti = o.t > 1.4 and (o.get("hol", "") == "otir" or o.get("orom", false))
+		if ust == Vector2.INF and o.ish in ["kocha", "dala"]: o.oti = o.t > 1.4 and (o.get("hol", "") == "otir" or o.get("hol", "") == "isin" and o.i % 2 == 0 or o.get("orom", false))
 		o.ot = move_toward(o.ot, 1.0 if o.oti and o.v.length() < 0.5 else 0.0, dt / 1.15)
 		if o.ot > 0.0: ist = Vector2.ZERO # avval o'rnidan turadi, keyin yuradi
 	if o.ot <= 0.0 and (o.bo < 0.85 or o.ish in ["kocha", "xaridor"]): # tez kelayotgan otdan chetlanadi
@@ -904,6 +941,7 @@ func _yur(x: Dictionary, o: Dictionary, dt: float, uz: float, korin: bool, yd: f
 		if o.ish == "kocha": o.t = minf(o.t, -241.0) if o.hol == "" else o.t
 		o.v = Vector2.ZERO
 		return
+	if x.get("isin") and yp.distance_squared_to(x.isin.p) < 1.69: yp = x.isin.p + (yp - x.isin.p + Vector2(0.01, 0)).normalized() * 1.3 # gulxan ichidan yurmaydi
 	o.p = d._sig(yp, o.yon, o.ish == "otla")
 	var s: float = o.v.length()
 	if s > 0.25 and not CHAQQON.has(tur): o.yon = lerp_angle(o.yon, atan2(-o.v.x, -o.v.y), minf(1.0, 7.0 * dt))

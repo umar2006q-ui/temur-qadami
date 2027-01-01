@@ -22,6 +22,12 @@ func _yur() -> void:
 		return
 	if tak[0] == "shaxs": return _shaxs(H)
 	if tak[0] == "rejim": return _rejim(H)
+	if tak[0] == "qish":
+		await _qish(H)
+		return
+	if tak[0] == "ruxsat":
+		await _ruxsat(H)
+		return
 	if tak[0] == "hovli":
 		await _hovli(H)
 		return
@@ -949,6 +955,7 @@ func _garnizon(H, t: Callable) -> void: # shahar himoyasi, uzoq qamal, sarkardan
 	t.call(H.tuman(0) >= 700 and H.s.buyruq.is_empty(), "qo'shini o'zi bilan qaytdi: %d" % H.tuman(0))
 	for u: String in H.QAMAL:
 		H.s.merge({"otliq": 40000, "oltin": 90000}, true)
+		if H.garnizon("hirot") < 200 or H.meniki("hirot"): H.s.merge({"egalik": H.s.egalik.merged({"hirot": "kart"}, true), "kuch": H.s.kuch.merged({"hirot": 1500}, true), "qamal": {}}, true) # oldingi usul uni allaqachon olgan
 		H.kunlar(1) # raqib garnizoni Temur kuchiga moslashadi: avval qo'shin, keyin o'lchov
 		var g: int = H.garnizon("hirot")
 		var kimniki: String = H.egasi("hirot")
@@ -2196,6 +2203,132 @@ func _hovli(H) -> void: # tor eshikli hovlida qolgan ot o'zi chiqib ketadi (0.47
 		await process_frame
 		j.odamlar.clear()
 	print("Qoida hovli: ", "joyida, %d kadr" % f if f < 600 else "XATO: chiqa olmadi %s" % j.tp)
+	quit()
+
+func _qish(H) -> void: # 0.53: qishda varrak yo'q, ko'cha bo'shaydi, gulxan atrofida isinishadi, mo'rilar tutaydi
+	var soni := []
+	var varrak := []
+	var isin := 0
+	for kun: int in [95, 107]: # yoz va qish
+		var j = await _ochiq(H, {"soat": 11.0, "kun": kun, "egalik": {"samarqand": "temur"}}, Vector2(6, 100))
+		j.set_process(false)
+		if H.fasl_nomi() != ["yoz", "qish"][soni.size()]: print("XATO: fasl ", H.fasl_nomi())
+		var x: Dictionary = j.aho.joylar.samarqand
+		if kun == 107: # gulxan eng yaqin ko'chada: shu yerga boramiz
+			var l: Vector2 = j.aho._nuqta(x.j.q.kocha[0], x.kocha[0].bozor)
+			j.tp = j.aho.Mahalla.dunyo(x.j, l.x, l.y) + Vector2(14, 0)
+		for i in 2600:
+			H.s.soat = 11.0
+			j.kadr += 1
+			j.sek += 0.05
+			j.jch.boshla()
+			j.aho.chiz(0.05, j.tp, Vector2(0, 1))
+			j.jch.tugat()
+		var tash: Array = x.od.filter(func(o): return not o.uyda)
+		soni.append(tash.size())
+		varrak.append(tash.filter(func(o): return o.ish == "varrak").size())
+		j.mah.yangila(j.tp)
+		for i in 60: j.mah.tuta(0.1, 0.4)
+		var tut: int = j.mah.tutun.multimesh.visible_instance_count
+		if (tut > 0) != (kun == 107): print("XATO: mo'ri tutuni ", kun, " ", tut, " uylar ", j.mah.kor.size())
+		if kun == 107:
+			if not x.get("isin"): print("XATO: gulxan yo'q")
+			else:
+				isin = x.od.filter(func(o): return o.get("hol", "") == "isin" and o.p.distance_to(x.isin.p) < 6.0).size()
+				if x.od.any(func(o): return not o.uyda and o.p.distance_to(x.isin.p) < 0.8): print("XATO: olov ichida odam")
+		H.asosiy.queue_free()
+		await process_frame
+		await process_frame
+	if varrak[0] == 0 or varrak[1] > 0: print("XATO: varrak ", varrak)
+	if soni[1] > soni[0] * 0.65 or soni[1] < 12: print("XATO: qishda ko'chada ", soni)
+	if isin < 1: print("XATO: olovda isinayotganlar ", isin)
+	print("Qoida qish: ko'chada yozda %d, qishda %d, isinayotgan %d" % [soni[0], soni[1], isin])
+	quit()
+
+func _ruxsat(H) -> void: # 0.53: saroy so'rovlari, himoyaga sarkarda, sizga hujumlar kamroq
+	var x := []
+	var S = load("res://kod/sorov.gd")
+	H.Olam.yukla()
+	var yangi := func():
+		H.s = H.YANGI.duplicate(true)
+		H.s.merge({"rejim": "ochiq", "boshlangan": true, "otliq": 3000, "oltin": 60000, "kun": 30}, true)
+		for k in ["samarqand", "buxoro", "hirot", "kesh"]: H.s.egalik[k] = "temur"
+	yangi.call()
+	var turlar := {}
+	for i in 1500:
+		S._yangi()
+		for q: Dictionary in H.s.sorov.duplicate():
+			turlar[q.tur] = true
+			if S.matn(q)[1].contains("%d") or S.matn(q)[1].contains("%s") or S.matn(q)[2] == "": x.append("matn " + q.tur)
+			H.s.oltin = 60000
+			var o: int = S.narxi(q)
+			var rozi := randf() < 0.5
+			var m: String = S.javob(q, rozi)
+			if q in H.s.sorov: x.append("javobdan keyin qoldi: %s %s" % [q.tur, m])
+			if not rozi and H.s.oltin != 60000: x.append("rad etilganda oltin ketdi")
+			if rozi and absi(60000 - H.s.oltin - o) > 1: x.append("narx boshqa: %s %d %d" % [q.tur, o, 60000 - H.s.oltin])
+		H.s.talafot["buxoro"] = 900
+		H.s.otliq = 3000
+		H.s.buyruq.clear()
+		H.s.nikoh.clear()
+		H.s.shaxs.bino = {}
+	for t in ["bino", "tamir", "yengillik", "askar", "nikoh"]: if not turlar.has(t): x.append("so'rov chiqmadi: " + t)
+	yangi.call() # puli yetmasa bajarilmaydi
+	H.s.oltin = 3
+	H.s.sorov = [{"tur": "askar", "n": 100, "oltin": 500, "kun": 30, "kor": false}]
+	if not S.javob(H.s.sorov[0], true).contains("yetmaydi") or H.s.otliq != 3000 or H.s.sorov.is_empty(): x.append("oltinsiz ruxsat")
+	# himoya: sarkarda tanlanadi va hujumdan oldin yetadi
+	yangi.call()
+	var n := int(H.posbon("buxoro") * 1.6)
+	H.s.yurish = [{"dan": "balx", "ga": "buxoro", "davlat": "husayn", "n": n, "kun": 30}]
+	S.himoya("buxoro", n, "husayn")
+	var q: Dictionary = H.s.sorov[0]
+	var y: Array = S.yordamchilar(q)
+	if y.is_empty() or y[0][3] < 0.5: x.append("yordamchi yo'q %s" % [y])
+	else:
+		if H.yubor(y[0][0], "buxoro", y[0][1]) != "": x.append("sarkarda jo'namadi")
+		if S.bormi(q): x.append("yordam yo'lda, so'rov turibdi")
+		H.s.kun += 1
+		H._buyruqlar()
+		if H.s.buyruq.is_empty() or H.s.buyruq[0].hol == "yol": x.append("yordam bir kunda yetmadi %s" % [H.s.buyruq])
+	# javob berilmasa, ertasiga sarkarda o'zi yuradi
+	yangi.call()
+	H.s.yurish = [{"dan": "balx", "ga": "buxoro", "davlat": "husayn", "n": n, "kun": 30}]
+	S.himoya("buxoro", n, "husayn")
+	H.s.kun += 1
+	S.kun_otdi()
+	if H.s.sorov.any(func(a): return a.tur == "himoya"): x.append("himoya so'rovi muddati")
+	# oyna: himoya va ro'yxat
+	var D = load("res://kod/davlat.gd")
+	var A = load("res://oyin.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	var ui := Control.new()
+	root.add_child(ui)
+	yangi.call()
+	H.s.yurish = [{"dan": "balx", "ga": "buxoro", "davlat": "husayn", "n": n, "kun": 30}]
+	S.himoya("buxoro", n, "husayn")
+	var yopildi := [0]
+	D.sorov(ui, H.s.sorov[0], func(): yopildi[0] += 1, true)
+	await process_frame
+	var tg: Array = ui.find_children("*", "Button", true, false)
+	if tg.size() < 3: x.append("himoya oynasi %d tugma" % tg.size())
+	tg[0].pressed.emit()
+	await process_frame
+	if H.s.sorov.size() or H.s.buyruq.size() != 1 and y: x.append("himoya tugmasi ishlamadi %s" % [H.s.buyruq])
+	for t: Button in ui.find_children("*", "Button", true, false): if t.text == "Davom etish": t.pressed.emit()
+	if yopildi[0] != 1: x.append("oyna yopilmadi")
+	# sizga necha hujum (davlatlar dushman, 30 ta shaharingiz bor)
+	yangi.call()
+	for k in H.Olam.J.joy.keys().slice(0, 60): H.s.egalik[k] = "temur"
+	for d in H.Olam.J.davlat: H.s.munosabat[d] = -60
+	var h := 0
+	for i in 400:
+		H.s.yurish.clear()
+		H._urushlar()
+		h += H.s.yurish.filter(func(a): return H.meniki(a.ga)).size()
+		H.s.sorov.clear()
+	print("Qoida ruxsat: ", "joyida" if x.is_empty() else "XATO " + str(x.slice(0, 6)), ", so'rovlar ", turlar.keys(), ", 400 kunda hujum ", h)
 	quit()
 
 func _interfeys(H) -> void: # 0.52: tugma tartibi, bir tur askarga buyruq, hammaga buyruq, qidiruv, xabar turi, sozlama saqlovga bog'liq emasligi

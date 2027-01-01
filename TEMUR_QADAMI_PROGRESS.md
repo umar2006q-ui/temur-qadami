@@ -269,6 +269,13 @@ To'liq to'plam (yangi `uy` sinovi bilan) xatosiz tugadi, karvon sinovi 14 dan 14
 ## Sinov natijasi (0.25)
 To'liq to'plam xatosiz tugadi. Undan keyin faqat bitta narsa o'zgardi: hamrohlar kutayotgan voqea odamiga joy beradi (`kod/dunyo.gd`); shundan so'ng `hamroh`, `qissa`, `tosiq samarqand` qayta o'tdi. Karvon sinovi 14 dan 14. Yig'ilgan paketdan menyu, saroy va dunyo ochildi. Ot tumshug'i o'tlaganda yerdan ~0,2 m (oldin 1,25 m). Telefonda o'lchanmagan.
 
+## 0.53 (versiya 54)
+- Qish: ko'chada odam ikki barobar kam, varrak va dala ishi yo'q, mo'rilardan tutun (`kod/mahalla.gd` MORI, `tuta`), ko'cha gulxanida isinish (`kod/aholi.gd` `_isin`).
+- Saroy so'rovlari (`kod/sorov.gd`, holatda `sorov`): himoya, bino, ta'mirlash, yengillik, askar, nikoh, yurish. Oynasi `kod/davlat.gd` `sorov`/`sorovlar`, dunyoda `_chopar` ko'rsatadi. Himoyaga javob berilmasa, eng kuchli bo'sh sarkarda ertasiga o'zi boradi; boshqalari 3 kunda eskiradi.
+- Dushman: otliq ulushi qal'ada 0.3, kamonchisi kamroq, `zor()` 1.3 barobargacha; Temur yerlariga hujumning uchdan biri bekor bo'ladi.
+- Jang: 4 buyruq va Taktika joystik yonida (`kod/hud.gd`).
+- Sinov: `qish`, `ruxsat`. Jami 112.
+
 ## 0.52
 - Qamal kunlari: `kod/topshiriq.gd` (och: karvon, suv: suv boshi, otish: manjaniq himoyasi), natijasi `holat.gd qamal_ishi`, hamladagi foydasi `jang.gd _qamal_foydasi`.
 - Taktikalar: `kod/taktika.gd` (saf, pona, yarimoy, soxta, charx), oynasi `jang.gd taktika_oyna`; buyruq tugmasi uzoq bosilsa ham ochiladi.

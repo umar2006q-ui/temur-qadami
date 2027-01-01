@@ -35,6 +35,7 @@ static func qur(o: Array, yop: Callable, qoshin: Callable) -> void: # yop: dunyo
 	g.add_child(Ui.lenta("Solnoma", func(): Solnoma.och(o[0], func(n): H.asosiy.och("xarita", {"joy": n})), ENI))
 	g.add_child(Ui.lenta("Sozlamalar", func(): Sozlama.och(o[0]), ENI))
 	g.add_child(Ui.lenta("Bosh menyu", func(): H.asosiy.och("qarorgoh"), ENI))
+	if s.sorov.size(): g.add_child(Ui.lenta("Saroy so'rovlari (%d)" % s.sorov.size(), func(): sorovlar(o[0], yoz), ENI, "Ruxsatingizni kutishyapti"))
 	var c := CheckButton.new()
 	c.text = "Katta soliq: har shahardan kuniga kamida %d oltin" % H.SOLIQ
 	c.button_pressed = s.soliq
@@ -47,6 +48,54 @@ static func qur(o: Array, yop: Callable, qoshin: Callable) -> void: # yop: dunyo
 
 static func holat() -> String:
 	return "%d-kun.  Qo'shin %d / %d.  Oltin %d, kuniga +%d.  %d shahar." % [H.s.kun, H.jami(), H.sigim(), H.s.oltin, H.boj(), H.shaharlar()] + ("\nHusayn bilan ittifoqdasiz, ishonchi %d." % H.s.husayn if H.s.ittifoq else "")
+
+const Sorov = preload("res://kod/sorov.gd")
+static func sorov(ui: Control, x: Dictionary, keyin: Callable, chetda := false) -> void: # bitta so'rov: ruxsat, rad yoki keyinroq
+	var t := Sorov.matn(x)
+	var o := Ui.oyna(ui, t[0])
+	o[0].process_mode = Node.PROCESS_MODE_ALWAYS
+	if chetda: Ui.chetga(o)
+	x.kor = true
+	var v: VBoxContainer = o[1]
+	var l := Ui.matn(t[1], 620, 22)
+	v.add_child(l)
+	var yop := func():
+		o[0].queue_free()
+		keyin.call()
+	var tugat := func(m: String): # natijasi shu oynaning o'zida
+		for c in v.get_children().slice(v.get_children().find(l) + 1): c.queue_free()
+		l.text = m
+		v.add_child(Ui.tugma("Davom etish", yop, 620))
+	if x.tur == "himoya":
+		for q: Array in Sorov.yordamchilar(x):
+			v.add_child(Ui.tugma("%s, %d otliq bilan%s: himoya ehtimoli %d%%" % [H.sarkarda_nomi(q[0]), q[2], " (%d tasi sizdan)" % q[1] if q[1] else "", roundi(q[3] * 100.0)], func():
+				var e := H.yubor(q[0], x.joy, q[1])
+				if e:
+					l.text = e
+					return
+				H.s.sorov.erase(x)
+				H.saqla()
+				tugat.call("%s yo'lga chiqdi, bir kunda yetadi." % H.sarkarda_nomi(q[0])), 620))
+	else:
+		v.add_child(Ui.tugma(t[2], func():
+			var m := Sorov.javob(x, true)
+			if x in H.s.sorov: l.text = m
+			else: tugat.call(m), 620))
+	v.add_child(Ui.tugma(t[3], func(): tugat.call(Sorov.javob(x, false)), 620))
+	v.add_child(Ui.tugma("Keyinroq javob beraman", yop, 620))
+
+static func sorovlar(ui: Control, yangila: Callable) -> void:
+	var o := Ui.oyna(ui, "Saroy so'rovlari")
+	for x: Dictionary in H.s.sorov:
+		if not Sorov.bormi(x): continue
+		var b := Ui.tugma("%s: %s" % [Sorov.matn(x)[0], Sorov.matn(x)[1].left(52) + "..."], func():
+			o[0].queue_free()
+			sorov(ui, x, func():
+				yangila.call()
+				if H.s.sorov: sorovlar(ui, yangila)), 760)
+		b.add_theme_font_size_override("font_size", 19)
+		o[1].add_child(b)
+	o[1].add_child(Ui.tugma("Yopish", func(): o[0].queue_free(), 760))
 
 static var tartib := 0 # shaharlar ro'yxati: 0 boji, 1 xavfi, 2 garnizoni bo'yicha
 static func tartiblangan() -> Array:

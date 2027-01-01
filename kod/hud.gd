@@ -58,14 +58,15 @@ func _joylar() -> Dictionary: # nom -> [markaz, radius]
 	if j.yarador_bor(): r["yarador"] = _yoy(146, 300, 42)
 	if j.get("tur") == "ov": r["lochin"] = _yoy(146, 300, 42)
 	if j.tpiy: r["ogir"] = _yoy(172, 300, 46)
-	if not j.qm: r["saf"] = [Vector2(w - 392, 58), 36.0]
+	var x0 := 352.0 # qo'shin buyruqlari joystik yonida: chap bosh barmoq qo'lni siljitmay yetadi
+	if not j.qm: r["saf"] = [Vector2(x0 + 4 * 90.0, h - 64), 38.0]
 	if j.get("qm") and j.qm.mashina.size(): r["nishon"] = [Vector2(w - 392, 58), 36.0]
-	for i in 4: r[AMR[i]] = [Vector2((w - 245.0) / 2.0 + (i - 1.5) * 88.0, h - 66), 36.0] # qo'shin buyruqlari bitta qatorda, joystik bilan zarba tugmalari orasida
+	for i in 4: r[AMR[i]] = [Vector2(x0 + i * 90.0, h - 64), 38.0] # qo'shin buyruqlari bitta qatorda, joystik bilan zarba tugmalari orasida
 	if j.get("bosqich") != null and not (j.has_method("_otsiz") and j._otsiz()): # kimga buyruq: uch tur askar
 		var i := 0
 		for n: String in TURI:
 			if not j.guruh.any(func(g): return g.tomon == 0 and g.tirik > 0 and turi(g.tur) == TURI[n]): continue
-			r[n] = [Vector2((w - 245.0) / 2.0 + (i - 1) * 62.0, h - 138), 24.0]
+			r[n] = [Vector2(x0 + i * 74.0, h - 150), 28.0]
 			i += 1
 	if j.has_method("_otsiz") and j._otsiz(): for n: String in AMR + ["tepa", "avto", "saf"]: r.erase(n)
 	return r

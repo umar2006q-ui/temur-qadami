@@ -21,6 +21,8 @@ const Mahalla = preload("res://kod/mahalla.gd")
 const Ostona = preload("res://kod/ostona.gd")
 const Aholi = preload("res://kod/aholi.gd")
 const Motor = preload("res://kod/motor.gd")
+const Sorov = preload("res://kod/sorov.gd")
+const Davlat = preload("res://kod/davlat.gd")
 const DARAJA := 7 # bo'lak kattaligi 32 m dan 2048 m gacha
 const XITOY := Olam.XITOY
 const RUS := Olam.RUS
@@ -1711,6 +1713,7 @@ func _dam_oyna() -> void:
 func _vaqt(dt: float) -> void: # 24 soat = 10 daqiqa
 	if H.soat_ot(dt * 24.0 / H.KUN) and H.boj(): hud.xabar("%d-kun. Boj: +%d oltin" % [H.s.kun, H.boj()], true)
 	yer.vaqt_qoy(H.s.soat)
+	if kadr % 90 == 45 and H.s.sorov: _chopar()
 	if kadr % 30 == 0:
 		yer.fasl_qoy()
 		O.fon("kunduz", 0.5 * (1.0 - yer.tun))
@@ -2036,6 +2039,7 @@ func _process(dt: float) -> void:
 	if ot_nav < 0 and ol.distance_to(ot_m) > 14.0: _ot_boshla(ol)
 	_ot_davom(1 if Engine.max_fps > 90 else 2)
 	mah.motor.yur()
+	mah.tuta(dt, yer.shamol)
 	_daraxt()
 	if kadr % 20 == 0: _shaharlar() # og'ir ishlar turli kadrlarda
 	elif kadr % 40 == 10: mah.yangila_ort(tp)
@@ -2340,15 +2344,20 @@ func _oyna(sarlavha: String, suhbat := false) -> Array: # suhbat: o'ng chetda tu
 	hud.toxtat()
 	get_tree().paused = true
 	var o := Ui.oyna(ui, sarlavha)
-	if suhbat:
-		o[0].color = Color(0, 0, 0, 0.12)
-		var q: Control = o[1].get_parent()
-		q.reparent(o[0], false)
-		q.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
-		q.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		q.grow_vertical = Control.GROW_DIRECTION_BOTH
+	if suhbat: Ui.chetga(o)
 	o[0].process_mode = Node.PROCESS_MODE_ALWAYS
 	return o
+
+func _chopar() -> void: # saroydan ruxsat so'rab chopar keldi: tinch payt, bir vaqtda bitta oyna
+	if toxta > 0.0 or hud.joy.length() > 0.12 and tez > 9.0 or get_tree().paused or kir or not hud.visible or todalar.any(func(t): return t.hol == "quv" or t.p.distance_to(tp) < 60.0): return
+	for x: Dictionary in H.s.sorov:
+		if x.kor or not Sorov.bormi(x): continue
+		hud.toxtat()
+		get_tree().paused = true
+		O.chal("karnay", 0.3)
+		return Davlat.sorov(ui, x, func():
+			get_tree().paused = false
+			toxta = maxf(toxta, 1.0), true)
 
 func _yop(o: Array) -> void:
 	get_tree().paused = false

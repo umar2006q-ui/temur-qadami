@@ -352,7 +352,7 @@ func _himoyachilar(d: int) -> Array[Guruh]: # qamal: kamonchi va qo'riqchilar de
 	var b: Array[Guruh] = []
 	var ka := int(d * 0.3)
 	var qi := int(d * 0.12)
-	var ot := int(d * 0.2)
+	var ot := int(d * 0.3)
 	b.append(_guruh(1, "otliq", d - ka - qi - ot, "Qal'a piyodalari", 0, Qamal.ZD - 14.0, -1, true))
 	if ot: b.append(_guruh(1, "otliq", ot, "Qal'a otliqlari", 24, Qamal.ZD - 25.0))
 	for x: Array in [[ka - int(ka / 2.0), "kamonchi", "Chap devor kamonchilari", -1.0], [int(ka / 2.0), "kamonchi", "O'ng devor kamonchilari", 1.0], [qi, "otliq", "Devor qo'riqchilari", 0.0]]:
@@ -412,7 +412,7 @@ func _qoshinlar() -> void:
 		var h := _guruh(0, "otliq", clampi(int(biz_jami * 0.6), 6, 45), "Husayn", 74, 66, 2)
 		h.husayn = true
 		h.hol = "betaraf"
-	var km := int(d * 0.22)
+	var km := int(d * 0.18)
 	var ot := d - km
 	var b: Array[Guruh] = []
 	if qm: b = _himoyachilar(d)

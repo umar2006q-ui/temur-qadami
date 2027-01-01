@@ -31,6 +31,10 @@ var bm: Array[MultiMesh] = [] # BUYUM tartibida, har biriga ikkitadan: yaqindagi
 var matlar: Array = []
 var yaqin: Array = [] # shaderdagi joylar, eng yaqini birinchi
 var tun := 0.0
+const MORI := {"hovli0": Vector3(-3, 3.3, -4.5), "hovli1": Vector3(2, 3.5, -4.5), "hovli2": Vector3(5.5, 4.4, -4.5), "hovli3": Vector3(-2, 6.0, -4), "hovli4": Vector3(2, 5.7, -4.2), "hovli5": Vector3(0, 8.5, -4.2), "hovli6": Vector3(-3.3, 4.2, -2.1), "hovli7": Vector3(-3.3, 4.2, -2.1), "hovli8": Vector3(-4, 6.6, 2), "hovli9": Vector3(4, 6.6, 2), "hovli10": Vector3(-3, 10.5, 3)} # tutun chiqadigan joy: o'tovda tuynuk, uyda mo'ri
+var tutun := preload("res://kod/tutun.gd").new(84)
+var _mori: Array = [] # hozir tutayotgan eng yaqin mo'rilar
+var _mori_t := 0.0
 var oxirgi := Vector2.INF
 var R_KAT := 0.0 # eng katta joyning radiusi
 var kor: Array = [] # atrofdagi hovlilar: [model, yaqin yoki uzoq, joylashuvi, joyi]
@@ -82,6 +86,8 @@ func boshla(mat: Material, rus: Material) -> void:
 		if nom == "chiroq": i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(i)
 		bm.append(i.multimesh)
+	tutun.custom_aabb = Yer.CHEKSIZ
+	add_child(tutun)
 	for i in 2:
 		var l := OmniLight3D.new()
 		l.light_color = Color(1.0, 0.62, 0.28)
@@ -355,6 +361,24 @@ func chiz(kp: Vector2, kf: Vector2) -> void: # uzoq hovlilardan faqat kamera old
 		for u in 3: mm[i][u].visible_instance_count = n[i][u]
 		if soya[i]: soya[i].visible_instance_count = n[i][0]
 
+func _mori_tanla() -> void: # qishda kun bo'yi, boshqa faslda ertalab va kechqurun (ovqat payti): eng yaqin 7 ta uy
+	var s: float = H.s.soat
+	var qish: bool = H.fasl_nomi() == "qish"
+	var l := []
+	if s > 5.0 and s < 23.0 and (qish or s < 8.5 or s > 16.5):
+		for u: Array in kor:
+			var d: float = u[3].distance_squared_to(oxirgi)
+			if d < 12000.0 and MORI.has(NOM[u[0]]) and absi(hash(u[3].round())) % 5 < (4 if qish else 2): l.append([d, u[2] * MORI[NOM[u[0]]]])
+	l.sort_custom(func(a, b): return a[0] < b[0])
+	_mori = l.slice(0, 7).map(func(x): return x[1])
+
+func tuta(dt: float, shamol: float) -> void:
+	_mori_t -= dt
+	if _mori_t < 0.0 and _mori:
+		_mori_t = 0.6
+		for p: Vector3 in _mori: tutun.qosh(p, Vector3(0, 2.6, 0), randf_range(5.6, 7.0), 0.9, randf_range(4.2, 5.8), Color(0.5, 0.5, 0.53, 0.62).darkened(tun * 0.7))
+	tutun.yur(dt, Vector3(1.1 * shamol, 1.15, 0.6 * shamol))
+
 func yangila(tp: Vector2) -> void: # darrov: dunyo ochilayotganda
 	motor.kut()
 	oxirgi = tp
@@ -405,6 +429,7 @@ func _tanla(tp: Vector2, L: float) -> Array: # atrofdagi uy va buyumlar qaysi mo
 
 func _qoy(n: Array) -> void:
 	kor = n[0]
+	_mori_tanla()
 	var tr: Array = n[2]
 	for m in bm: m.visible_instance_count = 0
 	var fonus := []

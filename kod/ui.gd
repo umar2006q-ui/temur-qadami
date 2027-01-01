@@ -112,6 +112,14 @@ static func qator(oraliq := 14) -> HBoxContainer:
 	return v
 
 # Ekran o'rtasida oyna; ichini to'ldirish uchun ustun qaytaradi. Yopish: oyna.queue_free()
+static func chetga(o: Array) -> void: # suhbat oynasi: o'ng chetda turadi, orqasi ochiq
+	o[0].color = Color(0, 0, 0, 0.12)
+	var q: Control = o[1].get_parent()
+	q.reparent(o[0], false)
+	q.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
+	q.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	q.grow_vertical = Control.GROW_DIRECTION_BOTH
+
 static func oyna(c: Control, sarlavha: String) -> Array:
 	var p := ColorRect.new()
 	p.color = Color(0, 0, 0, 0.55)

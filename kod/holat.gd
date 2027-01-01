@@ -6,7 +6,7 @@ const YANGI := {"rejim": "hikoya", "kun": 1, "otliq": 6, "kamonchi": 2, "nayzach
 	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "avto": false, "tejash": false, "korish": 1, "hisob": 1, "titra": true, "fps": false, "sezgir": 1.0, "boshlangan": false, "organdi": false, "tuman": {}, "talafot": {}, "qamal": {}, "voris": {}, "choqqi": 0, "korilgan": [], "shaxs": {}, "qiyin": 1, "ishora": 0, "tugma": {}, "tugma_k": 1.0, "chapaqay": false, "yozuv": 1.0, "ranglar": false,
 	"egalik": {}, "kuch": {}, "munosabat": {}, "todalar": {}, "joyim": [], "nishon": "", "yol": 0.0, "soat": 8.0, "kuch_ot": 100.0, "dunyo_organdi": false,
 	"uylar": {}, "mol": {}, "sovut": 0, "oq": 0, # xonadonlar (kod/oila.gd), bozordan olingan mol, sovut darajasi va qo'shimcha o'q (kod/bozor.gd)
-	"olcham": 0, "yurish": [], "xabar": [], "usul": {}, "soliq": true, "karvon": [], "ombor": {}, "talangan": {}, # karvonlar va shaharlardagi mol (kod/karvon.gd)
+	"olcham": 0, "yurish": [], "xabar": [], "usul": {}, "soliq": true, "karvon": [], "ombor": {}, "talangan": {}, "sorov": [], "nikoh": {}, # karvonlar va shaharlardagi mol (kod/karvon.gd)
 	"sarkarda": [], "yangi_sarkarda": [], "ketgan": [], "jasur": [], "daftar": {}, "malham": 0, "tetik": -1, "ziyofat": -99, "aytilgan": {}, "buyruq": [], "elchi": [], "tugilgan": {}, "qissa": {"ochiq": [], "bolgan": {}, "ahd": [], "solnoma": []}} # soliq: har shahar kamida SOLIQ oltin to'laydi; yurish: davlatlarning yo'ldagi qo'shinlari; xabar: dunyo yangiliklari
 const TELEFON := ["ovoz", "musiqa", "grafika", "avto", "tejash", "korish", "hisob", "titra", "fps", "sezgir", "tugma", "tugma_k", "chapaqay", "yozuv", "ranglar"] # sozlama telefonniki, saqlovniki emas
 const FASL := 7.0 # bir fasl necha kun
@@ -54,7 +54,7 @@ static var _zor := [-1, 1.0] # [egalik xeshi, shaharlar hissasi]
 static func zor() -> float: # siz kuchaygan sari raqiblar ham qo'shinini ko'paytiradi: shaharlaringizdan 2, eng katta qo'shiningizdan 5 barobargacha qo'shiladi
 	var h: int = s.egalik.hash()
 	if h != _zor[0]: _zor = [h, minf(2.0, shaharlar() / 25.0)]
-	return (1.0 + _zor[1] + minf(5.0, int(s.choqqi) / 40000.0)) * [0.8, 1.0, 1.25][clampi(int(s.qiyin), 0, 2)]
+	return (1.0 + _zor[1] + minf(5.0, int(s.choqqi) / 40000.0)) * [0.8, 1.0, 1.25][clampi(int(s.qiyin), 0, 2)] * (1.0 + _zor[1] * 0.15) # davlatingiz o'sgan sari qal'alar 30% gacha qo'shimcha odam oladi
 static func choqqi() -> void: # shu paytgacha to'plangan eng katta qo'shin (sarkardalar bilan): askarni yashirib raqibni kuchsizlantirib bo'lmaydi
 	var n := jami()
 	for k: String in s.tuman: n += int(s.tuman[k])
@@ -192,18 +192,21 @@ static func kunlar(n: int) -> void: # vaqt o'tdi: boj yig'iladi, qamaldagi shaha
 		karvon().kun_otdi()
 		shaxs().kun_otdi(int(s.kun) - mini(n, 20) + i + 1)
 	for i in mini(n, 4): qissa().kun_otdi()
+	for i in mini(n, 3): sorov().kun_otdi()
 	s.elchi = s.elchi.filter(func(e): return s.kun < int(e.kun) + ELCHI_KUN)
 	for k: String in s.aytilgan.keys(): if s.kun - int(s.aytilgan[k][0]) > 12: s.aytilgan.erase(k)
 
 # ---------- Davlatlar o'zaro urushadi: Temur aralashmasa ham dunyo o'zgarib turadi ----------
 const YUR_KUN := 2.0 # qo'shin qo'shni shaharga ikki kunda yetadi
+static func yol_kuni(b: Dictionary) -> float: return 1.0 if b.hol == "yol" and meniki(b.ga) else YUR_KUN # o'z yurtida yo'l qisqa: himoyaga bir kunda yetadi
+static func sorov() -> GDScript: return load("res://kod/sorov.gd")
 static func urushqoqmi(k: String) -> bool: return not JOY.has(k) and k != "kesh" and int(Olam.J.joy[k].asos) > 0 and (k != "balx" or not husayn_tirik())
 static func yutish(biz: int, ular: int, qala := false) -> float: # jangdan oldingi taxmin: 0..1. Devor ortidagi himoyachi 1.7 barobar kuchli
 	var r := biz / maxf(1.0, ular * (1.7 if qala else 1.0))
 	return clampf(r * r / (1.0 + r * r), 0.02, 0.98)
 static func xavf(k: String) -> int: return s.yurish.reduce(func(a, y): return a + (int(y.n) if y.ga == k else 0), 0) # shu shahar ustiga kelayotgan askarlar
 static func xabar_turi(m: String) -> int: # 2 xavf, 1 yutuq, 0 yangilik
-	for x: String in ["ustiga yurdi", "shahringiz", "chekindi", "boy berdi", "tortib oldi", "tovon olib"]: if x in m: return 2
+	for x: String in ["ustiga yurdi", "shahringiz", "isyon", "chekindi", "boy berdi", "tortib oldi", "tovon olib"]: if x in m: return 2
 	for x: String in ["ni oldi!", "oldingiz", "qaytib keldi", "tor-mor", "sarkarda bo'ldi", "xizmatga qaytdi", "sovg'a", "qildingiz"]: if x in m: return 1
 	return 0
 static func xabar_joyi(m: String) -> String: # xabarda aytilgan shahar; bo'sh: joy aytilmagan. Uzun nom birinchi: "Xo'jand" ichidan "Jand" chiqmasin
@@ -252,14 +255,15 @@ static func _urushlar() -> void:
 			if nisbat > eng:
 				eng = nisbat
 				tan = g
-		if tan != "" and meniki(tan): n = mini(hamma, int(posbon(tan) * randf_range(0.5, 1.7))) # goh garnizonning o'zi yetadi, goh yordam kerak bo'ladi
+		if tan != "" and meniki(tan) and randf() < 0.33: continue # sizga hujum kamroq, lekin kelgani kuchliroq
+		if tan != "" and meniki(tan): n = mini(hamma, int(posbon(tan) * randf_range(0.6, 1.9))) # goh garnizonning o'zi yetadi, goh yordam kerak bo'ladi
 		if tan == "" or n < 20: continue
 		s.kuch[k] = maxi(int(garnizon(k) * 0.25), garnizon(k) - n)
 		s.yurish.append({"dan": k, "ga": tan, "davlat": d, "n": n, "kun": s.kun})
 		band[d] = true
 		if munosabat(egasi(tan)) > 5 and not meniki(tan): elchi_kel(egasi(tan), "yordam", {"yov": d, "joy": tan, "n": n})
-		if meniki(tan): _yordam(tan, n)
-		if meniki(tan): xabar("%s qo'shini %s ustiga yurdi: %d kishi! Ikki kunda yetadi. Garnizon %d: %s" % [Olam.J.davlat[d].nom, Olam.J.joy[tan].nom, n, posbon(tan), "kuchi yetadi." if posbon(tan) >= n * 1.1 else "kuchi yetmaydi, yordam yuboring!"])
+		if meniki(tan) and posbon(tan) < n * 1.1: sorov().himoya(tan, n, d)
+		if meniki(tan): xabar("%s qo'shini %s ustiga yurdi: %d kishi! Ikki kunda yetadi. Garnizon %d: %s" % [Olam.J.davlat[d].nom, Olam.J.joy[tan].nom, n, posbon(tan), "kuchi yetadi." if posbon(tan) >= n * 1.1 else "kuchi yetmaydi, himoyaga sarkarda yuboring!"])
 		elif n >= 1500: xabar("%s %s ustiga qo'shin tortdi: %d kishi." % [Olam.J.davlat[d].nom, Olam.J.joy[tan].nom, n])
 
 static func _yordam(k: String, n: int) -> void: # garnizon yetmasa, bo'sh sarkarda o'z qo'shini bilan buyruq kutmay yetib boradi
@@ -274,7 +278,7 @@ static func _qamal(y: Dictionary) -> void: # yurish manziliga yetdi
 	if ega == y.davlat: # yo'lda ekan, shahar o'ziniki bo'lib qolgan
 		return
 	var h := posbon(g) if ega == "temur" else garnizon(g)
-	for b: Dictionary in s.buyruq: if b.ga == g and (b.hol == "himoya" or b.hol == "yol" and s.kun >= int(b.kun) + YUR_KUN) and ega == "temur": h += int(b.n * (1.0 + 0.1 * mahorat(int(b.kim))))
+	for b: Dictionary in s.buyruq: if b.ga == g and (b.hol == "himoya" or b.hol == "yol" and s.kun >= int(b.kun) + yol_kuni(b)) and ega == "temur": h += int(b.n * (1.0 + 0.1 * mahorat(int(b.kim))))
 	var nom: String = Olam.J.joy[g].nom
 	var kim: String = Olam.J.davlat[y.davlat].nom
 	if int(y.n) * randf_range(0.8, 1.2) > h * 1.1:
@@ -476,14 +480,14 @@ static func yubor(i: int, ga: String, n: int) -> String: # sarkardani yurishga y
 
 static func buyruq_matni(b: Dictionary) -> String: # sarkarda hozir nima qilyapti: saroy va xaritada bir xil
 	var ga: String = Olam.J.joy[b.ga].nom
-	var kun := maxi(1, int(b.kun) + YUR_KUN - int(s.kun))
+	var kun := maxi(1, int(b.kun) + yol_kuni(b) - int(s.kun))
 	match b.hol:
 		"yol": return "%s sari yo'lda: %d otliq, %d kunda yetadi" % [ga, b.n, kun]
 		"qayt": return "%sdan qaytyapti: %d otliq, %d kunda yetadi" % [ga, b.n, kun]
 		"himoya": return "%s himoyasida: %d otliq" % [ga, b.n]
 	return "%s qamalida: %d otliq, qal'ada %d himoyachi" % [ga, b.n, garnizon(b.ga)]
 static func buyruq_ulush(b: Dictionary) -> float: # yo'lning qancha qismi bosildi: 0 jo'nagan joyi, 1 manzil
-	var u := clampf((s.kun + s.soat / 24.0 - float(b.kun)) / YUR_KUN, 0.0, 1.0)
+	var u := clampf((s.kun + s.soat / 24.0 - float(b.kun)) / yol_kuni(b), 0.0, 1.0)
 	return u if b.hol == "yol" else 1.0 - u if b.hol == "qayt" else 1.0
 
 static func qaytar(b: Dictionary) -> void: # yo'lda ikki kun
@@ -507,7 +511,7 @@ static func _buyruqlar() -> void: # bir kun o'tdi: har sarkarda o'z vaziyatini o
 			if not meniki(b.ga): qaytar(b)
 			continue
 		if b.hol == "yol":
-			if s.kun < int(b.kun) + YUR_KUN: continue
+			if s.kun < int(b.kun) + yol_kuni(b): continue
 			b.hol = "himoya" if meniki(b.ga) else "qamal"
 			if b.hol == "qamal": munosabat_ozgar(egasi(b.ga), -45)
 			xabar("%s %s." % [kim, "%s himoyasiga turdi" % nom if b.hol == "himoya" else "%sni qamal qildi" % nom])
