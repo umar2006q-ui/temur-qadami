@@ -1552,7 +1552,7 @@ func _ot_ozi(dt: float) -> void: # egasiz otning o'z hayoti: o'tlaydi, joyini al
 
 func _balandlik(dt: float) -> void: # do'ng ustidan tez o'tganda ot havoga ko'tariladi, keyin qo'nadi
 	var g := Olam.bal(tp.x, tp.y)
-	var yerda := tb <= g + 0.02
+	var yerda := tb <= g + 0.02 and not (uchdi and tvy > 0.0) # qiyalikka qarab sakraganda yer oyoq ostida ko'tariladi: sakrash bekor bo'lmaydi
 	var v := (g - tb) / maxf(dt, 0.001)
 	if yerda and (tez < 9.0 or v > tvy - 12.0 * dt or g < -20.0):
 		tb = g
@@ -1563,9 +1563,9 @@ func _balandlik(dt: float) -> void: # do'ng ustidan tez o'tganda ot havoga ko'ta
 	tb += tvy * dt
 	if tb <= g:
 		if tvy < -3.0: O.chal("o", 0.8, 0.7)
-		if sakr > 0.3: yer.iz_bos(tp, tv, 1.4, 2)
+		if sakr > 0.3 and tvy <= 0.0: yer.iz_bos(tp, tv, 1.4, 2)
 		tb = g
-		tvy = 0.0
+		if tvy < 0.0 or not uchdi: tvy = 0.0
 
 func _sakra() -> void:
 	if tushyapti or min_y or oldiga > 0.0 or tb > Olam.bal(tp.x, tp.y) + 0.06: return

@@ -20,6 +20,7 @@ uniform vec3 plash[56]; // Temurning plashi: 7 x 8 nuqta, kod/mato.gd fizikasida
 uniform float mato_bor = 0.0; // 1: plash shakli fizikadan
 uniform float tin_ = -1.0; // turgandagi nafas fazasi (Temurda kod/mato.gd bilan bir xil)
 uniform sampler2D mim : filter_nearest, repeat_disable; // mimika: 28 kanal x nuqtaning siljishi, keyin normal o'zgarishi (asbob/odam/mimika.py, rig.py)
+uniform sampler2D latta : filter_nearest, repeat_disable; // yiqilganlarning suyaklari (kod/latta.gd): ustun - o'rin, qator - suyak x 2
 uniform float dubulga = 0.0; // toj nuqtalarida bosh suyagi ikki marta yozilgan: dubulg'a kiyilganda yashiriladi (asbob/temur_bl/oyin2.py)
 uniform float kozy = 1.6; // ko'z balandligi
 uniform ivec2 mn = ivec2(0); // mimikali nuqtalar soni, shulardan normali o'zgaradiganlari
@@ -115,12 +116,14 @@ void vertex() {
 		hw = smoothstep(0.0, 0.12, hf) * smoothstep(1.0, 0.85, hf);
 		ustki = true;
 	}
-	if (k.w > 0.0) {
+	bool lat = k.w > 1.5 && ot < 0.5; // gavdasi fizikadan
+	if (k.w > 0.0 && !lat) {
 		h = ot > 0.5 ? 5 : otda ? 15 : 4;
 		hf = min(k.w, 1.0);
 		hw = smoothstep(0.0, 0.10, k.w);
 		ustki = false;
 	}
+	if (lat) hw = 0.0;
 	float past = ustki ? hw * (otda ? 0.0 : 1.0 - smoothstep(0.02, 0.12, y)) : hw;
 	vec3 sur = vec3(0.0); // gavda harakati oyoqlar bilan birga yurgan tosga ulanadi
 	if (ustki && past < hw) {
@@ -185,7 +188,11 @@ void vertex() {
 		float g = ust ? hw : past;
 		vec4 q = vec4(0.0, 0.0, 0.0, 1e-4);
 		vec3 t = vec3(0.0);
-		if (g < 0.99) {
+		if (lat) {
+			ivec2 u = ivec2(int(k.w - 1.5), s * 2);
+			q = texelFetch(latta, u, 0);
+			t = texelFetch(latta, u + ivec2(0, 1), 0).xyz;
+		} else if (g < 0.99) {
 			if (m < 0.99) ol(s, a, fa, (1.0 - m) * (1.0 - g), q, t);
 			if (m > 0.01) ol(s, b, fb, m * (1.0 - g), q, t);
 			if (m >= 0.99) t /= m; // tashlab ketilgan kichik ulush o'rni
@@ -196,7 +203,7 @@ void vertex() {
 			ol(s, h, hf, g, q, th);
 			t += th + (ust && ustki ? sur * (g - past) : vec3(0.0));
 			if (g >= 0.99) t /= g;
-		} else if (g > 0.0) t /= 1.0 - g;
+		} else if (g > 0.0 && !lat) t /= 1.0 - g;
 		q = normalize(q);
 		if (i == 4) { // kiyim va plash ot tanasiga (ellips) kirmaydi, ustida yotadi; ichki qavat ichkarida qoladi
 			vec3 l = bur(vec4(-q.xyz, q.w), p - t) + asos[28];
@@ -234,7 +241,7 @@ void vertex() {
 		}
 		if (ot < 0.5) {
 			if (yashir && (s == 15 || s == 16)) v *= 0.0;
-			if (s == 17 || s == 18) { // plash shabadada
+			if (!lat && (s == 17 || s == 18)) { // plash shabadada
 				float d = smoothstep(0.0, 0.9, 1.45 - VERTEX.y), e = (0.45 + 0.55 * sin(TIME * 0.9 + xos * 9.0)) * (0.5 + min(y, 1.4)) * d;
 				v += vec3(sin(TIME * 2.6 + VERTEX.y * 4.0 + xos * 20.0) * 0.045, 0.0, 0.03 + sin(TIME * 3.7 + VERTEX.x * 9.0 + VERTEX.y * 5.0) * 0.045) * e;
 				float tz = smoothstep(0.7, 1.7, y); // tezlikda to'lqin yelkadan etakka yuguradi, mato yig'iladi
@@ -247,7 +254,7 @@ void vertex() {
 		n += w * mix(bur(q, nv), mr * NORMAL, mw);
 		tg += w * bur(q, TANGENT);
 	}
-	if (ot < 0.5 && !otda) p.y = max(p.y, 0.02); // yotganda va o'tirganda kiyim yerga botmaydi
+	if (ot < 0.5 && !otda && !lat) p.y = max(p.y, 0.02); // yotganda va o'tirganda kiyim yerga botmaydi
 	VERTEX = p;
 	NORMAL = normalize(n);
 	TANGENT = normalize(tg);

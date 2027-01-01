@@ -269,6 +269,13 @@ To'liq to'plam (yangi `uy` sinovi bilan) xatosiz tugadi, karvon sinovi 14 dan 14
 ## Sinov natijasi (0.25)
 To'liq to'plam xatosiz tugadi. Undan keyin faqat bitta narsa o'zgardi: hamrohlar kutayotgan voqea odamiga joy beradi (`kod/dunyo.gd`); shundan so'ng `hamroh`, `qissa`, `tosiq samarqand` qayta o'tdi. Karvon sinovi 14 dan 14. Yig'ilgan paketdan menyu, saroy va dunyo ochildi. Ot tumshug'i o'tlaganda yerdan ~0,2 m (oldin 1,25 m). Telefonda o'lchanmagan.
 
+## 0.47: jang fizikasi
+- `kod/latta.gd`: yaqinda (32 m) halok bo'lganning gavdasi 16 nuqtali Verlet fizikasi bilan yiqiladi, suyaklari 24 x 56 teksturada shaderga boradi (`INSTANCE_CUSTOM.w = 2 + o'rin`). Bir vaqtda 2-6 tasi hisoblanadi (grafikaga qarab), qolganlari tayyor harakat bilan yiqiladi. Yotib qolgani hisoblanmaydi.
+- Sinov: `asbob/latta_sinov.gd` (rasm yo'li berilsa, kadrlarni chizadi).
+- Tirik qolgani zarbadan silkinadi (`turt`), uchgani chalqancha yiqiladi, o'q haqiqiy shaklda.
+- Ochiq dunyo: qiyalikka qarab sakraganda sakrash bekor bo'lmaydi (`_balandlik`); `jism` sinovi endi tasodifga bog'liq emas.
+- Oti bilan birga yiqilgan chavandoz, Temurning o'zi va yiqilib yana turadiganlar hali tayyor harakatda.
+
 ## 0.46: binolar va qarorgoh
 - `asbob/naqsh.py`: girih, islimiy, turkman guli (o'zini tekshiradi: `python3 asbob/naqsh.py`). `asbob/qatlam.py` (loy, paxsa, g'isht, koshin, gumbaz, o'yma, kigiz, bannoiy, gilam) va `asbob/saroy.py` (koshin, yog'och) shundan foydalanadi.
 - `asbob/meros.py`: yangi o'tov, `lager` (chodir, nayzalar, qozon, tug'lar), darvoza panellari, har uyning tusi va eshik bo'yog'i. O'rni, o'lchami va to'siqlari o'zgarmagan. Hamma model birga 0.45 dan og'ir emas.

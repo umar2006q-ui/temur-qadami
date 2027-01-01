@@ -49,6 +49,8 @@ var ot_amal := ["", 0.0, 0.0]
 var yashir := false # qo'lidagi quroli ko'rinmaydi; Temurda qilich belidagi qinda
 var yot := Vector2.ZERO # x burilishda ichkariga yotishi, y to'xtaganda orqasiga o'tirishi; oyoqlar joyida qoladi
 var boyin := 0.0 # burilish -1..1 (+ chapga): ot bo'ynini, chavandoz gavdasini shu tomonga buradi
+var lat := -1 # keyingi chiz(): gavdasi kod/latta.gd dagi shu o'rindan
+var latta: RefCounted # kod/latta.gd: jangda yiqilganlar; boshqa sahnalarda yo'q
 var mato: Mato # Temurning plashi
 var zirh := false: # Temur jangovar zirhda: ustki qavat o'sha suyaklar bilan yuradi (asbob/odam/zirh.py)
 	set(v):
@@ -114,6 +116,7 @@ func qosh(tur: String, rang: int, _sigim: int, namlik: float) -> void:
 	var l: Array = ODAM[tur][1].duplicate()
 	if ODAM[tur][0]: l.append("temur_ot" if tur == "temur" else "ot")
 	for n: String in l:
+		if latta and not n in ["ot", "temur_ot", "temur"]: latta.qosh(n, model(n))
 		if mat.has(n): continue
 		var m := model("ot" if n == "temur_ot" else n)
 		if n == "temur": mato = Mato.new(m)
@@ -122,6 +125,7 @@ func qosh(tur: String, rang: int, _sigim: int, namlik: float) -> void:
 
 func _yasa(nom: String, meshlar: Array, mt: ShaderMaterial) -> void:
 	mat[nom] = mt
+	if latta: mt.set_shader_parameter("latta", latta.tex)
 	for u in 4:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -231,7 +235,7 @@ func chiz(kalit: String, daraja_: int, x: float, y: float, z: float, yon: float,
 		q[bufer].append_array(tr)
 		if yozuv != null: yozuv.append([q, bufer, tr])
 		return
-	var yiq := fmod(olim, 2.0)
+	var yiq := fmod(olim, 2.0) if lat < 0 else 2.0 + lat
 	if ot:
 		var a: Array = ot_amal
 		var b: PackedFloat32Array = k[3][daraja_][bufer]
@@ -266,6 +270,7 @@ func amal_och() -> void:
 	odam_amal[0] = ""
 	ot_amal[0] = ""
 	yashir = false
+	lat = -1
 	yot = Vector2.ZERO
 	boyin = 0.0
 

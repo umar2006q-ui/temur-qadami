@@ -6,6 +6,7 @@ const Ui = preload("res://kod/ui.gd")
 const Yer = preload("res://kod/yer.gd")
 const Jangchilar = preload("res://kod/jangchilar.gd")
 const Jism = preload("res://kod/jism.gd")
+const Latta = preload("res://kod/latta.gd") # yiqilgan gavda fizikasi
 const Hud = preload("res://kod/hud.gd")
 const Dunyo = preload("res://kod/dunyo.gd")
 const Qamal = preload("res://kod/qamal.gd")
@@ -55,6 +56,10 @@ class Askar:
 	var havo := false
 	var tash := 0.0 # 2: quroli va qalqoni yerga tushgan
 	var yiq := 0.0 # yiqilib yotgan vaqti
+	var lat := -1 # gavdasi kod/latta.gd da; -2: shu kadrda berilsin
+	var lat_ot := false # otda o'lgan
+	var lat_it := Vector2.ZERO # oxirgi zarba
+	var turt := Vector2.ZERO # zarbadan gavda silkinishi
 	var orin := Vector2.ZERO # devor ustidagi posboni
 
 class Guruh:
@@ -181,6 +186,7 @@ var chizyapti := false
 var chizma := PackedVector2Array()
 var momaq := 6.0
 var jsm: Node3D # qattiq jismlar
+var lt: RefCounted # yiqilganlar gavdasi
 var qm: Node3D # qamal (devorli shahar bo'lsa)
 var jihoz := {"manjaniq": 0, "narvon": 0}
 var ozod: Array = [] # egasiz otlar: [joy, tezlik, faza, kalit, yon, qolgan vaqt, rang]
@@ -241,6 +247,11 @@ func _ready() -> void:
 	_qoshinlar()
 	jch = Jangchilar.new()
 	add_child(jch)
+	lt = Latta.new()
+	lt.pol = _lat_pol
+	lt.tosiq = _lat_tosiq
+	lt.faol = [2, 3, 4, 6][H.s.grafika]
+	jch.latta = lt
 	var soni := {"piyoda0": 9} # manjaniqchilar
 	for a in hamma:
 		_kal(a)
@@ -1045,6 +1056,9 @@ func _toldir(g: Guruh) -> void: # orqa safdan yangi askar keladi; uzoqda yotgan 
 		a.vh = 0.0
 		a.yiq = 0.0
 		a.tash = 0.0
+		if lt.bor(a.lat, a): lt.jism[a.lat] = null
+		a.lat = -1
+		a.turt = Vector2.ZERO
 		a.zarba = 0.0
 		a.q = 0
 		a.tom = qm.tomon(a.p) if qm else 1
@@ -1316,8 +1330,13 @@ func _zarar(a: Askar, z: float, dan: Vector2, urgan: Askar = null) -> void:
 	if oldi > 0.2: z *= (0.6 if a.g.xil == "qalqonchi" else 1.0) * (0.7 if a.g.saf == 2 and a.g.hol != "qoch" else 1.0)
 	z *= 1.25 - 0.45 * a.g.tartib
 	a.jon -= z
-	if a.jon > 0.0: return
+	a.lat_it = (a.p - dan).normalized() * clampf(z * 0.035, 1.2, 4.0)
+	if a.jon > 0.0:
+		a.turt = (a.turt + a.lat_it * 0.09).limit_length(0.3)
+		return
 	a.olim = 0.0
+	a.lat = -2
+	a.lat_ot = not a.piyoda
 	if not urgan and dan == tp and a.g.tomon == 1: men_yiq += 1
 	if urgan:
 		urgan.yiqitgan += 1
@@ -1343,6 +1362,23 @@ func _zarar(a: Askar, z: float, dan: Vector2, urgan: Askar = null) -> void:
 		for g in guruh:
 			if g.tomon == 1: g.ruh -= 18.0
 
+func _lat_pol(x: float, y: float, z: float) -> float: # yiqilgan gavda yotadigan sirt: yer, uyum yoki devor usti
+	var b: float = yer.bal(x, z)
+	if not qm: return b - 0.12 * yer.loy(x, z)
+	return b + (Qamal.HD if y > b + Qamal.HD - 1.0 and absf(z - Qamal.ZD) < 1.9 and qm.ustida(x) else qm.tepa(Vector2(x, z)))
+
+func _lat_tosiq(e: Vector2, p: Vector2, y: float) -> Vector2:
+	if qm and y < yer.bal(p.x, p.y) + Qamal.HD - 1.0: p = qm.tosiq(e, p)
+	return yer.tos.itar(p, 0.35)
+
+func _lat_boshla(a: Askar, y: float, kp: Vector3) -> int: # o'lgan ondagi turishidan davom etadi
+	if not a.piyoda or jch.kal[a.kal][0].is_empty(): return -1 # oti bilan birga yiqiladi; ovdagi kiyikning suyagi boshqacha
+	var tz := a.v.length()
+	var am := ["", 0.0, 0.0]
+	if a.yiq > 0.0 and a.yiq < 1.65: am = ["yiqil", minf(1.0, (1.7 - a.yiq) * 4.0), 1.0]
+	elif a.zarba > 0.0 and not a.lat_ot: am = ["zarba1" if a.usl != 1 else "zarba2", a.zarba, smoothstep(0.0, 0.12, a.zarba) * smoothstep(1.0, 0.85, a.zarba)]
+	return lt.boshla(a, jch.kim(a.kal, a.rang), Vector3(a.p.x, y - (a.h if a.lat_ot else 0.0), a.p.y), a.yon, a.olcham, a.lat_ot, minf(1.4, tz / 7.5) if a.lat_ot else minf(1.0, tz / 4.4), a.faza, am, Vector3(a.v.x, a.vh, a.v.y), Vector3(a.lat_it.x, 0.3, a.lat_it.y), kp)
+
 func _askarlar(dt: float) -> void:
 	var tir := tolim < 0.0
 	var kp := Vector2(kam.position.x, kam.position.z)
@@ -1350,6 +1386,7 @@ func _askarlar(dt: float) -> void:
 	var yuqori := tepa or bosqich == "reja"
 	var yur := bosqich != "reja" and dt > 0.0
 	jch.boshla(kam)
+	if yur: lt.yur(dt)
 	var surar := {} # yerda yotgan jismlarni oyog'i bilan suradiganlar
 	for g in guruh:
 		var n := g.a.size()
@@ -1394,6 +1431,8 @@ func _askarlar(dt: float) -> void:
 			if tz > 0.7 and not a.piyoda:
 				a.burt = Jangchilar.buril(a.burt, wrapf(atan2(-a.v.x, -a.v.y) - a.yon, -PI, PI), clampf(24.0 / tz, 2.4, 5.0), tz * 0.4, dt)
 				a.yon = wrapf(a.yon + a.burt * dt, -PI, PI)
+			elif a.yiq > 0.0 or a.olim >= 0.0: # uchgan tomoniga chalqancha yiqiladi
+				if a.havo and tz > 0.7: a.yon = lerp_angle(a.yon, atan2(a.v.x, a.v.y), minf(1.0, 9.0 * dt))
 			elif tz > 0.7: a.yon = lerp_angle(a.yon, atan2(-a.v.x, -a.v.y), minf(1.0, 6.0 * dt))
 			elif a.olim < 0.0 and a.nish: a.yon = lerp_angle(a.yon, atan2(a.p.x - a.nish.p.x, a.p.y - a.nish.p.y), 4.0 * dt)
 			elif g.saf == 1 and a.olim < 0.0: a.yon = lerp_angle(a.yon, atan2(g.mar.x - a.p.x, g.mar.y - a.p.y), 4.0 * dt)
@@ -1429,6 +1468,16 @@ func _askarlar(dt: float) -> void:
 			if a.tom == 3 and not a.havo: # narvonda oyoq-qo'l qimirlaydi
 				a.faza = fmod(a.faza + dt * 0.45, 64.0)
 				tz = 3.0
+			if a.lat == -2: a.lat = _lat_boshla(a, y, kam.position) if uz < 32.0 and not yuqori else -1
+			if lt.bor(a.lat, a):
+				var j: RefCounted = lt.jism[a.lat]
+				jch.lat = a.lat
+				jch.chiz(a.kal, dr, j.t.x, j.t.y, j.t.z, j.yon, j.b * (lerpf(1.5, 1.0, minf(1.0, yaq * 2.0)) if tepa else 1.0), 0.0, 0.0, a.rang, a.faza, 0.0, 0.0, 2.0)
+				continue
+			if a.turt != Vector2.ZERO: # zarba yegan gavda silkinadi, oyog'i joyida
+				a.turt = a.turt * exp(-7.0 * dt) if a.turt.length_squared() > 1e-4 else Vector2.ZERO
+				jch.yot.x -= a.turt.x * cos(a.yon) - a.turt.y * sin(a.yon)
+				if a.piyoda: jch.yot.y = -a.turt.x * sin(a.yon) - a.turt.y * cos(a.yon)
 			jch.chiz(a.kal, dr, a.p.x, y - 0.12 * yer.loy(a.p.x, a.p.y), a.p.y, a.yon, a.olcham * (lerpf(1.5, 1.0, minf(1.0, yaq * 2.0)) if tepa else 1.0), qx, qz, a.rang, a.faza, minf(1.0, tz / 4.4) if a.piyoda else minf(1.4, tz / 7.5), a.zarba + a.usl if a.zarba > 0.0 else 0.0, w + a.tash)
 		g.bayroq.position = Vector3(g.mar.x if not g.ust else g.langar.x, yer.bal(g.mar.x, g.mar.y) + (Qamal.HD if g.ust else 0.0), g.mar.y)
 	_otlar(dt, kp)
@@ -1553,11 +1602,27 @@ func _urush(a: Askar, _dt: float) -> void:
 
 # ---------- O'qlar ----------
 func _oq_tayyorla() -> void:
-	var b := BoxMesh.new()
-	b.size = Vector3(0.035, 0.035, 0.95)
+	var s := SurfaceTool.new() # uchi temir, dumi uch patli o'q; uchi -z da
+	s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var dum := func(r0: float, z0: float, r1: float, z1: float, c: Color) -> void:
+		s.set_color(c)
+		for k in 5:
+			var a := Vector3.RIGHT.rotated(Vector3.BACK, k * TAU / 5.0)
+			var e := Vector3.RIGHT.rotated(Vector3.BACK, (k + 1) * TAU / 5.0)
+			for q: Vector3 in [a * r0 + Vector3(0, 0, z0), e * r0 + Vector3(0, 0, z0), e * r1 + Vector3(0, 0, z1), a * r0 + Vector3(0, 0, z0), e * r1 + Vector3(0, 0, z1), a * r1 + Vector3(0, 0, z1)]: s.add_vertex(q)
+	dum.call(0.006, 0.45, 0.006, -0.42, Color(0.40, 0.29, 0.16))
+	dum.call(0.014, -0.40, 0.0, -0.50, Color(0.30, 0.31, 0.33))
+	s.set_color(Color(0.72, 0.66, 0.55))
+	for k in 3:
+		var a := Vector3.UP.rotated(Vector3.BACK, k * TAU / 3.0) * 0.032
+		for q: Vector3 in [Vector3(0, 0, 0.26), a + Vector3(0, 0, 0.34), a + Vector3(0, 0, 0.45), Vector3(0, 0, 0.26), a + Vector3(0, 0, 0.45), Vector3(0, 0, 0.45)]: s.add_vertex(q)
+	s.generate_normals()
+	var b := s.commit()
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.28, 0.2, 0.11)
-	b.material = m
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	b.surface_set_material(0, m)
 	oq_mm = MultiMesh.new()
 	oq_mm.transform_format = MultiMesh.TRANSFORM_3D
 	oq_mm.mesh = b
@@ -1593,7 +1658,9 @@ func _oqlar(dt: float) -> void:
 		var o: Array = oqlar[k]
 		var p := _oq_joy(o, o[2] / o[3])
 		var q := _oq_joy(o, minf(1.0, o[2] / o[3] + 0.03))
-		oq_mm.set_instance_transform(k, Transform3D(Basis.looking_at((q - p).normalized() if q.distance_to(p) > 0.001 else Vector3.FORWARD, Vector3.RIGHT), p))
+		var oy := Basis.looking_at((q - p).normalized() if q.distance_to(p) > 0.001 else Vector3.FORWARD, Vector3.RIGHT)
+		var qal := clampf(p.distance_to(kam.position) * 0.11, 1.0, 3.5) # uzoqda ingichka o'q yo'qolib qolmasin
+		oq_mm.set_instance_transform(k, Transform3D(Basis(oy.x * qal, oy.y * qal, oy.z), p))
 	oq_mm.visible_instance_count = oqlar.size()
 
 func _oq_joy(o: Array, t: float) -> Vector3:

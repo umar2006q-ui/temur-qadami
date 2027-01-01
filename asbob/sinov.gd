@@ -125,6 +125,7 @@ func _yur() -> void:
 			return quit(1)
 		await process_frame
 	var biz := 0
+	for x in j.lt.jism: if x and (not x.p[0].is_finite() or x.p[0].length() > 40.0): print("XATO: yiqilgan gavda uchib ketdi ", x.p[0])
 	for g in j.guruh: if g.tomon == 0 and not g.husayn: biz += g.tirik
 	print("%-22s %s %3d ga %3d: %s, omon %d, %d soniya, Temur jon %d" % [tak[0], joy, son, j.dushman_jami, "GALABA" if j.kuch(1) <= 0.0 else ("yutqazdi" if j.bosqich == "tamom" else "TUGAMADI!"), biz, n / 20, j.tjon])
 	if j.qm:
@@ -562,7 +563,9 @@ func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosi
 	t.call(j.tp.distance_to(j.otp) > 12.0 and j.tez < 4.0, "piyoda yurish %.1f m, %.1f m/s" % [j.tp.distance_to(j.otp), j.tez])
 	j.hud.joy = Vector2.ZERO
 	j._buyruq("ot")
-	for i in 200: await process_frame
+	for i in 500:
+		if j.tp.distance_to(j.otp) < 3.9: break
+		await process_frame
 	t.call(j.tp.distance_to(j.otp) < 4.0, "ot kelmadi %.1f" % j.tp.distance_to(j.otp))
 	j._buyruq("olov")
 	await process_frame
@@ -573,7 +576,10 @@ func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosi
 	for i in 60: await process_frame
 	t.call(H.s.kun == kun + 1 and absf(H.s.soat - 6.6) < 0.4 and H.s.kuch_ot > 99.0, "tonggacha uxlash: kun %d soat %.2f" % [H.s.kun, H.s.soat])
 	j._buyruq("ot")
-	for i in 140: await process_frame
+	for i in 500: # ot qancha uzoqda qolgani har gal boshqacha
+		if not j.piyoda and not j.min_y: break
+		if i % 100 == 99 and j.piyoda and not j.min_y: j._buyruq("ot") # 4,5 m dan uzoq bo'lsa, birinchi bosish otni faqat chaqiradi
+		await process_frame
 	t.call(not j.piyoda, "otga minmadi")
 	var O = load("res://kod/ovoz.gd")
 	for n: String in O.F: # har ovoz bor, varianti ketma-ket qaytmaydi
@@ -595,6 +601,8 @@ func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosi
 		j.charchadi = false
 		j.tos = j.Yer.Tosiq.new()
 		j.kat_t.clear()
+		j.tp = boshi
+		j.tyon = j.kyon # darvozadan orqaga: yo'l ochiq
 		var f := Vector2(-sin(j.tyon), -cos(j.tyon))
 		var d: Vector2 = j.tp + f * 40.0
 		var past := INF
@@ -605,14 +613,19 @@ func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosi
 		j.kyon = j.tyon
 		j.chop = true
 		var eng := 0.0
+		var g0 := 0.0 # sakragan joyining balandligi
 		for i in 140:
 			j.tos = td[0]
 			j.tos_sh = td[1]
+			j.kat_t.clear() # fonda yuklanayotgan uylar va o'tkinchilar sinovga xalaqit bermasin
+			j.katta.clear()
 			j.kyon = atan2(-f.x, -f.y)
 			var oldin: float = (d - j.tp).dot(f)
-			if sakr and oldin > 0.0 and oldin < 7.5 and j.sakr == 0.0: j._buyruq("sakra")
+			if sakr and oldin > 0.0 and oldin < 7.5 and j.sakr == 0.0:
+				j._buyruq("sakra")
+				g0 = j.tb
 			await process_frame
-			eng = maxf(eng, j.tb - H.Olam.bal(j.tp.x, j.tp.y))
+			if g0 != 0.0: eng = maxf(eng, j.tb - g0)
 			if (j.tp - d).dot(f) > 4.0: break
 		t.call(((j.tp - d).dot(f) > 1.0) == sakr, "devordan %s: %.1f m" % ["sakrab o'tolmadi" if sakr else "sakramay o'tib ketdi", (j.tp - d).dot(f)])
 		t.call(not sakr or (eng > 1.0 and eng < 2.6), "sakrash balandligi %.2f" % eng)
