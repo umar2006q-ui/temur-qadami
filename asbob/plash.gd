@@ -24,8 +24,14 @@ func _yur() -> void:
 				w.append(float(c1[i * 4 + k]) / (255.0 if typeof(c1) == TYPE_PACKED_BYTE_ARRAY else 1.0))
 			if 17 in ib or 18 in ib or ib[0] in [15, 16]: continue
 			if g.randf() < 0.05: V.append([v[i], ib, w])
+	for n in DirAccess.get_files_at("res://model/odam"): # malumot/suyak.bin modellar bilan bir xilmi
+		if not n.ends_with(".res") or n == "zirh.res": continue
+		var mo = load("res://model/odam/" + n)
+		var im: Image = mo.get_meta("suyak").get_image().duplicate()
+		im.convert(Image.FORMAT_RGBAF)
+		if J.Mato.new(mo).S != im.get_data().to_float32_array(): print("XATO: malumot/suyak.bin eski, asbob/suyak.gd ni ishga tushiring: ", n)
 	var A: PackedVector3Array = ma.asos
-	for x: Array in [["tik", false, 0.0, ""], ["yur", false, 1.5, ""], ["yugur", false, 4.6, ""], ["ottik", true, 0.0, ""], ["otyort", true, 5.0, ""], ["otchop", true, 12.0, ""], ["otyel", true, 20.0, ""], ["gap", false, 0.0, "gap"], ["zarba", false, 0.0, "z"], ["min", false, 0.0, "min"], ["chok", false, 0.0, "chok"], ["otir", false, 0.0, "otir"]]:
+	for x: Array in [["tik", false, 0.0, ""], ["yur", false, 1.5, ""], ["yugur", false, 4.6, ""], ["ottik", true, 0.0, ""], ["otyort", true, 5.0, ""], ["otchop", true, 12.0, ""], ["otyel", true, 20.0, ""], ["otchop", true, 12.0, "", 27], ["otyel", true, 20.0, "", 27], ["yugur", false, 4.6, "", 27], ["gap", false, 0.0, "gap"], ["zarba", false, 0.0, "z"], ["min", false, 0.0, "min"], ["chok", false, 0.0, "chok"], ["otir", false, 0.0, "otir"]]:
 		ma.p = PackedVector3Array()
 		var faza := 0.0
 		var p := Vector3.ZERO
@@ -35,7 +41,7 @@ func _yur() -> void:
 		var tez: float = x[2]
 		var joyi := {}
 		for n in 260:
-			var dt := 1.0 / 60.0
+			var dt := 1.0 / (27.0 if x.size() > 4 else 60.0)
 			p.z -= tez * dt
 			faza += dt * (J.qadam(tez) if x[1] else J.odam(tez))
 			var am := ["", 0.0, 0.0]

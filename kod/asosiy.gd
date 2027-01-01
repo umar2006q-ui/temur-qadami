@@ -13,7 +13,8 @@ const EKRAN := {"saroy": preload("res://kod/saroy.gd"),
 }
 const NOM := {"saroy": "Saroyga kiryapmiz", "qarorgoh": "Qarorgohga qaytyapmiz", "xarita": "Xarita ochilmoqda", "dunyo": "Yo'lga chiqyapmiz", "jang": "Jangga tayyorlanyapmiz", "mashq": "Maydon tayyorlanyapti", "sahna": "Tarix sahifasi ochilmoqda"}
 const Siqiq = preload("res://kod/siqiq.gd")
-const PAST := 0.6 # 3D tasvir hech qachon bundan xira bo'lmaydi
+static var eng_past := PAST # 35 dan past kadrda 0.5 gacha: 1440p ekranda 720p
+const PAST := 0.6 # 3D tasvir odatda bundan xira bo'lmaydi
 const BELGI := "user://yuklash.belgi" # yuklash boshlanib tugamasa fayl qoladi: keyingi safar yengil sozlama bilan ochiladi
 var joriy: Node
 var ostki: Node # xarita ochiq paytda dunyo shu yerda kutib turadi: yopilganda hech narsa qayta yuklanmaydi
@@ -205,13 +206,18 @@ func _och_sekin(nom: String, param: Dictionary) -> void:
 	for i in 60: await get_tree().process_frame
 	DirAccess.remove_absolute(BELGI)
 
+func _sifat() -> void: # silliqlash, qiya filtr va soya xaritasi
+	var g: int = H.s.grafika
+	var t := g == 3 and not Jangchilar.Yer.yengil # Ultraning ortiqchasi: ko'zga deyarli ko'rinmaydi, telefon videokartasiga eng og'iri
+	var v := get_viewport()
+	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_2X, Viewport.MSAA_4X if t else Viewport.MSAA_2X][g]
+	v.anisotropic_filtering_level = Viewport.ANISOTROPY_16X if t else ProjectSettings.get_setting("rendering/textures/default_filters/anisotropic_filtering_level")
+	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 2048, 4096 if t else 2048][g], true)
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if t else ProjectSettings.get_setting_with_override("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality"))
+
 func _yangi(nom: String, param: Dictionary) -> void:
 	var g: int = H.s.grafika
-	var v := get_viewport()
-	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_2X, Viewport.MSAA_4X][g]
-	v.anisotropic_filtering_level = Viewport.ANISOTROPY_16X if g == 3 else ProjectSettings.get_setting("rendering/textures/default_filters/anisotropic_filtering_level")
-	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 2048, 4096][g], true)
-	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if g == 3 else ProjectSettings.get_setting_with_override("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality"))
+	_sifat()
 	if g < 2 or Siqiq.yarim: EKRAN.dunyo._sm.clear() # keshdagi material eski teksturani ushlab turmasin
 	if Siqiq.yarim != (g == 0):
 		Siqiq.yarim = g == 0
@@ -244,7 +250,7 @@ func _moslash(fps: float, m: int, hz := DisplayServer.screen_get_refresh_rate())
 	var g: int = H.s.grafika
 	var tk := minf(1.0, (1440.0 if g == 3 else 1080.0) / maxf(720.0, minf(v.size.x, v.size.y))) # 1440p ekranda 3D faqat Ultrada to'liq, boshqasida 1080p
 	var yuqori: float = [0.75, 0.9, 1.0, 1.0][g] * tk * (0.85 if issiq >= 3 else 1.0)
-	var past := yuqori - 0.1 if m > 61 else minf(yuqori, PAST * tk) # 120 uchun tasvir xiralashtirilmaydi: 60 ga tushiladi
+	var past := yuqori - 0.1 if m > 61 else minf(yuqori, eng_past * tk) # 120 uchun tasvir xiralashtirilmaydi: 60 ga tushiladi
 	Engine.max_fps = m
 	if fps_y: fps_y.text = "%d / %d FPS   tiniqlik %d%%   uzoqdagilar %d%%%s" % [roundi(fps), m, roundi(v.scaling_3d_scale * 100.0), roundi(Jangchilar.lod * 100.0), "   telefon qizidi" if issiq >= 3 else ""] if H.s.fps else ""
 	_kut = maxi(0, _kut - 1)
@@ -252,10 +258,18 @@ func _moslash(fps: float, m: int, hz := DisplayServer.screen_get_refresh_rate())
 		_kut = 20
 		_yengil = 0
 		if Jangchilar.lod > 0.61: Jangchilar.lod = maxf(0.6, Jangchilar.lod - 0.15)
+		elif g == 3 and not Jangchilar.Yer.yengil: # tasvir xiralashishidan oldin; dastur yopilguncha shunday qoladi, aks holda sakrab turadi
+			Jangchilar.Yer.yengil = true
+			var e := v.find_world_3d().environment
+			if e: e.ssao_enabled = false
+			_sifat()
 		elif v.scaling_3d_scale > past + 0.01: v.scaling_3d_scale = maxf(past, v.scaling_3d_scale - 0.08)
 		else:
 			_past += 1
-			if _past >= 2 and m > 61:
+			if _past >= 3 and fps < 35.0 and m > 31 and eng_past > 0.5: # silliq yurish yana 10% tiniqlikdan muhimroq
+				eng_past = 0.5
+				_past = 0
+			elif _past >= 2 and m > 61:
 				_shift[_ekran] = 60.0
 				_past = 0
 				_kut = 0

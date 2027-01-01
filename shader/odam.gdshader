@@ -21,6 +21,7 @@ uniform float mato_bor = 0.0; // 1: plash shakli fizikadan
 uniform float tin_ = -1.0; // turgandagi nafas fazasi (Temurda kod/mato.gd bilan bir xil)
 uniform sampler2D mim : filter_nearest, repeat_disable; // mimika: 28 kanal x nuqtaning siljishi, keyin normal o'zgarishi (asbob/odam/mimika.py, rig.py)
 uniform sampler2D latta : filter_nearest, repeat_disable; // yiqilganlarning suyaklari (kod/latta.gd): ustun - o'rin, qator - suyak x 2
+uniform float bosh_k = 0.0; // 1: model/odam/zirh.res ning o'zi (dubulg'a)
 uniform float dubulga = 0.0; // toj nuqtalarida bosh suyagi ikki marta yozilgan: dubulg'a kiyilganda yashiriladi (asbob/temur_bl/oyin2.py)
 uniform float kozy = 1.6; // ko'z balandligi
 uniform ivec2 mn = ivec2(0); // mimikali nuqtalar soni, shulardan normali o'zgaradiganlari
@@ -159,6 +160,12 @@ void vertex() {
 			float pe = smoothstep(0.044, 0.052, VERTEX.y - kozy), yo = smoothstep(0.036, 0.046, abs(VERTEX.x)); // peshona, ko'z burchagi; qolgani qosh orasi
 			ajin += c == 5 || c == 6 ? w * pe : c == 4 ? w * (1.0 - pe) * (1.0 - yo) : c == 3 || c == 8 || c == 9 ? 0.6 * w * yo * (1.0 - pe) : 0.0;
 		}
+	}
+	if (temur > 0.5 && ot < 0.5 && ib.x == 2) { // toj va dubulg'a boshga o'tiradi: yonlari va ensasi torroq, orqasi pastroq
+		float w = bosh_k > 0.5 ? smoothstep(1.50, 1.62, VERTEX.y) * 0.75 : float(ib.y == 2);
+		vj.x *= 1.0 - 0.10 * w;
+		vj.z -= w * 0.15 * max(0.0, VERTEX.z + 0.147);
+		vj.y -= w * (0.009 + 0.11 * max(0.0, VERTEX.z + 0.05));
 	}
 	if (dubulga > 0.5 && ib.x == 2 && ib.y == 2) vj = asos[2];
 	if (yuzlar > 0.5 && (ib.x == 2 || ib.x == 1) && abs(VERTEX.x) < 0.12) { // bosh: kengligi, jag'i, burni, qoshi, soqoli

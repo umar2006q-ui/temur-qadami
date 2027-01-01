@@ -269,6 +269,17 @@ To'liq to'plam (yangi `uy` sinovi bilan) xatosiz tugadi, karvon sinovi 14 dan 14
 ## Sinov natijasi (0.25)
 To'liq to'plam xatosiz tugadi. Undan keyin faqat bitta narsa o'zgardi: hamrohlar kutayotgan voqea odamiga joy beradi (`kod/dunyo.gd`); shundan so'ng `hamroh`, `qissa`, `tosiq samarqand` qayta o'tdi. Karvon sinovi 14 dan 14. Yig'ilgan paketdan menyu, saroy va dunyo ochildi. Ot tumshug'i o'tlaganda yerdan ~0,2 m (oldin 1,25 m). Telefonda o'lchanmagan.
 
+## 0.48: telefondagi xatolar, tugmalar, Ultra tezligi, otni kuchaytirish
+
+- **Otdan tushish**: `kod/hud.gd` `ot_tugma()` ni chaqiradi, u faqat `jang.gd` da bor edi; endi `dunyo.gd` da ham bor. Jangda tez ketayotganda bosilsa ot o'zi to'xtaydi (`tushadi`).
+- **Plash**: GLES reliz yig'ilishida `ImageTexture.get_image()` float ma'lumotni 8 bitga tushiradi, shuning uchun suyaklar telefonda noto'g'ri o'qilardi. Endi suyaklar `malumot/suyak.bin` dan (`asbob/suyak.gd`; model o'zgarsa qayta yurgizing, `asbob/plash.gd` mosligini tekshiradi). Qoida: o'yin ichida `get_image()` ishlatilmaydi.
+- **Xarobalar** (6 ta) ko'rinishi `qala` modelidan (`dunyo.gd bino()`); `qolip()` va xarita o'zgarmagan.
+- **Toj/dubulg'a**: `shader/odam.gdshader` da bosh shakliga moslangan (`bosh_k`).
+- **Ultra**: `asosiy.gd _sifat()`. Ulgurmasa tartib: uzoqdagilar 60% -> MSAA 4x dan 2x, SSAO yo'q, soya 4096 dan 2048, filtr (`Yer.yengil`, dastur yopilguncha) -> tiniqlik 60% gacha -> 35 FPS dan past bo'lsa 50% gacha. O'rta shahar modelining masofasi ham `lod` ga qaraydi.
+  Serverda (llvmpipe) yengillatish ~6% beradi, lekin u telefon videokartasini aks ettirmaydi: haqiqiy foyda telefonda o'lchanmagan.
+- **Tugmalar**: `hud.gd _yoy()`: hamma ekranda asosiy tugma atrofida yoy; buyruqlar (`AMR`) pastda. Sinov `tugma`: haqiqiy bosish, ustma-ustlik, 4 xil ekran eni.
+- **Otni kuchaytirish**: `Shaxs.ot_chidam()`, `qurol.ot_kuch` (chegarasiz, narxi 120 + 60 x daraja).
+
 ## 0.47: jang fizikasi
 - `kod/latta.gd`: yaqinda (32 m) halok bo'lganning gavdasi 16 nuqtali Verlet fizikasi bilan yiqiladi, suyaklari 24 x 56 teksturada shaderga boradi (`INSTANCE_CUSTOM.w = 2 + o'rin`). Bir vaqtda 2-6 tasi hisoblanadi (grafikaga qarab), qolganlari tayyor harakat bilan yiqiladi. Yotib qolgani hisoblanmaydi.
 - Sinov: `asbob/latta_sinov.gd` (rasm yo'li berilsa, kadrlarni chizadi).

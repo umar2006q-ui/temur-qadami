@@ -29,7 +29,7 @@ const DEVOR := Olam.DEVOR
 const SHAHAR := {
 	"xitoy": [preload("res://model/xitoy.glb"), preload("res://model/xitoy_orta.glb"), preload("res://model/xitoy_uzoq.glb")],
 	"shahar": [preload("res://model/shahar.glb"), preload("res://model/shahar_orta.glb"), preload("res://model/shahar_uzoq.glb")], "qala": [preload("res://model/qala.glb"), preload("res://model/qala_orta.glb"), preload("res://model/qala_uzoq.glb")],
-	"orda": [preload("res://model/orda.glb"), preload("res://model/orda_orta.glb"), preload("res://model/orda_uzoq.glb")], "xaroba": [preload("res://model/xaroba.glb"), preload("res://model/xaroba_orta.glb"), preload("res://model/xaroba_uzoq.glb")],
+	"orda": [preload("res://model/orda.glb"), preload("res://model/orda_orta.glb"), preload("res://model/orda_uzoq.glb")], "xaroba": [preload("res://model/qala.glb"), preload("res://model/qala_orta.glb"), preload("res://model/qala_uzoq.glb")],
 	"qishloq0": [preload("res://model/qishloq0.glb"), preload("res://model/qishloq0_orta.glb"), preload("res://model/qishloq0_uzoq.glb")],
 	"qishloq1": [preload("res://model/qishloq1.glb"), preload("res://model/qishloq1_orta.glb"), preload("res://model/qishloq1_uzoq.glb")],
 	"qishloq2": [preload("res://model/qishloq2.glb"), preload("res://model/qishloq2_orta.glb"), preload("res://model/qishloq2_uzoq.glb")],
@@ -546,6 +546,7 @@ static func _bufer(t: Transform3D) -> PackedFloat32Array: # MultiMesh tartibida
 
 # ---------- Shaharlar ----------
 static func qolip(k: String) -> String: return Olam.qolip(k)
+static func bino(k: String) -> String: return "qala" if qolip(k) == "xaroba" else qolip(k) # tashlandiq shaharlar ham butun qal'a: joyi va xaritadagi belgisi o'zgarmaydi
 static func darvoza(k: String) -> float: return Olam.darvoza(k)
 static func eshik(k: String) -> Vector2: return Olam.eshik(k)
 
@@ -578,7 +579,7 @@ func _shaharlar(hammasi := false) -> void: # faqat 3 km ichidagilar yuklanadi, b
 		if qishloqlar.has(k): continue
 		var p := Olam.joy(k)
 		var uz := p.distance_to(tp)
-		var tur := qolip(k)
+		var tur := bino(k)
 		if uz < 400.0: yq.append(k)
 		if uz < 400.0 and DEVOR[tur] > 0.0: devorlar.append([p, DEVOR[tur]])
 		if DEVOR[tur] > 0.0 and uz < DEVOR[tur] + 60.0: qala = [p, Vector2(0, 1).rotated(-darvoza(k)), ESHIK[tur][0]]
@@ -600,11 +601,11 @@ func _shaharlar(hammasi := false) -> void: # faqat 3 km ichidagilar yuklanadi, b
 		var q: Array = qishloqlar.get(k, [])
 		var p: Vector2 = q[0] if q else Olam.joy(k)
 		var a: float = q[1] if q else darvoza(k)
-		for t: Array in TOS[q[2] if q else qolip(k)] + (TOS.get(qolip(k) + "_eshik", []) if not q and not k in ochiq else []): tos.qosh(p + Vector2(t[0], t[1]).rotated(-a), t[2], t[3], a + t[4], Olam.bal(p.x, p.y) + t[5])
+		for t: Array in TOS[q[2] if q else bino(k)] + (TOS.get(bino(k) + "_eshik", []) if not q and not k in ochiq else []): tos.qosh(p + Vector2(t[0], t[1]).rotated(-a), t[2], t[3], a + t[4], Olam.bal(p.x, p.y) + t[5])
 
 func _qur(k: String) -> void:
 	if not qishloqlar.has(k):
-		shaharlar[k] = _shahar(k, Olam.joy(k), qolip(k))
+		shaharlar[k] = _shahar(k, Olam.joy(k), bino(k))
 		return
 	var q: Array = qishloqlar[k]
 	shaharlar[k] = shahar_yasa(q[2])
@@ -643,7 +644,7 @@ func _qishloqlar() -> void: # yo'l bo'ylab, tekis joylarda: har doim o'sha joyda
 const ESHIK := {"shahar": [47.44, 3.95, 9.2, preload("res://model/qamal_eshik.glb")], "qala": [30.35, 3.24, 7.58, preload("res://model/qamal_eshik.glb")],
 	"xitoy": [41.23, 4.4, 8.6, preload("res://model/qamalx_eshik.glb")], "rus": [45.58, 2.6, 6.8, preload("res://model/qamalr_eshik.glb")]} # z, yarim eni (asbob/ichkari.py D), ravoqni to'ldiradigan balandlik
 func ochiqmi(k: String) -> bool: # dushman shahrining darvozasi yopiq; ichida qolib ketgan bo'lsa qamalib qolmaydi
-	return not H.dushmanmi(H.egasi(k)) or Olam.joy(k).distance_to(tp) < ESHIK[qolip(k)][0] - 1.5
+	return not H.dushmanmi(H.egasi(k)) or Olam.joy(k).distance_to(tp) < ESHIK[bino(k)][0] - 1.5
 
 static func _tabaqa(e: int, och: bool) -> float: return (PI if e else 0.0) + (0.0 if not och else -1.5 if e else 1.5) # ichkariga ochiladi
 
@@ -702,6 +703,9 @@ static func shahar_yasa(tur: String, masjid := false) -> Node3D: # yaqin va uzoq
 		mi.material_override = _shahar_mat(2 if masjid else int(tur == "rus" or tur.begins_with("rq")))
 		mi.visibility_range_begin = ch[u]
 		mi.visibility_range_end = ch[u + 1]
+		if m.size() == 3 and u: # o'rta model ham uzoqda ertaroq yengillashadi
+			mi.set_meta("uzoq", ch[2])
+			mi.add_to_group("shahar_uzoq")
 		if m.size() == 3 and u < 2: # telefon ulgurmasa o'rta model yaqinroqdan boshlanadi: yaqin_masofa()
 			mi.set_meta("yaqin", ch[1])
 			mi.add_to_group("shahar_yaqin")
@@ -720,6 +724,10 @@ static func yaqin_masofa(t: SceneTree) -> void: # kod/asosiy.gd har soniyada cha
 		var r: float = m.get_meta("yaqin") * Jangchilar.lod
 		if m.visibility_range_begin > 0.0: m.visibility_range_begin = r
 		else: m.visibility_range_end = r
+	for m: MeshInstance3D in t.get_nodes_in_group("shahar_uzoq"):
+		var r: float = m.get_meta("uzoq") * Jangchilar.lod
+		if m.visibility_range_end > 0.0: m.visibility_range_end = r
+		else: m.visibility_range_begin = r
 
 static var _sm: Array[ShaderMaterial] = []
 static func _shahar_mat(rus := 0) -> ShaderMaterial: # 0 sharq, 1 shimol yog'och me'morchiligi, 2 o'sha, cherkovsiz
@@ -1422,8 +1430,8 @@ func _ot_yur(dt: float, j: Vector2) -> void:
 	toxt = Jangchilar.toxta(toxt, 0.0 if havoda else (tez - t0) / maxf(dt, 0.001), tez, dt)
 	var oldin := Vector2(-sin(tyon), -cos(tyon))
 	tv = (oldin if tez < 1.0 or tv.length() < 0.5 else tv.normalized().slerp(oldin, 1.0 - exp(-lerpf(11.0, 4.5, sirpan) * dt))) * tez # og'ir gavda burilishda eski yo'nalishida bir oz suriladi
-	if tez > 14.0: kuch -= dt * 3.6 * (1.0 - 0.05 * Shaxs.qurol("ot")) * (1.0 + 2.0 * maxf(0.0, qiya))
-	else: kuch += dt * ((0.5 if tez > 8.0 else (2.6 if tez > 0.5 else 5.0)) - (2.0 * maxf(0.0, qiya) + 1.5 * suv) * minf(1.0, tez / 3.0)) # tepalik va suv ham charchatadi
+	if tez > 14.0: kuch -= dt * 3.6 * (1.0 + 2.0 * maxf(0.0, qiya)) / Shaxs.ot_chidam()
+	else: kuch += dt * ((0.5 if tez > 8.0 else (2.6 if tez > 0.5 else 5.0)) - (2.0 * maxf(0.0, qiya) + 1.5 * suv) * minf(1.0, tez / 3.0) / Shaxs.ot_chidam()) # tepalik va suv ham charchatadi
 	H.s.kuch_ot = clampf(kuch, 0.0, 100.0)
 	if kuch <= 0.0 and not charchadi:
 		charchadi = true
@@ -1574,7 +1582,7 @@ func _sakra() -> void:
 	uchdi = true
 	tvy = 3.9 if piyoda else 4.7 + tez * 0.07 # tez kelgan ot balandroq va uzoqroq sakraydi
 	if not piyoda:
-		H.s.kuch_ot -= 4.0
+		H.s.kuch_ot -= 4.0 / Shaxs.ot_chidam()
 		O.chal("pishqiriq", 0.3, 1.1)
 
 func _yem_ber() -> void: # otning oldiga bir quchoq o't tashlaydi
@@ -2251,6 +2259,8 @@ func och(nom: String, p := {}) -> void:
 	_saqla()
 	p.dunyo = true
 	H.asosiy.och(nom, p)
+
+func ot_tugma() -> void: _buyruq("ot") # kod/hud.gd tugmasi
 
 func _buyruq(n: String) -> void:
 	match n:

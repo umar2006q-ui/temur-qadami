@@ -91,6 +91,7 @@ static func material(nom: String, namlik: float) -> ShaderMaterial: # nom: model
 	mt.set_shader_parameter("klip", k)
 	mt.set_shader_parameter("ot", 1.0 if ot else 0.0)
 	mt.set_shader_parameter("temur", 1.0 if nom.begins_with("temur") or nom == "zirh" else 0.0)
+	if nom == "zirh": mt.set_shader_parameter("bosh_k", 1.0)
 	mt.set_shader_parameter("fuqaro", 1.0 if nom in FUQARO else 0.0)
 	mt.set_shader_parameter("yuzlar", 1.0 if nom in YUZLAR else 0.0)
 	mt.set_shader_parameter("namlik", namlik)

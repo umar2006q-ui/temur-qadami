@@ -4,7 +4,7 @@ const H = preload("res://kod/holat.gd")
 const Olam = preload("res://kod/olam.gd")
 const ENG := 5 # har qobiliyat, qurol va imoratning eng yuqori darajasi
 const QOBIL := {"jang": ["Jangovarlik", "Temurning zarbasi +10%, olgan jarohati -6%"], "buyruq": ["Sarkardalik", "Qo'shin ruhi jang boshida +3"], "siyosat": ["Siyosat", "Shaharlar boji +4%, sovg'a va elchilikdan munosabat ko'proq"]}
-const QUROL := {"qilich": ["Damashq po'lati qilichi", "zarbasi +12%", 90], "kamon": ["Shoxli murakkab kamon", "o'qi +15%", 70], "qalqon": ["Bug'doyrang temir qalqon", "to'silgan zarba yana kuchsizlanadi", 60], "ot": ["Otning zirhi", "ot 5% kam charchaydi va turtishi kuchliroq", 110]}
+const QUROL := {"qilich": ["Damashq po'lati qilichi", "zarbasi +12%", 90], "kamon": ["Shoxli murakkab kamon", "o'qi +15%", 70], "qalqon": ["Bug'doyrang temir qalqon", "to'silgan zarba yana kuchsizlanadi", 60], "ot": ["Otning zirhi", "ot 5% sekin charchaydi va turtishi kuchliroq", 110]}
 const BINO := {"devor": ["Devorni mustahkamlash", "garnizon +350", 500], "bozor": ["Usti yopiq bozor", "boj +15%", 450], "madrasa": ["Madrasa", "har 4 kunda 1 tajriba", 700], "ustaxona": ["Qurolsozlik ustaxonasi", "askar yollash 3% arzon", 600], "bog": ["Chorbog'", "har 5 kunda yurt mehri: atrofdagi davlatlar bilan +1", 550]}
 # Doimiy hamrohlar va ularning o'z tashvishi: [nomi, kim, foydasi, topshirig'i, sharti (tur, son), tugagach aytadigani]
 const HAMROH := {
@@ -28,6 +28,8 @@ static func qiyin() -> float: return [0.7, 1.0, 1.35][clampi(int(H.s.qiyin), 0, 
 
 # ---------- Jang ----------
 static func zarba(ogir: bool) -> float: return (1.0 + 0.1 * qobil("jang") + 0.12 * qurol("qilich")) * (1.0 + (foyda("oqbugo", 0.2) if ogir else 0.0))
+static func ot_chidam() -> float: return 1.0 + 0.2 * qurol("ot_kuch") + 0.05 * qurol("ot") # ot shuncha barobar sekin charchaydi; ot_kuch darajasi cheksiz
+static func ot_narx() -> int: return 120 + 60 * qurol("ot_kuch")
 static func oq() -> float: return 1.0 + 0.15 * qurol("kamon") + 0.05 * qobil("jang")
 static func jarohat(qalqon: bool) -> float: return qiyin() * (1.0 - 0.06 * qobil("jang")) * (1.0 - 0.12 * qurol("qalqon") if qalqon else 1.0)
 static func ruh() -> float: return 3.0 * qobil("buyruq") + foyda("joku", 4.0)

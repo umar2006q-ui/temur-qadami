@@ -27,19 +27,26 @@ func xabar(m: String, yaxshi: bool) -> void:
 	xab.append([m, 4.0, yaxshi])
 	if xab.size() > 3: xab.pop_front()
 
+const AMR := ["hujum", "ergash", "kut", "chekin"]
+func _yoy(burchak: float, uz := 172.0, r := 54.0) -> Array: # asosiy tugma atrofida: 90 tepasi, 180 chapi. Hamma ekranda bir xil tartib
+	return [Vector2(size.x - 128, size.y - 122) + Vector2.from_angle(-deg_to_rad(burchak)) * uz, r]
+
+func _amr() -> String: # qo'shinning hozirgi buyrug'i: tugmasi yonib turadi
+	for g in j.guruh: if g.tomon == 0 and not g.husayn and g.tirik > 0 and g.hol != "qoch": return g.amr if g.amr is String else ""
+	return ""
+
 func _joylar() -> Dictionary: # nom -> [markaz, radius]
 	var w := size.x
 	var h := size.y
-	var r := {"qilich": [Vector2(w - 128, h - 122), 82.0], "kamon": [Vector2(w - 292, h - 88), 58.0], "qalqon": [Vector2(w - 262, h - 226), 58.0],
-		"hujum": [Vector2(w - 392, 58), 36.0], "ergash": [Vector2(w - 302, 58), 36.0], "chekin": [Vector2(w - 212, 58), 36.0], "pauza": [Vector2(44, 44), 30.0],
-		"tepa": [Vector2(w - 212, 164), 36.0], "avto": [Vector2(w - 302, 164), 36.0], "sakra": [Vector2(w - 128, h - 268), 42.0]}
-	r["ot"] = [Vector2(w - 238, h - 340), 38.0]
-	if j.yarador_bor(): r["yarador"] = [Vector2(w - 342, h - 330), 42.0]
-	if j.get("tur") == "ov": r["lochin"] = [Vector2(w - 342, h - 330), 42.0]
-	if j.tpiy: r["ogir"] = [Vector2(w - 402, h - 190), 46.0]
-	if not j.qm: r["saf"] = [Vector2(w - 482, 58), 36.0]
-	if j.get("qm") and j.qm.mashina.size(): r["nishon"] = [Vector2(w - 482, 58), 36.0]
-	if j.has_method("_otsiz") and j._otsiz(): for n: String in ["hujum", "ergash", "chekin", "tepa", "avto", "saf"]: r.erase(n)
+	var r := {"qilich": [Vector2(w - 128, h - 122), 82.0], "kamon": _yoy(178), "qalqon": _yoy(134), "sakra": _yoy(90, 172, 46), "ot": _yoy(118, 300, 42), "pauza": [Vector2(44, 44), 30.0],
+		"tepa": [Vector2(w - 212, 58), 36.0], "avto": [Vector2(w - 302, 58), 36.0]}
+	if j.yarador_bor(): r["yarador"] = _yoy(146, 300, 42)
+	if j.get("tur") == "ov": r["lochin"] = _yoy(146, 300, 42)
+	if j.tpiy: r["ogir"] = _yoy(172, 300, 46)
+	if not j.qm: r["saf"] = [Vector2(w - 392, 58), 36.0]
+	if j.get("qm") and j.qm.mashina.size(): r["nishon"] = [Vector2(w - 392, 58), 36.0]
+	for i in 4: r[AMR[i]] = [Vector2((w - 245.0) / 2.0 + (i - 1.5) * 88.0, h - 66), 36.0] # qo'shin buyruqlari bitta qatorda, joystik bilan zarba tugmalari orasida
+	if j.has_method("_otsiz") and j._otsiz(): for n: String in AMR + ["tepa", "avto", "saf"]: r.erase(n)
 	return r
 
 func _input(e: InputEvent) -> void:
@@ -114,7 +121,7 @@ func _process(dt: float) -> void:
 	xab = xab.filter(func(x): return x[1] > 0.0)
 	queue_redraw()
 
-func _kalit() -> Array: return [bosilgan.values(), j.toq, j.tkamon_kut > 0.0, size, j.avto, j.tpiy, _tugma.keys()]
+func _kalit() -> Array: return [bosilgan.values(), j.toq, j.tkamon_kut > 0.0, size, j.avto, j.tpiy, _tugma.keys(), _amr()]
 
 func toxtat() -> void:
 	joy = Vector2.ZERO
@@ -191,11 +198,13 @@ func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 		"pauza":
 			for x: float in [-7.0, 7.0]: c.draw_line(m + Vector2(x, -10), m + Vector2(x, 10), Ui.QOGOZ, 5.0)
 		_:
+			if n == _amr(): c.draw_circle(m, r - 3.0, Color(0.5, 0.36, 0.1, 0.9))
 			var t: Array = {"hujum": [Vector2(0, 0.45), Vector2(0, -0.45), Vector2(-0.32, -0.1), Vector2(0, -0.45), Vector2(0.32, -0.1)],
 				"chekin": [Vector2(0, -0.45), Vector2(0, 0.45), Vector2(-0.32, 0.1), Vector2(0, 0.45), Vector2(0.32, 0.1)],
+				"kut": [Vector2(-0.35, -0.35), Vector2(0.35, -0.35), Vector2(0.35, 0.1), Vector2(0.0, 0.5), Vector2(-0.35, 0.1), Vector2(-0.35, -0.35)], # qalqon
 				"ergash": [Vector2(-0.35, 0.35), Vector2(0, -0.05), Vector2(0.35, 0.35), Vector2(0, -0.05), Vector2(0, -0.45)]}[n]
 			_chiziq(c, m, r, t)
-			_yoz(c, m + Vector2(0, r + 20), {"hujum": "Hujum", "chekin": "Chekin", "ergash": "Ergash"}[n], 18, Ui.QOGOZ)
+			_yoz(c, m + Vector2(0, r + 20), {"kut": "To'xta", "hujum": "Hujum", "chekin": "Chekin", "ergash": "Ergash"}[n], 18, Ui.QOGOZ)
 
 func _sakra_belgi(c: CanvasItem, m: Vector2, r: float) -> void:
 	c.draw_arc(m + Vector2(0, r * 0.28), r * 0.5, PI * 1.05, PI * 1.95, 18, Ui.QOGOZ, 4.0, true)

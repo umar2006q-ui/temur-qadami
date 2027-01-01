@@ -161,6 +161,7 @@ var oyoq := 0.0 # 0 otda, 1 piyoda: kamera shunga qarab yaqinlashadi
 var tog_ir := false # hozirgi zarba og'ir
 var tchap := 0.0 # chap berish: shu vaqt ichida zarba tegmaydi
 var tturt := 0.0 # ot turtgandan keyingi tanaffus
+var tushadi := false # tushish bosildi: ot avval to'xtaydi
 var tmin := 0.0 # 1 egarda, 0 yerda; tmin_y: +1 minyapti, -1 tushyapti
 var tmin_y := 0
 var ot := [Vector2.ZERO, 0.0, 0.0, 0.0] # egasiz oti: joyi, yo'nalishi, fazasi, tezligi
@@ -1787,7 +1788,9 @@ func _temur(dt: float) -> void:
 	else:
 		var j: Vector2 = hud.joy
 		var ist := Vector2.ZERO
-		if j.length() > 0.12:
+		if tushadi:
+			if tv.length() <= 3.0: return ot_tugma()
+		elif j.length() > 0.12:
 			ist = j.rotated(-kyon) * 11.5 * (1.0 - 0.6 * yer.loy(tp.x, tp.y)) * (0.6 if qalqon else 1.0)
 		elif avto and bosqich == "jang": ist = _temur_avto() * 11.5 * (1.0 - 0.6 * yer.loy(tp.x, tp.y))
 		if nishon: tv = tv.move_toward(ist, 15.0 * dt)
@@ -2042,7 +2045,10 @@ func ot_tugma() -> void: # tushadi, minadi yoki hushtak chaladi
 		return hud.xabar("Devor ustidasiz" if tdev else "Pastga tushdingiz", true)
 	if tdev: return hud.xabar("Tushish uchun narvon yoki zinaga boring", false)
 	if not tpiy:
-		if tv.length() > 3.0: return hud.xabar("Tushish uchun otni sekinlating", false)
+		if tv.length() > 3.0: # ot o'zi to'xtaydi, keyin tushadi
+			tushadi = true
+			return
+		tushadi = false
 		tpiy = true
 		ot = [tp, tyon, tfaza, 0.0]
 		ot_kel = false

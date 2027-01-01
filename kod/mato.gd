@@ -4,6 +4,8 @@ extends RefCounted
 const NX := 7 # yelka bo'ylab
 const NY := 8 # pastga
 const QADAM := 1.0 / 60.0
+var h := QADAM # shu kadrdagi qadam: kadr vaqti teng bo'linadi, aks holda 25-50 kadrda mato oldinga silkinardi
+var h0 := QADAM
 const TEZKOR := 7.0 # m/s: bundan tez shamolda ham plash bayroqdek qotib turmaydi
 var p := PackedVector3Array() # dunyo koordinatasida
 var o := PackedVector3Array() # oldingi qadamdagi joyi
@@ -22,6 +24,7 @@ var qalin := 0.0 # jangovar zirh to'ndan qalinroq: plash uning ustidan tushadi
 var ichki_y := PackedVector3Array()
 const VAZN := [[0.6, 0.4, 0.0], [0.0, 1.0, 0.0], [0.0, 0.94, 0.06], [0.0, 0.33, 0.67]] # modelda plash qatorlarining 1, 17, 18-suyakka vazni; pastrog'i faqat 18
 # suyaklar
+static var _sj := {} # model nomi -> [eni, RGBAH baytlari]
 var S: PackedFloat32Array
 var eni := 0
 var asos: PackedVector3Array
@@ -39,7 +42,9 @@ static func tinch(s: float, v: float) -> Vector3: # shader/odam.gdshader plash0(
 	return Vector3(s * (0.25 + 0.075 * smoothstep(0.0, 0.3, v) + 0.045 * smoothstep(0.5, 1.0, v)), 1.42 - 1.27 * v, zc - (zc - 0.015 - 0.125 * v) * pow(absf(s), 2.2))
 
 func _init(m: ArrayMesh) -> void:
-	var im: Image = m.get_meta("suyak").get_image().duplicate()
+	if _sj.is_empty(): _sj = FileAccess.open_compressed("res://malumot/suyak.bin", FileAccess.READ, FileAccess.COMPRESSION_ZSTD).get_var()
+	var q: Array = _sj[m.resource_path.get_file().get_basename()] # teksturadan o'qib bo'lmaydi: asbob/suyak.gd
+	var im := Image.create_from_data(q[0], q[1].size() / 8 / q[0], false, Image.FORMAT_RGBAH, q[1])
 	im.convert(Image.FORMAT_RGBAF)
 	S = im.get_data().to_float32_array()
 	eni = im.get_width()
@@ -162,10 +167,13 @@ func yur(dt: float, t: Transform3D, otda_: bool, y: float, faza: float, zarba: f
 		o = p.duplicate()
 		eski = t
 		kor = 0.0
+		h = QADAM
 		for i in 24: _qadam(t, t, bosh, Vector3.ZERO)
-	vaqt = minf(vaqt + dt, QADAM * 3.0)
-	var n := int(vaqt / QADAM)
-	vaqt -= n * QADAM
+	vaqt = minf(vaqt + dt, 0.075)
+	var n := 0 if vaqt < QADAM * 0.7 else clampi(roundi(vaqt / QADAM), 1, 3)
+	if n:
+		h = vaqt / n
+		vaqt = 0.0
 	if yetak:
 		if not yetakda or qayta: ichki_y = PackedVector3Array(eski.affine_inverse() * p)
 		_yetakla(1.0 - exp(-14.0 * dt), t)
@@ -238,11 +246,13 @@ func _orqa(q: Vector3) -> float: # gavda va oyoqlarning orqa sirti: plash shunda
 
 func _qadam(t0: Transform3D, t: Transform3D, bosh: PackedVector3Array, shamol: Vector3) -> void:
 	var kuch := 0.55 + 0.45 * sin(sek * 0.9) + 0.25 * sin(sek * 2.3 + 1.0) # shabada bir tekis esmaydi
-	var qayt := 24.0 * (1.0 - smoothstep(1.0, 6.0, t.origin.distance_to(t0.origin) / QADAM)) if otda else 0.0 # ot sekinlasa, yana sag'riga yoyiladi
+	var qayt := 24.0 * (1.0 - smoothstep(1.0, 6.0, t.origin.distance_to(t0.origin) / h)) if otda else 0.0 # ot sekinlasa, yana sag'riga yoyiladi
+	var ish := h / h0 * pow(0.985, h / QADAM)
+	h0 = h
 	for i in range(NX, p.size()):
 		var x := p[i]
-		var v := (x - o[i]) * 0.985
-		var w := (shamol * kuch - v / QADAM).limit_length(TEZKOR) # matoga nisbatan havo oqimi
+		var v := (x - o[i]) * ish
+		var w := (shamol * kuch - v / h).limit_length(TEZKOR) # matoga nisbatan havo oqimi
 		var j := i % NX
 		var nr := (p[i + 1 if j < NX - 1 else i] - p[i - 1 if j > 0 else i]).cross(p[i - NX] - p[i + NX if i + NX < p.size() else i]).normalized()
 		var g := w.length()
@@ -251,7 +261,7 @@ func _qadam(t0: Transform3D, t: Transform3D, bosh: PackedVector3Array, shamol: V
 		a.y -= 9.8
 		if qayt > 0.0: a += (t * _yoyiq(i, bosh) - x) * qayt
 		o[i] = x
-		p[i] = x + v + a * QADAM * QADAM
+		p[i] = x + v + a * h * h
 	var q: PackedVector3Array = t.affine_inverse() * p
 	for i in NX: q[i] = bosh[i]
 	var oi := oq.inverse()

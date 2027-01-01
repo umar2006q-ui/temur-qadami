@@ -70,6 +70,9 @@ func _yur() -> void:
 		await _tik(H)
 		return quit()
 	if tak[0] == "musiqa": return _musiqa(H)
+	if tak[0] == "tugma":
+		await _tugma(H)
+		return
 	if tak[0] == "jism":
 		await _jism(H)
 		return
@@ -514,14 +517,23 @@ func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosi
 	for q: Array in [[120.0, 80.0], [120.0, 47.0], [120.0, 20.0], [90.0, 50.0], [60.0, 48.0], [60.0, 12.0]]: # ekran, telefon kuchi
 		A._shift.clear()
 		A._sabr = 60
+		A.eng_past = A.PAST
 		A.Jangchilar.lod = 1.0
 		root.scaling_3d_scale = 1.0
 		for i in 60: A._moslash(minf(q[1], A.maqsad(q[0])), A.maqsad(q[0]), q[0])
 		if A.maqsad(q[0]) != 60: print("XATO: kadr maqsadi 60 emas ", q, " ", A.maqsad(q[0]))
-		if root.scaling_3d_scale < 0.59: print("XATO: aniqlik 60% dan past ", q)
+		if root.scaling_3d_scale < (0.59 if q[1] > 35.0 else 0.49): print("XATO: aniqlik 60% dan past ", q)
 		if q[1] < 59.0 and A.Jangchilar.lod > 0.61: print("XATO: ulgurmayotgan telefonda uzoqdagilar yengillashmadi ", q)
 		for i in 200: A._moslash(A.maqsad(q[0]), A.maqsad(q[0]), q[0]) # yuk yengillashdi: hammasi qaytadi
 		if A.maqsad(q[0]) != roundi(q[0]) or root.scaling_3d_scale < 0.99 or A.Jangchilar.lod < 0.99: print("XATO: grafika qaytib ko'tarilmadi ", q, " ", A.maqsad(q[0]), " ", root.scaling_3d_scale)
+	A._shift.clear()
+	H.s.grafika = 3 # Ultra: tiniqlik tushishidan oldin silliqlash va soya xaritasi yengillashadi
+	A.Jangchilar.lod = 1.0
+	root.scaling_3d_scale = 1.0
+	A._sifat()
+	for i in 4: A._moslash(40.0, 60, 60.0)
+	if not A.Jangchilar.Yer.yengil or root.msaa_3d != Viewport.MSAA_2X or root.scaling_3d_scale < 0.99: print("XATO: Ultra tiniqlikdan oldin yengillashmadi ", root.scaling_3d_scale)
+	H.s.grafika = 2
 	A._shift.clear()
 	A.Jangchilar.lod = 1.0
 	root.scaling_3d_scale = 1.0
@@ -969,6 +981,97 @@ func _yuz() -> void: # har yozuvning har tovushi og'iz shakliga ega, b/p/m da la
 	if m_soni < 50 or yopiq < m_soni * 0.95: print("XATO: b, p, m da lab yopilmadi: ", yopiq, "/", m_soni)
 	if Y.tovushlar("O'g'lim, shoh!") != "wktim___xoh___": print("XATO: matndan tovush: ", Y.tovushlar("O'g'lim, shoh!"))
 	print("Qoida yuz ga ", Y.lab.size(), " yozuv, lab yopilishi ", yopiq, "/", m_soni)
+	quit()
+
+func _bosh(j, n: String) -> void: # tugmani haqiqiy barmoq hodisasi bilan bosadi
+	for b: bool in [true, false]:
+		var e := InputEventScreenTouch.new()
+		e.index = 7
+		e.pressed = b
+		e.position = j.hud.get_global_transform_with_canvas() * j.hud._joylar()[n][0]
+		j.hud._input(e)
+
+func _tugma(H) -> void: # har ekranda tugmalar ustma-ust tushmaydi, hammasi bosiladi, otdan tushib-minadi; otni kuchaytirish chidamlilik beradi
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"otliq": 40, "kamonchi": 20, "nayzachi": 20, "oltin": 5000, "organdi": true, "dunyo_organdi": true}, true)
+	var A = load("res://oyin.tscn").instantiate()
+	root.add_child(A)
+	A.set_process(false)
+	var tek := func(j, nima: String) -> void:
+		var eski: Vector2 = j.hud.size
+		for en: float in [1280.0, 1440.0, 1600.0, 1700.0]:
+			j.hud.size = Vector2(en, 720)
+			var t: Dictionary = j.hud._joylar()
+			for a: String in t:
+				if a != "xarita" and not Rect2(0, 0, en, 720).encloses(Rect2(t[a][0] - Vector2.ONE * t[a][1], Vector2.ONE * 2.0 * t[a][1])): print("XATO: tugma ekrandan chiqib ketdi ", nima, " ", en, " ", a)
+				if t[a][0].distance_to(Vector2(150, 580)) < t[a][1] + 78.0: print("XATO: tugma joystik ustida ", nima, " ", en, " ", a)
+				for b: String in t: if a < b and t[a][0].distance_to(t[b][0]) < t[a][1] + t[b][1]: print("XATO: tugmalar ustma-ust ", nima, " ", en, " ", a, " ", b)
+		j.hud.size = eski
+	A.och("dunyo")
+	var j = A.joriy
+	j.toxta = 1e9
+	for i in 20: await process_frame
+	j.yol_ch = PackedVector2Array([j.tp + Vector2(200, 0)])
+	j.yaqin = "kesh"
+	tek.call(j, "dunyo otda")
+	_bosh(j, "sakra")
+	_bosh(j, "chop")
+	_bosh(j, "chop")
+	for i in 60: await process_frame
+	_bosh(j, "ot")
+	for i in 160: await process_frame
+	if not j.piyoda or j.min_y: print("XATO: dunyoda tugma bilan otdan tushmadi")
+	H.s.kuch_ot = 50.0
+	tek.call(j, "dunyo piyoda")
+	_bosh(j, "yem")
+	_bosh(j, "olov")
+	_bosh(j, "ot")
+	for i in 300: await process_frame
+	if j.piyoda: print("XATO: dunyoda tugma bilan otga minmadi")
+	var sarf := []
+	for n: int in [0, 5, 20]: # otni kuchaytirish
+		load("res://kod/shaxs.gd").x().qurol["ot_kuch"] = n
+		H.s.kuch_ot = 100.0
+		for i in 40:
+			j.tez = 17.0
+			j.hud.joy = Vector2(0, -1)
+			j.chop = true
+			j._ot_yur(0.05, j.hud.joy)
+		sarf.append(100.0 - H.s.kuch_ot)
+	if not (sarf[0] > sarf[1] * 1.6 and sarf[1] > sarf[2] * 1.6): print("XATO: otni kuchaytirish chidam bermadi ", sarf)
+	j.hud.joy = Vector2.ZERO
+	A.och("jang", {"joy": "ilyos"})
+	j = A.joriy
+	await process_frame
+	j.boshla()
+	for i in 20: await process_frame
+	tek.call(j, "jang otda")
+	for n: String in j.hud.AMR:
+		_bosh(j, n)
+		if j.hud._amr() != n: print("XATO: buyruq o'tmadi ", n, " ", j.hud._amr())
+	_bosh(j, "saf")
+	j.tp = Vector2(60, 90)
+	j.hud.joy = Vector2(0, -1)
+	j.kyon = PI / 2
+	for i in 30: await process_frame
+	var v0: float = j.tv.length()
+	_bosh(j, "ot") # yugurib ketayotib: ot o'zi to'xtaydi
+	for i in 100: await process_frame
+	j.hud.joy = Vector2.ZERO
+	if not j.tpiy: print("XATO: jangda tugma bilan otdan tushmadi ", v0)
+	tek.call(j, "jang piyoda")
+	for n: String in ["qilich", "ogir", "kamon", "qalqon", "sakra", "avto", "avto", "ot"]:
+		_bosh(j, n)
+		await process_frame
+	A.och("saroy")
+	for i in 400:
+		await process_frame
+		if A.joriy != j and A.joriy.get("hud"): break
+	j = A.joriy
+	for i in 5: await process_frame
+	j.yaqin_ish = ["a", 0, "b"]
+	tek.call(j, "saroy")
+	print("Qoida tugma ga sarf %.1f / %.1f / %.1f, jang tezligi %.1f" % [sarf[0], sarf[1], sarf[2], v0])
 	quit()
 
 func _piyoda(H) -> void: # nayzachi otliqni to'xtatadi, qalqonchi o'qni to'sadi, saf himoyasi, Temur tushadi, uradi, chap beradi, minadi

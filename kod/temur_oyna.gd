@@ -95,6 +95,11 @@ static func _qurol(v: VBoxContainer, qayta: Callable) -> void:
 			Shaxs.x().qurol[k] = n + 1
 			H.saqla()
 			qayta.call("qurol"), n < Shaxs.ENG and H.s.oltin >= narx)
+	_satr(v, "Otni kuchaytirish: %d-daraja\nChidamliligi +%d%%. Har daraja yana +20%%, chegarasi yo'q." % [Shaxs.qurol("ot_kuch"), roundi(Shaxs.ot_chidam() * 100.0) - 100], "%d oltin" % Shaxs.ot_narx(), func():
+		if not _ol(Shaxs.ot_narx()): return
+		Shaxs.x().qurol["ot_kuch"] = Shaxs.qurol("ot_kuch") + 1
+		H.saqla()
+		qayta.call("qurol"), H.s.oltin >= Shaxs.ot_narx())
 	var sv: Array = load("res://kod/bozor.gd").SOVUT
 	var s := int(H.s.sovut)
 	_satr(v, "Zirh: %d / %d\nHar daraja: jarohat 10%% kamayadi. Jangda Temur zirh va dubulg'ada chiqadi." % [s, sv.size()], "%d oltin" % sv[s] if s < sv.size() else "Eng yaxshisi", func():

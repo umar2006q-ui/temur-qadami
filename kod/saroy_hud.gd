@@ -10,8 +10,8 @@ func _ready() -> void:
 func _joylar() -> Dictionary:
 	var w := size.x
 	var h := size.y
-	var r := {"chop": [Vector2(w - 118, h - 118), 62.0], "reja": [Vector2(w - 60, 60), 40.0], "uy": [Vector2(w - 158, 60), 40.0]}
-	if j.yaqin or j.yaqin_ish: r["ish"] = [Vector2(w - 268, h - 178), 60.0]
+	var r := {"chop": [Vector2(w - 128, h - 122), 76.0], "reja": [Vector2(w - 60, 60), 40.0], "uy": [Vector2(w - 158, 60), 40.0]}
+	if j.yaqin or j.yaqin_ish: r["ish"] = _yoy(134, 190, 58)
 	return r
 
 func _kalit() -> Array: return [_tugma.keys(), bosilgan.values(), j.chop, size, j.yaqin.get("nom", ""), j.yaqin_ish]

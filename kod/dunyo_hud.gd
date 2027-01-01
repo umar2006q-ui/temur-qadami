@@ -16,14 +16,12 @@ func _ready() -> void:
 func _joylar() -> Dictionary:
 	var w := size.x
 	var h := size.y
-	var r := {"chop": [Vector2(w - 118, h - 118), 70.0], "xarita": [Vector2(w - 112, 112), 80.0], "uy": [Vector2(w - 262, 58), 40.0]}
+	var r := {"chop": [Vector2(w - 128, h - 122), 76.0], "xarita": [Vector2(w - 112, 112), 80.0], "uy": [Vector2(w - 262, 58), 40.0], "ot": _yoy(134, 172, 48), "sakra": _yoy(178, 172, 46)}
 	kx.position = Vector2(w - 206, 18) # bosilsa, katta xarita ochiladi
-	r["ot"] = [Vector2(w - 262, h - 160), 44.0]
-	r["sakra"] = [Vector2(w - 362, h - 160), 40.0]
-	if j.piyoda: r["olov"] = [Vector2(w - 262, h - 272), 40.0]
-	if j.piyoda and not j.yeydi and H.s.kuch_ot < 95.0 and j.tp.distance_to(j.otp) < 4.5: r["yem"] = [Vector2(w - 262, h - 52), 40.0]
-	if j.yol_ch.size() and not j.piyoda: r["avto"] = [Vector2(w - 262, h - 52), 40.0]
-	if not j.yaqin_toda.is_empty() or not j.yaqin_odam.is_empty() or not j.yaqin_qissa.is_empty() or j.yaqin_uy or not j.yaqin_aholi.is_empty() or j.yaqin_rasta or j.yaqin != "": r["ish"] = [Vector2(w - 118, h - 300), 58.0]
+	if j.piyoda: r["olov"] = _yoy(146, 300, 42)
+	if j.piyoda and not j.yeydi and H.s.kuch_ot < 95.0 and j.tp.distance_to(j.otp) < 4.5: r["yem"] = _yoy(172, 300, 42)
+	if j.yol_ch.size() and not j.piyoda: r["avto"] = _yoy(172, 300, 42)
+	if not j.yaqin_toda.is_empty() or not j.yaqin_odam.is_empty() or not j.yaqin_qissa.is_empty() or j.yaqin_uy or not j.yaqin_aholi.is_empty() or j.yaqin_rasta or j.yaqin != "": r["ish"] = [Vector2(w - 128, h - 314), 56.0]
 	return r
 
 func _kalit() -> Array: return [_tugma.keys(), bosilgan.values(), j.chop, j.avto, size, j.yaqin_toda.is_empty(), j.yaqin_odam.is_empty(), j.yaqin_qissa.is_empty(), j.yaqin_uy.is_empty(), j._aholi_oldin(), j.yaqin_rasta.is_empty(), j.piyoda, j.charchadi, _olovda(), j.piyoda and j.tp.distance_to(j.otp) < 4.5]
@@ -38,7 +36,7 @@ func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 		"avto":
 			if j.avto: c.draw_circle(m, r - 3.0, Color(0.5, 0.36, 0.1, 0.8))
 			_chiziq(c, m, r, [Vector2(-0.3, 0.5), Vector2(-0.05, 0.1), Vector2(0.3, -0.1), Vector2(0.05, -0.5)], Ui.OLTIN, 5.0)
-			_yoz(c, m + Vector2(-r - 46, 6), "Yo'ldan", 18, Ui.QOGOZ)
+			_yoz(c, m + Vector2(0, r + 18), "Yo'ldan", 17, Ui.QOGOZ)
 		"ot": # ot boshi
 			_chiziq(c, m, r, [Vector2(-0.42, 0.5), Vector2(-0.3, -0.05), Vector2(-0.02, -0.4), Vector2(0.06, -0.62), Vector2(0.16, -0.4), Vector2(0.52, 0.02), Vector2(0.4, 0.2), Vector2(0.08, 0.06), Vector2(0.2, 0.5)], Ui.QOGOZ if not j.piyoda else Ui.OLTIN, 4.0)
 			_yoz(c, m + Vector2(0, r + 18), "Tushish" if not j.piyoda else ("Minish" if j.tp.distance_to(j.otp) < 4.5 else "Otni chaqir"), 17, Ui.QOGOZ)
@@ -49,7 +47,7 @@ func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 		"yem": # bir bog' o't
 			for x: float in [-0.34, -0.12, 0.12, 0.34]: _chiziq(c, m, r, [Vector2(x * 0.35, 0.45), Vector2(x * 0.6, 0.0), Vector2(x * 1.5, -0.5)], Color(0.62, 0.8, 0.3), 4.0)
 			_chiziq(c, m, r, [Vector2(-0.24, 0.16), Vector2(0.24, 0.16)], Ui.OLTIN, 5.0)
-			_yoz(c, m + Vector2(-r - 48, 6), "O't berish", 18, Ui.QOGOZ)
+			_yoz(c, m + Vector2(0, r + 18), "O't berish", 17, Ui.QOGOZ)
 		"uy":
 			_chiziq(c, m, r, [Vector2(-0.5, 0.4), Vector2(-0.42, -0.05), Vector2(0, -0.45), Vector2(0.42, -0.05), Vector2(0.5, 0.4), Vector2(-0.5, 0.4)])
 			_yoz(c, m + Vector2(0, r + 20), "Qarorgoh", 18, Ui.QOGOZ)
@@ -70,10 +68,10 @@ func _draw() -> void:
 	if "ish" in _tugma:
 		var t: Vector2 = _tugma.ish[0]
 		var uyda: bool = j.yaqin_toda.is_empty() and j.yaqin_qissa.is_empty() and j.yaqin_odam.is_empty()
-		if uyda and not j.yaqin_rasta and j._aholi_oldin(): _yoz(self, t + Vector2(0, 84), j.yaqin_aholi.o.get("lavozim", j.yaqin_aholi.o.azo.nom) if j.yaqin_aholi.o.ish != "imom" else "Imom", 20, Ui.QOGOZ)
+		if uyda and not j.yaqin_rasta and j._aholi_oldin(): _yoz(self, t + Vector2(0, 78), j.yaqin_aholi.o.get("lavozim", j.yaqin_aholi.o.azo.nom) if j.yaqin_aholi.o.ish != "imom" else "Imom", 20, Ui.QOGOZ)
 		elif uyda and (j.yaqin_rasta or j.yaqin_uy):
-			_yoz(self, t + Vector2(0, 84), j.Bozor.RASTA[j.yaqin_rasta[1]][0] if j.yaqin_rasta else j.yaqin_uy[3].nom, 20, Ui.QOGOZ)
-		else: _yoz(self, t + Vector2(0, 84), "Suhbat" if j.yaqin_toda.is_empty() and not j.yaqin_qissa.is_empty() else (j.ODAM[j.yaqin_odam.tur][2] if not j.yaqin_odam.is_empty() else Olam.J.joy[j.yaqin].nom) if j.yaqin_toda.is_empty() else "%s: %d" % [Olam.J.davlat[j.yaqin_toda.davlat].nom, j.yaqin_toda.n], 20, Ui.OLTIN)
+			_yoz(self, t + Vector2(0, 78), j.Bozor.RASTA[j.yaqin_rasta[1]][0] if j.yaqin_rasta else j.yaqin_uy[3].nom, 20, Ui.QOGOZ)
+		else: _yoz(self, t + Vector2(0, 78), "Suhbat" if j.yaqin_toda.is_empty() and not j.yaqin_qissa.is_empty() else (j.ODAM[j.yaqin_odam.tur][2] if not j.yaqin_odam.is_empty() else Olam.J.joy[j.yaqin].nom) if j.yaqin_toda.is_empty() else "%s: %d" % [Olam.J.davlat[j.yaqin_toda.davlat].nom, j.yaqin_toda.n], 20, Ui.OLTIN)
 	# kompas: tomonlar, yaqin joylar va manzil
 	var y := 62.0
 	var x0 := w * 0.5 - 250.0

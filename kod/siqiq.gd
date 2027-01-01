@@ -1,11 +1,12 @@
 extends RefCounted
 # Katta teksturalar paketda siqilgan holda turadi (siqiq/*.z, asbob/siq.py): GitHub 100 MiB dan katta faylni olmaydi. Kompyuterda oddiy fayl o'qiladi
 static var bor := {}
+static var EDITOR := OS.has_feature("editor") # telefonda teksturani qaytarib o'qib bo'lmaydi: siqilmagan 8 bitli nusxa chiqadi
 static var yarim := false # Tejamkor grafika: tekstura yarim o'lchamda, xotirasi 4 barobar kam (kod/asosiy.gd _yangi)
 const TOLIQ := ["dunyo_n.png", "dunyo_m.png", "dunyo_r.jpg"] # rasm emas, dunyo ma'lumoti: kichraymaydi
 
 static func rasm(nom: String, yarmi := false) -> Texture: # yarmi: shu grafikada yarim o'lchamdagisi yetadi
-	if yarmi and not yarim:
+	if yarmi and not yarim and (EDITOR or FileAccess.file_exists("res://siqiq/%s.z" % nom)):
 		var k := nom + "/2"
 		if not bor.has(k):
 			var i: Image = _och(nom)[0]
@@ -17,7 +18,7 @@ static func rasm(nom: String, yarmi := false) -> Texture: # yarmi: shu grafikada
 			bor[nom] = ImageTexture.create_from_image(l[0]) if l.size() == 1 else _massiv(l)
 		else:
 			bor[nom] = load("res://rasm/" + nom)
-			if yarim and bor[nom] is Texture2D and not bor[nom].get_image().is_compressed(): bor[nom] = ImageTexture.create_from_image(_kichik(bor[nom].get_image()))
+			if EDITOR and yarim and bor[nom] is Texture2D and not bor[nom].get_image().is_compressed(): bor[nom] = ImageTexture.create_from_image(_kichik(bor[nom].get_image()))
 	return bor[nom]
 
 static func qavat(nomlar: Array) -> Texture2DArray: # bir o'lchamdagi rasmlar bitta teksturada: shader kamroq tekstura band qiladi

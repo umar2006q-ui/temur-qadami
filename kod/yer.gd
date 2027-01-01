@@ -24,6 +24,7 @@ static var tun := 0.0 # 0 kunduz, 1 tun
 var tuman := 0.0021
 var atrof := 1.0
 static var zich := 1.0 # yaqin o't maydoni: telefon ulgurmasa torayadi
+static var yengil := false # Ultra telefonga og'irlik qildi: kod/asosiy.gd _sifat()
 var shamol := 0.4
 var fasl_mat: Array[ShaderMaterial] = [] # faslga qarab o'zgaradigan boshqa materiallar
 var qor: MultiMeshInstance3D
@@ -343,7 +344,7 @@ func _osmon(ob: String) -> void:
 	muhit.fog_aerial_perspective = 0.35
 	muhit.glow_enabled = H.s.grafika > 0
 	muhit.glow_intensity = 0.5
-	muhit.ssao_enabled = H.s.grafika == 3 # burchak, ravoq va oyoq ostidagi yumshoq soya
+	muhit.ssao_enabled = H.s.grafika == 3 and not yengil # burchak, ravoq va oyoq ostidagi yumshoq soya
 	muhit.ssao_radius = 1.4
 	muhit.ssao_intensity = 2.2
 	muhit.glow_bloom = 0.04
