@@ -78,4 +78,14 @@ func _yur() -> void:
 		for k in ["gavda", "oyoq", "qo'l"]: t += "  %s %.1f%% (eng %.1f sm, %s)" % [k, 100.0 * kir.get(k, 0) / maxf(1, son.get(k, 0)), eng.get(k, 0.0) * 100, joyi.get(k, "")]
 		print(t)
 		for k in eng: if (100.0 * kir[k] / son[k] > 12.0 if x[0] == "min" else eng[k] > 0.06): print("XATO: plash ", x[0], " da ", k, " ichiga kirdi")
+	var j = J.new() # zirh va to'n bir fazada nafas oladi
+	root.add_child(j)
+	j.qosh("temurp", 0, 4, 0.0)
+	j.zirh = true
+	j.boshla()
+	j.chiz("temurp0", 0, 0, 0.0, 0, 0.0, 1.0, 0, 0, 0.72, 0.13, 0.0, 0.0, 0.0)
+	j.tugat()
+	var tin = j.mat.temur.get_shader_parameter("tin_")
+	if tin == null or j.mat.zirh.get_shader_parameter("tin_") != tin: print("XATO: zirh to'ndan boshqa fazada")
+	j.free()
 	quit()

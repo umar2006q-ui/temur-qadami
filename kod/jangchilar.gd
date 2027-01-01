@@ -245,6 +245,7 @@ func chiz(kalit: String, daraja_: int, x: float, y: float, z: float, yon: float,
 		if yashir or olim >= 2.0: bl += 4.0
 		if temur: mato.qalin = 0.045 if zirh else 0.0
 		if temur: mato.yur(get_process_delta_time(), Transform3D(Vector3(tr[0], tr[4], tr[8]), Vector3(tr[1], tr[5], tr[9]), Vector3(tr[2], tr[6], tr[10]), Vector3(x, tr[7], z)), ot, tez, faza, zarba, olim, a, boyin if zarba <= 0.0 else 0.0, mat.temur, shamol)
+		if temur and zirh: mat.zirh.set_shader_parameter("tin_", mat.temur.get_shader_parameter("tin_")) # zirh to'n bilan bir xil nafas oladi, aks holda to'n sovutni teshadi
 		if ot and zarba <= 0.0 and boyin != 0.0: zarba = boyin * 0.5 - 1.0
 		var b: PackedFloat32Array = q[bufer]
 		b.append_array(tr)
