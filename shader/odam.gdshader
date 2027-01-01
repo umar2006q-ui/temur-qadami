@@ -167,6 +167,14 @@ void vertex() {
 		vj.z -= w * 0.15 * max(0.0, VERTEX.z + 0.147);
 		vj.y -= w * (0.009 + 0.11 * max(0.0, VERTEX.z + 0.05));
 	}
+	if (ot > 0.5 && ib.x == 3) { // dum: uchi ildizidan kechikadi, chopganda yoy bo'lib hilpiraydi
+		float l = clamp((1.43 - VERTEX.y) / 1.23, 0.0, 1.0), te = smoothstep(0.5, 1.9, y), tq = TIME * (1.6 + 5.0 * te) + xos * 9.0;
+		float g1 = l * (0.25 * te + (0.05 + 0.13 * te) * sin(tq * 1.7 - l * 3.5)), g2 = l * ((0.10 + 0.10 * te) * sin(tq - l * 2.6) - 0.5 * og);
+		vec3 o1 = vec3(0.0, 1.43, 0.86);
+		vj -= o1;
+		vj = vec3(vj.x, vj.y * cos(g1) - vj.z * sin(g1), vj.z * cos(g1) + vj.y * sin(g1));
+		vj = vec3(vj.x * cos(g2) - vj.y * sin(g2), vj.y * cos(g2) + vj.x * sin(g2), vj.z) + o1;
+	}
 	if (dubulga > 0.5 && ib.x == 2 && ib.y == 2) vj = asos[2];
 	if (yuzlar > 0.5 && (ib.x == 2 || ib.x == 1) && abs(VERTEX.x) < 0.12) { // bosh: kengligi, jag'i, burni, qoshi, soqoli
 		float yk = VERTEX.y - kozy, old = smoothstep(-0.02, -0.09, VERTEX.z), past = smoothstep(-0.015, -0.085, yk) * smoothstep(-0.30, -0.16, yk), w = float(ib.x == 2);
@@ -255,7 +263,7 @@ void vertex() {
 				v.z += tz * d * (0.10 * sin(TIME * 11.0 + VERTEX.y * 7.5 + VERTEX.x * 3.0 + xos * 20.0) + 0.045 * sin(TIME * 17.0 + VERTEX.y * 12.0 - VERTEX.x * 8.0));
 				v.x *= 1.0 - 0.30 * tz * d + 0.10 * tz * d * sin(TIME * 7.0 + VERTEX.y * 5.0);
 			}
-		} else if (s == 4) v.x += sin(TIME * 2.1 + xos * 9.0 + VERTEX.y * 3.0) * 0.05 * max(0.0, 1.2 - VERTEX.y);
+		} 
 		float mw = mato && (s == 17 || s == 18) ? mato_bor : 0.0;
 		p += w * mix(bur(q, v) + t, mp, mw);
 		n += w * mix(bur(q, nv), mr * NORMAL, mw);
@@ -294,6 +302,7 @@ void fragment() {
 	}
 	float l = dot(c, vec3(0.3, 0.55, 0.15)), teri = yz ? smoothstep(0.02, 0.08, c.r) : 0.0;
 	if (ot > 0.5) {
+		if (UV.x > 0.594 && UV.y > 0.406) c *= 0.62; // yol va dum: qorasi kulrang ko'rinmasin
 		if (o.r > 0.7) c = mix(c, min(textureLod(rasm, UV, 5.0).rgb, vec3(0.12, 0.048, 0.022)), orqa);
 		if (tus.x >= 0.0) c = mix(c, tus * clamp(0.25 + l * 7.0, 0.3, 2.2), o.r * 0.92 * smoothstep(0.30, 0.16, l));
 	} else if (temur < 0.5) {

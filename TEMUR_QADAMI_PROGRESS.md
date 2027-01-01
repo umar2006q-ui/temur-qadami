@@ -269,6 +269,13 @@ To'liq to'plam (yangi `uy` sinovi bilan) xatosiz tugadi, karvon sinovi 14 dan 14
 ## Sinov natijasi (0.25)
 To'liq to'plam xatosiz tugadi. Undan keyin faqat bitta narsa o'zgardi: hamrohlar kutayotgan voqea odamiga joy beradi (`kod/dunyo.gd`); shundan so'ng `hamroh`, `qissa`, `tosiq samarqand` qayta o'tdi. Karvon sinovi 14 dan 14. Yig'ilgan paketdan menyu, saroy va dunyo ochildi. Ot tumshug'i o'tlaganda yerdan ~0,2 m (oldin 1,25 m). Telefonda o'lchanmagan.
 
+## 0.49: ot modeli, dum, plash, piyoda yurish
+
+- **Ot**: `asbob/odam/ot_yangi.py` (kirish: 0.48 dagi `ot.res`, qayta ishlangan modelga ikkinchi marta qo'llanmaydi). Tartib: `ot_ol.gd -- ol` -> `ot_yangi.py` -> `ot_ol.gd -- yoz`. Suyaklar o'zgarmagan, `suyak.bin` bir xil chiqadi. Uchburchak: 21936/3098/830/615 -> 23636/3562/806/603.
+- **Dum**: `shader/odam.gdshader` da (suyak 3): egilish ildizdan uchga o'sadi, tezlik va burilishga bog'liq.
+- **Plash dog'i**: suratga bosilgan soya edi; `asbob/odam/plash_toza.py` (oddiy va Ultra surat).
+- **Piyoda**: `_piyoda_yur` da gavda qiyalikka qarab engashadi. Yurish/yugurish kliplari avval ham bor edi, lekin otdan tushish 0.48 gacha ishlamagani uchun ko'rinmasdi.
+
 ## 0.48: telefondagi xatolar, tugmalar, Ultra tezligi, otni kuchaytirish
 
 - **Otdan tushish**: `kod/hud.gd` `ot_tugma()` ni chaqiradi, u faqat `jang.gd` da bor edi; endi `dunyo.gd` da ham bor. Jangda tez ketayotganda bosilsa ot o'zi to'xtaydi (`tushadi`).

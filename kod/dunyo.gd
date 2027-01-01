@@ -1476,7 +1476,7 @@ func _piyoda_yur(dt: float, j: Vector2) -> void:
 	if ist == Vector2.ZERO and tv.length() < 0.08: tv = Vector2.ZERO
 	var t0 := tez
 	tez = tv.length()
-	gavda = lerpf(gavda, clampf((tez - t0) / maxf(dt, 0.001) * 0.016, -0.09, 0.08) + 0.055 * smoothstep(2.4, 5.6, tez), minf(1.0, 7.0 * dt)) # tezlanganda oldinga, to'xtaganda orqaga
+	gavda = lerpf(gavda, clampf((tez - t0) / maxf(dt, 0.001) * 0.016, -0.09, 0.08) + 0.055 * smoothstep(2.4, 5.6, tez) + (clampf(Olam.qiya(tp).dot(tv) * 0.045, -0.10, 0.14) if yerda else 0.0), minf(1.0, 7.0 * dt)) # tezlanganda oldinga, to'xtaganda orqaga; tepaga chiqsa engashadi, pastga tushsa orqaga tashlanadi
 	ogish = lerpf(ogish, clampf(burt * tez * 0.009, -0.11, 0.11), minf(1.0, 7.0 * dt)) # burilishda ichkariga
 	if tez > 0.25 and yerda:
 		var fr := wrapf(atan2(-tv.x, -tv.y) - tyon, -PI, PI)
