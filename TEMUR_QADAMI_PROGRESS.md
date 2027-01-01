@@ -269,6 +269,14 @@ To'liq to'plam (yangi `uy` sinovi bilan) xatosiz tugadi, karvon sinovi 14 dan 14
 ## Sinov natijasi (0.25)
 To'liq to'plam xatosiz tugadi. Undan keyin faqat bitta narsa o'zgardi: hamrohlar kutayotgan voqea odamiga joy beradi (`kod/dunyo.gd`); shundan so'ng `hamroh`, `qissa`, `tosiq samarqand` qayta o'tdi. Karvon sinovi 14 dan 14. Yig'ilgan paketdan menyu, saroy va dunyo ochildi. Ot tumshug'i o'tlaganda yerdan ~0,2 m (oldin 1,25 m). Telefonda o'lchanmagan.
 
+## 0.51: ikki rejim, o'yin ichidagi sozlama, yengil O'rta grafika
+
+- **Rejim**: `H.s.rejim` "hikoya" | "ochiq", saqlov alohida (`user://rejim_*.json`). Voqealar bir martadan, yengilgan hikoya qarorgohlari yo'qoladi (`H.yoqolgan`).
+- **Ekranlar** (`kod/asosiy.gd`): dunyo saqlab turiladi (`dunyo_k`, xotirasi >= 7 GB telefonda), qaytish yuklanishsiz; xarita ochiq ekran ustida (`ostki`, `yop_xarita`). "Davlatim" oynasi `kod/davlat.gd`, sozlama `kod/sozlama.gd`, `sozlandi()` grafikani darrov almashtiradi.
+- **O'rta grafika**: shaderlar `#ifdef YENGIL` (`Siqiq.soda`), 0,75 tiniqlik, 1536 soya. Serverda (llvmpipe) kadr ikki barobar yengil; telefonda FPS hali tasdiqlanmagan.
+- **Saroy**: suhbat oynasi past, yuz ochiq, eshik tirqishi yopildi; Sarkardalar: bo'sh / yurishda. Xaritada sarkarda yo'lning qayerida ekani ko'rinadi.
+- **Sinov (1 daqiqa)**: skript vaqti chizishsiz o'lchanadi, har sinov o'z yonidagi holat bilan solishtiriladi.
+
 ## 0.50: xarita to'ldirildi (egasi so'ragan, 01.01.2027)
 
 - 191 -> 290 joy, 72 -> 120 davlat, 272 -> 512 yo'l, 193 -> 277 qishloq. Dunyo chegarasi o'zgarmagan (26-121 sharqiy uzunlik, 28-60 shimoliy kenglik).

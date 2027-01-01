@@ -59,7 +59,7 @@ func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 			_yoz(c, m + Vector2(0, r + 20), "Reja", 18, Ui.QOGOZ)
 		"uy":
 			_chiziq(c, m, r, [Vector2(-0.5, 0.4), Vector2(-0.42, -0.05), Vector2(0, -0.45), Vector2(0.42, -0.05), Vector2(0.5, 0.4), Vector2(-0.5, 0.4)])
-			_yoz(c, m + Vector2(0, r + 20), "Qarorgoh", 18, Ui.QOGOZ)
+			_yoz(c, m + Vector2(0, r + 20), "Chiqish", 18, Ui.QOGOZ)
 		"ish":
 			_chiziq(c, m, r, [Vector2(-0.5, -0.38), Vector2(0.5, -0.38), Vector2(0.5, 0.18), Vector2(0.0, 0.18), Vector2(-0.24, 0.45), Vector2(-0.24, 0.18), Vector2(-0.5, 0.18), Vector2(-0.5, -0.38)] if j.yaqin and (not j.yaqin_ish or j.yaqin.p.distance_to(j.tp) < j.yaqin_ish[1].distance_to(j.tp)) else [Vector2(-0.3, -0.1), Vector2(-0.3, 0.45), Vector2(0.35, 0.45), Vector2(0.42, -0.05), Vector2(0.0, -0.1), Vector2(0.0, -0.5), Vector2(-0.12, -0.5), Vector2(-0.12, 0.1)], Ui.OLTIN, 5.0)
 
@@ -75,11 +75,20 @@ func _draw() -> void:
 		var o: bool = j.yaqin and (not j.yaqin_ish or j.yaqin.p.distance_to(j.tp) < j.yaqin_ish[1].distance_to(j.tp))
 		_yoz(self, _tugma.ish[0] - Vector2(0, 76), j.yaqin.nom if o else j.yaqin_ish[2], 22, Ui.QOGOZ)
 	var k: Camera3D = j.kam
-	for o: Dictionary in j.odam: # yaqindagi odamlar ismi
+	var band: Array[Rect2] = [] # ismlar bir-birining ustiga tushmasin: yaqinrog'iniki qoladi
+	var tart: Array = j.odam.duplicate()
+	tart.sort_custom(func(a, b): return a.p.distance_squared_to(j.tp) < b.p.distance_squared_to(j.tp))
+	for o: Dictionary in tart: # yaqindagi odamlar ismi
 		var uz: float = o.p.distance_to(j.tp)
 		if uz > 7.0 or o.kim in ["soqchi", "xizmatkor", "kanizak"]: continue
 		var p := Vector3(o.p.x, o.h + (1.45 if o.amal == "otir" else 2.05), o.p.y)
-		if not k.is_position_behind(p): _yoz(self, get_global_transform_with_canvas().affine_inverse() * k.unproject_position(p), o.nom, 17, Color(Ui.QOGOZ, clampf((7.0 - uz) * 0.5, 0.0, 1.0)))
+		if k.is_position_behind(p): continue
+		var e: Vector2 = get_global_transform_with_canvas().affine_inverse() * k.unproject_position(p)
+		var en := Ui.MATN.get_string_size(o.nom, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+		var qut := Rect2(e.x - en / 2.0, e.y - 17.0, en, 22.0).grow(4.0)
+		if band.any(func(b): return b.intersects(qut)): continue
+		band.append(qut)
+		_yoz(self, e, o.nom, 17, Color(Ui.QOGOZ, clampf((7.0 - uz) * 0.5, 0.0, 1.0)))
 	_xabarlar()
 
 func _reja() -> void: # saroy rejasi: xonaga bosilsa, o'sha yerga o'tadi

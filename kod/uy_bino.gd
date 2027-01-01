@@ -196,7 +196,7 @@ func _uy_jihozi() -> void:
 			for i in 3: _sandiq(Vector2(9.9, 0.6 + i * 1.1), PI / 2, 0 if kasb == "olim" else 1 + i)
 			for x: float in [2.3, 3.4]: _kuza(Vector3(x, 0, 2.9), 0.8, Color(0.10, 0.28, 0.48))
 
-func yangila(_p: Vector2, _k: Vector2, kun: float, _dt: float) -> bool:
+func yangila(_p: Vector2, _k: Vector2, kun: float, _dt: float, _gapda := false) -> bool:
 	for l in chiroq: l.light_energy = l.get_meta("k") * lerpf(1.15, 0.85, kun)
 	oyna_mat.emission_energy_multiplier = lerpf(0.04, 1.5, kun)
 	oyna_mat.albedo_color = Color(0.05, 0.07, 0.13).lerp(Color(1.0, 0.95, 0.86), kun)

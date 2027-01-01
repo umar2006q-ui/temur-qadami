@@ -265,6 +265,7 @@ func _odam_chiz(o: Dictionary) -> void:
 	var kp := Vector2(kam.position.x, kam.position.z)
 	var uz: float = kp.distance_to(o.p)
 	if not bino.ich.get(bino.qayerda(o.p), bino.ich.hovli).visible: return
+	if suhbat and o != suhbat and (uz < 1.0 or Geometry2D.get_closest_point_to_segment(o.p, kp, suhbat.p).distance_to(o.p) < 0.55): return # suhbatdoshni to'sib turgan odam chizilmaydi
 	if uz > 3.0 and (o.p - kp).normalized().dot(Vector2(-sin(kam.rotation.y), -cos(kam.rotation.y))) < 0.25: return
 	var gapda: bool = suhbat and suhbat == o and gap_t > 0.0
 	var otir: float = smoothstep(0.0, 1.0, o.ot) if o.p.distance_to(o.uy) < 0.6 else 0.0
@@ -365,7 +366,7 @@ func _kamera(dt: float) -> void:
 		var k: Vector2 = tos.itar(tp.move_toward(suhbat.p, maxf(0.0, tp.distance_to(suhbat.p) - 1.7)) - f * 0.55 + f.orthogonal() * -0.6, 0.25)
 		var ist := Vector3(k.x, _tb + (1.5 if otg else 1.72), k.y)
 		kam.position = kam.position.lerp(ist, minf(1.0, 5.0 * dt))
-		var qar := Vector3(suhbat.p.x, y + (0.5 if otg else 1.17), suhbat.p.y) - Vector3(f.orthogonal().x, 0, f.orthogonal().y) * -0.15 - Vector3(0, 0.22, 0)
+		var qar := Vector3(suhbat.p.x, y + (0.52 if otg else 1.29), suhbat.p.y) - Vector3(f.orthogonal().x, 0, f.orthogonal().y) * -0.15 - Vector3(0, 0.22, 0)
 		var b0 := kam.quaternion
 		kam.look_at(qar)
 		kam.quaternion = b0.slerp(kam.quaternion, minf(1.0, 6.0 * dt))
@@ -396,7 +397,7 @@ func _process(dt: float) -> void:
 	var eski := xona
 	xona = bino.qayerda(tp)
 	if xona != eski: _fon()
-	if bino.yangila(tp, Vector2(kam.position.x, kam.position.z), 1.0 - yer.tun, dt): O.chal("eshik", 0.4)
+	if bino.yangila(tp, Vector2(kam.position.x, kam.position.z), 1.0 - yer.tun, dt, not suhbat.is_empty()): O.chal("eshik", 0.4)
 	_koz(dt)
 	_yaqinlar()
 	if suhbat: yuz.yur(dt)
@@ -445,7 +446,7 @@ func _fon() -> void: # har joyning o'z ovozi
 
 func orqaga() -> void:
 	if suhbat: _suhbat_tugat()
-	else: H.asosiy.och("qarorgoh")
+	else: H.asosiy.och("dunyo")
 
 # ---------- Xonalar ishi ----------
 func bajar() -> void:
@@ -641,10 +642,12 @@ func _suhbat_tugat(m := "") -> void:
 func _gap(m: String, tugmalar: Array) -> void: # tugmalar: [[yozuv, ish]]; ish suhbatni davom ettiradi
 	if not is_instance_valid(sp) or not suhbat: return
 	for c in sp.get_children(): c.queue_free()
-	var v := Ui.ustun(10)
-	sp.add_child(v)
-	v.add_child(Ui.yozuv(suhbat.nom, 26, Ui.OLTIN, true))
-	var l := Ui.matn(m, 1080, 24)
+	var h := Ui.qator(20) # chapda gap, o'ngda javoblar: oyna past bo'lib, yuzlar ochiq qoladi
+	sp.add_child(h)
+	var v := Ui.ustun(6)
+	h.add_child(v)
+	v.add_child(Ui.yozuv(suhbat.nom, 24, Ui.OLTIN, true))
+	var l := Ui.matn(m, 640, 22 if m.length() < 330 else 19)
 	v.add_child(l)
 	gap_t = clampf(m.length() * 0.055, 1.2, 9.0)
 	yuz.gapir(0, m.left(120), {"sarkarda": "jiddiy", "soqchi": "jiddiy", "lashkar": "jiddiy", "jasur": "gurur", "kanizak": "quvonch", "olim": "tinch"}.get(suhbat.kim, "tinch"))
@@ -653,15 +656,17 @@ func _gap(m: String, tugmalar: Array) -> void: # tugmalar: [[yozuv, ish]]; ish s
 	_tw = create_tween()
 	_tw.tween_property(l, "visible_ratio", 1.0, minf(1.8, m.length() * 0.012))
 	var g := GridContainer.new()
-	g.columns = 2
-	g.add_theme_constant_override("h_separation", 12)
-	g.add_theme_constant_override("v_separation", 10)
-	v.add_child(g)
+	g.columns = 2 if tugmalar.size() > 3 else 1
+	g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	g.add_theme_constant_override("h_separation", 10)
+	g.add_theme_constant_override("v_separation", 8)
+	h.add_child(g)
 	for x: Array in tugmalar:
 		var b := Ui.tugma(x[0], func():
 			_men_t = sek + 1.0
-			x[1].call(), 540)
-		b.add_theme_font_size_override("font_size", 21)
+			x[1].call(), 360.0 if g.columns == 2 else 560.0)
+		b.custom_minimum_size.y = 52
+		b.add_theme_font_size_override("font_size", 19)
 		b.clip_text = true
 		g.add_child(b)
 
@@ -885,6 +890,7 @@ func _royxat(sarlavha: String) -> Array: # uzun ro'yxat uchun suriladigan oyna
 	o[1].add_child(Ui.tugma("Yopish", func(): o[0].queue_free(), 840))
 	return [o[0], v]
 
+var _bolim := "bosh" # Sarkardalar oynasining ochiq bo'limi
 func _sarkardalar() -> void:
 	var o := _royxat("Sarkardalar")
 	var v: VBoxContainer = o[1]
@@ -892,59 +898,73 @@ func _sarkardalar() -> void:
 		o[0].queue_free()
 		_yangila()
 		_sarkardalar()
-	v.add_child(Ui.tugma("Jasurlar va nomzodlar (%d)" % H.nomzodlar().size(), func():
-		o[0].queue_free()
-		_jasurlar(), 800))
-	_yaratish(v, qayta)
-	if H.sarkardalar() == 0: v.add_child(Ui.matn("Mashhur amirlar 100 askaringiz yoki bitta shahringiz bo'lganda o'zi keladi.", 800, 20))
-	for i: int in H.sarkarda_lar():
-		var q := Ui.qator()
-		q.alignment = BoxContainer.ALIGNMENT_BEGIN
-		v.add_child(q)
-		var b: Array = H.s.buyruq.filter(func(x): return int(x.kim) == i)
-		if b.is_empty():
-			var tq := Ui.qator()
-			tq.alignment = BoxContainer.ALIGNMENT_BEGIN
-			v.add_child(tq)
-			tq.add_child(Ui.matn("O'z qo'shini: %d / %d otliq" % [H.tuman(i), H.tuman_sigim(H.sarkarda_nomi(i))], 330, 19))
-			for n: int in [500, 2000, -H.tuman(i)]:
-				if n == 0: continue
-				tq.add_child(Ui.tugma("+%d" % n if n > 0 else "Qaytarib olish", func():
-					var x: String = H.tuman_ber(i, n)
-					if x: _xat(x)
-					else: qayta.call(), 120 if n > 0 else 210))
-		var m := "%s   mahorat %.1f\n%s\n" % [H.sarkarda_nomi(i), H.mahorat(i), H.daftar(H.sarkarda_nomi(i))]
-		q.add_child(Ui.tugma("Daftari", func(): _daftar(H.sarkarda_nomi(i)), 130))
-		if b.is_empty():
-			q.add_child(Ui.matn(m + "Saroyda, buyrug'ingizni kutyapti", 330, 19))
-			q.add_child(Ui.tugma("Yurishga", func():
+	var bosh: Array = H.sarkarda_lar().filter(func(i): return not H.bandmi(i))
+	var band: Array = H.sarkarda_lar().filter(H.bandmi)
+	var tb := Ui.qator(8)
+	for x: Array in [["bosh", "Bo'sh turgan (%d)" % bosh.size()], ["yurish", "Yurishda (%d)" % band.size()], ["boshqa", "Jasurlar va yangilar (%d)" % H.nomzodlar().size()]]:
+		var b := Ui.tugma(x[1], func():
+			_bolim = x[0]
+			qayta.call(), 274)
+		b.add_theme_font_size_override("font_size", 20)
+		if _bolim == x[0]: b.add_theme_stylebox_override("normal", Ui.quti(Color(0.5, 0.36, 0.1, 0.98)))
+		tb.add_child(b)
+	v.get_parent().add_sibling(tb)
+	v.get_parent().get_parent().move_child(tb, 1) # sarlavha ostida, ro'yxat surilsa ham joyida
+	match _bolim:
+		"bosh":
+			if bosh.is_empty(): v.add_child(Ui.matn("Bo'sh sarkarda yo'q: hammasi yurishda." if band else "Mashhur amirlar 100 askaringiz yoki bitta shahringiz bo'lganda o'zi keladi.", 800, 20))
+			for i: int in bosh: _bosh_satr(v, i, o, qayta)
+		"yurish":
+			if band.is_empty(): v.add_child(Ui.matn("Hozir hech kim yurishda emas. \"Bo'sh turgan\" bo'limidan birini yuboring.", 800, 20))
+			for i: int in band: _band_satr(v, i, qayta)
+		_:
+			v.add_child(Ui.tugma("Jasurlar va nomzodlar (%d)" % H.nomzodlar().size(), func():
 				o[0].queue_free()
-				_nishon(i), 150))
-			q.add_child(Ui.tugma("Bo'shatish", func(): _boshat(i, qayta), 170))
-			continue
-		var y: Dictionary = b[0]
-		var ga: String = H.Olam.J.joy[y.ga].nom
-		match y.hol:
-			"yol": m += "%s sari yo'lda, %d otliq" % [ga, y.n]
-			"qayt": m += "Qaytyapti, %d otliq" % y.n
-			"himoya": m += "%s himoyasida, %d otliq" % [ga, y.n]
-			"qamal": m += "%s qamalida: %d otliq, qal'ada %d himoyachi" % [ga, y.n, H.garnizon(y.ga)]
-		q.add_child(Ui.matn(m, 460 if y.hol != "qamal" else 280, 19))
-		if y.hol == "qamal": q.add_child(Ui.tugma("Hamla" if y.usul != "hamla" else "Qurshov", func():
-			y.usul = "hamla" if y.usul != "hamla" else "qurshov"
-			H.saqla()
-			qayta.call(), 170))
-		if y.hol != "qayt": q.add_child(Ui.tugma("Qaytsin", func():
-			H.qaytar(y)
-			qayta.call(), 170))
-	for i: int in H.s.ketgan.map(func(x): return int(x)):
-		var q := Ui.qator()
-		q.alignment = BoxContainer.ALIGNMENT_BEGIN
-		v.add_child(q)
-		q.add_child(Ui.matn("%s (bo'shatilgan)" % H.sarkarda_nomi(i), 400, 21))
-		q.add_child(Ui.tugma("Qayta chaqirish", func():
-			H.chaqir(i)
-			qayta.call(), 370))
+				_jasurlar(), 800))
+			_yaratish(v, qayta)
+			for i: int in H.s.ketgan.map(func(x): return int(x)):
+				var q := Ui.qator()
+				q.alignment = BoxContainer.ALIGNMENT_BEGIN
+				v.add_child(q)
+				q.add_child(Ui.matn("%s (bo'shatilgan)" % H.sarkarda_nomi(i), 400, 21))
+				q.add_child(Ui.tugma("Qayta chaqirish", func():
+					H.chaqir(i)
+					qayta.call(), 370))
+
+func _bosh_satr(v: VBoxContainer, i: int, o: Array, qayta: Callable) -> void:
+	var nom: String = H.sarkarda_nomi(i)
+	v.add_child(Ui.yozuv("%s     mahorat %.1f     o'z qo'shini %d / %d" % [nom, H.mahorat(i), H.tuman(i), H.tuman_sigim(nom)], 21, Ui.OLTIN))
+	v.add_child(Ui.matn(H.daftar(nom), 800, 18))
+	var q := Ui.qator(8)
+	q.alignment = BoxContainer.ALIGNMENT_BEGIN
+	v.add_child(q)
+	q.add_child(Ui.tugma("Yurishga", func():
+		o[0].queue_free()
+		_nishon(i), 150))
+	for n: int in [500, 2000, -H.tuman(i)]:
+		if n: q.add_child(Ui.tugma("+%d" % n if n > 0 else "Qaytarib olish", func():
+			var x: String = H.tuman_ber(i, n)
+			if x: _xat(x)
+			else: qayta.call(), 100 if n > 0 else 180))
+	q.add_child(Ui.tugma("Daftari", func(): _daftar(nom), 110))
+	q.add_child(Ui.tugma("Bo'shatish", func(): _boshat(i, qayta), 145))
+
+func _band_satr(v: VBoxContainer, i: int, qayta: Callable) -> void:
+	var y: Dictionary = H.s.buyruq.filter(func(x): return int(x.kim) == i)[0]
+	v.add_child(Ui.yozuv("%s     mahorat %.1f" % [H.sarkarda_nomi(i), H.mahorat(i)], 21, Ui.OLTIN))
+	v.add_child(Ui.matn(H.buyruq_matni(y), 800, 20))
+	var q := Ui.qator(8)
+	q.alignment = BoxContainer.ALIGNMENT_BEGIN
+	v.add_child(q)
+	q.add_child(Ui.tugma("Xaritada ko'rsat", func(): H.asosiy.och("xarita", {"sark": i}), 230))
+	if y.hol == "qamal": q.add_child(Ui.tugma("Hamla" if y.usul != "hamla" else "Qurshov", func():
+		y.usul = "hamla" if y.usul != "hamla" else "qurshov"
+		H.saqla()
+		qayta.call(), 150))
+	if y.hol != "qayt": q.add_child(Ui.tugma("Qaytsin", func():
+		H.qaytar(y)
+		qayta.call(), 150))
+	q.add_child(Ui.tugma("Daftari", func(): _daftar(H.sarkarda_nomi(i)), 130))
 
 func _yaratish(v: VBoxContainer, qayta: Callable) -> void: # o'yinchi o'z sarkardasini yaratadi
 	if H.s.yangi_sarkarda.size() >= H.YANGI_SARKARDA: return

@@ -21,6 +21,10 @@ func _yur() -> void:
 		await _piyoda(H)
 		return
 	if tak[0] == "shaxs": return _shaxs(H)
+	if tak[0] == "rejim": return _rejim(H)
+	if tak[0] == "olchov":
+		await _olchov(H)
+		return
 	if tak[0] == "bob":
 		await _bob(H, tak[1])
 		return
@@ -213,7 +217,7 @@ func _qoida(H) -> void:
 	t.call(H.s.oltin >= 0 and H.jami() == 13, "yollash oltin bilan cheklangan")
 	var r = H.yakunla("qaroqchi", {"galaba": true, "otliq": 5, "kamonchi": 1, "yaralandi": false})
 	t.call(r.yoqotish == 7 and r.oltin == 70 and H.jami() == 6, "g'alaba hisobi")
-	t.call(H.soni("qaroqchi") == 12, "yengilgan raqib kuchayadi")
+	t.call(H.yoqolgan("qaroqchi") and not H.yoqolgan("soliqchi"), "yengilgan qarorgoh yana turibdi")
 	H.s.oltin = 0
 	H.yakunla("soliqchi", {"galaba": false, "otliq": 0, "kamonchi": 0, "yaralandi": true})
 	t.call(H.jami() == 3 and H.sigim() == 60, "hammasidan ayrilsa ham 3 sodiq askar qoladi")
@@ -659,10 +663,27 @@ func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosi
 	# xarita dunyoni qayta yuklamaydi
 	j.och("xarita")
 	await process_frame
-	t.call(A.joriy != j and is_instance_valid(j) and A.ostki == j and not j.visible, "xarita dunyo ustida ochilmadi")
-	A.och("dunyo")
+	t.call(A.joriy != j and is_instance_valid(j) and A.ostki == j and not j.can_process(), "xarita dunyo ustida ochilmadi")
+	A.yop_xarita()
 	await process_frame
-	t.call(A.joriy == j and j.visible and A.ostki == null, "xaritadan qaytganda dunyo yo'qoldi")
+	t.call(A.joriy == j and j.can_process() and A.ostki == null, "xaritadan qaytganda dunyo yo'qoldi")
+	# Davlatim oynasi, sozlama va bosh menyu: dunyo qayta yuklanmaydi
+	var js = j
+	j.orqaga()
+	t.call(paused and j.ui.get_child_count() > 2, "Davlatim ochilmadi")
+	H.s.grafika = 2
+	A.sozlandi()
+	t.call(not A.Siqiq.soda and j.yer.muhit.glow_enabled and not "YENGIL" in j.yer_mat.shader.code.left(80), "sozlama darrov ko'rinmadi")
+	H.s.grafika = 1
+	A.sozlandi()
+	t.call(A.Siqiq.soda and not j.yer.muhit.glow_enabled and "define YENGIL" in j.yer_mat.shader.code.left(80), "O'rtaga qaytmadi")
+	A.och("qarorgoh")
+	for i in 3: await process_frame
+	t.call(not paused and A.dunyo_k == js and not js.is_inside_tree() or not A.keng(), "dunyo kutib turmadi")
+	A.och("dunyo")
+	for i in 3: await process_frame
+	t.call(A.joriy == js or not A.keng(), "dunyo qayta yuklandi")
+	j = A.joriy
 	A.och("jang", {"joy": "ilyos"}) # tepadan: ikki barmoq bilan yaqinlashtirish, surish, yo'l chizish
 	j = A.joriy
 	await process_frame
@@ -1757,23 +1778,26 @@ func _mahalla(H) -> void: # hovlilar yo'l, suv va qo'shni shahar ustida emas; to
 	var uy := 0
 	var bosh := 0
 	var by := 0
+	var yb := {} # yo'l bo'laklari 150 m lik ustunlar bo'yicha: har uy uchun hamma yo'lni ko'rmaslik uchun
+	for y: Array in W.Olam.J.yol: for i in range(3, y.size()): yb.get_or_add(floori(y[i][0] / 150.0), []).append([Vector2(y[i - 1][0], y[i - 1][1]), Vector2(y[i][0], y[i][1])])
 	for k: String in j.mah.joylar:
 		var m: Dictionary = j.mah.joylar[k]
 		if not m.tayyor: j.mah._yasa(m)
 		uy += m.uy.size()
 		if m.uy.is_empty() and m.q.uy.size(): bosh += 1
+		var qosh: Array = j.mah.joylar.values().filter(func(o): return o != m and o.c.distance_to(m.c) < 4000.0)
 		for u: Array in m.uy:
 			if W.Olam.tur(u[1].x, u[1].y).x > 0.1: print("XATO: uy suvda ", k)
-			for o: Dictionary in j.mah.joylar.values(): if o != m and o.c.distance_to(u[1]) < m.c.distance_to(u[1]): print("XATO: uy qo'shni joyda ", k)
+			for o: Dictionary in qosh: if o.c.distance_to(u[1]) < m.c.distance_to(u[1]): print("XATO: uy qo'shni joyda ", k)
 			if u[4] == "bozor": continue
-			for y: Array in W.Olam.J.yol: for i in range(3, y.size()):
-				if absf(y[i][0] - u[1].x) < 150.0 and Geometry2D.get_closest_point_to_segment(u[1], Vector2(y[i - 1][0], y[i - 1][1]), Vector2(y[i][0], y[i][1])).distance_to(u[1]) < 17.0: print("XATO: uy yo'lda ", k)
+			for d in [-1, 0, 1]: for y: Array in yb.get(floori(u[1].x / 150.0) + d, []):
+				if absf(y[1].x - u[1].x) < 150.0 and Geometry2D.get_closest_point_to_segment(u[1], y[0], y[1]).distance_to(u[1]) < 17.0: print("XATO: uy yo'lda ", k)
 		for b: Array in m.by:
 			by += 1
 			if W.Olam.tur(b[1].x, b[1].y).x > 0.1 and not b[4] in ["chigir_g", "chigir", "kema", "kir"]: print("XATO: buyum suvda ", k, " ", b[4])
 			if absf(W.Olam.bal(b[1].x, b[1].y) - b[3]) > (4.6 if b[4] == "fasadd" else 2.4 if b[4] == "chigir" else 1.2): print("XATO: buyum havoda ", k, " ", b[4])
-			for y: Array in W.Olam.J.yol: for i in range(3, y.size()):
-				if b[4] != "buyum4" and b[1].distance_to(m.c) > W.DEVOR.get(m.tur, 0.0) and absf(y[i][0] - b[1].x) < 150.0 and Geometry2D.get_closest_point_to_segment(b[1], Vector2(y[i - 1][0], y[i - 1][1]), Vector2(y[i][0], y[i][1])).distance_to(b[1]) < 5.0: print("XATO: buyum yo'lda ", k, " ", b[4])
+			if b[4] != "buyum4" and b[1].distance_to(m.c) > W.DEVOR.get(m.tur, 0.0): for d in [-1, 0, 1]: for y: Array in yb.get(floori(b[1].x / 150.0) + d, []):
+				if absf(y[1].x - b[1].x) < 150.0 and Geometry2D.get_closest_point_to_segment(b[1], y[0], y[1]).distance_to(b[1]) < 5.0: print("XATO: buyum yo'lda ", k, " ", b[4])
 	if by < 5000: print("XATO: ko'cha buyumlari kam ", by)
 	if uy < 5000 or bosh > j.mah.joylar.size() / 10: print("XATO: uylar kam ", uy, " bo'sh joy ", bosh)
 	j.tp = c + Vector2(110, 30).rotated(-W.darvoza("samarqand"))
@@ -2050,7 +2074,7 @@ func _yuklash(H) -> void: # telefondagi haqiqiy yo'l: kirish ekrani, "Yuklanmoqd
 		print("Qoida yuklash: XATO kirish ochilmadi")
 		return quit()
 	if A.yiqildi != "" or H.s.grafika != 0: x.append("kirish yoki yengil sozlama ishlamadi")
-	for e: Array in [["dunyo", {}], ["jang", {"joy": "chanan"}], ["dunyo", {}], ["xarita", {}], ["qarorgoh", {}]]:
+	for e: Array in [["dunyo", {}], ["jang", {"joy": "chanan"}], ["saroy", {}], ["qarorgoh", {}]]:
 		A.och(e[0], e[1])
 		A.och("xarita") # yuklash payti bosilgan tugma e'tiborsiz qoladi
 		if not A.yuk.visible: x.append(e[0] + ": ekran ko'rinmadi")
@@ -2058,6 +2082,12 @@ func _yuklash(H) -> void: # telefondagi haqiqiy yo'l: kirish ekrani, "Yuklanmoqd
 		while A.band and Time.get_ticks_msec() - b < 30000: await process_frame
 		if A.band or A.yuk.visible or root.disable_3d or not A.joriy.can_process() or A.joriy.get_script() != load("res://kod/%s.gd" % e[0]): x.append(e[0] + " ochilmadi")
 		if A.joriy.find_children("*", "GeometryInstance3D", true, false).any(func(g): return g.layers == 0): x.append(e[0] + ": ko'rinmas narsa qoldi")
+	if A.keng(): # kutib turgan dunyoga va xaritaga yuklanishsiz o'tiladi
+		A.och("dunyo")
+		if A.band or A.yuk.visible or not A.joriy.can_process() or not A._dunyomi(A.joriy): x.append("dunyoga qaytishda yuklandi")
+		A.och("xarita")
+		if A.band or A.joriy.get_script() != load("res://kod/xarita.gd") or not A._dunyomi(A.ostki): x.append("xarita ustma-ust ochilmadi")
+		A.yop_xarita()
 	for i in 80: await process_frame
 	if FileAccess.file_exists("user://yuklash.belgi"): x.append("belgi o'chmadi")
 	print("Qoida yuklash: ", "joyida" if x.is_empty() else "XATO " + str(x))
@@ -2130,6 +2160,64 @@ func _qissa(H) -> void: # voqealar holatdan chiqadi; har tanlov ishlaydi; 300 ku
 	S.suhbat(v, {"k": "baraka", "joy": "kesh", "kun": 1, "d": {}}, func(): pass)
 	v.get_child(1).pressed.emit()
 	tek.call(Q.boldi("baraka", 0), "suhbat tugmasi ishlamadi")
+	quit()
+
+func _olchov(H) -> void: # Sozlamalar -> Sinov: sekinlashib borayotgan telefonda ham sinovlar to'g'ri solishtiriladi; oxirida o'yin joyiga qaytadi
+	var x := []
+	var O = load("res://kod/olchov.gd")
+	var l := []
+	for i in O.SONI: # telefon qizib, har o'lchovda 5% sekinlashadi; 3-sinov ikki barobar yengil
+		var ms: float = (20.0 if i != 5 else 10.0) * (1.0 + 0.05 * i)
+		l.append({"nom": "n%d" % i, "fps": 1000.0 / ms, "ms": ms, "sekin": ms, "skript": 1.0, "chiz": 1.0, "gpu": 1.0, "uch": 1.0, "buy": 1.0})
+	var y: Array = O.yig(l)
+	if y.size() != O.TUR.size() or absf(y[3].ms / y[0].ms - 0.5) > 0.01 or absf(y[6].ms / y[0].ms - 1.0) > 0.01: x.append("solishtirish noto'g'ri")
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"grafika": 1, "boshlangan": true, "kun": 77}, true)
+	var A = load("res://oyin.tscn").instantiate()
+	root.add_child(A)
+	var s: Dictionary = H.s
+	var o = O.new()
+	o.kut = 0.05
+	o.uzun = 0.15
+	o.isit = 0.1
+	o.call("boshla", A)
+	for i in 400:
+		await process_frame
+		if o.natija.size(): break
+	if o.natija.size() != 7: x.append("sinov tugamadi")
+	else:
+		if o.natija[0].skript <= 0.0 and DisplayServer.get_name() != "headless": x.append("skript o'lchanmadi")
+		await o._yop()
+	if not is_same(H.s, s) or A.joriy == null: x.append("o'yin joyiga qaytmadi")
+	print("Qoida olchov: ", "joyida" if x.is_empty() else "XATO " + str(x))
+	quit()
+
+func _rejim(H) -> void: # Hikoya va Ochiq dunyo alohida saqlanadi; voqea bir marta; eski hujum belgisi yo'qoladi
+	var x := []
+	H.s = H.YANGI.duplicate(true)
+	H.yangi_oyin("hikoya")
+	H.s.oltin = 777
+	if H.s.qissa.ochiq.is_empty(): x.append("hikoyada voqea yo'q")
+	H.yangi_oyin("ochiq")
+	H.s.oltin = 111
+	for i in 30: H.qissa().kun_otdi()
+	if H.s.qissa.ochiq.size() or not H.yoqolgan("qaroqchi"): x.append("ochiq dunyoda ssenariy bor")
+	if H.rejim("hikoya").is_empty() or not H.rejim_och("hikoya") or H.s.oltin != 777 or H.s.rejim != "hikoya": x.append("hikoya saqlanmadi")
+	if not H.rejim_och("ochiq") or H.s.oltin != 111: x.append("ochiq dunyo saqlanmadi")
+	H.s.qissa.bolgan["ona"] = [1, 0]
+	H.s.kun = 400
+	if H.qissa().mumkin().any(func(v): return v[0] == "ona"): x.append("voqea takrorlandi")
+	H.s.yurish = [{"dan": "samarqand", "ga": "kesh", "davlat": "mogul", "n": 50, "kun": 400}]
+	H.egalla("samarqand")
+	if H.s.yurish.size(): x.append("eski hujum qoldi")
+	var eski: Dictionary = H.YANGI.duplicate(true) # 0.50 saqlovi: rejimi yozilmagan
+	eski.erase("rejim")
+	for k: String in H.Olam.J.joy.keys().slice(0, 40): eski.egalik[k] = "temur"
+	FileAccess.open(H.FAYL, FileAccess.WRITE).store_string(JSON.stringify(eski))
+	H.s = H.YANGI.duplicate(true)
+	H.yukla()
+	if H.s.rejim != "ochiq": x.append("eski saqlov hikoyaga tushdi")
+	print("Qoida rejim: ", "joyida" if x.is_empty() else "XATO " + str(x))
 	quit()
 
 func _shaxs(H) -> void: # Temurning o'zi: tajriba, imorat, josus, oziq, oila, hamroh, yakun, boblar va sahnalar ma'lumoti

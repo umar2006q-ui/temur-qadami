@@ -288,14 +288,14 @@ func _tavaqa(n: String, p: Vector2, tash: Vector2, aw: float, ah: float) -> void
 	var t := tash.orthogonal()
 	for s: float in [-1.0, 1.0]:
 		var b := BoxMesh.new()
-		b.size = Vector3(aw, ah, 0.09)
+		b.size = Vector3(aw + 0.08, ah + 0.04, 0.09) # devorga va bir-biriga sal kirib turadi: tirqishdan yorug' hovli ko'rinmaydi
 		var tg := Node3D.new()
 		var ug := t * s * aw
 		tg.position = Vector3(p.x + ug.x, 0, p.y + ug.y)
 		tg.rotation.y = atan2(tash.x, tash.y)
 		var mi := MeshInstance3D.new()
 		mi.mesh = b
-		mi.position = Vector3(-aw / 2.0 * signf(Vector3(cos(tg.rotation.y), 0, -sin(tg.rotation.y)).dot(Vector3(ug.x, 0, ug.y))), ah / 2.0, 0)
+		mi.position = Vector3(-aw / 2.0 * signf(Vector3(cos(tg.rotation.y), 0, -sin(tg.rotation.y)).dot(Vector3(ug.x, 0, ug.y))), ah / 2.0, 0.012 * s)
 		mi.material_override = mat.get_or_add("tavaqa", _tavaqa_mat())
 		tg.add_child(mi)
 		tg.set_meta("y", tg.rotation.y)
@@ -936,12 +936,12 @@ func qayerda(p: Vector2) -> String:
 func nomi(n: String) -> String: return XONA[n][0] if XONA.has(n) else OCHIQ[n][0]
 func shifti(n: String) -> float: return XONA[n][2] if XONA.has(n) else INF
 
-func yangila(p: Vector2, k: Vector2, kun: float, dt: float) -> bool: # eshiklar; p Temur, k kamera. Eshik qimirlay boshlasa true
+func yangila(p: Vector2, k: Vector2, kun: float, dt: float, gapda := false) -> bool: # eshiklar; p Temur, k kamera; gapda: suhbat paytida eshik yopiq turadi. Eshik qimirlay boshlasa true
 	var yurdi := false
 	var kor := {qayerda(p): true, qayerda(k): true}
 	for n: String in eshik:
 		var e: Array = eshik[n]
-		var ist := 1.0 if e[3].distance_to(p) < 4.2 or e[3].distance_to(k) < 1.6 else 0.0
+		var ist := 1.0 if e[3].distance_to(p) < (1.5 if gapda else 4.2) or e[3].distance_to(k) < (0.7 if gapda else 1.6) else 0.0
 		if absf(ist - e[2]) > 0.98 and dt < 0.5: yurdi = true
 		e[2] = move_toward(e[2], ist, dt * 1.7)
 		for i in 2: e[i].rotation.y = e[i].get_meta("y") + smoothstep(0.0, 1.0, e[2]) * 1.62 * e[i].get_meta("s")

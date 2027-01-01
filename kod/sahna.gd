@@ -247,7 +247,7 @@ func _tugat() -> void:
 func _chiq() -> void:
 	if not H.s.korilgan.has(param.k): H.s.korilgan.append(param.k)
 	H.saqla()
-	var q: Array = param.get("keyin", ["qarorgoh", {}])
+	var q: Array = param.get("keyin", ["dunyo", {}])
 	H.asosiy.och.call_deferred(q[0], q[1])
 
 func orqaga() -> void: _tugat()

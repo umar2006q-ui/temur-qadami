@@ -28,7 +28,7 @@ const KLIP := ["tik", "yur", "yugur", "sakra", "yiqil", "zarba1", "zarba2", "qal
 const KLIP_OT := ["tik", "qadam", "yort", "chop", "sakra", "yiqil", "otla", "sapchi", "yeldir", "toxta"]
 const HAYVON := {"sigir": Vector3(0.60, 0.72, 0.3), "it": Vector3(0.33, 0.24, 0.3), "tovuq": Vector3(0.10, 0.0, 0.3), "xoroz": Vector3(0.12, 0.0, 0.0), "tuya": Vector3(1.22, 0.77, 0.12), "qoy": Vector3(0.36, 0.35, 0.12), "echki": Vector3(0.41, 0.38, 0.25)}
 const DUM := {"sigir": Vector4(0.72, 1.28, 0.42, 0.92), "it": Vector4(0.29, 0.50, 0.0, 0.5), "tuya": Vector4(0.80, 1.65, 0.0, 0.45), "qoy": Vector4(0.40, 0.66, 0.35, 1.25), "echki": Vector4(0.41, 0.68, -0.5, 1.25)} # dum ildizi z va y, tabiiy osilishi, o't yeganda bo'yin egilishi
-const CHEGARA := [[4.0, 15.0, 40.0], [5.5, 19.0, 52.0], [7.0, 24.0, 64.0], [10.0, 34.0, 90.0]] # grafika sozlamasi bo'yicha model almashadigan masofalar
+const CHEGARA := [[3.0, 12.0, 34.0], [4.0, 15.0, 42.0], [7.0, 24.0, 64.0], [10.0, 34.0, 90.0]] # grafika sozlamasi bo'yicha model almashadigan masofalar
 const Yer = preload("res://kod/yer.gd")
 const H = preload("res://kod/holat.gd")
 static var lod := 1.0 # telefon ulgurmasa batafsil modellar yaqinroqda almashadi (kod/asosiy.gd)
@@ -66,7 +66,7 @@ static func material(nom: String, namlik: float) -> ShaderMaterial: # nom: model
 	var asl_ := "ot" if nom == "temur_ot" else nom
 	var m := model("temur" if nom == "zirh" else asl_)
 	var mt := ShaderMaterial.new()
-	mt.shader = preload("res://shader/odam.gdshader")
+	mt.shader = Siqiq.shader(preload("res://shader/odam.gdshader"))
 	var ultra: bool = H.s.grafika == 3
 	var rasm := "o_%s%s" % [asl_, "_u" if ultra and nom == "temur" else ""] # Ultra: Temurning kiyimi 4096, yuzi 2048
 	mt.set_shader_parameter("rasm", Siqiq.rasm(rasm + ".jpg"))
@@ -190,6 +190,8 @@ static func daraja(uz: float) -> int:
 	var c: Array = CHEGARA[H.s.grafika]
 	uz /= lod
 	return 0 if uz < c[0] else (1 if uz < c[1] else (2 if uz < c[2] else 3))
+
+static func temur_d(uz: float) -> int: return 1 if H.s.grafika < 2 and uz > 2.6 else 0 # O'rtada Temur va oti ham yengil modelda: to'lig'i 50 ming nuqta, yuzi yaqinda baribir to'liq
 
 func olka(o: float) -> void: # qurolsiz odamlar kiyimi bo'yog'i: 0 Turon, 1 dasht, 2 janub, 3 Xitoy
 	for n: String in mat: if n in FUQARO: mat[n].set_shader_parameter("olka", o)

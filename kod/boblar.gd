@@ -1,5 +1,5 @@
 extends RefCounted
-# Tarixiy boblar: ixtiyoriy, erkin o'yin ustida. Har bob: sahna (kod/sahnalar.gd) -> jang yoki mashq -> mukofot. Kundalikda (kod/temur_oyna.gd) nima qilish kerakligi aytiladi
+# Tarixiy boblar: faqat "Hikoya" rejimida. Har bob: sahna (kod/sahnalar.gd) -> jang yoki mashq -> mukofot. Kundalikda (kod/temur_oyna.gd) nima qilish kerakligi aytiladi
 const H = preload("res://kod/holat.gd")
 const Shaxs = preload("res://kod/shaxs.gd")
 # nom, izoh, kerak: shart matni, sahna, mashq (kod/mashq.gd turi) yoki jang [davlat, nomi, eng kam soni, qo'shiningizga nisbati], mukofot (Qissa ta'siri), keyin: g'alabadan keyingi sahna
@@ -37,7 +37,7 @@ static func tugagan(k: String) -> bool: return Shaxs.x().bob.has(k)
 
 static func boshla(k: String) -> void:
 	var b: Dictionary = B[k]
-	var q: Array = ["qarorgoh", {"bob": k}]
+	var q: Array = ["dunyo", {}]
 	if b.has("mashq"): q = ["mashq", {"mashq": b.mashq, "bob": k}]
 	elif b.has("jang"):
 		H.toda = {"id": "bob_" + k, "nom": b.jang[1], "davlat": b.jang[0], "n": maxi(b.jang[2], int(H.jami() * float(b.jang[3]))), "karvon": false, "yordam": ""}
@@ -51,7 +51,7 @@ static func boshla(k: String) -> void:
 	else: H.asosiy.och(q[0], q[1])
 
 static func tugat(k: String, galaba: bool) -> Array: # [keyingi ekran, param]
-	if not galaba: return ["qarorgoh", {}]
+	if not galaba: return ["dunyo", {}]
 	if not tugagan(k): # mukofot bir marta
 		Shaxs.x().bob[k] = H.s.kun
 		load("res://kod/qissa.gd")._ber(B[k].muk, B[k].nom)
@@ -59,7 +59,7 @@ static func tugat(k: String, galaba: bool) -> Array: # [keyingi ekran, param]
 		Shaxs.tajriba(2)
 	H.saqla()
 	if B[k].has("keyin"): return ["sahna", {"k": B[k].keyin, "voqea": {"k": B[k].keyin, "joy": "kesh", "kun": H.s.kun, "d": {}}}]
-	return ["qarorgoh", {}]
+	return ["dunyo", {}]
 
 static func maslahat() -> String: # kundalikdagi yo'riq: hozir nima qilsa bo'ladi
 	H.Olam.yukla()
@@ -70,6 +70,7 @@ static func maslahat() -> String: # kundalikdagi yo'riq: hozir nima qilsa bo'lad
 	if sh == 0: return "Birinchi shaharni oling. Garnizoni sizdan olti marta kichik bo'lsa, jangsiz taslim bo'ladi."
 	if Shaxs.x().hamroh.is_empty(): return "Hamrohlar bo'limida to'rt bek sizni kutyapti. Ular jang va xazinada yordam beradi."
 	if int(Shaxs.x().ball) > 0: return "Qobiliyat balli to'plandi: uni sarflang."
+	if H.s.rejim == "ochiq": return "Dunyo oldingizda: xaritadan manzil tanlang, qo'shni shaharlarni oling, elchilar bilan til toping."
 	for k: String in B: if ochiqmi(k) and not tugagan(k): return "Yangi bob ochiq: %s." % B[k].nom
 	if sh < 10: return "Qo'shni shaharlarni oling. 10 shahar va 2500 askar bo'lsa, To'xtamish bobi ochiladi."
 	if sh < 16: return "16 shahar va 5000 askar bo'lsa, Anqara jangi ochiladi."

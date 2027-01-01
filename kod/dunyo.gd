@@ -182,6 +182,7 @@ var yol_ch := PackedVector2Array() # tanlangan manzilgacha yo'l
 var nishon := Vector2.INF
 
 var tayyor := false # yuklash tugadimi (kod/asosiy.gd _och_sekin)
+var saqlov: Dictionary = H.s # qaysi o'yinning dunyosi
 
 func _ready() -> void:
 	await H.asosiy.qadam(0.08, "Tog', daryo va yo'llar")
@@ -280,7 +281,7 @@ func _yer() -> void:
 	yer.quyosh.directional_shadow_max_distance = Yer.soya(55.0)
 	await H.asosiy.qadam(0.35, "Yer")
 	yer_mat = ShaderMaterial.new()
-	yer_mat.shader = preload("res://shader/dunyo_yer.gdshader")
+	yer_mat.shader = Siqiq.shader(preload("res://shader/dunyo_yer.gdshader"))
 	for k: Array in [["bal_x", bt], ["h0", float(Olam.J.h0)], ["olam_d", yer.olam.olam_d], ["rang_d", Siqiq.rasm("dunyo_r.jpg")],
 			["yer_r", Siqiq.qavat(["yer_maysa.jpg", "yer_quruq.jpg", "yer_shagal.jpg", "yer_qoya.jpg"])], ["yer_n", Siqiq.qavat(["yer_maysa_n.jpg", "yer_shagal_n.jpg"])], ["sh", Yer.SHOVQIN], ["tus", yer.tus], ["quruqlik", 0.6], ["bsh", Yer.SHOVQIN], ["bulut_k", 0.34], ["dala", preload("res://rasm/dala.png")]]: yer_mat.set_shader_parameter(k[0], k[1])
 	await H.asosiy.qadam(0.39, "Uylar")
@@ -615,7 +616,7 @@ func _qur(k: String) -> void:
 
 func _qishloqlar() -> void: # yo'l bo'ylab, tekis joylarda: har doim o'sha joyda chiqadi
 	var g := RandomNumberGenerator.new()
-	for k: String in Olam.J.joy: mah.qosh(k, qolip(k), Olam.joy(k), darvoza(k))
+	for k: String in Olam.J.joy: if not H.yoqolgan(k): mah.qosh(k, qolip(k), Olam.joy(k), darvoza(k))
 	for i in Olam.J.yol.size():
 		var y: Array = Olam.J.yol[i]
 		g.seed = hash([y[0], y[1]])
@@ -733,7 +734,7 @@ static var _sm: Array[ShaderMaterial] = []
 static func _shahar_mat(rus := 0) -> ShaderMaterial: # 0 sharq, 1 shimol yog'och me'morchiligi, 2 o'sha, cherkovsiz
 	if _sm.is_empty(): for r in 3:
 		var m := ShaderMaterial.new()
-		m.shader = preload("res://shader/bino.gdshader")
+		m.shader = Siqiq.shader(preload("res://shader/bino.gdshader"))
 		m.set_shader_parameter("rasm", [Siqiq.rasm("qala.jpg"), Siqiq.rasm("shimol.jpg")][mini(r, 1)])
 		m.set_shader_parameter("nor", [Siqiq.rasm("qala_n.jpg"), Siqiq.rasm("shimol_n.jpg")][mini(r, 1)])
 		m.set_shader_parameter("yogoch", r > 0)
@@ -1810,6 +1811,7 @@ func _chiz(dt: float) -> void:
 	katta.clear()
 	jch.boshla(kam)
 	var kp := Vector2(kam.position.x, kam.position.z)
+	var men := Jangchilar.temur_d(kam.position.distance_to(Vector3(tp.x, kam.position.y, tp.y)))
 	var kf := Vector2(-sin(kam.rotation.y), -cos(kam.rotation.y))
 	if piyoda:
 		var oy := Olam.bal(otp.x, otp.y)
@@ -1827,10 +1829,10 @@ func _chiz(dt: float) -> void:
 			elif otir > 0.0: am = ["chok", otir, minf(1.0, otir * 8.0)]
 			jch.odam_amal = Jangchilar.silliq(amal_t, am[0], am[1], am[2], dt, 9.0)
 			jch.yot = Vector2(ogish, gavda)
-			jch.chiz("temurp0", 0, tp.x, temur_o[0].y, tp.y, tyon, 1.03, 0.0, 0.0, 1.0, tfaza, minf(1.3, tez / 4.4), 0.0, 0.0)
+			jch.chiz("temurp0", men, tp.x, temur_o[0].y, tp.y, tyon, 1.03, 0.0, 0.0, 1.0, tfaza, minf(1.3, tez / 4.4), 0.0, 0.0)
 		if bosh_e > 0.0: jch.ot_amal = ["otla", fmod(sek * 0.21, 1.0), smoothstep(0.0, 1.0, bosh_e)]
 		jch.boyin = clampf(ot_bur * 0.7, -1.0, 1.0)
-		jch.chiz("temur0", 0, otp.x, oy, otp.y, otyon, 1.03, oqx, oqz, 1.0, otfaza, minf(2.4, maxf(ot_tez, absf(ot_bur) * 0.7) / 7.5), 0.0, 0.0 if min_y else -1.0)
+		jch.chiz("temur0", men, otp.x, oy, otp.y, otyon, 1.03, oqx, oqz, 1.0, otfaza, minf(2.4, maxf(ot_tez, absf(ot_bur) * 0.7) / 7.5), 0.0, 0.0 if min_y else -1.0)
 	else:
 		if sakr > 0.0:
 			jch.ot_amal = ["sakra", clampf(0.5 - tvy / 11.0, 0.0, 1.0), sakr]
@@ -1841,7 +1843,7 @@ func _chiz(dt: float) -> void:
 		jch.boyin = boyin
 		jch.yashir = qin > 0.75
 		jch.yot = Vector2(ogish, gavda)
-		jch.chiz("temur0", 0, tp.x, temur_o[0].y, tp.y, tyon, 1.03, temur_o[1], temur_o[2], 1.0, tfaza, minf(2.4, maxf(tez, absf(burt) * 0.7) / 7.5), 0.0, 0.0)
+		jch.chiz("temur0", men, tp.x, temur_o[0].y, tp.y, tyon, 1.03, temur_o[1], temur_o[2], 1.0, tfaza, minf(2.4, maxf(tez, absf(burt) * 0.7) / 7.5), 0.0, 0.0)
 	if not piyoda: saf_v += dt * minf(1.0, tv.length() / 3.0)
 	for i in hamroh.size():
 		var h: Array = hamroh[i]
@@ -2038,7 +2040,7 @@ func _process(dt: float) -> void:
 		yaqin = ""
 		var eng := 95.0
 		for k: String in mah.motor.atrof(tp, 95.0):
-			if qishloqlar.has(k): continue
+			if qishloqlar.has(k) or H.yoqolgan(k): continue
 			var d := Olam.joy(k).distance_to(tp)
 			if d < eng:
 				eng = d
@@ -2229,7 +2231,30 @@ func _sotuvchilar(kp: Vector2, kf: Vector2) -> void: # har rastada uch sotuvchi 
 			if g < 2.0: jch.odam_amal = ["gap", fposmod(g, 1.0), sin(g * PI / 2.0)]
 			_ot_chiz(["ketmonchi0", "bobo0", "temirchi0"][(i + r[3]) % 3] if sot else ["yolovchi0", "ayol0"][i - 3], r[0] + q.rotated(-r[1]), r[1] + (PI if sot else 0.0) + (x - 0.5) * 0.5, 0.72 + x * 0.43, sek * 0.1 + x, 0.0, kp, kf, 4.4, true)
 
-func orqaga() -> void: och("qarorgoh")
+func orqaga() -> void: _davlat()
+
+func _davlat() -> void: # Davlatim oynasi: dunyo ustida, hech narsa yuklanmaydi
+	_saqla()
+	var o := _oyna("Davlatim")
+	preload("res://kod/davlat.gd").qur(o, _yop.bind(o), _hamrohlar)
+
+func mosmi() -> bool: # kutib turgan dunyo hali ham shu o'yinniki va Temur joyidan ko'chmagan
+	return is_same(saqlov, H.s) and (H.s.joyim.size() != 2 or Vector2(H.s.joyim[0], H.s.joyim[1]).distance_to(tp) <= 60.0)
+
+func yangila() -> void: # jang, saroy yoki menyudan qaytildi: dunyo shu orada o'zgargan bo'lishi mumkin
+	for i in range(todalar.size() - 1, -1, -1):
+		var x: Dictionary = todalar[i]
+		if H.s.todalar.has(x.id): todalar.remove_at(i)
+		elif x.id == H.toda.get("id", ""):
+			x.hol = "yol"
+			x.sovuq = 60.0
+	_yurishlar()
+	_hamrohlar()
+	yaqin_toda = {}
+	qaytdi()
+	toxta = 10.0
+	parda.color.a = 1.0
+	create_tween().tween_property(parda, "color:a", 0.0, 0.4)
 
 func qaytdi() -> bool: # xaritadan qaytish; boshqa shaharga ko'chilgan bo'lsa false: u yer yangidan yuklanadi
 	if H.s.joyim and Vector2(H.s.joyim[0], H.s.joyim[1]).distance_to(tp) > 60.0: return false
@@ -2265,7 +2290,7 @@ func ot_tugma() -> void: _buyruq("ot") # kod/hud.gd tugmasi
 func _buyruq(n: String) -> void:
 	match n:
 		"xarita": och("xarita")
-		"uy": och("qarorgoh")
+		"uy": _davlat()
 		"sakra": _sakra()
 		"yem": _yem_ber()
 		"chop" when not min_y: chop = not chop and not (charchadi and not piyoda)
@@ -2363,15 +2388,13 @@ func _qamal_oyna(k: String, natija: String) -> void: # har tugma: qal'a ostida b
 func _joy_oyna(k: String) -> void:
 	var maxsus := {"balx": "husayn"}
 	var j: Dictionary = Olam.J.joy[k]
-	var x: String = maxsus.get(k, k)
+	var x: String = maxsus.get(k, k) if not H.yoqolgan(maxsus.get(k, k)) else k
 	var o := _oyna(j.nom)
 	var v: VBoxContainer = o[1]
 	var yop := func(): _yop(o)
 	if H.meniki(k):
 		v.add_child(Ui.matn(("Bu shahar sizniki. Soqchilari %d kishi, kuniga %d oltin boj beradi." % [H.posbon(k), H.shahar_boji(k)]) if k != "kesh" else "Uyingiz: barloslar yurti. Kuniga %d oltin." % H.shahar_boji(k), 640, 24))
-		v.add_child(Ui.tugma("Qarorgoh: askar yollash", func():
-			yop.call()
-			och("qarorgoh"), 640))
+		v.add_child(Ui.tugma("Askar yollash", func(): preload("res://kod/yollash.gd").och(o[0], _hamrohlar), 640))
 	elif H.JOY.has(x):
 		v.add_child(Ui.matn("%s\n\nDushman: taxminan %d kishi. Siz: %d." % [H.JOY[x].izoh, H.soni(x), H.jami()], 660, 24))
 		if x == "husayn":

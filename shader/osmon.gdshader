@@ -7,6 +7,7 @@ uniform vec3 oy = vec3(0.0, -1.0, 0.0);
 uniform float bur = 0.0; // kunduzgi surat burilishi
 uniform float shom_bur = 0.0; // shafaq quyosh tomonda tursin
 uniform float shom_k = 0.0;
+uniform float siq = 0.0;
 uniform float kun_k = 1.0;
 vec3 ol(sampler2D t, vec3 d, float a) { return texture(t, vec2(atan(d.x, -d.z) / TAU + 0.5 + a, acos(clamp(d.y, -1.0, 1.0)) / PI)).rgb; }
 float tas(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
@@ -38,5 +39,5 @@ void sky() {
 		t += vec3(0.55, 0.62, 0.78) * (pow(o, 40.0) * 0.07 + pow(o, 900.0) * 0.25) + vec3(2.3, 2.3, 2.1) * smoothstep(0.99930, 0.99950, o) * (0.75 + 0.25 * sin(d.x * 300.0) * sin(d.y * 260.0));
 		c = c + t * tun;
 	}
-	COLOR = c;
+	COLOR = AT_CUBEMAP_PASS ? c : mix(c, min(c, 0.45) + 0.55 * (1.0 - 1.0 / (1.0 + max(c - 0.45, 0.0) * 1.1)), siq); // O'rtada kadr 1 dan yorug'ini saqlamaydi: bulut tafsiloti yo'qolmasin
 }

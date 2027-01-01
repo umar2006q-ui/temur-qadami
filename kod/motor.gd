@@ -18,7 +18,7 @@ var natija: Variant
 var olindi := Callable() # har ish tugagach chaqiriladi (kod/mahalla.gd tasdiq)
 
 static func korish() -> float: return [0.7, 1.0, 1.35, 1.7][H.s.korish]
-static func hisob() -> float: return [0.6, 1.0, 1.6][H.s.hisob]
+static func hisob() -> float: return [0.6, 1.0, 1.6][H.s.hisob] * (0.8 if H.s.grafika < 2 else 1.0)
 
 static func oraliq(uz: float, v: float, dt: float, hm: float) -> int: # uzoqdagi odam necha kadrda bir qayta joylashadi: 60 m da 1/30, 120 m dan 1/15 soniya. Tez yurgani tez-tezroq, siljishi 2 pikseldan oshmaydi
 	var s := uz / hm * minf(0.00055, 0.0022 / maxf(v, 1.0)) # hisob masofasi katta bo'lsa, silliq harakat ham uzoqroqqa yetadi

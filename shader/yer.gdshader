@@ -14,8 +14,12 @@ void fragment() {
 	vec3 a = texture(sh, w.xz * 0.008).rgb, b = dog(w.xz, clamp(log2(-VERTEX.z * 0.03), 0.0, 4.0));
 	float uz = smoothstep(12.0, 70.0, -VERTEX.z);
 	// uzoqda yirikroq namuna: takrorlanish ko'rinmaydi
+#ifdef YENGIL
+	vec3 m = texture(maysa, w.xz * 0.30).rgb, q = texture(quruq, w.xz * 0.25).rgb;
+#else
 	vec3 m = mix(texture(maysa, w.xz * 0.38).rgb, texture(maysa, w.zx * 0.071).rgb, 0.35 + 0.5 * uz);
 	vec3 q = mix(texture(quruq, w.xz * 0.31).rgb, texture(quruq, w.zx * 0.057).rgb, 0.35 + 0.5 * uz);
+#endif
 	float qt = smoothstep(-0.18, 0.18, a.r * 0.6 + b.g * 0.4 - 1.0 + quruqlik + (m.g - 0.35) * -0.5);
 	qt = max(qt, COLOR.g);
 	vec3 o = tabiiy(mix(m, q, qt) * tus * (0.72 + 0.56 * b.r));
@@ -37,6 +41,15 @@ void fragment() {
 		o = mix(o, mix(t1, o, smoothstep(0.42, 0.72, a.g * 0.5 + b.r * 0.5) * 0.7), yo * 0.94);
 	}
 	o *= 1.0 - 0.30 * namlik; // ho'l yer to'qroq
+#ifdef YENGIL
+	if (COLOR.r + namlik < 0.02) { // quruq maydonda loy va ko'lmak hisoblanmaydi
+		vec2 q1 = -VERTEX.z < 45.0 ? (textureGrad(maysa_n, w.xz * 0.38, px * 0.38, py * 0.38).rg * 2.0 - 1.0) * vec2(1.0, -1.0) * (1.0 - 0.8 * uz) : vec2(0.0);
+		ALBEDO = o;
+		ROUGHNESS = 0.95;
+		SPECULAR = 0.2;
+		NORMAL = normalize((VIEW_MATRIX * vec4(normalize(wn + vec3(q1.x, 0.0, q1.y)), 0.0)).xyz);
+	} else {
+#endif
 	vec3 l = mix(texture(loy_r, w.xz * 0.27).rgb, texture(loy_r, w.zx * 0.06).rgb, 0.3 + 0.4 * uz) * vec3(0.82, 0.7, 0.58);
 	float loy = clamp(smoothstep(0.38, 0.62, COLOR.r + (b.r - 0.5) * 0.6 + (l.g - 0.2) * 0.5) + smoothstep(0.60, 0.72, a.g * 0.5 + b.g * 0.5) * (0.25 + 0.6 * namlik), 0.0, 1.0);
 	float kolmak = smoothstep(0.50, 0.42, b.r * 0.65 + l.g * 1.1 + (1.0 - COLOR.r) * 0.24) * loy * step(0.05, namlik + COLOR.r);
@@ -47,4 +60,7 @@ void fragment() {
 	ROUGHNESS = mix(mix(0.95, mix(0.9, 0.5, namlik), loy), 0.05, kolmak) * (1.0 - 0.22 * namlik);
 	SPECULAR = mix(0.2, 0.6, max(kolmak, loy * namlik * 0.6));
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(mix(wn, vec3(0.0, 1.0, 0.0), kolmak) + vec3(qi.x, 0.0, qi.y)), 0.0)).xyz);
+#ifdef YENGIL
+	}
+#endif
 }

@@ -134,7 +134,7 @@ func _yalang(z: float) -> float: return smoothstep(devor + 9.0, devor + 2.0, z) 
 
 func _mat() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = preload("res://shader/yer.gdshader")
+	m.shader = Siqiq.shader(preload("res://shader/yer.gdshader"))
 	m.set_shader_parameter("sh", SHOVQIN)
 	var yr := yer_r()
 	for k in yr: m.set_shader_parameter(k, yr[k])
@@ -211,13 +211,13 @@ func _ot(urug: int) -> void:
 				st.add_vertex(n[k][0])
 		st.index()
 		var om := ShaderMaterial.new()
-		om.shader = ([preload("res://shader/ot.gdshader"), preload("res://shader/ot_tig.gdshader")] if olam.is_empty() else [preload("res://shader/ot_d.gdshader"), preload("res://shader/ot_tig_d.gdshader")])[tur]
+		om.shader = Siqiq.shader(([preload("res://shader/ot.gdshader"), preload("res://shader/ot_tig.gdshader")] if olam.is_empty() else [preload("res://shader/ot_d.gdshader"), preload("res://shader/ot_tig_d.gdshader")])[tur])
 		var may: float = [70.0, 30.0][tur]
 		for k: Array in [["rasm", Siqiq.rasm("ot.png")], ["bal", bt], ["sh", SHOVQIN], ["maysa", Siqiq.rasm("yer_maysa.jpg")], ["quruq", Siqiq.rasm("yer_quruq.jpg")], ["tus", tus], ["quruqlik", quruqlik], ["maydon", may], ["shsh", SHOVQIN]]: om.set_shader_parameter(k[0], k[1])
 		for k: String in olam: om.set_shader_parameter(k, olam[k])
 		ot_mat.append(om)
 		var ts: Array[Transform3D] = []
-		for k in [[1800, 3800, 6000, 9500], [1000, 2200, 4600, 7600]][tur][H.s.grafika]:
+		for k in [[1400, 2600, 6000, 9500], [900, 1700, 4600, 7600]][tur][H.s.grafika]:
 			ts.append(Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3.ONE * (g.randf_range(0.3, 0.75) if tur == 0 else g.randf_range(0.85, 1.5))), Vector3(g.randf() * may, 0, g.randf() * may)))
 		if tur == 0:
 			_mm(st.commit(), om, ts, 0.0).custom_aabb = CHEKSIZ
@@ -260,7 +260,7 @@ static func tosh_mat(nam := 0.0) -> StandardMaterial3D: # qoya rasmi dunyo o'qid
 
 static func daraxt_mat() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = preload("res://shader/daraxt.gdshader")
+	m.shader = Siqiq.shader(preload("res://shader/daraxt.gdshader"))
 	m.set_shader_parameter("rasm", Siqiq.rasm("daraxt.png"))
 	m.set_shader_parameter("shsh", SHOVQIN)
 	return m
@@ -284,7 +284,7 @@ func _daraxt(urug: int) -> void: # maydon chetidagi daraxtlar: yaqini to'liq, uz
 static func bino_mat() -> ShaderMaterial: # o'tov, chodir va qarorgoh jihozi: bino materiallari (asbob/usta.py), eski atlassiz
 	if _bm == null:
 		_bm = ShaderMaterial.new()
-		_bm.shader = preload("res://shader/bino.gdshader")
+		_bm.shader = Siqiq.shader(preload("res://shader/bino.gdshader"))
 		_bm.set_shader_parameter("qat", Siqiq.rasm("bino.jpg"))
 		_bm.set_shader_parameter("qat_n", Siqiq.rasm("bino_n.jpg"))
 		_bm.set_shader_parameter("bsh", SHOVQIN)
@@ -312,6 +312,11 @@ func _mm(mesh: Mesh, mat: Material, ts: Array[Transform3D], uzoq: float) -> Mult
 	return mi
 
 static func soya(m: float) -> float: return m * [0.6, 1.0, 1.0, 1.35][H.s.grafika] # Tejamkorda soya xaritasi yarim, Ultrada ikki barobar katta (kod/asosiy.gd)
+
+func sifat() -> void: # grafika darajasiga bog'liq qatlamlar: sozlama o'yin ichida o'zgarsa ham chaqiriladi
+	muhit.glow_enabled = H.s.grafika > 1 # O'rtada bir necha to'liq ekranli qatlam kadrga og'irlik qiladi
+	muhit.ssao_enabled = H.s.grafika == 3 and not yengil # burchak, ravoq va oyoq ostidagi yumshoq soya
+	muhit.sky.sky_material.set_shader_parameter("siq", float(H.s.grafika < 2))
 
 func _osmon(ob: String) -> void:
 	var sky := Sky.new()
@@ -342,9 +347,7 @@ func _osmon(ob: String) -> void:
 	muhit.fog_density = 0.0058
 	muhit.fog_sky_affect = 0.12
 	muhit.fog_aerial_perspective = 0.35
-	muhit.glow_enabled = H.s.grafika > 0
 	muhit.glow_intensity = 0.5
-	muhit.ssao_enabled = H.s.grafika == 3 and not yengil # burchak, ravoq va oyoq ostidagi yumshoq soya
 	muhit.ssao_radius = 1.4
 	muhit.ssao_intensity = 2.2
 	muhit.glow_bloom = 0.04
@@ -352,6 +355,7 @@ func _osmon(ob: String) -> void:
 	muhit.adjustment_enabled = true
 	muhit.adjustment_contrast = 1.07
 	muhit.adjustment_saturation = 0.98
+	sifat()
 	var we := WorldEnvironment.new()
 	we.environment = muhit
 	add_child(we)

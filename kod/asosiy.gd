@@ -14,10 +14,13 @@ const EKRAN := {"saroy": preload("res://kod/saroy.gd"),
 const NOM := {"saroy": "Saroyga kiryapmiz", "qarorgoh": "Qarorgohga qaytyapmiz", "xarita": "Xarita ochilmoqda", "dunyo": "Yo'lga chiqyapmiz", "jang": "Jangga tayyorlanyapmiz", "mashq": "Maydon tayyorlanyapti", "sahna": "Tarix sahifasi ochilmoqda"}
 const Siqiq = preload("res://kod/siqiq.gd")
 static var eng_past := PAST # 35 dan past kadrda 0.5 gacha: 1440p ekranda 720p
+const TINIQ := [0.65, 0.75, 1.0, 1.0] # grafika darajasining 3D aniqligi (1080p ga nisbatan)
 const PAST := 0.6 # 3D tasvir odatda bundan xira bo'lmaydi
 const BELGI := "user://yuklash.belgi" # yuklash boshlanib tugamasa fayl qoladi: keyingi safar yengil sozlama bilan ochiladi
 var joriy: Node
-var ostki: Node # xarita ochiq paytda dunyo shu yerda kutib turadi: yopilganda hech narsa qayta yuklanmaydi
+var ostki: Node # xarita ochiq paytda ostidagi ekran (dunyo yoki saroy), uy ichida esa dunyo shu yerda kutadi: yopilganda hech narsa qayta yuklanmaydi
+var dunyo_k: Node # saroy, jang yoki menyu paytida dunyo daraxtdan olinib, shu yerda turadi: qaytish yuklanishsiz
+var _tin := 1.0 # xarita ochilgunga qadar 3D aniqligi
 var yuk: CanvasLayer # "Yuklanmoqda" ekrani (kod/kirish.gd beradi). Sinovlarda yo'q: hammasi bir zumda ochiladi
 var band := false
 var yiqildi := "" # o'tgan safar shu ekran ochilayotganda ilova yopilgan
@@ -29,6 +32,7 @@ var _ekran := ""
 var _tushdi := false # shu sahnada daraja pasaydi: yangisi keyingi sahnada sinaladi, bir yo'la ikki pog'ona tushmaydi
 var _yengil := 0 # hamma sozlama to'liq bo'lib, maqsadga ulgurayotgan soniyalar
 var _sabr := 60
+var _soda := false # keshdagi materiallar qaysi nusxada
 var _kut := 0 # aniqlik pasaygach shuncha soniya qayta oshirilmaydi: miltillamaydi
 var fps_y: Label # Sozlamalarda yoqiladi
 
@@ -131,23 +135,33 @@ func ipda(ish: Callable) -> void: # hisob-kitobni boshqa ipda bajaradi
 	while not WorkerThreadPool.is_task_completed(t): await get_tree().process_frame
 	WorkerThreadPool.wait_for_task_completion(t)
 
-func _qoplam(ochiq: bool) -> void: # dunyo ustiga xarita qo'yiladi yoki olinadi
+func _qoplam(ochiq: bool) -> void: # shu ekran ustiga xarita oynasi qo'yiladi yoki olinadi: ostidagi manzara qotib, xira ko'rinib turadi
 	ostki.process_mode = Node.PROCESS_MODE_DISABLED if ochiq else Node.PROCESS_MODE_INHERIT
-	ostki.visible = not ochiq
 	ostki.ui.get_parent().visible = not ochiq
-	get_viewport().disable_3d = ochiq
+	var v := get_viewport()
+	if ochiq:
+		_tin = v.scaling_3d_scale
+		v.scaling_3d_scale = minf(_tin, 0.5) # videokarta bo'shaydi: oldinda xarita turibdi
+	else: v.scaling_3d_scale = _tin
 	_vaqt = -1.0
+
+func _dunyomi(n: Node) -> bool: return is_instance_valid(n) and n.get_script() == EKRAN.dunyo
+
+func yop_xarita() -> void: # xarita yopildi: ostidagi ekran davom etadi
+	och("dunyo" if not ostki or _dunyomi(ostki) else "ostki")
 
 func och(nom: String, param := {}) -> void:
 	if band: return
-	if nom == "xarita" and joriy is Node3D and joriy.get_script() == EKRAN.dunyo and joriy.tayyor:
+	get_tree().paused = false
+	get_tree().call_group("oyna", "queue_free")
+	if nom == "xarita" and not ostki and joriy is Node3D and joriy.get("tayyor") == true:
 		ostki = joriy
 		_qoplam(true)
 		joriy = EKRAN.xarita.new()
 		joriy.param = param
 		add_child(joriy)
 		return
-	if nom == "uy" or nom == "sahna" and joriy is Node3D and joriy.get_script() == EKRAN.dunyo and joriy.tayyor:
+	if (nom == "uy" or nom == "sahna") and _dunyomi(joriy) and joriy.tayyor:
 		_uyga(param, nom)
 		return
 	if ostki:
@@ -158,12 +172,31 @@ func och(nom: String, param := {}) -> void:
 			add_child(ostki)
 			_vaqt = -1.0
 		ostki = null
-		if nom == "dunyo" and joriy.qaytdi(): return
+		if nom == "ostki" or nom == "dunyo" and _dunyomi(joriy) and joriy.qaytdi(): return
+	if _dunyomi(dunyo_k) and nom == "dunyo" and dunyo_k.mosmi(): # kutib turgan dunyoga qaytildi
+		joriy.queue_free()
+		joriy = dunyo_k
+		dunyo_k = null
+		_ekran = nom
+		_sifat()
+		add_child(joriy)
+		joriy.yangila()
+		_vaqt = -2.0
+		Engine.max_fps = maqsad()
+		return
+	if is_instance_valid(dunyo_k) and (nom == "dunyo" or not dunyo_k.mosmi()):
+		dunyo_k.free()
+	if nom != "dunyo" and not is_instance_valid(dunyo_k) and _dunyomi(joriy) and joriy.tayyor and joriy.mosmi() and keng():
+		dunyo_k = joriy
+		remove_child(joriy)
+		joriy = null
 	if yuk:
 		_och_sekin(nom, param)
 		return
 	if joriy: joriy.queue_free()
 	_yangi(nom, param)
+
+static func keng() -> bool: return OS.get_memory_info().physical / 1048576.0 >= 7000.0 # 8 GB va undan ko'p: dunyo bilan yana bir ekran xotiraga sig'adi
 
 func _uyga(param: Dictionary, nom := "uy") -> void: # uy ichi: dunyo daraxtdan olinadi, lekin yo'qolmaydi. Chiqilganda darrov qaytadi
 	ostki = joriy
@@ -210,15 +243,29 @@ func _sifat() -> void: # silliqlash, qiya filtr va soya xaritasi
 	var g: int = H.s.grafika
 	var t := g == 3 and not Jangchilar.Yer.yengil # Ultraning ortiqchasi: ko'zga deyarli ko'rinmaydi, telefon videokartasiga eng og'iri
 	var v := get_viewport()
+	Siqiq.soda = g < 2
 	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_2X, Viewport.MSAA_4X if t else Viewport.MSAA_2X][g]
 	v.anisotropic_filtering_level = Viewport.ANISOTROPY_16X if t else ProjectSettings.get_setting("rendering/textures/default_filters/anisotropic_filtering_level")
-	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 2048, 4096 if t else 2048][g], true)
+	RenderingServer.directional_shadow_atlas_set_size([1024, 1536, 2048, 4096 if t else 2048][g], true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if t else ProjectSettings.get_setting_with_override("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality"))
+
+func sozlandi() -> void: # grafika o'yin ichida o'zgardi: darrov ko'rinadi. O't soni va tekstura o'lchami keyingi yuklanishda
+	_sifat()
+	_past = 0
+	_tushdi = false
+	Jangchilar.lod = 1.0
+	for n: Node in [joriy, ostki, dunyo_k].filter(func(x): return is_instance_valid(x)):
+		Siqiq.almashtir(n)
+		for y in [n.get("yer")]: if y and y.muhit: y.sifat()
+	_moslash(60.0, 60)
 
 func _yangi(nom: String, param: Dictionary) -> void:
 	var g: int = H.s.grafika
 	_sifat()
-	if g < 2 or Siqiq.yarim: EKRAN.dunyo._sm.clear() # keshdagi material eski teksturani ushlab turmasin
+	if g < 2 or Siqiq.yarim or Siqiq.soda != _soda:
+		EKRAN.dunyo._sm.clear() # keshdagi material eski teksturani ushlab turmasin
+		Jangchilar.Yer._bm = null
+	_soda = Siqiq.soda
 	if Siqiq.yarim != (g == 0):
 		Siqiq.yarim = g == 0
 		Siqiq.bor.clear()
@@ -243,13 +290,14 @@ func _process(dt: float) -> void:
 	_vaqt = 0.0
 	_kadr = 0
 	_harorat()
+	if ostki and ostki.is_inside_tree(): return # xarita oynasi: ostidagi manzara qotib turibdi
 	_moslash(fps, maqsad())
 
 func _moslash(fps: float, m: int, hz := DisplayServer.screen_get_refresh_rate()) -> void: # avval uzoqdagilar, keyin aniqlik yengillashadi. Maqsad 60 dan pastga tushmaydi, yengil joyda hammasi qaytib ko'tariladi
 	var v := get_viewport()
 	var g: int = H.s.grafika
 	var tk := minf(1.0, (1440.0 if g == 3 else 1080.0) / maxf(720.0, minf(v.size.x, v.size.y))) # 1440p ekranda 3D faqat Ultrada to'liq, boshqasida 1080p
-	var yuqori: float = [0.75, 0.9, 1.0, 1.0][g] * tk * (0.85 if issiq >= 3 else 1.0)
+	var yuqori: float = TINIQ[g] * tk * (0.85 if issiq >= 3 else 1.0)
 	var past := yuqori - 0.1 if m > 61 else minf(yuqori, eng_past * tk) # 120 uchun tasvir xiralashtirilmaydi: 60 ga tushiladi
 	Engine.max_fps = m
 	if fps_y: fps_y.text = "%d / %d FPS   tiniqlik %d%%   uzoqdagilar %d%%%s" % [roundi(fps), m, roundi(v.scaling_3d_scale * 100.0), roundi(Jangchilar.lod * 100.0), "   telefon qizidi" if issiq >= 3 else ""] if H.s.fps else ""
@@ -266,7 +314,7 @@ func _moslash(fps: float, m: int, hz := DisplayServer.screen_get_refresh_rate())
 		elif v.scaling_3d_scale > past + 0.01: v.scaling_3d_scale = maxf(past, v.scaling_3d_scale - 0.08)
 		else:
 			_past += 1
-			if _past >= 3 and fps < 35.0 and m > 31 and eng_past > 0.5: # silliq yurish yana 10% tiniqlikdan muhimroq
+			if _past >= 3 and fps < (50.0 if g < 2 else 35.0) and m > 31 and eng_past > 0.5: # silliq yurish yana 10% tiniqlikdan muhimroq
 				eng_past = 0.5
 				_past = 0
 			elif _past >= 2 and m > 61:
@@ -300,7 +348,7 @@ func _moslash(fps: float, m: int, hz := DisplayServer.screen_get_refresh_rate())
 	EKRAN.dunyo.yaqin_masofa(get_tree())
 
 func _exit_tree() -> void:
-	if is_instance_valid(ostki) and not ostki.is_inside_tree(): ostki.free()
+	for n in [ostki, dunyo_k]: if is_instance_valid(n) and not n.is_inside_tree(): n.free()
 
 func _notification(n: int) -> void:
 	if n == NOTIFICATION_WM_GO_BACK_REQUEST and not band and joriy and joriy.has_method("orqaga"): joriy.orqaga()

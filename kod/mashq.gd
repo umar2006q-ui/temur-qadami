@@ -57,7 +57,7 @@ func _boshlanish() -> void:
 
 func _chiqish() -> void:
 	_qaytar()
-	H.asosiy.och("qarorgoh")
+	H.asosiy.och("dunyo")
 
 func _qaytar() -> void: # haqiqiy qo'shin joyiga keladi
 	for t: String in asl: H.s[t] = asl[t]
@@ -411,7 +411,7 @@ func tamom(galaba: bool) -> void:
 			if tur == "ov": Shaxs.x().oziq = mini(Shaxs.sigim(), int(Shaxs.x().oziq) + int(ball / 2.0))
 			m = "Natija: %d.%s%s" % [ball, " Yangi rekord!" if yangi else " Rekord: %d." % rk.get(tur, 0), " Mukofot: %d oltin." % ol if ol else " Bugungi mukofot olingan."]
 			H.soat_ot(3.0)
-	var ket: Array = ["qarorgoh", {}]
+	var ket: Array = ["dunyo", {}]
 	if param.has("qala"): # shahar oldidan yashirin kirish
 		ket = ["dunyo", {}]
 		if galaba:

@@ -50,7 +50,7 @@ func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 			_yoz(c, m + Vector2(0, r + 18), "O't berish", 17, Ui.QOGOZ)
 		"uy":
 			_chiziq(c, m, r, [Vector2(-0.5, 0.4), Vector2(-0.42, -0.05), Vector2(0, -0.45), Vector2(0.42, -0.05), Vector2(0.5, 0.4), Vector2(-0.5, 0.4)])
-			_yoz(c, m + Vector2(0, r + 20), "Qarorgoh", 18, Ui.QOGOZ)
+			_yoz(c, m + Vector2(0, r + 20), "Davlatim", 18, Ui.QOGOZ)
 		"ish":
 			if j.yaqin_toda.is_empty() and (not (j.yaqin_odam.is_empty() and j.yaqin_qissa.is_empty()) or not j.yaqin_rasta and j._aholi_oldin()): # suhbat
 				_chiziq(c, m, r, [Vector2(-0.5, -0.38), Vector2(0.5, -0.38), Vector2(0.5, 0.18), Vector2(0.0, 0.18), Vector2(-0.24, 0.45), Vector2(-0.24, 0.18), Vector2(-0.5, 0.18), Vector2(-0.5, -0.38)], Ui.OLTIN, 5.0)

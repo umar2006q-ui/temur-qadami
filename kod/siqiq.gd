@@ -5,6 +5,27 @@ static var EDITOR := OS.has_feature("editor") # telefonda teksturani qaytarib o'
 static var yarim := false # Tejamkor grafika: tekstura yarim o'lchamda, xotirasi 4 barobar kam (kod/asosiy.gd _yangi)
 const TOLIQ := ["dunyo_n.png", "dunyo_m.png", "dunyo_r.jpg"] # rasm emas, dunyo ma'lumoti: kichraymaydi
 
+static var soda := false # Tejamkor va O'rta: shaderlarning yengil nusxasi (#ifdef YENGIL), kod/asosiy.gd _sifat() qo'yadi
+static var _sh := {} # to'liq shader -> yengili
+static func shader(s: Shader) -> Shader:
+	if not soda: return s
+	if not _sh.has(s):
+		var y := Shader.new()
+		y.code = s.code.replace("#include \"", "#include \"res://shader/").replace("shader_type spatial;", "shader_type spatial;\n#define YENGIL")
+		_sh[s] = y
+	return _sh[s]
+
+static func almashtir(n: Node) -> void: # sozlama o'yin ichida o'zgardi: shu daraxtdagi materiallar boshqa nusxaga o'tadi, hech narsa qayta yuklanmaydi
+	var l: Array = []
+	if n is GeometryInstance3D:
+		l.append(n.material_override)
+		if n is MeshInstance3D: for i in n.get_surface_override_material_count(): l.append(n.get_surface_override_material(i))
+	for m in l: if m is ShaderMaterial and m.shader:
+		var t: Shader = _sh.find_key(m.shader) if _sh.find_key(m.shader) else m.shader
+		if soda and "YENGIL" in t.code: m.shader = shader(t)
+		elif m.shader != t: m.shader = t
+	for c in n.get_children(): almashtir(c)
+
 static func rasm(nom: String, yarmi := false) -> Texture: # yarmi: shu grafikada yarim o'lchamdagisi yetadi
 	if yarmi and not yarim and (EDITOR or FileAccess.file_exists("res://siqiq/%s.z" % nom)):
 		var k := nom + "/2"

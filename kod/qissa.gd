@@ -7,7 +7,6 @@ const Din = preload("res://kod/din.gd")
 const YOL := ["samarqand", "buxoro", "toshkent", "otror", "urganch", "marv", "hirot", "nishopur", "sultoniya", "tabriz", "bagdod", "qashqar", "turfon"] # Ipak yo'lining katta bekatlari
 const MUHLAT := 9 # shuncha kun kutadi, keyin voqea o'zi o'tib ketadi
 const ENG_KOP := 3 # bir vaqtda ochiq voqealar
-const TAKROR := {"nola": 14, "karvonboshi": 10, "qahat": 21, "sulhchi": 15, "ona": 25, "tanga": 20, "safdosh": 16, "talon": 12, "hosil": 60, "suv": 60, "vabo": 45, "uzoq": 40} # qaytalanadigan voqealar orasidagi kunlar
 
 static func _nom(k: String) -> String: return Olam.J.joy[k].nom
 static func _mol(m: String) -> String: return load("res://kod/bozor.gd").MOL[m][0].to_lower()
@@ -35,7 +34,7 @@ static func mumkin() -> Array:
 	var r := []
 	var q := func(k: String, w: float, joy: String, x := {}) -> void:
 		if s.qissa.ochiq.any(func(o): return o.k == k): return
-		if boldi(k) and _otdi(k) < int(TAKROR.get(k, 99999)): return
+		if boldi(k): return # har voqea bir marta
 		r.append([k, w, joy, x])
 	if sh == 0:
 		q.call("hoji", 100.0, "kesh")
@@ -67,7 +66,6 @@ static func mumkin() -> Array:
 	if H.meniki("samarqand") and ["dimashq", "dehli", "tabriz", "bagdod", "urganch"].any(H.meniki): q.call("hunarmand", 16.0, "samarqand")
 	if s.uylar.values().any(func(u): return u.get("askar", false)): q.call("safdosh", 10.0, ozim("samarqand"))
 	if sh >= 1 and s.oltin > 60: q.call("tanga", 6.0, ozim("samarqand"))
-	# takrorlanadigan: har safar boshqa shahar va boshqa odamlar
 	var meni: Array = Olam.J.joy.keys().filter(func(k): return H.meniki(k) and k != "kesh")
 	if meni: q.call("nola", 6.0, meni.pick_random())
 	q.call("ona", 3.0, ozim("kesh"))
@@ -94,6 +92,9 @@ static func kun_otdi() -> void:
 	var z: Dictionary = H.s.qissa
 	if not H.s.boshlangan: return
 	for a: Dictionary in z.ahd.duplicate(): _ahd_kor(a)
+	if H.s.rejim == "ochiq": # bu rejimda ssenariy yo'q
+		z.ochiq.clear()
+		return
 	for o: Dictionary in z.ochiq.duplicate():
 		if H.s.kun - int(o.kun) < MUHLAT and yaroqli(o): continue
 		z.ochiq.erase(o)

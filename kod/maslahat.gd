@@ -92,10 +92,11 @@ static func mavzular() -> Array: # hozirgi vaziyatdan kelib chiqadigan hamma gap
 	elif sar.is_empty() and H.jami() > 60: r.append(_t("sarkarda", 40.0, "lashkar", "Bo'sh sarkardamiz qolmadi. Yangi yurishga boshchilik qiladigan odam kerak.", "Jangda jasorat ko'rsatganlar o'zi ko'tariladi, yoki %d oltinga yangisini tayinlash mumkin." % H.sarkarda_narxi(), H.jami()))
 	if H.shaharlar() == 0: # hali davlat yo'q
 		for k: String in ["qaroqchi", "soliqchi"]:
+			if H.yoqolgan(k): continue
 			var n := H.soni(k)
 			var kuch: bool = H.jami() >= n * 0.8
 			r.append(_t("toda:" + k, 48.0 if kuch else 20.0, "lashkar", "%s: %d kishi. %s" % [H.JOY[k].nom, n, "Kuchimiz yetadi, borsak bo'ladi." if kuch else "Hozir borsak, yutqazamiz. Avval askar yig'aylik."], "Bizda %d kishi. Yutsak, kamida %d oltin o'lja tushadi." % [H.jami(), H.JOY[k].oltin], n, [], {"dn": n, "n": H.jami()}))
-	if H.husayn_tirik() and not s.ittifoq: r.append(_t("husayn", 28.0, "tashqi", "Amir Husaynda %d kishi bor. Unga ittifoqchi bo'lish ham, raqib bo'lish ham sizning qo'lingizda." % H.soni("husayn"), "Bizda %d kishi. Ittifoqda o'ljaning yarmi unga ketadi." % H.jami(), H.soni("husayn"), [], {"dn": H.soni("husayn")}))
+	if H.husayn_tirik() and not s.ittifoq and s.rejim == "hikoya": r.append(_t("husayn", 28.0, "tashqi", "Amir Husaynda %d kishi bor. Unga ittifoqchi bo'lish ham, raqib bo'lish ham sizning qo'lingizda." % H.soni("husayn"), "Bizda %d kishi. Ittifoqda o'ljaning yarmi unga ketadi." % H.jami(), H.soni("husayn"), [], {"dn": H.soni("husayn")}))
 	if s.kun - int(s.ziyofat) > 6 and pul > H.ziyofat_narxi() * 2 and H.jami() > 30: r.append(_t("ziyofat", 24.0, "moliya", "Askarlar anchadan beri dam olgani yo'q. %d oltinga ziyofat bersak, ruhi ko'tariladi." % H.ziyofat_narxi(), "Ziyofatdan keyin ikki kun qo'shin jangda sarosimaga kamroq tushadi.", 0.0, [["Ziyofat bering", func(): return H.ziyofat_ber()]], {"narx": H.ziyofat_narxi()}))
 	if s.kuch_ot < 45.0: r.append(_t("ot", 26.0, "lashkar", "Otingiz charchagan, kuchi yuzdan %d. Yo'lga chiqishdan oldin dam bering." % int(s.kuch_ot), "Bog'da dam olsangiz, ot ham to'yib oladi.", s.kuch_ot))
 	var kat := ""

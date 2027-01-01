@@ -1,9 +1,14 @@
 shader_type spatial;
 // Shahar, qal'a va qamal qismlari: atlas + tosh donadorligi, yomg'ir izlari, tagidagi namlik va chang
 #include "bulut.gdshaderinc"
+#ifdef YENGIL
+uniform sampler2D rasm : source_color, filter_linear_mipmap;
+uniform sampler2DArray qat : source_color, filter_linear_mipmap, repeat_enable;
+#else
 uniform sampler2D rasm : source_color, filter_linear_mipmap_anisotropic;
-uniform sampler2D nor : hint_normal, filter_linear_mipmap;
 uniform sampler2DArray qat : source_color, filter_linear_mipmap_anisotropic, repeat_enable; // 24 material, UV metrda (asbob/qatlam.py, asbob/usta.py)
+#endif
+uniform sampler2D nor : hint_normal, filter_linear_mipmap;
 uniform sampler2DArray qat_n : filter_linear_mipmap, repeat_enable; // r,g bo'rtma, b g'adirlik
 uniform sampler2DArray mayda : filter_linear_mipmap, repeat_enable; // loy, g'isht, yog'och bo'rtmasi (asbob/material.py)
 uniform vec4 fasl = vec4(0.0); // bahor, kuz, qish, tun
@@ -12,6 +17,9 @@ uniform vec3 rang = vec3(0.71, 0.70, 0.68);
 uniform vec3 yashir[3]; // Bulg'or va Sibir shaharlarida cherkovlar ko'rinmaydi: x, z, radius
 varying vec3 w;
 varying float ly;
+#ifdef YENGIL
+varying float blt; // bulut soyasi yirik: nuqtada hisoblansa yetadi
+#endif
 varying float tik;
 varying float tekis;
 varying float hovuz; // rangi (0,0,1): suv yuzasi (asbob/ichkari.py)
@@ -22,6 +30,9 @@ void vertex() {
 	if (yogoch) for (int i = 0; i < 3; i++) if (distance(VERTEX.xz, yashir[i].xy) < yashir[i].z) VERTEX = vec3(yashir[i].x, -30.0, yashir[i].y);
 	w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	ly = VERTEX.y;
+#ifdef YENGIL
+	blt = bulut(w.xz);
+#endif
 	tik = 1.0 - abs(NORMAL.y);
 	tekis = 1.0 - tik;
 	fonus = qv < 32 ? 0.0 : step(0.5, COLOR.r - COLOR.b);
@@ -29,6 +40,35 @@ void vertex() {
 	COLOR.rgb = qv < 32 ? COLOR.rgb * 2.0 : mix(COLOR.rgb, vec3(1.0), max(fonus, hovuz));
 	if (VERTEX.y < (qv < 32 ? -0.2 : 0.02) && tik > 0.9 && dot(VERTEX.xz, VERTEX.xz) > 130.0) VERTEX.y -= 1.3; // qiya yerda uy va devor havoda qolmaydi
 }
+#ifdef YENGIL
+void fragment() { // Tejamkor va O'rta: bitta shovqin, bitta material, bo'rtmasi faqat yaqinda
+	float uz = -VERTEX.z;
+	vec3 a = texture(bsh, vec2((w.x + w.z) * 0.7, w.y) * vec2(0.021, 0.027)).rgb, c, n = vec3(0.5, 0.5, 0.93);
+	if (qv < 32) {
+		vec2 g1 = dFdx(UV), g2 = dFdy(UV);
+		c = texture(qat, vec3(UV, float(qv))).rgb * COLOR.rgb;
+		if (uz < 30.0) n = mix(textureGrad(qat_n, vec3(UV, float(qv)), g1, g2).rgb, n, smoothstep(18.0, 30.0, uz));
+		c *= mix(vec3(1.0), mix(vec3(0.80, 0.77, 0.74), vec3(1.12, 1.09, 1.03), smoothstep(0.3, 0.7, a.r)), qv < 4 || qv == 7 || qv == 9 || qv == 12 || qv == 21 || qv == 23 ? 1.0 : 0.35);
+	} else {
+		c = texture(rasm, UV).rgb * COLOR.rgb * rang * mix(vec3(0.80, 0.77, 0.74), vec3(1.16, 1.12, 1.04), smoothstep(0.3, 0.7, a.r));
+		if (!yogoch && ivec2(floor(UV * 8.0)) == ivec2(4, 3)) c = mix(vec3(dot(c, vec3(0.35, 0.5, 0.15))), c, 0.6) * vec3(0.93, 0.84, 0.73);
+	}
+	c = mix(c, c * vec3(0.52, 0.47, 0.40), tik * smoothstep(2.6, 0.0, ly + (a.b - 0.5) * 3.0) * 0.6);
+	c = mix(c, vec3(0.70, 0.74, 0.80), fasl.z * smoothstep(3500.0, -300.0, w.z) * smoothstep(0.55, 0.2, tik) * 0.9);
+	ALBEDO = c * blt;
+	EMISSION = c * vec3(0.72, 0.76, 0.84) * (1.0 - fasl.w) + vec3(3.2, 1.55, 0.45) * fonus * fasl.w;
+	NORMAL_MAP = vec3(n.xy, 1.0);
+	ROUGHNESS = n.b;
+	SPECULAR = qv < 32 ? mix(0.7, 0.35, smoothstep(0.2, 0.5, n.b)) : 0.25;
+	if (hovuz > 0.5) {
+		NORMAL_MAP = vec3(0.5 + (a.rg - 0.5) * 0.10, 1.0);
+		ALBEDO = vec3(0.020, 0.075, 0.070) * blt;
+		EMISSION = vec3(0.0);
+		ROUGHNESS = 0.06;
+		SPECULAR = 0.6;
+	}
+}
+#else
 void fragment() {
 	vec2 y = vec2((w.x + w.z) * 0.7, w.y); // devor bo'ylab
 	vec3 a = texture(bsh, y * vec2(0.021, 0.027)).rgb, b = texture(bsh, y * vec2(0.17, 0.011)).rgb, d = texture(bsh, (tik > 0.5 ? y.yx + 0.37 : w.xz) * 0.23).rgb;
@@ -110,3 +150,4 @@ void fragment() {
 		SPECULAR = 0.6;
 	}
 }
+#endif

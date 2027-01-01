@@ -554,7 +554,7 @@ func _reja_ui() -> void:
 func jihoz_narxi() -> int: return jihoz.manjaniq * Qamal.NARX.manjaniq + jihoz.narvon * Qamal.NARX.narvon
 
 func orqaga() -> void:
-	if bosqich == "reja": H.asosiy.och("xarita")
+	if bosqich == "reja": H.asosiy.och("dunyo")
 	elif tepa: tepadan(false)
 	elif bosqich == "jang": _chekinish_oynasi()
 
@@ -1508,9 +1508,9 @@ func _askarlar(dt: float) -> void:
 		var oy2: float = yer.bal(ot[0].x, ot[0].y)
 		if not tmin_y:
 			jch.yot = Vector2.ZERO
-			jch.chiz(tkalp, 0, tp.x, ty, tp.y, tyon, 1.03, 0.0, 0.0, 1.0, tfaza, minf(1.3, tv.length() / 4.4), tzarba + tusl if tzarba > 0.0 else 0.0, maxf(0.0, tolim))
-		jch.chiz(tkal, 0, ot[0].x, oy2, ot[0].y, ot[1], 1.03, yer.bal(ot[0].x + 1.0, ot[0].y) - oy2, yer.bal(ot[0].x, ot[0].y + 1.0) - oy2, 1.0, ot[2], minf(1.4, ot[3] / 7.5), 0.0, 0.0 if tmin_y else -1.0)
-	else: jch.chiz(tkal, 0, tp.x, ty, tp.y, tyon, 1.03, tqx, tqz, 1.0, tfaza, minf(1.4, maxf(tv.length(), absf(burt) * 0.7) / 7.5), tzarba + tusl if tzarba > 0.0 else 0.0, maxf(0.0, tolim))
+			jch.chiz(tkalp, Jangchilar.temur_d(kam.position.distance_to(Vector3(tp.x, kam.position.y, tp.y))), tp.x, ty, tp.y, tyon, 1.03, 0.0, 0.0, 1.0, tfaza, minf(1.3, tv.length() / 4.4), tzarba + tusl if tzarba > 0.0 else 0.0, maxf(0.0, tolim))
+		jch.chiz(tkal, Jangchilar.temur_d(kam.position.distance_to(Vector3(tp.x, kam.position.y, tp.y))), ot[0].x, oy2, ot[0].y, ot[1], 1.03, yer.bal(ot[0].x + 1.0, ot[0].y) - oy2, yer.bal(ot[0].x, ot[0].y + 1.0) - oy2, 1.0, ot[2], minf(1.4, ot[3] / 7.5), 0.0, 0.0 if tmin_y else -1.0)
+	else: jch.chiz(tkal, Jangchilar.temur_d(kam.position.distance_to(Vector3(tp.x, kam.position.y, tp.y))), tp.x, ty, tp.y, tyon, 1.03, tqx, tqz, 1.0, tfaza, minf(1.4, maxf(tv.length(), absf(burt) * 0.7) / 7.5), tzarba + tusl if tzarba > 0.0 else 0.0, maxf(0.0, tolim))
 	if qm:
 		qm.xalq_yur(dt, kadr)
 		qm.xalq_chiz(jch, kam.position)
@@ -2434,6 +2434,7 @@ func _chekinish_oynasi(sarlavha := "To'xtab turish") -> void:
 		o[0].queue_free()
 	o[1].add_child(Ui.matn("Hozir chekinsangiz, bu mag'lubiyat hisoblanadi, lekin tirik askarlaringiz saqlanib qoladi.", 520))
 	o[1].add_child(Ui.tugma("Jangni davom ettirish", yop, 520))
+	o[1].add_child(Ui.tugma("Sozlamalar", func(): preload("res://kod/sozlama.gd").och(o[0]), 520))
 	o[1].add_child(Ui.tugma("Chekinish", func():
 		yop.call()
 		tamom(false), 520))
@@ -2504,8 +2505,7 @@ func _natija(galaba: bool, n: Dictionary, r: Dictionary) -> void:
 	zo.sort_custom(func(x, y): return x[1] > y[1])
 	t += "\nYiqitgan dushmani: " + ", ".join(zo.slice(0, 5).map(func(x): return "%s %d" % x))
 	v.add_child(Ui.matn(t, 640, 25))
-	var dn: bool = param.get("dunyo", false)
-	var kq: Array = Boblar.tugat(param.bob, galaba) if param.has("bob") else ["dunyo" if dn else "qarorgoh", {}]
+	var kq: Array = Boblar.tugat(param.bob, galaba) if param.has("bob") else ["dunyo", {}]
 	if param.has("bob") and galaba: v.add_child(Ui.yozuv("Bob tugadi: %s" % Boblar.B[param.bob].nom, 25, Ui.OLTIN))
 	var ket := func(): H.asosiy.och(kq[0], kq[1])
 	if r.asir > 0:
@@ -2516,4 +2516,4 @@ func _natija(galaba: bool, n: Dictionary, r: Dictionary) -> void:
 			q.add_child(Ui.tugma(x[0], func():
 				H.asirlar(x[1], r.asir, r.davlat)
 				ket.call(), 215))
-	else: v.add_child(Ui.tugma("Yo'lda davom etish" if dn else "Qarorgohga", ket, 640))
+	else: v.add_child(Ui.tugma("Yo'lda davom etish", ket, 640))

@@ -1,6 +1,7 @@
 extends RefCounted
 # Temurning plashi: osilgan mato fizikasi (nuqtalar, iplar, og'irlik, shamol, gavda, oyoq va otga tegish). Shakli shader/odam.gdshader ga 7 x 8 nuqta bo'lib boradi.
 # Yelka va oyoqlarning joyi shader bilan bir xil hisoblanadi (suyak teksturasidan), shuning uchun plash gavdadan ajralmaydi
+const H = preload("res://kod/holat.gd")
 const NX := 7 # yelka bo'ylab
 const NY := 8 # pastga
 const QADAM := 1.0 / 60.0
@@ -170,7 +171,8 @@ func yur(dt: float, t: Transform3D, otda_: bool, y: float, faza: float, zarba: f
 		h = QADAM
 		for i in 24: _qadam(t, t, bosh, Vector3.ZERO)
 	vaqt = minf(vaqt + dt, 0.075)
-	var n := 0 if vaqt < QADAM * 0.7 else clampi(roundi(vaqt / QADAM), 1, 3)
+	var qd := QADAM * (2.0 if H.s.grafika < 2 and not qayta else 1.0) # O'rtada sekundiga 30 qadam: plash hisobi kadrning eng og'ir qismi edi
+	var n := 0 if vaqt < qd * 0.7 else clampi(roundi(vaqt / qd), 1, 3)
 	if n:
 		h = vaqt / n
 		vaqt = 0.0

@@ -3,7 +3,11 @@ render_mode cull_disabled;
 // Odam va ot: 28 suyakkacha, harakatlar teksturadan (asbob/odam/). INSTANCE_CUSTOM: x qadam fazasi 0..1, y tezlik, z zarba turi (0, 1, 2) + fazasi, w yiqilish 0..1
 // Burilish -1..1 (+ chapga): otda z ning o'zi, chavandozda zarba yo'q paytda z = burilish / 2 - 1
 // COLOR: r harakat raqami + 1 (0 yo'q), g uning fazasi, b jamoa + 4 qurol ko'rinmaydi + 8 otda + harakat kuchi (kasr qismi), a har kimga xos son
+#ifdef YENGIL
+uniform sampler2D rasm : source_color, filter_linear_mipmap;
+#else
 uniform sampler2D rasm : source_color, filter_linear_mipmap_anisotropic;
+#endif
 uniform sampler2D qiya : hint_normal, filter_linear_mipmap;
 uniform sampler2D orm : filter_linear_mipmap; // r: odamda jamoa rangi niqobi, otda yung; g g'adir-budir, b metall
 uniform sampler2D suyak : filter_linear, repeat_disable; // qator: suyak x 2 (burilish, joy); ustun: harakat x 33 faza
@@ -148,6 +152,9 @@ void vertex() {
 	}
 	if (ib.x > 127) {
 		ib.x -= 128;
+#ifdef YENGIL
+		if (sl >= 0) // o'zicha turganlar yuzini qimirlatmaydi: har nuqtada 28 kanal yuk
+#endif
 		for (int c = 0; c < mc; c++) {
 			float w = sl >= 0 ? mv[c][sl] : oz(c, tin, k);
 			if (abs(w) < 0.004) continue;
@@ -327,7 +334,7 @@ void fragment() {
 	float loy = smoothstep(0.55, 0.05, joy.y + sin(joy.z * 31.0) * 0.05 + sin(joy.x * 47.0) * 0.04) * (0.22 + 0.6 * namlik);
 	c = mix(c, vec3(0.06, 0.043, 0.03), loy);
 	ALBEDO = c * (1.0 - 0.25 * namlik);
-	ROUGHNESS = mix(clamp(o.g, yz ? 0.08 : 0.22, 1.0), o.g * 0.6 + 0.08, namlik * (1.0 - loy * 0.5));
+	ROUGHNESS = mix(clamp(o.g, yz ? 0.14 : 0.22, 1.0), o.g * 0.6 + 0.08, namlik * (1.0 - loy * 0.5));
 	METALLIC = o.b * (1.0 - loy) * 0.85;
 	SPECULAR = 0.4;
 	BACKLIGHT = vec3(0.07, 0.025, 0.014) * teri; // yorug'lik teridan o'tadi

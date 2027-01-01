@@ -69,7 +69,8 @@ static func _ol(narx: int) -> bool:
 
 static func _kundalik(v: VBoxContainer) -> void:
 	v.add_child(Ui.matn("Hozir nima qilsa bo'ladi: " + Boblar.maslahat(), ENI, 21))
-	v.add_child(Ui.yozuv("Tarixiy boblar (ixtiyoriy)", 23, Ui.OLTIN, true))
+	if H.s.rejim == "ochiq": return v.add_child(Ui.matn("Bu ochiq dunyo: boblar va ssenariy yo'q. Tarixiy boblar bosh menyudagi \"Hikoya\" rejimida.", ENI, 20))
+	v.add_child(Ui.yozuv("Hikoya boblari", 23, Ui.OLTIN, true))
 	for k: String in Boblar.B:
 		var b: Dictionary = Boblar.B[k]
 		var bor := Boblar.ochiqmi(k)
@@ -194,7 +195,7 @@ static func _saqlov(v: VBoxContainer, qayta: Callable) -> void:
 			H.nusxa_yoz(i)
 			qayta.call("saqlov", "%d-nusxa saqlandi." % i))
 		if n: _satr(v, "Hozirgi o'yin o'rniga shu nusxa ochiladi." if tasdiq == i else "", "Ha, ochilsin" if tasdiq == i else "Shundan davom et", func():
-			if tasdiq == i and H.nusxa_och(i): return H.asosiy.och("qarorgoh")
+			if tasdiq == i and H.nusxa_och(i): return H.asosiy.och("dunyo")
 			tasdiq = i # birinchi bosish faqat so'raydi
 			qayta.call("saqlov"))
 	v.add_child(Ui.yozuv("Qiyinlik", 23, Ui.OLTIN, true))

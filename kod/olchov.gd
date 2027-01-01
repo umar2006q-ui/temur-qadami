@@ -6,13 +6,14 @@ const Ui = preload("res://kod/ui.gd")
 const Jangchilar = preload("res://kod/jangchilar.gd")
 const Olam = preload("res://kod/olam.gd")
 const TUR := ["Hozirgi holat", "Yarim tiniqlik", "Soyasiz", "O'tsiz", "Odamlarsiz", "Shahar uylarisiz", "3D chizilmasa"]
-var kut := 1.5 # har sinov boshida o'zgarish o'rnashsin
-var uzun := 6.5
+var kut := 1.0 # har sinov boshida o'zgarish o'rnashsin
+var uzun := 3.5
 var isit := 4.0 # yuklangandan keyin: hududlar va shaderlar tayyor bo'lsin
 
 var A: Node
 var asl: Dictionary # o'yinchining holati: sinovda tegilmaydi
 var qaytish := {}
+var qayerga := "qarorgoh"
 var j: Node # sinov dunyosi
 var v: Viewport
 var ui: Control
@@ -20,7 +21,8 @@ var izoh: Label
 var tiniq := 1.0
 var eski := {}
 var natija := []
-var bosqich := -2 # -2 yuklanmoqda, -1 isinmoqda, 0.. sinovlar
+var xom := [] # hamma o'lchov: juft o'rinda hozirgi holat, toq o'rinda sinov. Telefon qizib sekinlashsa ham, har sinov o'z yonidagi holat bilan solishtiriladi
+var bosqich := -2 # -2 yuklanmoqda, -1 isinmoqda, 0.. xom o'lchovlar
 var _t := 0.0
 var _o := {}
 var _soni := 0
@@ -31,6 +33,7 @@ func boshla(a: Node) -> void:
 	asl = H.s
 	var p = A.joriy.get("param") if A.joriy else null
 	qaytish = p if p is Dictionary else {}
+	qayerga = A._ekran if A._ekran in ["dunyo", "saroy"] else "qarorgoh"
 	H.sinov = true
 	var s: Dictionary = H.YANGI.duplicate(true)
 	for k in ["ovoz", "musiqa", "grafika", "korish", "hisob", "titra", "sezgir"]: s[k] = asl[k]
@@ -61,12 +64,19 @@ func boshla(a: Node) -> void:
 	j.kyon = g
 	var gr: int = H.s.grafika
 	var tk := minf(1.0, (1440.0 if gr == 3 else 1080.0) / maxf(720.0, minf(v.size.x, v.size.y))) # kod/asosiy.gd _moslash bilan bir xil
-	tiniq = [0.75, 0.9, 1.0, 1.0][gr] * tk * (0.85 if A.issiq >= 3 else 1.0)
+	tiniq = A.TINIQ[gr] * tk * (0.85 if A.issiq >= 3 else 1.0)
 	v.scaling_3d_scale = tiniq
 	RenderingServer.viewport_set_measure_render_time(v.get_viewport_rid(), true)
+	get_tree().process_frame.connect(_kadr_boshi)
+	RenderingServer.frame_pre_draw.connect(_chizish_boshi)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	bosqich = -1
 	_t = 0.0
+
+const SONI := (7 - 1) * 2 + 1
+var _k0 := 0
+func _kadr_boshi() -> void: _k0 = Time.get_ticks_usec()
+func _chizish_boshi() -> void: if _vaqt0 > 0: _o.skript += (Time.get_ticks_usec() - _k0) / 1000.0 # TIME_PROCESS chizishni ham qo'shib yuboradi, shuning uchun o'zimiz o'lchaymiz
 
 func _process(dt: float) -> void:
 	if bosqich < -1 or not is_instance_valid(j): return
@@ -77,14 +87,13 @@ func _process(dt: float) -> void:
 		izoh.text = "Sinov tayyorlanmoqda... Telefonga tegmang."
 		if _t >= isit: _keyingi()
 		return
-	if bosqich >= TUR.size(): return
-	var qoldi := int((TUR.size() - bosqich) * (kut + uzun) - _t)
-	izoh.text = "Sinov %d/%d: %s   %d s qoldi. Telefonga tegmang." % [bosqich + 1, TUR.size(), TUR[bosqich], maxi(qoldi, 0)]
+	if bosqich >= SONI: return
+	var qoldi := int((SONI - bosqich) * (kut + uzun) - _t)
+	izoh.text = "Sinov %d/%d: %s   %d s qoldi. Telefonga tegmang." % [bosqich + 1, SONI, TUR[_tur(bosqich)], maxi(qoldi, 0)]
 	if _t < kut: return
 	var hozir := Time.get_ticks_usec()
 	if _vaqt0 > 0:
 		_o.d.append((hozir - _vaqt0) / 1000.0)
-		_o.skript += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 		_o.chiz += RenderingServer.viewport_get_measured_render_time_cpu(v.get_viewport_rid())
 		_o.gpu += RenderingServer.viewport_get_measured_render_time_gpu(v.get_viewport_rid())
 		_o.uch += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
@@ -92,22 +101,43 @@ func _process(dt: float) -> void:
 	_vaqt0 = hozir
 	if _t >= kut + uzun: _keyingi()
 
+func _tur(b: int) -> int: return (b + 1) / 2 if b % 2 else 0
+
 func _keyingi() -> void:
 	if bosqich >= 0:
-		_qoy(bosqich, false)
+		_qoy(_tur(bosqich), false)
 		var d: PackedFloat64Array = _o.d
 		var n := maxi(d.size(), 1)
 		var jami := 0.0
 		for x in d: jami += x
 		d.sort()
-		natija.append({"nom": TUR[bosqich], "fps": n * 1000.0 / maxf(jami, 1.0), "ms": jami / n, "sekin": d[int(d.size() * 0.95)] if d.size() else 0.0,
+		xom.append({"nom": TUR[_tur(bosqich)], "fps": n * 1000.0 / maxf(jami, 1.0), "ms": jami / n, "sekin": d[int(d.size() * 0.95)] if d.size() else 0.0,
 			"skript": _o.skript / n, "chiz": _o.chiz / n, "gpu": _o.gpu / n, "uch": _o.uch / n, "buy": _o.buy / n})
 	bosqich += 1
 	_t = 0.0
 	_vaqt0 = 0
 	_o = {"d": PackedFloat64Array(), "skript": 0.0, "chiz": 0.0, "gpu": 0.0, "uch": 0.0, "buy": 0.0}
-	if bosqich < TUR.size(): _qoy(bosqich, true)
-	else: _jadval()
+	if bosqich < SONI: _qoy(_tur(bosqich), true)
+	else:
+		get_tree().process_frame.disconnect(_kadr_boshi)
+		RenderingServer.frame_pre_draw.disconnect(_chizish_boshi)
+		natija = yig(xom)
+		_jadval()
+
+static func yig(l: Array) -> Array: # xom o'lchovlardan jadval: hozirgi holat o'rtachasi, sinovlar yonidagi ikki holatga nisbatan
+	var h: Dictionary = l[0].duplicate()
+	for k: String in h: if h[k] is float:
+		h[k] = 0.0
+		for i in range(0, l.size(), 2): h[k] += l[i][k] / ((l.size() + 1) / 2)
+	h.fps = 1000.0 / maxf(h.ms, 0.01)
+	var r := [h]
+	for i in range(1, l.size(), 2):
+		var x: Dictionary = l[i].duplicate()
+		var q: float = h.ms * 2.0 / maxf(0.01, l[i - 1].ms + l[i + 1].ms)
+		for k in ["ms", "sekin", "skript", "chiz", "gpu"]: x[k] *= q
+		x.fps = 1000.0 / maxf(x.ms, 0.01)
+		r.append(x)
+	return r
 
 func _qoy(i: int, yoq: bool) -> void: # i-sinovning o'zgarishini qo'yadi yoki qaytaradi
 	match i:
@@ -161,7 +191,7 @@ func _yop() -> void:
 	A.joriy = null
 	H.s = asl
 	A.set_process(true)
-	A.och("qarorgoh", qaytish)
+	A.och(qayerga, qaytish)
 	while A.band: await get_tree().process_frame
 	H.sinov = false
 	queue_free()

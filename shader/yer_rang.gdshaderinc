@@ -1,8 +1,13 @@
 // Yer, tog' va o't bir xil rang oladi: shunda o't ildizi yerga qo'shilib ketadi
 uniform sampler2D sh : repeat_enable, filter_linear_mipmap;
 #ifndef QATLAM
+#ifdef YENGIL
+uniform sampler2D maysa : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D quruq : source_color, repeat_enable, filter_linear_mipmap;
+#else
 uniform sampler2D maysa : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D quruq : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+#endif
 #endif
 uniform vec3 tus = vec3(1.0);
 uniform float quruqlik = 0.5;

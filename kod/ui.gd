@@ -111,6 +111,7 @@ static func oyna(c: Control, sarlavha: String) -> Array:
 	var p := ColorRect.new()
 	p.color = Color(0, 0, 0, 0.55)
 	p.set_anchors_preset(Control.PRESET_FULL_RECT)
+	p.add_to_group("oyna") # boshqa ekranga o'tilganda yopiladi (kod/asosiy.gd och)
 	c.add_child(p)
 	var o := CenterContainer.new()
 	o.set_anchors_preset(Control.PRESET_FULL_RECT)

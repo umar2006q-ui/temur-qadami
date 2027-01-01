@@ -2,7 +2,7 @@ extends RefCounted
 # O'yinchining holati va qoidalari. Ssenariy yo'q: hamma narsa shu sonlardan kelib chiqadi.
 const Olam = preload("res://kod/olam.gd")
 const FAYL := "user://saqlov.json"
-const YANGI := {"kun": 1, "otliq": 6, "kamonchi": 2, "nayzachi": 0, "qalqonchi": 0, "oltin": 60, "husayn": 50, "ittifoq": false,
+const YANGI := {"rejim": "hikoya", "kun": 1, "otliq": 6, "kamonchi": 2, "nayzachi": 0, "qalqonchi": 0, "oltin": 60, "husayn": 50, "ittifoq": false,
 	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "avto": false, "tejash": false, "korish": 1, "hisob": 1, "titra": true, "fps": false, "sezgir": 1.0, "boshlangan": false, "organdi": false, "tuman": {}, "talafot": {}, "qamal": {}, "voris": {}, "choqqi": 0, "korilgan": [], "shaxs": {}, "qiyin": 1,
 	"egalik": {}, "kuch": {}, "munosabat": {}, "todalar": {}, "joyim": [], "nishon": "", "yol": 0.0, "soat": 8.0, "kuch_ot": 100.0, "dunyo_organdi": false,
 	"uylar": {}, "mol": {}, "sovut": 0, "oq": 0, # xonadonlar (kod/oila.gd), bozordan olingan mol, sovut darajasi va qo'shimcha o'q (kod/bozor.gd)
@@ -33,6 +33,8 @@ static var asosiy: Node
 static var sinov := false # Sozlamalar -> Sinov paytida saqlov yozilmaydi (kod/olchov.gd)
 static var asl_qoshin := {} # mashq paytida haqiqiy qo'shin shu yerda: saqlovga doim shu yoziladi
 static var toda := {} # hozir jang qilinayotgan yo'ldagi to'da: {id, nom, davlat, n}
+
+static func yoqolgan(k: String) -> bool: return JOY.has(k) and (s.rejim == "ochiq" or int(s.yengilgan.get(k, 0)) > 0) # hikoya qarorgohi: bir marta yengilgach qaytib chiqmaydi, ochiq dunyoda umuman yo'q
 
 # ---------- Ochiq dunyo: joylar, davlatlar, munosabat ----------
 static func joy(k: String) -> Dictionary: # jang uchun joy ta'rifi: maxsus to'da, yo'ldagi to'da yoki shahar
@@ -84,6 +86,8 @@ static func egalla(k: String) -> void:
 	var eski := egasi(k)
 	if not meniki(k): s.otliq += SAFGA
 	s.egalik[k] = "temur"
+	for y: Dictionary in s.yurish.duplicate(): # shu shahardan chiqqan qo'shin ortsiz qoldi, do'st davlatniki esa o'zi qaytadi: xaritada eski hujum belgisi qolmaydi
+		if y.dan == k or y.ga == k and eski != "temur" and munosabat(y.davlat) > -30: s.yurish.erase(y)
 	if eski != "temur": qissa().yoz("%s shahri sizniki bo'ldi." % Olam.J.joy[k].nom)
 	if eski != "temur": _dunyo_ozgardi(k, eski, "temur")
 	s.kuch.erase(k)
@@ -434,6 +438,18 @@ static func yubor(i: int, ga: String, n: int) -> String: # sarkardani yurishga y
 	saqla()
 	return ""
 
+static func buyruq_matni(b: Dictionary) -> String: # sarkarda hozir nima qilyapti: saroy va xaritada bir xil
+	var ga: String = Olam.J.joy[b.ga].nom
+	var kun := maxi(1, int(b.kun) + YUR_KUN - int(s.kun))
+	match b.hol:
+		"yol": return "%s sari yo'lda: %d otliq, %d kunda yetadi" % [ga, b.n, kun]
+		"qayt": return "%sdan qaytyapti: %d otliq, %d kunda yetadi" % [ga, b.n, kun]
+		"himoya": return "%s himoyasida: %d otliq" % [ga, b.n]
+	return "%s qamalida: %d otliq, qal'ada %d himoyachi" % [ga, b.n, garnizon(b.ga)]
+static func buyruq_ulush(b: Dictionary) -> float: # yo'lning qancha qismi bosildi: 0 jo'nagan joyi, 1 manzil
+	var u := clampf((s.kun + s.soat / 24.0 - float(b.kun)) / YUR_KUN, 0.0, 1.0)
+	return u if b.hol == "yol" else 1.0 - u if b.hol == "qayt" else 1.0
+
 static func qaytar(b: Dictionary) -> void: # yo'lda ikki kun
 	b.hol = "qayt"
 	b.kun = s.kun
@@ -627,6 +643,7 @@ static func yukla() -> void:
 		for k in YANGI:
 			if d.has(k) and (typeof(d[k]) == typeof(YANGI[k]) or (d[k] is float and YANGI[k] is int)):
 				s[k] = int(d[k]) if YANGI[k] is int else d[k]
+		if not d.has("rejim"): s.rejim = "ochiq" if s.egalik.values().count("temur") >= 10 else "hikoya" # 0.51 gacha rejim bitta edi: ko'p yurt olgan o'yinchiga hikoya qayta boshlanmaydi
 	if s.olcham < 1: s.kuch.clear() # 0.10 gacha shahar qo'shinlari kichik sonlarda edi
 	if s.olcham < 3: # 0.40: har qal'ada 1000 otliq garnizon qoladi. 0.14 gacha shaharlar otliq bermagan, ulardan olinmaydi
 		Olam.yukla() # ilova endi ochildi: xarita hali o'qilmagan
@@ -648,16 +665,30 @@ static func saqla() -> void:
 
 # ---------- Uch alohida nusxa: asosiy saqlov bilan bir xil fayl ----------
 static func _nfayl(i: int) -> String: return "user://nusxa%d.json" % i
-static func nusxa(i: int) -> Dictionary: # ro'yxatda ko'rsatish uchun; bo'sh: nusxa yo'q yoki buzilgan
-	if not FileAccess.file_exists(_nfayl(i)): return {}
-	var d = JSON.parse_string(FileAccess.get_file_as_string(_nfayl(i)))
+static func nusxa(i: int) -> Dictionary: return _korish(_nfayl(i))
+static func _korish(yol: String) -> Dictionary: # ro'yxatda ko'rsatish uchun; bo'sh: nusxa yo'q yoki buzilgan
+	if not FileAccess.file_exists(yol): return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(yol))
 	if not d is Dictionary or not d.has("kun") or not d.has("egalik"): return {}
 	return {"kun": int(d.kun), "shahar": d.egalik.values().count("temur"), "askar": TURLAR.reduce(func(a, t): return a + int(d.get(t, 0)), 0)}
 static func nusxa_yoz(i: int) -> void:
 	saqla()
 	if not sinov: DirAccess.copy_absolute(FAYL, _nfayl(i))
-static func nusxa_och(i: int) -> bool:
-	if nusxa(i).is_empty() or DirAccess.copy_absolute(_nfayl(i), FAYL) != OK: return false
+static func nusxa_och(i: int) -> bool: return _och(_nfayl(i))
+# Hikoya va Ochiq dunyo: har birining o'z saqlovi. Hozirgisi FAYL da, ikkinchisi chetda kutib turadi
+static func _rfayl(r: String) -> String: return "user://rejim_%s.json" % r
+static func rejim(r: String) -> Dictionary: # menyuda ko'rsatish uchun; bo'sh: bu rejim hali boshlanmagan
+	if s.rejim == r: return {"kun": int(s.kun), "shahar": shaharlar(), "askar": jami()} if s.boshlangan else {}
+	return _korish(_rfayl(r))
+static func rejim_saqla() -> void: # boshqa rejimga o'tishdan oldin
+	saqla()
+	if s.boshlangan and not sinov: DirAccess.copy_absolute(FAYL, _rfayl(s.rejim))
+static func rejim_och(r: String) -> bool: # false: bu rejimda saqlov yo'q
+	if s.rejim == r: return s.boshlangan
+	rejim_saqla()
+	return _och(_rfayl(r))
+static func _och(yol: String) -> bool:
+	if _korish(yol).is_empty() or DirAccess.copy_absolute(yol, FAYL) != OK: return false
 	var eski := s
 	s = YANGI.duplicate(true)
 	yukla()
@@ -665,11 +696,13 @@ static func nusxa_och(i: int) -> bool:
 	saqla()
 	return true
 
-static func yangi_oyin() -> void:
+static func yangi_oyin(r := "hikoya") -> void:
+	if s.rejim != r: rejim_saqla()
 	var eski := s
 	s = YANGI.duplicate(true)
 	for k in ["ovoz", "musiqa", "grafika", "avto", "tejash", "korish", "hisob", "titra", "fps", "sezgir", "organdi", "qiyin"]: s[k] = eski[k]
 	s.boshlangan = true
+	s.rejim = r
 	s.olcham = 3
 	Olam.yukla()
 	vorislar()
@@ -695,7 +728,7 @@ static func soni(joy_: String) -> int:
 	if not JOY.has(joy_): return garnizon(joy_)
 	var j: Dictionary = JOY[joy_]
 	return j.asos + j.osish * int(s.yengilgan.get(joy_, 0)) + (int(s.kun) * 5 if joy_ == "ilyos" else 0)
-static func husayn_tirik() -> bool: return int(s.yengilgan.get("husayn", 0)) == 0
+static func husayn_tirik() -> bool: return s.rejim == "hikoya" and int(s.yengilgan.get("husayn", 0)) == 0
 
 static func yolla(tur: String, n := 1) -> int: # nechta yollandi: oltin va joy yetganicha
 	n = maxi(0, mini(n, mini(int(s.oltin / float(shaxs().narx(tur))), sigim() - jami())))

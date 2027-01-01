@@ -44,7 +44,9 @@ void fragment() {
 		float ch = smoothstep(0.16, 0.34, length((SCREEN_UV - vec2(0.45, 0.45)) * vec2(1.5, 1.0)));
 		if (fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.0671, 0.00584)))) > min((yq - 3.0) * 8.0, (yq - 5.8) * 1.5 + ch * 9.0)) discard;
 	}
+#ifndef YENGIL
 	if (abs(dot(normalize(cross(dFdx(VERTEX), dFdy(VERTEX))), VERTEX / yq)) < 0.13) discard; // qirrasi bilan qaragan yassi shox ingichka chiziq bo'lib ko'rinmaydi
+#endif
 	if (nina < 0.5 && UV.x > 0.5 && (UV.x < 0.514 || abs(UV.y - 0.505) < 0.005)) discard; // atlasdagi qo'shni po'stloq va tana uzoqdan sizib chiqmaydi
 	vec4 t = texture(rasm, UV);
 	float barg = smoothstep(0.0, 0.05, t.g - max(t.r, t.b)); // po'stloq emas
