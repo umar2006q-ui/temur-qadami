@@ -13,6 +13,8 @@ const Qamal = preload("res://kod/qamal.gd")
 const Lashkar = preload("res://kod/lashkar.gd")
 const Shaxs = preload("res://kod/shaxs.gd")
 const Boblar = preload("res://kod/boblar.gd")
+const Taktika = preload("res://kod/taktika.gd")
+const Topshiriq = preload("res://kod/topshiriq.gd")
 const KUZ := 5.0 # kamera eng uzoq: butun qo'shin ko'rinadi
 const TEZ := {"otliq": 8.5, "kamonchi": 8.0}
 const ZARBA := {"otliq": 4.2, "kamonchi": 3.0}
@@ -95,7 +97,7 @@ class Guruh:
 	var husayn := false
 	var piyoda := false
 	var xil := "" # yollangan piyoda: "nayzachi" yoki "qalqonchi"
-	var saf := 0 # 0 oddiy, 1 halqa, 2 qalqon devor
+	var saf := 0 # 0 oddiy, 1 halqa, 2 qalqon devor, 3 pona
 	var ust := false # devor ustidagi himoyachilar
 	var narvon: Array[int] = []
 	var bayroq: Node3D
@@ -118,6 +120,7 @@ var oy := 6 # har askar shuncha kadrda bir o'ylaydi: soniyasiga 10 marta
 var vaqt := 0.0
 var oqlar: Array = [] # [bosh, oxir, t, davom, zarar, tomon, temurniki]
 var oq_mm: MultiMesh
+var tut: MultiMeshInstance3D # otish tutuni va olovli o'q izi (kod/tutun.gd)
 var chang: Array[CPUParticles3D] = []
 var chang_i := 0
 var tutun_i := 0
@@ -197,6 +200,14 @@ var odat := "" # o'yinchining odatdagi usuli (H.odat): dushman shunga qarshi tay
 var hujum_v := -1.0 # birinchi hujum buyrug'i vaqti
 var hiyla := false # soxta chekinish ishlatildimi
 var avto := false # qo'shinni va Temurni kompyuter boshqaradi
+var ish: Node3D # uzoq qamal kunidagi topshiriq (kod/topshiriq.gd); bo'lmasa null
+var safim := {} # maydonga chiqqan o'z qo'shinimiz: odatda hammasi, topshiriqda kichik bo'lak
+var tak := "" # yurgizilayotgan taktika (kod/taktika.gd)
+var tak_q := 0 # bosqichi
+var tak_t := 0.0 # shu bosqichdagi vaqt
+var tak_k := 0.0 # hamma joyiga yetgandan beri
+var tak_r := {} # bosqichning rejasi
+var tak_o := [] # boshlangandagi [markaz, yo'nalish, dushman markazi]
 var tepa := false # tepadan 2D ko'rinish
 var sur := 0.25 # tepadan qaragandagi vaqt tezligi
 var tepa_ui: Control
@@ -226,11 +237,11 @@ func _ready() -> void:
 		yer.botqoqlar = [Vector4(g.randf_range(-45, 45), g.randf_range(-8, 14), g.randf_range(16, 28), g.randf_range(9, 14))]
 		yer.tepalar = [Vector4(g.randf_range(-60, 60), g.randf_range(25, 48), 24, 7.0), Vector4(g.randf_range(-60, 60), g.randf_range(-50, -20), 24, 6.0)]
 	var sh: String = "balx" if param.joy == "husayn" else param.joy
-	var qamal: bool = H.Olam.J.joy.has(sh) and H.Olam.J.joy[sh].tur in ["shahar", "qala"]
+	var qamal: bool = H.Olam.J.joy.has(sh) and H.Olam.J.joy[sh].tur in ["shahar", "qala"] and not param.has("ish")
 	if qamal:
 		yer.devor = Qamal.ZD
 		yer.tepalar.resize(1)
-	yer.keng = maxi(H.jami(), H.soni(param.joy)) > KOP # katta jang keng tekislikda bo'ladi
+	yer.keng = param.has("ish") or maxi(H.jami(), H.soni(param.joy)) > KOP # katta jang keng tekislikda bo'ladi
 	yer.qur(urug, joy.ob)
 	await H.asosiy.qadam(0.4, "Qal'a va atrof")
 	if qamal:
@@ -265,6 +276,12 @@ func _ready() -> void:
 	jch.zirh = int(H.s.sovut) > 0 or param.get("bob", "") != "" # o'z zirhi yo'q yosh amir jangga choponda kiradi
 	if qm: for k: String in ["yolovchi", "ayol"]: jch.qosh(k, 0, 8, yer.namlik)
 	await H.asosiy.qadam(0.7, "Qurol-yarog'")
+	if param.has("ish"):
+		ish = Topshiriq.new()
+		ish.j = self
+		ish.ish = param.ish
+		add_child(ish)
+		ish.qur()
 	jsm = Jism.new()
 	jsm.yer = yer
 	add_child(jsm)
@@ -285,6 +302,8 @@ func _ready() -> void:
 	add_child(kam)
 	_oq_tayyorla()
 	_chang_tayyorla()
+	tut = preload("res://kod/tutun.gd").new([60, 140, 200, 260][H.s.grafika])
+	add_child(tut)
 	await H.asosiy.qadam(0.76, "Reja")
 	ui = Ui.ildiz(self)
 	_reja_ui()
@@ -358,11 +377,17 @@ func _maydonga(n: int) -> int: return 0 if n == 0 else maxi(mini(n, 4), roundi(n
 func _qoshinlar() -> void:
 	var d: int = H.soni(param.joy)
 	if param.get("kutdi", false): d = int(d * 1.2)
+	for k: String in H.TURLAR: safim[k] = int(H.s[k])
+	if param.has("ish"): # topshiriqqa ikki tomondan ham bir bo'lak chiqadi
+		d = clampi(int(d * 0.15), 8, 90)
+		var nb := clampi(int(d * 1.15), 10, maxi(10, H.jami())) / float(maxi(1, H.jami()))
+		for k: String in safim: safim[k] = mini(safim[k], ceili(safim[k] * minf(1.0, nb)))
+	var sj: int = safim.values().reduce(func(a, b): return a + b)
 	dushman_jami = d
-	bir = maxf(1.0, maxi(H.jami(), d) / float(KOP))
+	bir = maxf(1.0, maxi(sj, d) / float(KOP))
 	d = _maydonga(d)
-	var n := _maydonga(H.s.otliq)
-	var kn := _maydonga(H.s.kamonchi)
+	var n := _maydonga(safim.otliq)
+	var kn := _maydonga(safim.kamonchi)
 	if n >= 40: _boluk(0, n)
 	elif n >= 9:
 		var y := int(n / 3.0)
@@ -378,7 +403,7 @@ func _qoshinlar() -> void:
 		_guruh(0, "kamonchi", int(kn / 2.0), "O'ng kamonchilar", 21, 73)
 	elif kn > 0: _guruh(0, "kamonchi", kn, "Kamonchilar", 0, 72)
 	for x: Array in [["nayzachi", "Nayzachilar", 47.0], ["qalqonchi", "Qalqonchilar", 65.0]]:
-		var pn := _maydonga(H.s[x[0]])
+		var pn := _maydonga(safim[x[0]])
 		if pn: _guruh(0, "otliq", pn, x[1], 0, x[2], -1, true, x[0])
 		n += pn
 	for q in guruh: q.ruh = minf(100.0, 78.0 + Shaxs.ruh())
@@ -452,6 +477,10 @@ func _boluk(tomon: int, n: int) -> Array[Guruh]: # Temur tuzuklaridagi tartib: q
 
 func _orin(q: Guruh, i: int, n: int) -> Vector2:
 	if q.saf == 1: return Vector2.from_angle(TAU * i / n) * maxf(2.5, n * (1.3 if q.piyoda else 2.4) / TAU)
+	if q.saf == 3: # pona: uchida bitta, har qatorda ikkitadan ko'proq
+		var qt := int(sqrt(float(i)))
+		var qn := ceili(sqrt(float(n)))
+		return Vector2(-q.qara.y, q.qara.x) * (i - qt * qt - qt) * (1.6 if q.piyoda else 2.5) - q.qara * (qt - qn * 0.62) * (1.9 if q.piyoda else 3.5)
 	var ust := maxi(3, ceili(sqrt(n * 3.2)) if q.saf == 0 else ceili(n / 2.0)) # qalqon devor: ikki qator
 	var qat := int(i / float(ust))
 	var bu := mini(ust, n - qat * ust)
@@ -501,7 +530,7 @@ func _reja_ui() -> void:
 	bl.draw.connect(func(): _belgilar(bl))
 	ui.add_child(bl)
 	get_tree().process_frame.connect(bl.queue_redraw)
-	var s := Ui.yozuv(joy.nom, 32, Ui.OLTIN, true)
+	var s := Ui.yozuv(joy.nom if not ish else "%s: %s" % [joy.nom, Topshiriq.NOM[param.ish]], 32, Ui.OLTIN, true)
 	s.position = Vector2(28, 14)
 	ui.add_child(s)
 	var i := Ui.yozuv("Guruhdan barmoq bilan yo'l chizing. Yo'l chizilmagan guruhni sarkardasi boshqaradi. Jangda bergan buyrug'ingiz yangisigacha kuchda qoladi.", 21)
@@ -509,9 +538,15 @@ func _reja_ui() -> void:
 	i.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ui.add_child(i)
 	i.size = Vector2(440, 60)
+	if ish: i.text = Topshiriq.IZOH[param.ish]
 	if qm: i.text = "Yo'lni devorga chizsangiz, guruh narvon qo'yadi. Darvozaga chizsangiz, uni buzadi. Devorga bossangiz, manjaniq o'sha yerni uradi."
-	var kuch := Ui.yozuv("Siz: %d     Dushman: %d%s" % [H.jami(), dushman_jami, "     Oltin: %d" % H.s.oltin if qm else ""] + ("\nHar askar ortida %d kishi" % roundi(bir) if bir >= 1.5 else ""), 24)
+	var kuch := Ui.yozuv("Siz: %d     Dushman: %d%s" % [safim.values().reduce(func(a, b): return a + b), dushman_jami, "     Oltin: %d" % H.s.oltin if qm else ""] + ("\nHar askar ortida %d kishi" % roundi(bir) if bir >= 1.5 else ""), 24)
 	kuch.position = Vector2(28, 148)
+	var bz: int = safim.values().reduce(func(a, b): return a + b)
+	var yt := H.yutish(bz, dushman_jami, qm != null)
+	var mh: String = "Kuchingiz yetadi." if yt > 0.72 else "Teng jang: taktika hal qiladi." if yt > 0.42 else "Juda xavfli."
+	if yt <= 0.72: mh += " Avval uzoq qamal qiling." if qm else " Kamonchilarni tepalikka qo'ying, soxta chekinishni sinang." if bz < dushman_jami else " Chapar va handaq yordam beradi."
+	kuch.text += "\nG'alaba ehtimoli taxminan %d%%\n%s" % [roundi(yt * 100.0), mh]
 	ui.add_child(kuch)
 	var q := Ui.qator()
 	q.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 20)
@@ -648,8 +683,25 @@ func boshla() -> void:
 	if qm and Shaxs.darvoza_ochiq(param.joy):
 		qm.zarar(Qamal.DAR, 9999.0)
 		Shaxs.x().josus.erase(param.joy)
+	if ish:
+		ish.boshlandi()
+		hud.xabar(Topshiriq.NOM[param.ish], true)
+	if qm and H.qamal_kuni(param.joy) > 0: _qamal_foydasi()
 	O.chal("karnay", 0.9)
 	O.fonlar({"yomgir": 0.2 if joy.ob == "yomgir" else 0.0, "dasht": 0.7, "olomon": 0.45})
+
+func _qamal_foydasi() -> void: # oldingi qamal kunlari hamlani yengillashtiradi: har usul o'z yo'li bilan
+	var u: Dictionary = H.s.qamal.get("usul", {})
+	var l := []
+	for i in mini(3, int(u.get("otish", 0))): qm.zarar([Qamal.DAR + 1, Qamal.DAR - 2, Qamal.DAR + 3][i], 999.0)
+	if u.get("otish", 0): l.append("devorda yoriq bor")
+	for g in guruh:
+		if g.tomon != 1: continue
+		g.ruh -= minf(36.0, 9.0 * int(u.get("och", 0)))
+		for a in g.a: a.jon *= maxf(0.6, 1.0 - 0.1 * int(u.get("suv", 0)))
+	if u.get("och", 0): l.append("himoyachilar och, ruhi past")
+	if u.get("suv", 0): l.append("suvsizlikdan holdan toygan")
+	if l: hud.xabar("Qamal foydasi: " + ", ".join(l), true)
 
 func _belgilar(c: Control) -> void: # rejada guruhlar ustidagi nom va son
 	if qm and jihoz.manjaniq: # manjaniq nishoni
@@ -756,7 +808,7 @@ func _aql(tomon: int) -> void:
 	if tomon == 1 and ong and not hiyla and dushman_jami >= 60 and vaqt > 12.0: _soxta_chekin(biz)
 	for g: Guruh in biz:
 		if g.tomon == 0 and not g.husayn and vaqt < g.qol: continue
-		if g.amr in ["kut", "chekin", "ergash"]: continue
+		if g.amr in ["kut", "chekin", "ergash", "reja"]: continue
 		if g.hol == "chekin": continue
 		if g.amr == "hujum" and g.buyurt and g.buyurt.tirik > 0 and g.buyurt.hol != "qoch":
 			g.nishon = g.buyurt
@@ -887,13 +939,14 @@ func _yaqin_guruh(g: Guruh) -> Guruh:
 	if g.nishon and r and (eng > 900.0 or g.nishon.mar.distance_squared_to(g.mar) < 900.0) and (not qm or _yetadimi(g, g.nishon)): return g.nishon
 	return r
 
-func _buyruq(hol: String, faqat: Guruh = null) -> void: # faqat: bitta guruhga, bo'lmasa hammaga
+func _buyruq(hol: String, faqat: Guruh = null, turi := "") -> void: # faqat: bitta guruhga, turi: bir tur askarga, bo'lmasa hammaga
 	O.chal("karnay", 0.6, 1.12 if hol == "hujum" else 0.94)
 	if hol == "hujum": O.chal("sur", 0.7)
 	O.gap("temur", [{"hujum": ["Olg'a! Hujum!", "Olg'a, bahodirlar! G'alaba bizniki!"].pick_random(), "kut": "To'xtang! Turib himoyalaning!", "ergash": "Ortimdan yuring!", "chekin": "Chekinamiz!"}.get(hol, "")])
 	if avto and not faqat: avto_qoy(false)
+	if not faqat: _tak_tugat()
 	for g in guruh:
-		if faqat and g != faqat: continue
+		if faqat and g != faqat or turi and hud.turi(g.tur) != turi: continue
 		if g.tomon == 0 and not g.husayn and g.hol != "qoch" and g.tirik > 0 and not (hol == "hujum" and g.hol == "devor"):
 			g.hol = hol
 			g.amr = hol
@@ -1014,6 +1067,11 @@ func _guruhlar(dt: float) -> void:
 					g.vaqt = 0.01
 				if uz < 30.0 and randf() < dt * 0.35: _hayqir(g, 1)
 				if g.tur == "kamonchi" and g.nish: g.langar = g.mar.move_toward(g.nish.mar, clampf(g.mar.distance_to(g.nish.mar) - 40.0, 0.0, 4.0))
+			"reja": # taktika: langar rejadagi joyga hamma bilan baravar yuradi (_taktika_yur)
+				if g.nish and uz < 60.0: g.qara = g.qara.slerp((g.nish.mar - g.mar).normalized(), 0.04).normalized()
+				if g.tur == "otliq" and uz < (9.0 if tak_r.get("joy", {}).get(g, g.mar).distance_to(g.mar) > 14.0 else 17.0) and not (tak == "soxta" and tak_q == 2 and g.vaqt < 7.0): # yov ustiga bostirib keldi: shu guruh jangga kiradi, reja davom etadi
+					g.hol = "hujum"
+					_hayqir(g, 2)
 			"devor": g.langar = g.mar
 			"chekin":
 				g.langar = g.langar.move_toward(g.panoh, 9.5 * dt) if g.langar.distance_to(g.mar) < 14.0 else g.mar
@@ -1518,7 +1576,8 @@ func _askarlar(dt: float) -> void:
 	_qoshimcha()
 	jch.tugat()
 
-func _qoshimcha() -> void: pass # kod/mashq.gd o'z jismlarini shu yerda chizadi
+func _qoshimcha() -> void:
+	if ish: ish.chiz(Vector2(kam.position.x, kam.position.z)) # kod/mashq.gd o'z jismlarini shu yerda chizadi
 
 func _sig(a: Askar, p: Vector2, yaqin: bool, tir: bool) -> Vector2: # tosh, burj, zina, daraxt va boshqa jismlarning ichiga kirmaydi
 	p = yer.tos.tana(p, a.yon, 0.7, 0.6, 0.45) if not a.piyoda else yer.tos.itar(p, 0.4)
@@ -1644,9 +1703,28 @@ func _oq(a: Vector2, b: Vector2, t: float, z: float, tomon: int, temur: bool, h0
 			t *= u
 			z = 0.0
 			h1 = 3.0
-	if oqlar.size() < 160: oqlar.append([a, b, 0.0, maxf(0.12, t), z, tomon, temur, h0, h1, kim])
+	if oqlar.size() >= 160: return
+	var olov := kim != null and not temur and _olovli(kim)
+	oqlar.append([a, b, 0.0, maxf(0.12, t), z, tomon, temur, h0, h1, kim, olov, 0.0])
+	_otish_izi(a, b, h0, olov)
 
+func _olovli(a: Askar) -> bool: # handaq, chapar yoki devordan otayotgan piyoda olovli o'q otadi
+	if yer.namlik > 0.5: return false # yomg'irda olov yonmaydi
+	return a.tom == 2 or a.g.saf == 2 or (a.g.tomon == 0 and (istehkom.chapar > 0 or istehkom.handaq > 0) and absf(a.p.y - chiziq) < 26.0) or (a.g.piyoda and a.rang > 0.95)
+
+func _otish_izi(a: Vector2, b: Vector2, h: float, olov: bool) -> void: # kamondan chiqqan joyda: oyoq ostidan chang, olovli o'qda tutun va uchqun
+	if a.distance_squared_to(Vector2(kam.position.x, kam.position.z)) > 8100.0: return
+	var f := (b - a).normalized()
+	var p := Vector3(a.x + f.x * 0.9, yer.bal(a.x, a.y) + 1.75 + h, a.y + f.y * 0.9)
+	var v := Vector3(f.x, 0.25, f.y) * 2.4
+	if olov:
+		tut.qosh(p, v, 0.2, 0.7, 1.3, Color(1.0, 0.72, 0.3, 1.0))
+		tut.qosh(p, v, 2.6, 1.7, 5.2, Color(0.54, 0.53, 0.5, 1.0))
+	elif randf() < 0.6: tut.qosh(p - Vector3(0, 1.3, 0), v * 0.5, 1.7, 1.0, 3.8, Color(0.52, 0.44, 0.32, 0.8) if yer.namlik < 0.5 else Color(0.8, 0.84, 0.88, 0.35))
+
+const IZ := 7
 func _oqlar(dt: float) -> void:
+	var iz := 0
 	var i := oqlar.size() - 1
 	while i >= 0:
 		var o: Array = oqlar[i]
@@ -1661,6 +1739,13 @@ func _oqlar(dt: float) -> void:
 		var q := _oq_joy(o, minf(1.0, o[2] / o[3] + 0.03))
 		var oy := Basis.looking_at((q - p).normalized() if q.distance_to(p) > 0.001 else Vector3.FORWARD, Vector3.RIGHT)
 		var qal := clampf(p.distance_to(kam.position) * 0.11, 1.0, 3.5) # uzoqda ingichka o'q yo'qolib qolmasin
+		if o[10] and dt > 0.0:
+			iz += 1
+			o[11] -= dt
+			if o[11] <= 0.0 and iz < IZ and p.distance_squared_to(kam.position) < 3600.0: # olovli o'q ortidan tutun tortiladi; eng oldingi IZ tasi: uzuq-uzuq ko'p izdan uzluksiz oz iz chiroyli
+				o[11] = 0.05
+				tut.qosh(p, Vector3.ZERO, 0.1, 0.8 * qal, 0.5, Color(1.0, 0.6, 0.15, 1.0))
+				tut.qosh(p, Vector3(0, 0.3, 0), 1.0, 0.7, 2.2, Color(0.5, 0.49, 0.47, 0.6))
 		oq_mm.set_instance_transform(k, Transform3D(Basis(oy.x * qal, oy.y * qal, oy.z), p))
 	oq_mm.visible_instance_count = oqlar.size()
 
@@ -1671,6 +1756,12 @@ func _oq_joy(o: Array, t: float) -> Vector3:
 func _tegdi(o: Array) -> void:
 	var b: Vector2 = o[1]
 	var ot := b.distance_squared_to(tp)
+	if b.distance_squared_to(Vector2(kam.position.x, kam.position.z)) < 6400.0: # tushgan joyida chang yoki olov
+		var tj := Vector3(b.x, yer.bal(b.x, b.y) + 0.25 + o[8], b.y)
+		if o[10]:
+			tut.qosh(tj, Vector3(0, 0.6, 0), 0.5, 0.5, 0.25, Color(1.0, 0.55, 0.15, 0.9))
+			tut.qosh(tj, Vector3(0, 1.3, 0), 2.6, 1.0, 3.6, Color(0.42, 0.41, 0.39, 0.7))
+		elif randf() < 0.4: tut.qosh(tj, Vector3(0, 0.9, 0), 0.8, 0.4, 1.4, Color(0.56, 0.48, 0.36, 0.6))
 	if ot < 3600.0: O.joyda("oqv" if ot < 49.0 and randf() < 0.6 else "oq", Vector3(b.x, 1.0 + o[8], b.y), 0.6, 1.0, 0.07)
 	if o[4] <= 0.0: return
 	if o[5] == 1 and o[8] < 2.0 and tolim < 0.0 and tp.distance_to(b) < 1.4: return _temur_zarar(9.0 * _panoh(tp, o[0], 0), o[0])
@@ -2071,10 +2162,136 @@ func ot_tugma() -> void: # tushadi, minadi yoki hushtak chaladi
 		if not oddiy: O.gap("temur", ["Otimni keltiring!"])
 		hud.xabar("Otingiz kelyapti", true)
 
-func saf_qoy() -> void: # oddiy -> halqa -> qalqon devor. Saf turib kutilganda kuchga kiradi
-	var s := 0
-	for g in guruh: if g.tomon == 0 and not g.husayn: s = g.saf
-	s = (s + 1) % 3
+# ---------- Taktikalar: oldindan berilgan reja bo'yicha yurish (kod/taktika.gd) ----------
+func _tak_guruh() -> Array: return guruh.filter(func(g): return g.tomon == 0 and not g.husayn and g.tirik > 0 and not g.hol in ["qoch", "yoq"])
+
+func taktika(k: String) -> String: # bo'sh qaytsa boshlandi, bo'lmasa sababi
+	if qm: return "Devorli shaharda bu taktika ishlamaydi: devorga yo'l chizing"
+	var biz := _tak_guruh()
+	var ular := _jangovar(1)
+	var x := Taktika.yaroqli(k, biz)
+	if x or ular.is_empty(): return x
+	if avto: avto_qoy(false)
+	var c := Vector2.ZERO
+	var m := Vector2.ZERO
+	for g: Guruh in biz: c += g.mar / biz.size()
+	for g: Guruh in ular: m += g.mar / ular.size()
+	tak = k
+	tak_o = [c, (m - c).normalized() if m.distance_to(c) > 1.0 else Vector2(0, -1), m]
+	for g: Guruh in biz:
+		g.hol = "reja"
+		g.amr = "reja"
+		g.buyurt = null
+		g.nishon = null
+		g.zaxira = false
+		g.langar = g.mar
+		g.saf = 0
+	O.chal("karnay", 0.7, 1.05)
+	O.gap("temur", ["Saf tuzing!"])
+	hud.xabar("%s: %s" % [Taktika.T[k][0], "saf tuzilyapti"], true)
+	tak_q = -1
+	_tak_keyingi()
+	return ""
+
+func _tak_keyingi() -> void:
+	tak_q += 1
+	tak_t = 0.0
+	tak_k = 0.0
+	tak_r = Taktika.qadam(tak, tak_q, _tak_guruh(), tak_o[0], tak_o[1], tak_o[2])
+	if tak_r.is_empty(): # reja tugadi: hamma birdan uradi
+		var t := tak
+		for g: Guruh in _tak_guruh():
+			if g.amr != "reja": continue
+			g.hol = "hujum"
+			g.amr = ""
+			g.qol = vaqt + 8.0
+			if g.tur == "kamonchi": g.hol = "kut"
+			else: _hayqir(g, 2)
+			if t == "pona" and g.saf == 3: g.tartib = 1.0
+		_tak_tugat()
+		O.chal("sur", 0.8)
+		O.gap("temur", ["Olg'a! Hujum!"])
+		return hud.xabar("%s: hamma birdan hujumga!" % Taktika.T[t][0], true)
+	for g: Guruh in tak_r.joy:
+		if g.amr != "reja": continue
+		g.saf = tak_r.saf.get(g, 0)
+		if g.hol == "reja" or (tak == "soxta" and tak_q == 2): # chekinish bosqichi jangdagilarni ham qaytaradi
+			g.hol = "reja"
+			g.langar = g.mar
+			g.vaqt = 0.0
+			g.yol = PackedVector2Array([g.mar, tak_r.joy[g]])
+			_tasma(g)
+	if tak == "soxta" and tak_q == 2: hud.xabar("Chekiningiz: ortimizdan kelsin!", true)
+
+func _taktika_yur(dt: float) -> void:
+	if tak == "": return
+	tak_t += dt
+	var biz := _tak_guruh().filter(func(g): return g.hol == "reja")
+	if biz.is_empty(): return _tak_tugat()
+	var eng := 0.0 # eng ortda qolgan guruhning yo'li: qolganlar sekinlab, hamma bir vaqtda yetadi
+	var tez := 99.0
+	for g: Guruh in biz:
+		if not tak_r.joy.has(g): continue
+		eng = maxf(eng, g.mar.distance_to(tak_r.joy[g]))
+		tez = minf(tez, (PIYODA_TEZ if g.piyoda else TEZ[g.tur]) * 0.85)
+	if tak == "soxta": tez = 7.0
+	for g: Guruh in biz:
+		if not tak_r.joy.has(g): continue
+		var j: Vector2 = tak_r.joy[g]
+		if eng > 0.5 and g.langar.distance_to(g.mar) < 10.0: g.langar = g.langar.move_toward(j, tez * clampf(g.mar.distance_to(j) / eng, 0.25, 1.0) * dt)
+		if g.langar.distance_to(j) > 5.0 and not (tak == "soxta" and tak_q == 2): g.qara = g.qara.slerp((j - g.langar).normalized(), minf(1.0, 2.0 * dt)).normalized()
+	if tak_r.has("charx"): # kamonchilar doira bo'ylab chopadi
+		var x: Array = tak_r.charx
+		for i in x[2].size():
+			var g: Guruh = x[2][i]
+			if g.tirik == 0 or g.hol != "reja": continue
+			var b: float = tak_t * 0.5 + TAU * i / x[2].size()
+			g.langar = x[0] + Vector2.from_angle(b) * x[1]
+			g.qara = Vector2.from_angle(b + PI / 2.0)
+	if eng < 9.0: tak_k += dt
+	if (eng < 9.0 and tak_k >= tak_r.kut) or tak_t > 26.0 + tak_r.kut: _tak_keyingi()
+
+func _tak_tugat() -> void:
+	if tak == "": return
+	tak = ""
+	tak_r = {}
+	for g in guruh:
+		if g.tomon or g.husayn: continue
+		if g.saf == 3: g.saf = 0
+		if g.amr == "reja": g.amr = ""
+		if g.hol == "reja": g.hol = "kut"
+		g.yol.clear()
+		_tasma(g)
+
+func taktika_oyna() -> void: # saflar va taktikalar: vaqt to'xtab turadi
+	if bosqich != "jang": return
+	hud.toxtat()
+	get_tree().paused = true
+	var o := Ui.oyna(ui, "Saf va taktika")
+	o[0].process_mode = Node.PROCESS_MODE_ALWAYS
+	var yop := func():
+		get_tree().paused = false
+		o[0].queue_free()
+	var q := Ui.qator(8)
+	o[1].add_child(q)
+	for i in 3: q.add_child(Ui.tugma(["Oddiy saf", "Halqa", "Qalqon devor"][i], func():
+		yop.call()
+		saf_qoy(i), 276))
+	var biz := _tak_guruh()
+	for k: String in Taktika.T:
+		var x := "Devorli shaharda ishlamaydi" if qm else Taktika.yaroqli(k, biz)
+		var b := Ui.lenta(Taktika.T[k][0], func():
+			yop.call()
+			taktika(k), 844, x if x else Taktika.T[k][1])
+		b.disabled = x != ""
+		if x: b.modulate = Color(1, 1, 1, 0.5)
+		o[1].add_child(b)
+	o[1].add_child(Ui.tugma("Yopish", yop, 844))
+
+func saf_qoy(s := -1) -> void: # oddiy, halqa, qalqon devor; -1 navbatdagisi. Saf turib kutilganda kuchga kiradi
+	if s < 0:
+		for g in guruh: if g.tomon == 0 and not g.husayn: s = g.saf
+		s = (s + 1) % 3
 	for g in guruh: if g.tomon == 0 and not g.husayn: g.saf = s
 	_buyruq("kut")
 	if s: O.gap("temur", [["Halqa bo'ling!", "Qalqon devor! Jips turing!"][s - 1]])
@@ -2262,6 +2479,7 @@ func _tepa_ui() -> void:
 	yonlar[1].add_child(kim)
 	for x: Array in [["Hujum", "hujum"], ["Turib himoya", "kut"], ["Menga ergash", "ergash"], ["Chekin", "chekin"]]:
 		yonlar[1].add_child(_kichik(x[0], func(): _buyruq(x[1], tanlangan)))
+	if not qm: yonlar[1].add_child(_kichik("Taktika", taktika_oyna))
 	var av := _kichik("", func(): avto_qoy(not avto))
 	yonlar[1].add_child(av)
 	var tz := _kichik("", func(): sur = {0.25: 1.0, 1.0: 0.0, 0.0: 0.25}[sur])
@@ -2388,6 +2606,7 @@ func _process(dt: float) -> void:
 	PhysicsServer3D.space_set_active(get_world_3d().space, not tepa or sur > 0.0)
 	if tepa and sur == 0.0: return _askarlar(0.0) # vaqt to'xtagan: faqat chizamiz
 	if kadr % (oy - 1) == 0: _panjara()
+	_taktika_yur(dt)
 	_guruhlar(dt)
 	if kadr % (oy * 15 / 2) == 0:
 		_aql(1)
@@ -2396,6 +2615,8 @@ func _process(dt: float) -> void:
 	if not tepa: _kamera(dt)
 	_askarlar(dt)
 	_oqlar(dt)
+	tut.yur(dt)
+	if ish and bosqich == "jang": ish.yur(dt)
 	if qm: qm.yur(dt, bosqich == "jang")
 	if lsh: lsh.yur(dt)
 	if joy.ob == "yomgir":
@@ -2422,6 +2643,9 @@ func kuch(tomon: int) -> float:
 	return n / maxf(1.0, b)
 
 func _tekshir() -> void:
+	if ish and kuch(0) > 0.0:
+		if ish.holat(): tamom(ish.holat() > 0)
+		return
 	if kuch(1) <= 0.0: tamom(true)
 	elif kuch(0) <= 0.0 and (tolim >= 0.0 or vaqt > 3.0): tamom(false)
 
@@ -2449,6 +2673,7 @@ func tamom(galaba: bool) -> void:
 	O.chal("karnay", 0.9, 1.1 if galaba else 0.8)
 	if galaba: O.chal("sur", 0.9)
 	O.fonlar({"yomgir": 0.25 if joy.ob == "yomgir" else 0.0, "yurish": 0.8 if galaba else 0.45})
+	if safim.is_empty(): for k: String in H.TURLAR: safim[k] = int(H.s[k]) # mashqlar o'z qo'shinini o'zi yig'adi
 	var n := {"galaba": galaba, "otliq": 0, "kamonchi": 0, "nayzachi": 0, "qalqonchi": 0, "yaralandi": tolim >= 0.0, "dushman": 0}
 	for g in guruh:
 		var ul := g.bosh / float(g.hajm) # to'ldiruvchilar bilan birga hisoblangan ulush
@@ -2456,7 +2681,7 @@ func tamom(galaba: bool) -> void:
 		if g.tomon == 0 and not g.husayn: n[g.xil if g.xil else g.tur] += int((g.ketgan * 0.8 + (g.tirik + g.orqa) * (1.0 if g.hol != "qoch" else 0.8)) * ul) # qochganlarning ko'pi keyin qaytib keladi
 		if galaba and g.tomon == 1 and g.hol != "yoq": g.hol = "qoch"
 	if bir > 1.0: # butun qo'shin maydondagidek yo'qotish ko'radi
-		for k: String in H.TURLAR: n[k] = mini(H.s[k], int(n[k] / float(maxi(1, _maydonga(H.s[k]))) * H.s[k]))
+		for k: String in H.TURLAR: n[k] = mini(safim[k], int(n[k] / float(maxi(1, _maydonga(safim[k]))) * safim[k]))
 		n.dushman = mini(dushman_jami, int(n.dushman * bir))
 	if not qm and not avto and dushman_jami >= 15: # dushmanlar usulingizni eshitadi
 		var u := "kamon" if H.s.kamonchi > H.s.otliq else ("hujum" if hujum_v >= 0.0 and hujum_v < 14.0 else ("kut" if hujum_v < 0.0 or hujum_v > 30.0 else "aralash"))
@@ -2468,8 +2693,8 @@ func tamom(galaba: bool) -> void:
 		H.daftar_yoz(H.sarkarda_nomi(a.kim), joy.nom, galaba, a.yiqitgan, "yaralanib safdan chiqdi" if a.olim >= 0.0 else "guruhi chekindi" if a.g.hol == "qoch" else "",
 			hamma.reduce(func(n: int, b: Askar): return n + (b.yiqitgan if b.g == a.g and b != a else 0), 0))
 	n.yarador = qutqar
-	n.otliq = mini(int(H.s.otliq), n.otliq + int(qutqar * bir * (1.0 + Shaxs.foyda("dovud", 0.5)))) # qutqarilgan yaradorlar safga qaytadi
-	var r: Dictionary = H.yakunla(param.joy, n)
+	n.otliq = mini(int(safim.otliq), n.otliq + int(qutqar * bir * (1.0 + Shaxs.foyda("dovud", 0.5)))) # qutqarilgan yaradorlar safga qaytadi
+	var r: Dictionary = H.yakunla(param.joy, n) if not ish else H.qamal_ishi(param.joy, param.ish, galaba, n, safim, dushman_jami - int(n.dushman))
 	r.jasur = _jasurlar(galaba)
 	await get_tree().create_timer(2.2).timeout
 	_natija(galaba, n, r)
@@ -2495,8 +2720,9 @@ func _natija(galaba: bool, n: Dictionary, r: Dictionary) -> void:
 	var t := "Yo'qotish: %d askar\n" % r.yoqotish
 	if galaba: t += "O'lja: %d oltin%s" % [r.oltin, " (yarmi Husaynga ketdi)" if H.s.ittifoq else ""]
 	else: t += "Lekin bu oxiri emas. Kuch yig'ib, qaytib kelasiz."
-	if r.olindi: t += "\n%s endi sizniki! Har kuni %d oltin boj keladi, %d otliq safingizga qo'shildi." % [joy.nom, H.shahar_boji(param.joy), H.SAFGA]
-	elif r.qoldi: t += "\nQal'ada yana %d himoyachi qoldi. Yana hujum qilish kerak." % r.qoldi
+	if r.has("matn"): t = "Yo'qotish: %d askar\n%s" % [r.yoqotish, r.matn]
+	if r.olindi and not r.has("matn"): t += "\n%s endi sizniki! Har kuni %d oltin boj keladi, %d otliq safingizga qo'shildi." % [joy.nom, H.shahar_boji(param.joy), H.SAFGA]
+	elif r.qoldi and not r.has("matn"): t += "\nQal'ada yana %d himoyachi qoldi. Yana hujum qilish kerak." % r.qoldi
 	if n.yaralandi: t += "\nYaralandingiz: tuzalishga vaqt ketdi."
 	if r.ketdi: t += "\nMaosh yetmadi: %d askar tashlab ketdi." % r.ketdi
 	if r.get("jasur", []): t += "\nJasurlar: " + " ".join(r.jasur.slice(0, 3))
@@ -2507,7 +2733,9 @@ func _natija(galaba: bool, n: Dictionary, r: Dictionary) -> void:
 	v.add_child(Ui.matn(t, 640, 25))
 	var kq: Array = Boblar.tugat(param.bob, galaba) if param.has("bob") else ["dunyo", {}]
 	if param.has("bob") and galaba: v.add_child(Ui.yozuv("Bob tugadi: %s" % Boblar.B[param.bob].nom, 25, Ui.OLTIN))
-	var ket := func(): H.asosiy.och(kq[0], kq[1])
+	var ket := func():
+		if ish: H.qamal_q = [param.joy, r.matn]
+		H.asosiy.och(kq[0], kq[1])
 	if r.asir > 0:
 		v.add_child(Ui.yozuv("%d asir tushdi. Nima qilasiz?" % r.asir, 26, Ui.OLTIN))
 		var q := Ui.qator()

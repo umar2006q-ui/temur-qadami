@@ -269,6 +269,14 @@ To'liq to'plam (yangi `uy` sinovi bilan) xatosiz tugadi, karvon sinovi 14 dan 14
 ## Sinov natijasi (0.25)
 To'liq to'plam xatosiz tugadi. Undan keyin faqat bitta narsa o'zgardi: hamrohlar kutayotgan voqea odamiga joy beradi (`kod/dunyo.gd`); shundan so'ng `hamroh`, `qissa`, `tosiq samarqand` qayta o'tdi. Karvon sinovi 14 dan 14. Yig'ilgan paketdan menyu, saroy va dunyo ochildi. Ot tumshug'i o'tlaganda yerdan ~0,2 m (oldin 1,25 m). Telefonda o'lchanmagan.
 
+## 0.52
+- Qamal kunlari: `kod/topshiriq.gd` (och: karvon, suv: suv boshi, otish: manjaniq himoyasi), natijasi `holat.gd qamal_ishi`, hamladagi foydasi `jang.gd _qamal_foydasi`.
+- Taktikalar: `kod/taktika.gd` (saf, pona, yarimoy, soxta, charx), oynasi `jang.gd taktika_oyna`; buyruq tugmasi uzoq bosilsa ham ochiladi.
+- Otish tutuni: `kod/tutun.gd`, bitta MultiMesh, soni grafikaga qarab.
+- Interfeys: 40 taklifdan hokimdan (31) boshqasi. Xarita kartasi, qidiruv, filtrlar; Davlatim: shaharlar, xabarlar; `kod/tugma_sozla.gd` tugma tartibi; `Ui.k` yozuv, `Ui.ajrat` rang.
+- Tiqilish: ot tor eshikli hovlidan o'zi chiqadi (`dunyo.gd _berkdan_chiq`, 0,6 m katak), saroy va uydagi odamlar jihozda qotmaydi (`saroy.gd _odam_yur`, `tiq`).
+- Sinovlar: hovli, interfeys, taktika x5, topshiriq x3.
+
 ## 0.51: ikki rejim, o'yin ichidagi sozlama, yengil O'rta grafika
 
 - **Rejim**: `H.s.rejim` "hikoya" | "ochiq", saqlov alohida (`user://rejim_*.json`). Voqealar bir martadan, yengilgan hikoya qarorgohlari yo'qoladi (`H.yoqolgan`).

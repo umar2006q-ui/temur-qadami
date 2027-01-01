@@ -25,7 +25,8 @@ var yol := PackedVector2Array()
 var korinish := 0 # 0 siyosat, 1 boj, 2 qo'shin
 var davlat_joy := {} # davlat -> [markazi, shaharlari soni]: katta nomlar uchun
 const CHET := 34 # oyna chetidan ekran chetigacha
-const KORINISH := ["Siyosat", "Boj", "Qo'shin", "Karvonlar"]
+const KORINISH := ["Hammasi", "Boj", "Urush", "Savdo", "Sarkardalar", "Voqealar"]
+const Davlat = preload("res://kod/davlat.gd")
 
 func _sark_joyi(b: Dictionary) -> Vector2: # dunyo nuqtasi
 	var g := Olam.joy(b.ga)
@@ -33,6 +34,7 @@ func _sark_joyi(b: Dictionary) -> Vector2: # dunyo nuqtasi
 
 var kq: Control # karvonlar qatlami: o'zi jonlanadi, shahar nomlari qayta chizilmaydi
 var sek := 0.0
+var xavfda := false
 var tan_kv := {}
 var tan_s := {} # tanlangan sarkarda buyrug'i
 
@@ -86,22 +88,16 @@ func _ready() -> void:
 	var q := Ui.qator()
 	q.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT, PRESET_MODE_MINSIZE, 24)
 	q.grow_vertical = GROW_DIRECTION_BEGIN
-	q.add_child(Ui.tugma("Yopish", orqaga, 200))
-	q.add_child(Ui.tugma("Sarkardalar (%d)" % H.s.buyruq.size(), _sark_royxat, 210))
-	q.add_child(Ui.tugma("Solnoma", func(): Solnoma.och(ui, func(n):
-		m = Olam.joy(n)
-		_joyla()
-		_tanla(n)), 170))
-	q.add_child(Ui.tugma("Xabarlar", func():
-		var o := Ui.oyna(ui, "Dunyo xabarlari")
-		for x: Array in H.s.xabar.slice(0, 9): o[1].add_child(Ui.matn("%d-kun. %s" % [x[0], x[1]], 760, 20))
-		if H.s.xabar.is_empty(): o[1].add_child(Ui.matn("Hozircha hamma joy tinch.", 760, 22))
-		o[1].add_child(Ui.tugma("Yopish", func(): o[0].queue_free(), 760)), 150))
+	q.add_child(Ui.tugma("Yopish", orqaga, 140))
+	q.add_child(Ui.tugma("Sarkardalar (%d)" % H.s.buyruq.size(), _sark_royxat, 200))
+	q.add_child(Ui.tugma("Solnoma", func(): Solnoma.och(ui, _bor), 150))
+	q.add_child(Ui.tugma("Xabarlar", func(): Davlat.xabarlar(ui, _bor), 150))
+	q.add_child(Ui.tugma("Qidirish", _qidir, 150))
 	ui.add_child(q)
 	var w := Ui.ustun(8) # chap chekkada: ko'rinish turi, kattalashtirish va Temurning yoniga qaytish
 	w.set_anchors_and_offsets_preset(PRESET_TOP_LEFT)
 	w.position = Vector2(24, 68)
-	var kb := Ui.tugma("Siyosat", func(): pass, 128)
+	var kb := Ui.tugma("Hammasi", func(): pass, 128)
 	kb.pressed.connect(func():
 		korinish = (korinish + 1) % KORINISH.size()
 		kb.text = KORINISH[korinish]
@@ -131,6 +127,48 @@ func _ready() -> void:
 		_joyla()
 		_tanla(param.joy)
 
+func _bor(n: String) -> void: # shaharni o'rtaga olib, kartasini ochadi
+	m = Olam.joy(n)
+	k = maxf(k, kamk * 3.4)
+	_joyla()
+	_tanla(n)
+
+static func izla(s: String) -> Array: # nom bo'yicha qidiruv: boshi mos kelganlari birinchi. Tutuq belgisining turi ahamiyatsiz
+	var toza := func(t: String) -> String: return t.to_lower().replace("'", "").replace("’", "").replace("ʻ", "").replace("`", "")
+	s = toza.call(s.strip_edges())
+	if s == "": return []
+	var l: Array = Olam.J.joy.keys().filter(func(k): return not H.yoqolgan(k) and toza.call(Olam.J.joy[k].nom).contains(s))
+	l.sort_custom(func(a, b):
+		var x: bool = toza.call(Olam.J.joy[a].nom).begins_with(s)
+		var y: bool = toza.call(Olam.J.joy[b].nom).begins_with(s)
+		return int(Olam.J.joy[a].asos) > int(Olam.J.joy[b].asos) if x == y else x)
+	return l.slice(0, 8)
+
+func _qidir() -> void:
+	var o := Ui.oyna(ui, "Shahar qidirish")
+	var q: Control = o[1].get_parent() # tepada turadi: klaviatura yopib qo'ymasin
+	q.reparent(o[0], false)
+	q.set_anchors_and_offsets_preset(PRESET_CENTER_TOP, PRESET_MODE_MINSIZE, 8)
+	q.grow_horizontal = GROW_DIRECTION_BOTH
+	var e := LineEdit.new()
+	e.placeholder_text = "Nomini yozing: Samarqand, Hirot..."
+	e.custom_minimum_size = Vector2(560, 54)
+	e.add_theme_font_size_override("font_size", 24)
+	o[1].add_child(e)
+	var g := GridContainer.new()
+	g.columns = 2
+	o[1].add_child(g)
+	e.text_changed.connect(func(s: String):
+		for c in g.get_children(): c.queue_free()
+		for n: String in izla(s):
+			var b := Ui.tugma(Olam.J.joy[n].nom, func():
+				o[0].queue_free()
+				_bor(n), 278)
+			b.custom_minimum_size.y = 48
+			g.add_child(b))
+	o[1].add_child(Ui.tugma("Yopish", func(): o[0].queue_free(), 560))
+	e.grab_focus()
+
 func _kat(n: float) -> void: # ekran o'rtasiga qarab kattalashadi
 	k *= n
 	_joyla()
@@ -153,7 +191,7 @@ func _ranglar() -> void:
 		var c := Color(Olam.J.davlat[d].rang) if not H.meniki(n) else Color(0.12, 0.3, 0.85)
 		if korinish == 1: c = Color(0.75, 0.68, 0.5).lerp(Color(0.85, 0.5, 0.0), clampf(log(1.0 + H.shahar_boji(n)) / 10.0, 0.0, 1.0)) # to'qroq oltin: ko'p boj
 		elif korinish == 2 and not H.meniki(n): # yashil: kuchimiz yetadi, qizil: yetmaydi
-			c = Color(0.2, 0.62, 0.25).lerp(Color(0.75, 0.14, 0.08), smoothstep(0.35, 1.3, H.garnizon(n) / maxf(1.0, H.jami())))
+			c = Ui.yaxshi().darkened(0.25).lerp(Ui.yomon().darkened(0.2), smoothstep(0.35, 1.3, H.garnizon(n) / maxf(1.0, H.jami())))
 		if d != "qaroqchi" and int(Olam.J.joy[n].asos) > 0:
 			var q: Array = davlat_joy.get_or_add(d, [Vector2.ZERO, 0])
 			q[0] += Olam.joy(n)
@@ -202,7 +240,7 @@ func _bos(p: Vector2) -> void:
 		var yq := {}
 		for kv: Dictionary in H.s.karvon: if _e(Karvon.joyi(kv)).distance_to(p) < minf(34.0, _e(Karvon.joyi(yq)).distance_to(p) if yq else INF): yq = kv
 		if yq: return _karvon_tanla(yq)
-	for b: Dictionary in H.s.buyruq: if Olam.J.joy.has(b.ga) and Rect2(_e(_sark_joyi(b)) + (Vector2(8, -52) if b.hol in ["himoya", "qamal"] else Vector2(-16, -24)), Vector2(44, 44)).has_point(p): return _sark_tanla(b)
+	if korinish in [0, 2, 4]: for b: Dictionary in H.s.buyruq: if Olam.J.joy.has(b.ga) and Rect2(_e(_sark_joyi(b)) + (Vector2(8, -52) if b.hol in ["himoya", "qamal"] else Vector2(-16, -24)), Vector2(44, 44)).has_point(p): return _sark_tanla(b)
 	var eng := 52.0
 	var r := ""
 	for n: String in Olam.J.joy:
@@ -219,9 +257,9 @@ func _korinadi(n: String) -> bool: # uzoqdan faqat yirik joylar
 	return n == tan or n == H.s.nishon or n == "kesh" or H.meniki(n) or k > kamk * 3.2 or (k > kamk * 1.7 and Olam.J.joy[n].asos >= 38) or not Qissa.joyda(n).is_empty()
 
 func _rang(n: String) -> Color:
-	if H.meniki(n): return Color(0.25, 0.5, 1.0)
+	if H.meniki(n): return Color(0.25, 0.5, 1.0) if not Ui.ajrat else Color(0.35, 0.2, 0.85)
 	var q := H.munosabat(H.egasi(n))
-	return Color(0.9, 0.25, 0.18) if q < -30 else (Color(0.35, 0.8, 0.4) if q >= 15 else Ui.QOGOZ)
+	return Ui.yomon() if q < -30 else (Ui.yaxshi() if q >= 15 else Ui.QOGOZ)
 
 func _chiz() -> void:
 	var f: Font = Ui.MATN
@@ -248,8 +286,8 @@ func _chiz() -> void:
 			var j := Rect2(p.x, p.y - o, w, o + 4)
 			if band.any(func(b): return b.grow(9.0).intersects(j)): continue
 			band.append(j)
-			u.draw_string_outline(Ui.SARLAVHA, p, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, o, 4, Color(0.97, 0.9, 0.72, 0.85))
-			u.draw_string(Ui.SARLAVHA, p, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, o, Color(0.07, 0.13, 0.4) if d == "temur" else Color(0.22, 0.09, 0.03))
+			u.draw_string_outline(Ui.SARLAVHA, p, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, o, 7, Color(0.06, 0.04, 0.02, 0.8))
+			u.draw_string(Ui.SARLAVHA, p, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, o, Color(0.72, 0.86, 1.0) if d == "temur" else Color(1.0, 0.93, 0.76))
 	var nuqta: Array[Vector2] = []
 	var nomlar: Array = Olam.J.joy.keys()
 	nomlar.sort_custom(func(a, b): return (1000 if a == tan or H.meniki(a) else Olam.J.joy[a].asos) > (1000 if b == tan or H.meniki(b) else Olam.J.joy[b].asos))
@@ -274,7 +312,8 @@ func _chiz() -> void:
 		u.draw_colored_polygon(s, c)
 		s.append(s[0])
 		u.draw_polyline(s, Color(0.08, 0.05, 0.02), 2.0, true)
-		var nom: String = Olam.J.joy[n].nom + ("" if korinish in [0, 3] or Olam.J.joy[n].asos <= 0 else "  %d" % (H.shahar_boji(n) if korinish == 1 else (H.posbon(n) if H.meniki(n) else H.garnizon(n))))
+		var nom: String = Olam.J.joy[n].nom + ("" if not korinish in [1, 2] or Olam.J.joy[n].asos <= 0 else "  %d" % (H.shahar_boji(n) if korinish == 1 else (H.posbon(n) if H.meniki(n) else H.garnizon(n))))
+		if k < kamk * 1.5 and not n in [tan, H.s.nishon, "kesh"]: continue # uzoqdan davlat nomlari yetarli, shahar nomlari yaqinlashganda chiqadi
 		var o := 19 if Olam.J.joy[n].asos >= 60 or n == tan else 16
 		var w := f.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, o).x
 		var j := Rect2(p.x - w * 0.5 - 4, p.y + r + 2, w + 8, o + 6)
@@ -284,7 +323,7 @@ func _chiz() -> void:
 		band.append(j)
 		u.draw_string_outline(f, Vector2(p.x - w * 0.5, j.position.y + o), nom, HORIZONTAL_ALIGNMENT_LEFT, -1, o, 7, Color(0.05, 0.03, 0.01, 0.85))
 		u.draw_string(f, Vector2(p.x - w * 0.5, j.position.y + o), nom, HORIZONTAL_ALIGNMENT_LEFT, -1, o, Ui.QOGOZ)
-	for y: Dictionary in H.s.yurish: # davlatlarning qo'shinlari
+	for y: Dictionary in H.s.yurish if korinish in [0, 2] else []: # davlatlarning qo'shinlari
 		var a := _e(Olam.joy(y.dan))
 		var b := _e(Olam.joy(y.ga))
 		var o := (b - a).normalized()
@@ -294,9 +333,14 @@ func _chiz() -> void:
 		if a.distance_to(b) < 8.0 or (b - a).dot(o) < 0.0: continue
 		for q: Array in [[Color(0.05, 0.03, 0.01, 0.8), 9.0], [c, 5.0]]: u.draw_line(a, b - o * 10.0, q[0], q[1], true)
 		u.draw_colored_polygon(PackedVector2Array([b, b - o * 16.0 + o.orthogonal() * 9.0, b - o * 16.0 - o.orthogonal() * 9.0]), c)
-		if k > kamk * 3.0: u.draw_string_outline(f, (a + b) / 2.0, str(int(y.n)), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 6, Color(0.05, 0.03, 0.01))
-		if k > kamk * 3.0: u.draw_string(f, (a + b) / 2.0, str(int(y.n)), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Ui.QOGOZ)
-	for b: Dictionary in H.s.buyruq: # o'z sarkardalarim: qayerda, nima qilyapti
+		if k > kamk * 3.0 or H.meniki(y.ga): # kim, qayerga, necha kunda
+			var t := "%s → %s: %d kishi, %d kun" % [Olam.J.davlat[y.davlat].nom, Olam.J.joy[y.ga].nom, y.n, maxi(1, int(y.kun) + H.YUR_KUN - int(H.s.kun))]
+			var tw := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+			var j := Rect2((a + b) / 2.0 - Vector2(tw / 2.0, 26), Vector2(tw, 20))
+			if H.meniki(y.ga) or not band.any(func(q): return q.intersects(j)):
+				band.append(j)
+				_yoz(j.position + Vector2(0, 16), t, 16, c.lightened(0.55))
+	for b: Dictionary in H.s.buyruq if korinish in [0, 2, 4] else []: # o'z sarkardalarim: qayerda, nima qilyapti
 		if not Olam.J.joy.has(b.ga): continue
 		var g := _e(Olam.joy(b.ga))
 		var qs := _e(Olam.joy(Qissa.ozim(b.ga))) if b.hol != "himoya" else g
@@ -307,8 +351,8 @@ func _chiz() -> void:
 		if b == tan_s: u.draw_arc(hz, 24.0, 0.0, TAU, 32, Color(0.6, 0.85, 1.0), 3.0, true)
 		u.draw_line(bp, bp - Vector2(0, 24), Color(0.05, 0.03, 0.01), 3.0)
 		u.draw_colored_polygon(PackedVector2Array([bp - Vector2(0, 24), bp + Vector2(19, -19), bp - Vector2(0, 11)]), Color(0.25, 0.5, 1.0))
-		if k > kamk * 2.0: _yoz(bp + Vector2(4, 4), "%s, %d" % [H.sarkarda_nomi(int(b.kim)), int(b.n)], 16, Color(0.75, 0.88, 1.0))
-	for q: Dictionary in H.s.qissa.ochiq: # sizni kutayotganlar
+		if k > kamk * 2.0: _yoz(bp + Vector2(4, 4), "%s, %d%s" % [H.sarkarda_nomi(int(b.kim)), int(b.n), ": %s, %d kun" % [Olam.J.joy[b.ga].nom if b.hol == "yol" else "qaytyapti", maxi(1, int(b.kun) + H.YUR_KUN - int(H.s.kun))] if b.hol in ["yol", "qayt"] else ""], 16, Color(0.75, 0.88, 1.0))
+	for q: Dictionary in H.s.qissa.ochiq if korinish in [0, 5] else []: # sizni kutayotganlar
 		var p := _e(Olam.joy(q.joy)) - Vector2(0, 17)
 		for x_: Array in [[17.0, Color(0.05, 0.03, 0.01)], [14.0, Color(1.0, 0.8, 0.2)]]: u.draw_colored_polygon(PackedVector2Array([p, p + Vector2(-0.7, -1) * x_[0], p + Vector2(0, -2) * x_[0], p + Vector2(0.7, -1) * x_[0]]), x_[1])
 		_yoz(p + Vector2(-3, -9), "!", 17, Color(0.2, 0.08, 0.0), 0)
@@ -327,8 +371,8 @@ func _yoz(p: Vector2, s: String, o: int, c: Color, chet := 6) -> void:
 
 func _izohlar(e: Vector2) -> void: # pastda, o'ngda: belgilar nimani bildiradi
 	if panel: return
-	var l: Array = [[[Color(0.25, 0.5, 1.0), "sizniki"], [Color(0.35, 0.8, 0.4), "do'st"], [Ui.QOGOZ, "betaraf"], [Color(0.9, 0.25, 0.18), "dushman"], [Color(1.0, 0.8, 0.2), "voqea"]],
-		[[Color(0.85, 0.5, 0.0), "boji ko'p"], [Color(0.75, 0.68, 0.5), "boji kam"]], [[Color(0.2, 0.62, 0.25), "kuchim yetadi"], [Color(0.75, 0.14, 0.08), "kuchi ustun"]], [[Color(1.0, 0.72, 0.2), "karvon"], [Color(0.45, 0.75, 1.0), "sizniki"]]][korinish]
+	var l: Array = [[[Color(0.25, 0.5, 1.0), "sizniki"], [Ui.yaxshi(), "do'st"], [Ui.QOGOZ, "betaraf"], [Ui.yomon(), "dushman"], [Color(1.0, 0.8, 0.2), "voqea"]],
+		[[Color(0.85, 0.5, 0.0), "boji ko'p"], [Color(0.75, 0.68, 0.5), "boji kam"]], [[Ui.yaxshi(), "kuchim yetadi"], [Ui.yomon(), "kuchi ustun"]], [[Color(1.0, 0.72, 0.2), "karvon"], [Color(0.45, 0.75, 1.0), "sizniki"]], [[Color(0.35, 0.65, 1.0), "sarkardam"]], [[Color(1.0, 0.8, 0.2), "voqea"]]][korinish]
 	var w := 150.0
 	var r := Rect2(e.x - w - 20, e.y - l.size() * 25 - 34, w, l.size() * 25 + 14)
 	u.draw_rect(r, Color(0.03, 0.06, 0.14, 0.82))
@@ -345,10 +389,17 @@ func _yol(n: String) -> void:
 const TUYA := [Vector2(-1.0, 0.9), Vector2(-0.95, -0.1), Vector2(-0.6, -0.35), Vector2(-0.35, -0.95), Vector2(-0.1, -0.35), Vector2(0.2, -0.95), Vector2(0.45, -0.3), Vector2(0.75, -0.25), Vector2(0.9, -1.0), Vector2(1.35, -1.05), Vector2(1.35, -0.75), Vector2(1.1, -0.7), Vector2(1.0, 0.1), Vector2(0.7, 0.25), Vector2(0.65, 0.9), Vector2(0.4, 0.9), Vector2(0.35, 0.3), Vector2(-0.55, 0.3), Vector2(-0.7, 0.9)]
 func _process(dt: float) -> void:
 	sek += dt
-	if korinish == 3 and Engine.get_process_frames() % 3 == 0: kq.queue_redraw()
+	if (korinish == 3 or xavfda) and Engine.get_process_frames() % 3 == 0: kq.queue_redraw()
 
 func _karvon_chiz() -> void: # Ipak yo'li: har karvonning yo'li bo'ylab mol oqadi, tuya belgisi hozirgi joyida
 	var oyna := Rect2(Vector2.ZERO, ui.size).grow(30.0)
+	xavfda = false
+	for y: Dictionary in H.s.yurish: # ustiga yov kelayotgan shahrim miltillab turadi
+		if not H.meniki(y.ga): continue
+		xavfda = true
+		var q := fposmod(sek * 0.9, 1.0)
+		kq.draw_circle(_e(Olam.joy(y.ga)), 16.0 + q * 26.0, Color(1.0, 0.2, 0.1, 0.55 * (1.0 - q)))
+		kq.draw_arc(_e(Olam.joy(y.ga)), 20.0, 0, TAU, 32, Color(1.0, 0.3, 0.15, 0.5 + 0.5 * sin(sek * 6.0)), 4.0, true)
 	for kv: Dictionary in H.s.karvon:
 		var c := Color(0.45, 0.75, 1.0) if int(kv.ozim) or int(kv.soq) else Color(1.0, 0.72, 0.2)
 		var p := _e(Karvon.joyi(kv))
@@ -369,7 +420,7 @@ func _karvon_chiz() -> void: # Ipak yo'li: har karvonning yo'li bo'ylab mol oqad
 					var q: Vector2 = _e(ch[1][i - 1].lerp(ch[1][i], clampf((s - ch[2][i - 1]) / maxf(0.01, ch[2][i] - ch[2][i - 1]), 0.0, 1.0)))
 					if oyna.has_point(q): kq.draw_circle(q, 2.6, Color(1.0, 0.95, 0.75))
 					s += qd
-		elif k < kamk * 2.0 and not (int(kv.ozim) or int(kv.soq)): continue
+		elif korinish != 0 or k < kamk * 2.0 and not (int(kv.ozim) or int(kv.soq)): continue
 		if not oyna.has_point(p): continue
 		var r := 11.0 if korinish == 3 else 7.0
 		var t := PackedVector2Array()
@@ -384,9 +435,9 @@ func _sark_tanla(b: Dictionary) -> void:
 	m = _sark_joyi(b)
 	_joyla()
 	var v := _panel()
-	v.add_child(Ui.yozuv(H.sarkarda_nomi(int(b.kim)), 28, Ui.OLTIN, true))
+	v.add_child(Ui.nishon(H.sarkarda_nomi(int(b.kim)), "Mahorati %.1f" % H.mahorat(int(b.kim)), H.mahorat(int(b.kim)) / 10.0))
 	v.add_child(Ui.matn(H.buyruq_matni(b), 400, 21))
-	v.add_child(Ui.matn("Mahorati %.1f" % H.mahorat(int(b.kim)), 400, 19))
+	v.add_child(Ui.matn(H.daftar(H.sarkarda_nomi(int(b.kim))), 400, 17))
 	if b.hol != "qayt": v.add_child(Ui.tugma("Qaytsin", func():
 		H.qaytar(b)
 		_sark_tanla(b), 400))
@@ -441,33 +492,27 @@ func _tanla(n: String) -> void:
 	_yol(n)
 	var j: Dictionary = Olam.J.joy[n]
 	var d := H.egasi(n)
-	var dn: Dictionary = Olam.J.davlat[d]
+	var men := H.meniki(n)
 	var v := _panel()
 	v.add_child(Ui.yozuv(j.nom, 30, Ui.OLTIN, true))
-	v.add_child(Ui.matn(j.izoh, 400, 19))
+	var g := GridContainer.new() # karta: egasi, garnizoni, boji, masofasi
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 16)
+	g.add_theme_constant_override("v_separation", 3)
+	v.add_child(g)
+	var l := [["Egasi", "Siz" if men else "%s (%s)" % [Olam.J.davlat[d].nom, Dunyo.soz(d)]], ["Garnizon", "%d kishi" % (H.posbon(n) if men else H.garnizon(n))], ["Boji", "kuniga %d oltin" % H.shahar_boji(n)], ["Masofa", "%d chaqirim" % maxi(1, int(tp.distance_to(Olam.joy(n)) * 0.24))]]
+	if not men: l.append(["Imkon", "g'alaba ehtimoli %d%%" % roundi(H.yutish(H.jami(), H.garnizon(n), j.tur in ["shahar", "qala"]) * 100.0)])
+	if H.xavf(n): l.append(["Xavf", "%d kishi kelyapti!" % H.xavf(n)])
+	for x: Array in l:
+		g.add_child(Ui.yozuv(x[0], 18, Color(Ui.QOGOZ, 0.7)))
+		g.add_child(Ui.matn(x[1], 290, 20))
 	var vq := Qissa.joyda(n)
-	if vq: v.add_child(Ui.matn("Sizni kutishyapti: %s. Darvoza oldida." % Qissa.tarif(vq).nom, 400, 20))
-	if H.meniki(n): v.add_child(Ui.matn("Sizniki. Kuniga %d oltin." % H.shahar_boji(n), 400, 20))
-	else: v.add_child(Ui.matn("%s (%s)\nMunosabat: %s\nHimoyachilar: %d    Siz: %d" % [dn.nom, dn.hukmdor, Dunyo.soz(d), H.garnizon(n), H.jami()], 400, 20))
-	var ora: Array = Olam.yol_top(Olam.yaqin_joy(tp), n).slice(1, -1).filter(func(q): return not H.yoqolgan(q))
-	if ora.size():
-		var s := "Yo'lda: "
-		for i in mini(6, ora.size()):
-			var q: String = ora[i]
-			s += ("" if i == 0 else ", ") + "%s (%s)" % [Olam.J.joy[q].nom, "sizniki" if H.meniki(q) else "%s, %d kishi" % [Dunyo.soz(H.egasi(q)), H.garnizon(q)]]
-		if ora.size() > 6: s += " va yana %d joy" % (ora.size() - 6)
-		v.add_child(Ui.matn(s, 400, 18))
-	if H.s.nishon != n:
-		v.add_child(Ui.tugma("Manzil qilib belgilash", func():
-			H.s.nishon = n
-			H.saqla()
-			_tanla(n), 400))
-	else:
-		v.add_child(Ui.tugma("Belgini olib tashlash", func():
-			H.s.nishon = ""
-			H.saqla()
-			_yop(), 400))
-	if H.meniki(n) and tp.distance_to(Olam.joy(n)) > 150.0:
+	if vq: v.add_child(Ui.matn("Sizni kutishyapti: %s. Darvoza oldida." % Qissa.tarif(vq).nom, 400, 19))
+	v.add_child(Ui.tugma("Belgini olib tashlash" if H.s.nishon == n else "Manzil qilib belgilash", func():
+		H.s.nishon = "" if H.s.nishon == n else n
+		H.saqla()
+		_tanla(n), 400))
+	if men and tp.distance_to(Olam.joy(n)) > 150.0:
 		var soat := maxi(1, int(tp.distance_to(Olam.joy(n)) / Dunyo.SOAT_YOL))
 		v.add_child(Ui.tugma("U yerga ko'chish (%s)" % ("%d soat" % soat if soat < 36 else "%d kun" % roundi(soat / 24.0)), func():
 			H.soat_ot(soat)
@@ -475,4 +520,38 @@ func _tanla(n: String) -> void:
 			H.s.joyim = [p.x, p.y]
 			H.saqla()
 			H.asosiy.och("dunyo"), 400))
+	if men or n in H.nishonlar(): v.add_child(Ui.tugma("Sarkarda yuborish", _kim_yubor.bind(n), 400))
+	v.add_child(Ui.tugma("Batafsil", func():
+		var o := Ui.oyna(ui, j.nom)
+		o[1].add_child(Ui.matn(j.izoh, 640, 21))
+		if not men: o[1].add_child(Ui.matn("Hukmdori: %s." % Olam.J.davlat[d].hukmdor, 640, 20))
+		var ora: Array = Olam.yol_top(Olam.yaqin_joy(tp), n).slice(1, -1).filter(func(q): return not H.yoqolgan(q))
+		if ora.size():
+			var t := "Yo'lda: "
+			for i in mini(8, ora.size()):
+				var q: String = ora[i]
+				t += ("" if i == 0 else ", ") + "%s (%s)" % [Olam.J.joy[q].nom, "sizniki" if H.meniki(q) else "%s, %d kishi" % [Dunyo.soz(H.egasi(q)), H.garnizon(q)]]
+			if ora.size() > 8: t += " va yana %d joy" % (ora.size() - 8)
+			o[1].add_child(Ui.matn(t, 640, 19))
+		o[1].add_child(Ui.tugma("Yopish", func(): o[0].queue_free(), 640)), 400))
 	u.queue_redraw()
+
+func _kim_yubor(n: String) -> void: # bo'sh sarkardalar: kim, qancha otliq bilan
+	var o := Ui.oyna(ui, "%sga kim boradi?" % Olam.J.joy[n].nom)
+	var bosh: Array = H.sarkarda_lar().filter(func(i): return not H.bandmi(i))
+	bosh.sort_custom(func(a, b): return H.tuman(a) + H.mahorat(a) > H.tuman(b) + H.mahorat(b))
+	if bosh.is_empty(): o[1].add_child(Ui.matn("Bo'sh sarkarda yo'q: hammasi yurishda yoki hali xizmatga kelmagan.", 640, 21))
+	var kerak := 300 if H.meniki(n) else int(H.garnizon(n) * 1.6)
+	for i: int in bosh.slice(0, 6):
+		var qosh := clampi(kerak - H.tuman(i), 0, maxi(0, int(H.s.otliq) - 3)) # yetmaganini Temurning safidan oladi
+		o[1].add_child(Ui.tugma("%s (mahorat %.1f): %d otliq, %d oltin" % [H.sarkarda_nomi(i), H.mahorat(i), H.tuman(i) + qosh, int((H.tuman(i) + qosh) * H.YUR_NARX)], func():
+			var x: String = H.yubor(i, n, qosh)
+			o[0].queue_free()
+			if x:
+				var q := Ui.oyna(ui, "Yubora olmadingiz")
+				q[1].add_child(Ui.matn(x, 520, 22))
+				q[1].add_child(Ui.tugma("Tushunarli", func(): q[0].queue_free(), 520))
+			else:
+				O.chal("karnay", 0.6)
+				_sark_tanla(H.s.buyruq[-1]), 640))
+	o[1].add_child(Ui.tugma("Orqaga", func(): o[0].queue_free(), 640))

@@ -23,6 +23,6 @@ void fragment() {
 	p += (vec2(t2(p * 0.55), t2(p * 0.55 + 71.0)) - 0.5) * 3.2; // zinapoyasimon chegara qo'lda chizilgandek bo'ladi
 	vec4 o = s(p);
 	float chet = smoothstep(0.03, 0.12, distance(o, s(p + vec2(0.7, 0.0))) + distance(o, s(p + vec2(0.0, 0.7))));
-	c = mix(c, c * (0.45 + o.rgb * 1.25), o.a * 0.55);
-	COLOR = vec4(mix(c, o.rgb * 0.45, chet * 0.7), 1.0);
+	c = mix(c, c * (0.4 + o.rgb * 1.35), o.a * 0.74); // davlat rangi aniq ajralsin
+	COLOR = vec4(mix(c, o.rgb * 0.3, chet * 0.88), 1.0);
 }

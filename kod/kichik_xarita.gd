@@ -94,7 +94,7 @@ func _belgilar() -> void:
 		var p := H.karvon().joyi(t) as Vector2
 		if oyna.has_point(p): for i: float in [-5.0, 0.0, 5.0]: _u.draw_circle(_e(p) + Vector2(i, 0), 2.2, Color(1.0, 0.72, 0.2))
 	for t: Dictionary in j.todalar:
-		if oyna.has_point(t.p): _u.draw_circle(_e(t.p), 4.0, Color(0.95, 0.2, 0.15) if _yov(t.davlat) else Color(0.45, 0.85, 0.5))
+		if oyna.has_point(t.p): _u.draw_circle(_e(t.p), 4.0, Ui.yomon() if _yov(t.davlat) else Ui.yaxshi())
 	if j.piyoda: _u.draw_circle(_e(j.otp), 3.5, Color(0.6, 0.35, 0.15))
 	var m := size * 0.5
 	var k := Vector2(-sin(j.kyon), -cos(j.kyon)) # qaragan tomoni
@@ -105,7 +105,7 @@ func _belgilar() -> void:
 	uch.append(uch[0])
 	_u.draw_polyline(uch, Color(0.1, 0.05, 0.0), 1.5, true)
 
-func _rang(k: String) -> Color: return Color(0.35, 0.62, 1.0) if H.meniki(k) else (Color(0.95, 0.3, 0.2) if H.dushmanmi(H.egasi(k)) else Color(0.95, 0.88, 0.7))
+func _rang(k: String) -> Color: return Color(0.35, 0.62, 1.0) if H.meniki(k) else (Ui.yomon() if H.dushmanmi(H.egasi(k)) else Color(0.95, 0.88, 0.7))
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size).grow(1.5), Ui.OLTIN, false, 3.0)

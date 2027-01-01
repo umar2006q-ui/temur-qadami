@@ -27,9 +27,24 @@ func xabar(m: String, yaxshi: bool) -> void:
 	xab.append([m, 4.0, yaxshi])
 	if xab.size() > 3: xab.pop_front()
 
+var tur := "" # buyruq faqat shu askarlarga: otliq, kamonchi, piyoda; bo'sh: hammaga
+var _uzoq := 0.0 # buyruq tugmasi qancha bosib turildi: uzoq bosilsa taktikalar ochiladi
+const TURI := {"t_otliq": "otliq", "t_kamonchi": "kamonchi", "t_piyoda": "piyoda"}
+
+func _moslash(r: Dictionary) -> Dictionary: # o'yinchi surgan, kattalashtirgan yoki chap qo'lga o'girgan tartib (kod/tugma_sozla.gd)
+	for n: String in r:
+		if r[n][0].y < size.y * 0.4 or n in ["xarita", "uy"]: continue
+		var t: Array = H.s.tugma.get("qilich" if n == "chop" else n, [0, 0])
+		r[n][0] += Vector2(t[0], t[1])
+		r[n][1] *= H.s.tugma_k
+		if H.s.chapaqay: r[n][0].x = size.x - r[n][0].x
+	return r
+
 const AMR := ["hujum", "ergash", "kut", "chekin"]
 func _yoy(burchak: float, uz := 172.0, r := 54.0) -> Array: # asosiy tugma atrofida: 90 tepasi, 180 chapi. Hamma ekranda bir xil tartib
 	return [Vector2(size.x - 128, size.y - 122) + Vector2.from_angle(-deg_to_rad(burchak)) * uz, r]
+
+static func turi(t: String) -> String: return "piyoda" if t in ["nayzachi", "qalqonchi"] else t
 
 func _amr() -> String: # qo'shinning hozirgi buyrug'i: tugmasi yonib turadi
 	for g in j.guruh: if g.tomon == 0 and not g.husayn and g.tirik > 0 and g.hol != "qoch": return g.amr if g.amr is String else ""
@@ -46,6 +61,12 @@ func _joylar() -> Dictionary: # nom -> [markaz, radius]
 	if not j.qm: r["saf"] = [Vector2(w - 392, 58), 36.0]
 	if j.get("qm") and j.qm.mashina.size(): r["nishon"] = [Vector2(w - 392, 58), 36.0]
 	for i in 4: r[AMR[i]] = [Vector2((w - 245.0) / 2.0 + (i - 1.5) * 88.0, h - 66), 36.0] # qo'shin buyruqlari bitta qatorda, joystik bilan zarba tugmalari orasida
+	if j.get("bosqich") != null and not (j.has_method("_otsiz") and j._otsiz()): # kimga buyruq: uch tur askar
+		var i := 0
+		for n: String in TURI:
+			if not j.guruh.any(func(g): return g.tomon == 0 and g.tirik > 0 and turi(g.tur) == TURI[n]): continue
+			r[n] = [Vector2((w - 245.0) / 2.0 + (i - 1) * 62.0, h - 138), 24.0]
+			i += 1
 	if j.has_method("_otsiz") and j._otsiz(): for n: String in AMR + ["tepa", "avto", "saf"]: r.erase(n)
 	return r
 
@@ -54,6 +75,7 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
 		var p: Vector2 = get_global_transform_with_canvas().affine_inverse() * e.position
 		if e.pressed and not e.canceled:
+			_uzoq = 0.0
 			for n: String in _tugma:
 				if p.distance_to(_tugma[n][0]) < _tugma[n][1] * 1.2:
 					bosilgan[e.index] = n
@@ -64,7 +86,9 @@ func _input(e: InputEvent) -> void:
 						"lochin": j.lochin_sol()
 						"ogir": j.zarba_ber(true)
 						"ot": j.ot_tugma()
-						"saf": j.saf_qoy()
+						"saf":
+							bosilgan.erase(e.index)
+							j.taktika_oyna()
 						"qalqon": j.qalqon = true
 						"pauza":
 							bosilgan.erase(e.index)
@@ -75,9 +99,11 @@ func _input(e: InputEvent) -> void:
 						"tepa":
 							bosilgan.erase(e.index)
 							j.tepadan(true)
+						_ when TURI.has(n): tur = "" if tur == TURI[n] else TURI[n]
+						_ when tur != "" and n in AMR: j._buyruq(n, null, tur)
 						_: j._buyruq(n)
 					return
-			if p.x < size.x * 0.45 and joy_b < 0:
+			if (size.x - p.x if H.s.chapaqay else p.x) < size.x * 0.45 and joy_b < 0:
 				joy_b = e.index
 				joy_m = p
 			elif kam_b < 0:
@@ -111,8 +137,13 @@ func _input(e: InputEvent) -> void:
 
 func _process(dt: float) -> void:
 	if not qatlam.draw.is_connected(_tugmalar): qatlam.draw.connect(_tugmalar)
-	_tugma = _joylar()
-	var k := _kalit()
+	_tugma = _moslash(_joylar())
+	if bosilgan.values().any(func(n): return n in AMR) and j.get("qm") == null:
+		_uzoq += dt
+		if _uzoq > 0.55 and j.has_method("taktika_oyna"):
+			toxtat()
+			j.taktika_oyna()
+	var k := _kalit() + [H.s.chapaqay, H.s.tugma_k, tur, H.s.tugma.hash()]
 	if k != _eski:
 		_eski = k
 		qatlam.queue_redraw()
@@ -131,6 +162,7 @@ func toxtat() -> void:
 	bosilgan.clear()
 
 func _yoz(c: CanvasItem, p: Vector2, m: String, o: int, r: Color, f: Font = Ui.MATN) -> void:
+	o = int(o * Ui.k)
 	var e := f.get_string_size(m, HORIZONTAL_ALIGNMENT_LEFT, -1, o).x
 	p.x -= e / 2.0
 	c.draw_string_outline(f, p, m, HORIZONTAL_ALIGNMENT_LEFT, -1, o, 6, Color(0, 0, 0, 0.7 * r.a))
@@ -182,7 +214,7 @@ func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 		"saf":
 			for x: float in [-0.4, 0.0, 0.4]:
 				for y: float in [-0.2, 0.25]: c.draw_circle(m + Vector2(x, y) * r, 4.5, Ui.QOGOZ if y > 0.0 else Ui.OLTIN)
-			_yoz(c, m + Vector2(0, r + 20), "Saf", 18, Ui.QOGOZ)
+			_yoz(c, m + Vector2(0, r + 20), "Taktika", 18, Ui.QOGOZ)
 		"yarador": # yurak
 			_chiziq(c, m, r, [Vector2(0, 0.45), Vector2(-0.45, -0.05), Vector2(-0.25, -0.4), Vector2(0, -0.15), Vector2(0.25, -0.4), Vector2(0.45, -0.05), Vector2(0, 0.45)], Color(1, 0.5, 0.4), 5.0)
 			_yoz(c, m + Vector2(0, r + 18), "Yarador", 17, Ui.QOGOZ)
@@ -195,6 +227,14 @@ func _belgi(c: CanvasItem, n: String, m: Vector2, r: float) -> void:
 			if j.avto: c.draw_circle(m, r - 3.0, Color(0.5, 0.36, 0.1, 0.9))
 			_yoz(c, m + Vector2(0, 8), "A", 26, Ui.OLTIN if not j.avto else Ui.QOGOZ, Ui.SARLAVHA)
 			_yoz(c, m + Vector2(0, r + 20), "Avto", 18, Ui.QOGOZ)
+		"t_otliq", "t_kamonchi", "t_piyoda":
+			if tur == TURI[n]: c.draw_circle(m, r - 3.0, Color(0.5, 0.36, 0.1, 0.95))
+			match n:
+				"t_otliq": _chiziq(c, m, r, [Vector2(-0.42, 0.5), Vector2(-0.3, -0.05), Vector2(-0.02, -0.4), Vector2(0.06, -0.62), Vector2(0.16, -0.4), Vector2(0.52, 0.02), Vector2(0.4, 0.2), Vector2(0.08, 0.06), Vector2(0.2, 0.5)], Ui.QOGOZ, 2.5)
+				"t_kamonchi":
+					c.draw_arc(m - Vector2(r * 0.25, 0), r * 0.6, -1.25, 1.25, 14, Ui.QOGOZ, 3.0, true)
+					_chiziq(c, m, r, [Vector2(-0.45, 0), Vector2(0.6, 0)], Ui.OLTIN, 2.5)
+				_: _chiziq(c, m, r, [Vector2(-0.4, -0.45), Vector2(0.4, -0.45), Vector2(0.4, 0.1), Vector2(0, 0.55), Vector2(-0.4, 0.1), Vector2(-0.4, -0.45)], Ui.QOGOZ, 2.5)
 		"pauza":
 			for x: float in [-7.0, 7.0]: c.draw_line(m + Vector2(x, -10), m + Vector2(x, 10), Ui.QOGOZ, 5.0)
 		_:
@@ -213,7 +253,7 @@ func _sakra_belgi(c: CanvasItem, m: Vector2, r: float) -> void:
 	_yoz(c, m + Vector2(0, r + 18), "Chap berish" if j.get("tpiy") else "Sakrash", 17, Ui.QOGOZ)
 
 func _joystik() -> void:
-	var jm := joy_m if joy_b >= 0 else Vector2(150, size.y - 140)
+	var jm := joy_m if joy_b >= 0 else Vector2(size.x - 150 if H.s.chapaqay else 150.0, size.y - 140)
 	draw_circle(jm, 78, Color(0.04, 0.08, 0.18, 0.35))
 	draw_arc(jm, 78, 0, TAU, 48, Color(Ui.OLTIN, 0.6), 2.0, true)
 	draw_circle(jm + joy * 60.0, 32, Color(Ui.OLTIN, 0.7))
@@ -254,7 +294,9 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([e, e + Vector2(-9, -16), e + Vector2(9, -16)]), Color(1, 0.3, 0.2) if a.kim < 0 else Color(0.35, 0.65, 1.0))
 			_shkala(Rect2(e.x - 28, e.y - 26, 56, 6), a.jon / a.toliq, Color(0.9, 0.2, 0.15) if a.kim < 0 else Color(0.3, 0.6, 1.0))
 			if a.kim >= 0 and a.p.distance_to(j.tp) < 60.0: _yoz(self, e - Vector2(0, 32), H.sarkarda_nomi(a.kim), 17, Ui.QOGOZ)
-		else: draw_arc(e, 13, 0, TAU, 24, Color(1, 0.85, 0.4, 0.9), 2.5, true)
+		else: # kamon nishoni: halqa uning joni qancha qolganini ko'rsatadi
+			draw_arc(e, 15, 0, TAU, 28, Color(0, 0, 0, 0.55), 6.0, true)
+			draw_arc(e, 15, -PI / 2, -PI / 2 + TAU * clampf(a.jon / a.toliq, 0.0, 1.0), 28, Color(1, 0.85, 0.4, 0.95), 3.5, true)
 	if j.qm: # nishondagi devor va buzilayotgan darvoza holati
 		for i: int in ({8: 1, j.qm.nishon: 1} if j.qm.mashina.size() else {8: 1}):
 			if j.qm.hol[i] == 2 or (i == 8 and j.qm.jon[8] >= 260.0 and j.qm.nishon != 8): continue
@@ -263,6 +305,12 @@ func _draw() -> void:
 			var e: Vector2 = get_global_transform_with_canvas().affine_inverse() * k.unproject_position(p)
 			_shkala(Rect2(e.x - 40, e.y, 80, 7), j.qm.jon[i] / (260.0 if i == 8 else 100.0), Color(0.85, 0.7, 0.45))
 			if i == j.qm.nishon and j.qm.mashina.size(): draw_arc(e - Vector2(0, 16), 9, 0, TAU, 20, Color(1, 0.35, 0.2), 3.0, true)
+	if j.get("ish") and j.ish.ish != "otish": # topshiriq joyi: oltin belgi
+		var p := Vector3(j.ish.joyi.x, j.yer.bal(j.ish.joyi.x, j.ish.joyi.y) + 6.0, j.ish.joyi.y)
+		if not k.is_position_behind(p):
+			var e: Vector2 = get_global_transform_with_canvas().affine_inverse() * k.unproject_position(p)
+			draw_colored_polygon(PackedVector2Array([e, e + Vector2(-11, -15), e + Vector2(0, -30), e + Vector2(11, -15)]), Color(1.0, 0.82, 0.25))
+			_yoz(self, e - Vector2(0, 38), "%d m" % int(j.ish.joyi.distance_to(j.tp)), 18, Ui.OLTIN)
 	# ekrandan tashqaridagi eng yaqin dushman tomoni
 	var yq = j._eng_yaqin(60.0)
 	if yq:
@@ -275,11 +323,22 @@ func _draw() -> void:
 	if j.tjon < 30.0: draw_rect(Rect2(Vector2.ZERO, size), Color(0.6, 0, 0, 0.16 * (1.0 - j.tjon / 30.0)))
 
 func _kuchlar(w: float) -> void: # ikki tomon kuchi
-	_shkala(Rect2(w / 2 - 256, 24, 150, 14), j.kuch(0), Color(0.2, 0.42, 0.85), true)
-	_shkala(Rect2(w / 2 - 86, 24, 150, 14), j.kuch(1), Color(0.75, 0.16, 0.12))
+	if j.get("ish"): # topshiriq: nima qilish kerak va qancha qoldi
+		_yoz(self, Vector2(w / 2 - 96, 88), j.ish.matn(), 21, Ui.OLTIN)
+		_shkala(Rect2(w / 2 - 196, 98, 200, 9), j.ish.ulushi(), Color(0.35, 0.7, 0.35))
+	# bitta chiziq: chegara kimning kuchi ko'p bo'lsa, o'shandan qochadi
+	var biz: float = j.kuch(0) * (j.safim.values().reduce(func(a, b): return a + b, 0) if j.get("safim") else H.jami())
+	var ular: float = j.kuch(1) * j.dushman_jami
+	var r := Rect2(w / 2 - 256, 24, 320, 16)
+	var u := biz / maxf(1.0, biz + ular)
+	draw_rect(r.grow(2), Color(0, 0, 0, 0.65))
+	draw_rect(Rect2(r.position, Vector2(r.size.x * u, r.size.y)), Color(0.2, 0.42, 0.85))
+	draw_rect(Rect2(r.position + Vector2(r.size.x * u, 0), Vector2(r.size.x * (1.0 - u), r.size.y)), Color(0.75, 0.16, 0.12))
+	draw_rect(r.grow(2), Ui.OLTIN, false, 1.5)
+	draw_line(r.position + Vector2(r.size.x * u, -5), r.position + Vector2(r.size.x * u, r.size.y + 5), Ui.QOGOZ, 3.0)
 	if j.bir > 1.0: # butun qo'shin sonlari
-		_yoz(self, Vector2(w / 2 - 181, 58), "%d" % (j.kuch(0) * H.jami()), 18, Ui.QOGOZ)
-		_yoz(self, Vector2(w / 2 - 11, 58), "%d" % (j.kuch(1) * j.dushman_jami), 18, Ui.QOGOZ)
+		_yoz(self, Vector2(w / 2 - 181, 58), "Siz %d" % biz, 18, Ui.QOGOZ)
+		_yoz(self, Vector2(w / 2 - 11, 58), "Yov %d" % ular, 18, Ui.QOGOZ)
 
 func _shkala(r: Rect2, q: float, c: Color, teskari := false) -> void:
 	draw_rect(r.grow(2), Color(0, 0, 0, 0.65))

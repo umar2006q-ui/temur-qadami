@@ -38,6 +38,8 @@ var fps_y: Label # Sozlamalarda yoqiladi
 
 func _ready() -> void:
 	H.yukla()
+	load("res://kod/ui.gd").k = H.s.yozuv
+	load("res://kod/ui.gd").ajrat = H.s.ranglar
 	H.asosiy = self
 	if yuk and not FileAccess.file_exists(H.FAYL): # ilk ochilish: telefonga qarab. Eski saqlovda o'yinchi tanlagani qoladi
 		avto_sozla()

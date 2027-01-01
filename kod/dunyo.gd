@@ -162,6 +162,7 @@ static var TOS: Dictionary
 var kqis := 1.0 # kamera devorga taqalsa yaqinlashadi
 var sek := 0.0
 var qotdi := 0.0
+var iz_tp := Vector2.ZERO # bir soniya kechikib ergashadi: undan uzoqligi haqiqiy tezlik (to'siqda tebranib turgan ot tez ko'rinadi, lekin siljimaydi)
 var qisil := 0.0 # tor joydan aylanma yo'lga burilyapti: shu payt gavdaning uzunligi emas, faqat o'rtasi to'siqqa urinadi
 var aylanma: PackedVector2Array = [] # uylar orasidan chiqish yo'li
 var aylanma_r := 2.6 # nuqtaga shuncha yaqinlashsa, keyingisiga o'tadi
@@ -258,6 +259,7 @@ func _ready() -> void:
 	parda.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(parda)
 	tayyor = true
+	_qamal_davom.call_deferred()
 
 # ---------- Yer ----------
 func _yer() -> void:
@@ -965,7 +967,7 @@ func _qissalar() -> void: # ochiq voqealarning odami shahar oldida turadi
 
 func _qissa_oyna(o: Dictionary) -> void:
 	if Sahnalar.S.has(o.k) and not o.k in H.s.korilgan: return H.asosiy.och("sahna", {"k": o.k, "voqea": o, "keyin": ["dunyo", {}]})
-	var w := _oyna(Qissa.tarif(o).nom)
+	var w := _oyna(Qissa.tarif(o).nom, true)
 	Solnoma.suhbat(w[1], o, func():
 		_qissalar()
 		yaqin_qissa = {}
@@ -976,7 +978,7 @@ func _kun_yangiligi() -> void: # yangi kun: dunyoda nima o'zgardi
 	kun_bor = H.s.kun
 	var yangi: Array = H.s.xabar.filter(func(x): return not xabar_bor.has(x))
 	xabar_bor = H.s.xabar.duplicate()
-	for x: Array in yangi.slice(0, 2): hud.xabar(x[1], not "ustiga yurdi" in x[1] and not "shahringiz" in x[1])
+	for x: Array in yangi.slice(0, 2): hud.xabar(x[1], H.xabar_turi(x[1]) < 2)
 	_yurishlar()
 
 # ---------- Yo'ldagi odamlar: har guruh atrofga qarab o'zi qaror qiladi ----------
@@ -1241,7 +1243,7 @@ func _tuyakash(o: Dictionary, i: int, f: Vector2, yn: Vector2, tz: float, kp: Ve
 	_ot_chiz("yolovchi0", y.lerp(j, d), yo, 0.72 + fmod(o.urug + i * 0.21, 0.43), o.faza + i * 0.31 + (y.distance_to(j) * d * 0.45 if d < 1.0 else 0.0), maxf(tz, 1.8 if d > 0.0 and d < 1.0 else 0.0), kp, kf, 4.4)
 
 func _odam_oyna(o: Dictionary) -> void: # suhbat: javobni odamlar o'zi hal qiladi
-	var ol := _oyna(ODAM[o.tur][2])
+	var ol := _oyna(ODAM[o.tur][2], true)
 	var v: VBoxContainer = ol[1]
 	var tr: String = o.tur
 	var yop := func(m: String, yaxshi: bool):
@@ -1381,6 +1383,7 @@ func _temur(dt: float) -> void:
 		tez = move_toward(tez, yurdi, 40.0 * dt)
 		if piyoda: tv = tv.normalized() * tez
 	tp = y.clamp(Olam.CHEKKA.position + Vector2(50, 50), Olam.CHEKKA.end - Vector2(50, 50))
+	iz_tp = iz_tp.lerp(tp, minf(1.0, dt))
 	H.s.yol = float(H.s.yol) + teski.distance_to(tp)
 	_balandlik(dt)
 	yer.iz_oyna(tp)
@@ -1398,18 +1401,20 @@ func _ot_yur(dt: float, j: Vector2) -> void:
 	elif avto and yol_ch.size():
 		yn = _berkdan_chiq(_chetla(atan2(tp.x - yol_ch[0].x, tp.y - yol_ch[0].y)))
 		ist = TEZ[1] if aylanma.size() else TEZ[3 if chop else 2]
-		qotdi = qotdi + dt if tez < 3.0 else maxf(0.0, qotdi - dt * 0.5)
-		if qotdi > 0.7 and aylanma.size(): qisil = 1.2
+		qotdi = qotdi + dt if minf(tez, tp.distance_to(iz_tp)) < 3.0 else maxf(0.0, qotdi - dt * 0.5)
+		if qotdi > 0.7 and aylanma.size(): qisil = maxf(qisil, 1.2)
 		if qotdi > 1.5 and aylanma.is_empty(): # burchakka tiqilib qoldi: orqaga burilib chiqadi
 			yn += 2.3 * (chet_yon if chet_yon != 0.0 else 1.0)
-			if qotdi > 3.0 or tez > 2.9: qotdi = 0.0
+			if qotdi > 3.0 or minf(tez, tp.distance_to(iz_tp)) > 2.9: qotdi = 0.0
 	else:
 		chop = false
 		aylanma.clear()
+		qisil = minf(qisil, 1.2)
 	if charchadi: ist = minf(ist, TEZ[1])
 	var farq := wrapf(yn - tyon, -PI, PI)
 	ist *= clampf(1.25 - absf(farq) * 0.42, 0.18, 1.0)
 	if avto and j.length() < 0.12 and yol_ch.size(): ist = minf(ist, maxf(2.6, sqrt(6.0 * tp.distance_to(yol_ch[0]) / maxf(0.05, sin(minf(absf(farq), PI / 2)))))) # nuqta burilish doirasi ichida qolsa, atrofida aylanib qoladi: oldindan sekinlashadi
+	if avto and j.length() < 0.12 and aylanma.size(): ist = minf(ist, maxf(0.9, 2.6 * tp.distance_to(aylanma[0]) / maxf(0.3, 2.0 * sin(minf(absf(farq), PI / 2))))) # tor joyda ham shunday: nuqta atrofida aylanmaydi
 	var f := Vector2(-sin(tyon), -cos(tyon))
 	var t := _tezlik(tp, f)
 	ist *= maxf(0.25, t) if avto and j.length() < 0.12 else t
@@ -1775,27 +1780,36 @@ func _chetla(yn: float) -> float: # o'zi yurganda oldidagi daraxt, tosh yoki uyn
 
 func _berkdan_chiq(yn: float) -> float: # uylar orasida tiqilsa, atrofdagi 160 m ni katakka bo'lib aylanma yo'l topadi
 	if aylanma.is_empty():
-		if qotdi < 0.8: return yn
+		if qotdi < 0.8 or qotdi > 1.5: return yn
 		qotdi = 0.0
-		for kt: float in [2.0, 1.0]: # keng yo'l topilmasa, mayda katak bilan ot sig'adigan tor oraliqdan
+		for m: Array in [[2.0, 40], [1.0, 40], [0.6, 66]]: # keng yo'l topilmasa, mayda katak bilan ot sig'adigan tor oraliqdan
+			var kt: float = m[0]
+			var r: int = m[1]
 			var g := AStarGrid2D.new()
-			g.region = Rect2i(-40, -40, 81, 81)
+			g.region = Rect2i(-r, -r, r * 2 + 1, r * 2 + 1)
 			g.cell_size = Vector2(kt, kt)
 			g.offset = tp
 			g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 			g.update()
-			for z in range(-40, 41):
-				for x in range(-40, 41):
+			for z in range(-r, r + 1):
+				for x in range(-r, r + 1):
 					var p := tp + Vector2(x, z) * kt
 					for t in [tos, kat_t.get(Vector2i((p / 64.0).floor()))]: if t and t.itar(p, kt * 0.5) != p: g.set_point_solid(Vector2i(x, z))
 			g.set_point_solid(Vector2i.ZERO, false)
-			aylanma = g.get_point_path(Vector2i.ZERO, Vector2i(((yol_ch[0] - tp) / kt).limit_length(39.0).round()), true)
+			aylanma = g.get_point_path(Vector2i.ZERO, Vector2i(((yol_ch[0] - tp) / kt).limit_length(r - 1.0).round()), true)
 			aylanma_r = 1.3 * kt
-			if aylanma.size() > 4: break
+			if aylanma.size() > 4:
+				if kt < 1.0: qisil = 1e9 # hovlining tor eshigi: gavdasini yig'ib o'tadi
+				break
+		while aylanma.size() and aylanma[0].distance_to(tp) < aylanma_r: aylanma.remove_at(0)
 		if aylanma.size(): aylanma_t = 2.0 + aylanma.size() * 0.8
+		else: # hovli burchagida atrofdagi kataklar band: gavdasini yig'ib, orqaga burilib chiqadi
+			qotdi = 1.51
+			qisil = 1.6
 	aylanma_t -= get_process_delta_time()
 	while aylanma.size() and aylanma[0].distance_to(tp) < aylanma_r: aylanma.remove_at(0)
 	if aylanma_t < 0.0: aylanma.clear()
+	if aylanma.is_empty(): qisil = minf(qisil, 1.6)
 	return yn if aylanma.is_empty() else atan2(tp.x - aylanma[0].x, tp.y - aylanma[0].y)
 
 func _devor(p: Vector2) -> Vector2:
@@ -2119,7 +2133,7 @@ func _aholi_oyna() -> void: # qishloq odami bilan suhbat: ismi, uyi, dini, dalas
 	o.yon = atan2(o.p.x - tp.x, o.p.y - tp.y)
 	var bola: bool = o.bo < 0.85
 	var ism: String = o.get("lavozim", o.azo.nom) if o.ish != "imom" else "Imom"
-	var ol := _oyna(ism if bola or o.ish == "imom" or o.has("lavozim") else "%s, %s" % [ism, Oila.KASB[u.kasb] if o.azo.rol == "ota" else {"ona": "uy bekasi", "bobo": "oqsoqol"}.get(o.azo.rol, u.ota + "ning o'g'li")])
+	var ol := _oyna(ism if bola or o.ish == "imom" or o.has("lavozim") else "%s, %s" % [ism, Oila.KASB[u.kasb] if o.azo.rol == "ota" else {"ona": "uy bekasi", "bobo": "oqsoqol"}.get(o.azo.rol, u.ota + "ning o'g'li")], true)
 	var v: VBoxContainer = ol[1]
 	var j := Ui.matn("«%s»" % aho.nima(x, o), 640, 24)
 	v.add_child(j)
@@ -2255,6 +2269,13 @@ func yangila() -> void: # jang, saroy yoki menyudan qaytildi: dunyo shu orada o'
 	toxta = 10.0
 	parda.color.a = 1.0
 	create_tween().tween_property(parda, "color:a", 0.0, 0.4)
+	_qamal_davom()
+
+func _qamal_davom() -> void: # qamal topshirig'idan qaytildi: natija va keyingi kun rejasi
+	if H.qamal_q.is_empty(): return
+	var q := H.qamal_q
+	H.qamal_q = []
+	_qamal_oyna(q[0], q[1])
 
 func qaytdi() -> bool: # xaritadan qaytish; boshqa shaharga ko'chilgan bo'lsa false: u yer yangidan yuklanadi
 	if H.s.joyim and Vector2(H.s.joyim[0], H.s.joyim[1]).distance_to(tp) > 60.0: return false
@@ -2313,11 +2334,19 @@ func _buyruq(n: String) -> void:
 			elif _aholi_oldin(): _aholi_oyna()
 			elif yaqin_uy: _uyga()
 			elif yaqin != "": _joy_oyna(yaqin)
+			elif piyoda and tp.distance_to(otp) < 4.5: _buyruq("ot")
 
-func _oyna(sarlavha: String) -> Array:
+func _oyna(sarlavha: String, suhbat := false) -> Array: # suhbat: o'ng chetda turadi, gaplashayotganlarning yuzi ochiq qoladi
 	hud.toxtat()
 	get_tree().paused = true
 	var o := Ui.oyna(ui, sarlavha)
+	if suhbat:
+		o[0].color = Color(0, 0, 0, 0.12)
+		var q: Control = o[1].get_parent()
+		q.reparent(o[0], false)
+		q.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
+		q.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		q.grow_vertical = Control.GROW_DIRECTION_BOTH
 	o[0].process_mode = Node.PROCESS_MODE_ALWAYS
 	return o
 
@@ -2328,11 +2357,12 @@ func _yop(o: Array) -> void:
 
 func _toda_oyna(t: Dictionary, bostirdi: bool) -> void:
 	var d: Dictionary = Olam.J.davlat[t.davlat]
-	var o := _oyna("%s: %d otliq" % [d.nom, t.n])
+	var o := _oyna("%s: %d otliq" % [d.nom, t.n], true)
 	var v: VBoxContainer = o[1]
 	v.add_child(Ui.matn(("Yo'lingizni to'sishdi! " if bostirdi else "") + "Ular %d kishi, siz %d. Munosabat: %s." % [t.n, H.jami(), soz(t.davlat)], 620, 24))
 	if t.has("raqib"): v.add_child(Ui.matn("%s bilan urishyapti. Ularga qarshi jang qilsangiz, %s sizdan minnatdor bo'ladi." % [Olam.J.davlat[t.raqib.davlat].nom, Olam.J.davlat[t.raqib.davlat].nom], 620, 22))
 	if t.has("ga"): v.add_child(Ui.matn("Bu qo'shin %s ustiga ketyapti (egasi: %s). To'xtatsangiz, shahar qutuladi." % [Olam.J.joy[t.ga].nom, "siz" if H.meniki(t.ga) else Olam.J.davlat[H.egasi(t.ga)].nom], 620, 22))
+	v.add_child(Ui.matn("G'alaba ehtimoli taxminan %d%%" % roundi(H.yutish(H.jami(), t.n) * 100.0), 620, 20))
 	v.add_child(Ui.tugma("Jang qilish", func():
 		_yop(o)
 		H.toda = {"id": t.id, "nom": d.nom + " to'dasi", "davlat": t.davlat, "n": t.n, "karvon": t.get("talon", false), "yordam": t.raqib.davlat if t.has("raqib") else ""}
@@ -2371,15 +2401,27 @@ func _qamal_oyna(k: String, natija: String) -> void: # har tugma: qal'a ostida b
 	if natija: v.add_child(Ui.matn(natija, 700, 23))
 	if not H.meniki(k):
 		v.add_child(Ui.matn("Himoyachilar: %d. Siz: %d. Oltin: %d. Vaqt o'tgan sari qal'ada ochlik kuchayadi, lekin tunda sizga hujum qilishlari mumkin." % [H.garnizon(k), H.jami(), H.s.oltin], 700, 21))
-		for u: String in H.QAMAL:
+		var us: Dictionary = H.s.qamal.get("usul", {}) if H.qamal_kuni(k) else {}
+		if H.qamal_taslim(k) > 0.0: v.add_child(Ui.yozuv("Ertaga taslim bo'lish ehtimoli: %d%%" % int(H.qamal_taslim(k) * 100.0), 21, Ui.OLTIN))
+		for u: String in H.QAMAL: # usul, foydasi; kunni o'zingiz jang qilib yoki sarkardalarga topshirib o'tkazasiz
 			var nx: int = H.qamal_narxi(u)
-			var b := Ui.tugma("%s%s" % [H.QAMAL[u][3], " (%d oltin)" % nx if nx else ""], func():
+			var q := Ui.qator(8)
+			v.add_child(q)
+			var t := Ui.ustun(0)
+			t.add_child(Ui.yozuv("%s%s%s" % [H.QAMAL[u][3], ", %d oltin" % nx if nx else "", "   (%d kun)" % us[u] if us.get(u, 0) else ""], 20, Ui.OLTIN))
+			t.add_child(Ui.matn(H.QAMAL_FOYDA[u], 520, 17))
+			q.add_child(t)
+			var x: String = H.qamal_xato(k, u)
+			for w: Array in [["O'zim boraman", func(): och("jang", {"joy": k, "ish": u})], ["Topshiraman", func():
 				var m: String = H.qamal_qil(k, u)
 				_hamrohlar()
-				_yop(o)
-				_qamal_oyna(k, m), 700)
-			b.disabled = H.s.oltin < nx
-			v.add_child(b)
+				_qamal_oyna(k, m)]]:
+				var b := Ui.tugma(w[0], func():
+					_yop(o)
+					w[1].call(), 168)
+				b.add_theme_font_size_override("font_size", 20)
+				b.disabled = x != ""
+				q.add_child(b)
 		v.add_child(Ui.tugma("Hujum qilish", func():
 			_yop(o)
 			och("jang", {"joy": k}), 700))

@@ -254,7 +254,10 @@ func _odam_yur(o: Dictionary, dt: float) -> void:
 	o.tz = tz
 	o.v = tz.length()
 	if o.v > 0.05:
+		var oldin: Vector2 = o.p
 		o.p = tos.itar(o.p + tz * dt, 0.3)
+		o.tiq = o.get("tiq", 0.0) + dt if o.p.distance_to(oldin) < o.v * dt * 0.3 else maxf(0.0, o.get("tiq", 0.0) - dt * 0.5)
+		if o.tiq > 1.0 and o.yol.size(): o.p = oldin.move_toward(o.yol[0], o.v * dt) # jihoz burchagiga tiqildi: yo'lining nuqtasiga to'g'ri o'tib ketadi
 		o.yon = lerp_angle(o.yon, atan2(-tz.x, -tz.y), minf(1.0, 7.0 * dt))
 		o.faza = fmod(o.faza + dt * Jangchilar.odam(o.v), 64.0)
 	else:
@@ -933,7 +936,7 @@ func _sarkardalar() -> void:
 
 func _bosh_satr(v: VBoxContainer, i: int, o: Array, qayta: Callable) -> void:
 	var nom: String = H.sarkarda_nomi(i)
-	v.add_child(Ui.yozuv("%s     mahorat %.1f     o'z qo'shini %d / %d" % [nom, H.mahorat(i), H.tuman(i), H.tuman_sigim(nom)], 21, Ui.OLTIN))
+	v.add_child(Ui.nishon(nom, "Mahorati %.1f, o'z qo'shini %d / %d" % [H.mahorat(i), H.tuman(i), H.tuman_sigim(nom)], H.mahorat(i) / 10.0))
 	v.add_child(Ui.matn(H.daftar(nom), 800, 18))
 	var q := Ui.qator(8)
 	q.alignment = BoxContainer.ALIGNMENT_BEGIN
@@ -951,7 +954,7 @@ func _bosh_satr(v: VBoxContainer, i: int, o: Array, qayta: Callable) -> void:
 
 func _band_satr(v: VBoxContainer, i: int, qayta: Callable) -> void:
 	var y: Dictionary = H.s.buyruq.filter(func(x): return int(x.kim) == i)[0]
-	v.add_child(Ui.yozuv("%s     mahorat %.1f" % [H.sarkarda_nomi(i), H.mahorat(i)], 21, Ui.OLTIN))
+	v.add_child(Ui.nishon(H.sarkarda_nomi(i), "Mahorati %.1f" % H.mahorat(i), H.mahorat(i) / 10.0))
 	v.add_child(Ui.matn(H.buyruq_matni(y), 800, 20))
 	var q := Ui.qator(8)
 	q.alignment = BoxContainer.ALIGNMENT_BEGIN

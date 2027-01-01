@@ -69,6 +69,18 @@ static func qur(k: String, tur: String) -> String:
 	x().bino.get_or_add(k, {})[tur] = bino(k, tur) + 1
 	H.saqla()
 	return ""
+static func hammasiga(tur: String) -> Array: # hamma shaharga bitta buyruq: arzonidan boshlab, oltin yetganicha. [nechta qurildi, sarflangan oltin]
+	var l: Array = H.s.egalik.keys().filter(func(k): return H.meniki(k) and bino(k, tur) < ENG)
+	l.sort_custom(func(a, b): return bino_narxi(a, tur) < bino_narxi(b, tur))
+	var n := 0
+	var b0: int = H.s.oltin
+	for k: String in l:
+		if H.s.oltin < bino_narxi(k, tur): break
+		H.s.oltin -= bino_narxi(k, tur)
+		x().bino.get_or_add(k, {})[tur] = bino(k, tur) + 1
+		n += 1
+	H.saqla()
+	return [n, b0 - int(H.s.oltin)]
 static func narx(tur: String) -> int: return maxi(1, int(ceil(H.NARX[tur] * (1.0 - 0.03 * mini(8, bino_jami("ustaxona"))))))
 
 # ---------- Josuslar ----------

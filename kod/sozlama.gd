@@ -63,13 +63,47 @@ static func och(ui: Control) -> void:
 		qk.add_child(c)
 	var oxir := Ui.qator()
 	v.add_child(oxir)
+	oxir.add_child(Ui.tugma("Silliq o'yin", func(): # bitta tugma: telefonga eng yengil, lekin chiroyi yaqin sozlama
+		H.s.merge({"grafika": mini(1, H.s.grafika), "avto": false, "tejash": false, "korish": 0, "hisob": 0}, true)
+		for f: Callable in masofa: f.call()
+		rang.call()
+		H.asosiy.sozlandi(), 190))
+	oxir.add_child(Ui.tugma("Interfeys", func(): _interfeys(ui), 160))
 	oxir.add_child(Ui.tugma("Mualliflar", func():
 		var m := Ui.oyna(ui, "Mualliflar")
 		m[1].add_child(Ui.matn(FileAccess.get_file_as_string("res://litsenziya.txt"), 860, 15))
-		m[1].add_child(Ui.tugma("Yopish", func(): m[0].queue_free(), 860)), 270))
-	oxir.add_child(Ui.tugma("Sinov (1 daqiqa)", func():
+		m[1].add_child(Ui.tugma("Yopish", func(): m[0].queue_free(), 860)), 160))
+	oxir.add_child(Ui.tugma("Sinov", func():
 		o[0].queue_free()
-		load("res://kod/olchov.gd").new().boshla(H.asosiy), 270))
+		load("res://kod/olchov.gd").new().boshla(H.asosiy), 120))
 	oxir.add_child(Ui.tugma("Tayyor", func():
 		H.saqla()
-		o[0].queue_free(), 270))
+		o[0].queue_free(), 180))
+
+static func _interfeys(ui: Control) -> void:
+	var o := Ui.oyna(ui, "Interfeys")
+	var v: VBoxContainer = o[1]
+	var q := Ui.qator()
+	v.add_child(q)
+	q.add_child(Ui.yozuv("Yozuvlar"))
+	var l: Array[Button] = []
+	var rang := func() -> void: for i in 3: l[i].modulate = Color.WHITE if is_equal_approx(H.s.yozuv, [1.0, 1.1, 1.2][i]) else Color(0.6, 0.6, 0.6)
+	for i in 3:
+		l.append(Ui.tugma(["Oddiy", "Katta", "Juda katta"][i], func():
+			H.s.yozuv = [1.0, 1.1, 1.2][i]
+			Ui.k = H.s.yozuv
+			rang.call(), 150))
+		q.add_child(l[i])
+	rang.call()
+	var c := CheckButton.new()
+	c.text = "Rang ajratish: yashil va qizil o'rniga ko'k va to'q sariq"
+	c.button_pressed = H.s.ranglar
+	c.toggled.connect(func(k):
+		H.s.ranglar = k
+		Ui.ajrat = k)
+	v.add_child(c)
+	v.add_child(Ui.tugma("Tugmalarni surish va o'lchami", func(): load("res://kod/tugma_sozla.gd").och(ui), 640))
+	v.add_child(Ui.matn("Yozuv kattaligi keyingi ochilgan oynalarda ko'rinadi.", 640, 18))
+	v.add_child(Ui.tugma("Tayyor", func():
+		H.saqla()
+		o[0].queue_free(), 640))

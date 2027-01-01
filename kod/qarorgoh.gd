@@ -184,7 +184,8 @@ func _menyu(sekin := false) -> void:
 		q.alignment = BoxContainer.ALIGNMENT_BEGIN
 		q.add_child(Ui.lenta(REJIM[r][0], func():
 			if H.rejim_och(r): H.asosiy.och("dunyo")
-			else: _boshla(r), 470, "Davom etish: %d-kun, %d shahar, %d askar" % [h.kun, h.shahar, h.askar] if h else REJIM[r][1], H.s.boshlangan and H.s.rejim == r or not H.s.boshlangan and r == "hikoya"))
+			else: _boshla(r), 470, "Davom: %s%d-kun, %d shahar, %d askar" % [_joyi(h), h.kun, h.shahar, h.askar] if h else REJIM[r][1], H.s.boshlangan and H.s.rejim == r or not H.s.boshlangan and r == "hikoya"))
+		if h and h.joyim.size() == 2: q.add_child(_surat(h.joyim))
 		if h: q.add_child(Ui.tugma("Boshidan", _tasdiq.bind(r), 130))
 		v.add_child(q)
 	v.add_child(Ui.lenta("Sozlamalar", func(): Sozlama.och(ui), 430))
@@ -221,8 +222,71 @@ func _tasdiq(r: String) -> void:
 	o[1].add_child(Ui.tugma("Ha, boshidan boshlayman", _boshla.bind(r), 520))
 	o[1].add_child(Ui.tugma("Yo'q", func(): o[0].queue_free(), 520))
 
+func _joyi(h: Dictionary) -> String: # oxirgi turgan joyi
+	if h.joyim.size() != 2: return ""
+	H.Olam.yukla()
+	return "%s, " % H.Olam.J.joy[H.Olam.yaqin_joy(Vector2(h.joyim[0], h.joyim[1]))].nom
+
+func _surat(p: Array) -> Control: # oxirgi joyning xaritadagi bo'lagi, o'rtasida Temur
+	var t := AtlasTexture.new()
+	t.atlas = Siqiq.rasm("dunyo_x.jpg")
+	var b: Vector2 = t.atlas.get_size() / H.Olam.CHEKKA.size
+	var e := Vector2(5200, 2960) * b
+	t.region = Rect2(((Vector2(p[0], p[1]) - H.Olam.CHEKKA.position) * b - e * 0.5).clamp(Vector2.ZERO, t.atlas.get_size() - e), e)
+	var x := TextureRect.new()
+	x.texture = t
+	x.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	x.custom_minimum_size = Vector2(130, 74)
+	x.draw.connect(func():
+		x.draw_rect(Rect2(Vector2.ZERO, x.size), Ui.OLTIN, false, 2.0)
+		x.draw_circle(x.size * 0.5, 6.0, Color(0.05, 0.03, 0.01))
+		x.draw_circle(x.size * 0.5, 4.0, Ui.OLTIN))
+	return x
+
+const BOSH := ["kesh", "samarqand", "buxoro", "toshkent", "hirot", "balx", "urganch", "marv"] # ochiq dunyo shu yurtlardan birining yonida boshlanadi
+var bosh := "kesh"
+var qiyin := 1
 func _boshla(r: String) -> void:
+	if r == "ochiq": return _tanlov()
+	_yangi(r)
+
+func _tanlov() -> void: # ochiq dunyo: qayerdan va qanday qiyinlikda
+	var o := Ui.oyna(ui, "Ochiq dunyo: qayerdan boshlaymiz?")
+	var g := GridContainer.new()
+	g.columns = 4
+	g.add_theme_constant_override("h_separation", 10)
+	g.add_theme_constant_override("v_separation", 10)
+	o[1].add_child(g)
+	var q := Ui.qator(10)
+	o[1].add_child(Ui.yozuv("Qiyinlik", 22, Ui.OLTIN))
+	o[1].add_child(q)
+	var l: Array = []
+	var yoz := func(): for x: Array in l: x[0].modulate = Color.WHITE if x[1].call() else Color(0.6, 0.6, 0.6)
+	H.Olam.yukla()
+	for k: String in BOSH.filter(func(k): return H.Olam.J.joy.has(k)):
+		var b := Ui.tugma(H.Olam.J.joy[k].nom, func():
+			bosh = k
+			yoz.call(), 190)
+		l.append([b, func(): return bosh == k])
+		g.add_child(b)
+	for i in 3:
+		var b := Ui.tugma(["Yengil", "O'rtacha", "Qiyin"][i], func():
+			qiyin = i
+			yoz.call(), 256)
+		l.append([b, func(): return qiyin == i])
+		q.add_child(b)
+	yoz.call()
+	o[1].add_child(Ui.matn("Qiyinlik raqiblar sonini va Temurga tegadigan zarbani o'zgartiradi. Uni keyin Temur oynasida almashtirsa bo'ladi.", 790, 18))
+	o[1].add_child(Ui.tugma("Boshlaymiz", _yangi.bind("ochiq"), 790))
+	o[1].add_child(Ui.tugma("Orqaga", func(): o[0].queue_free(), 790))
+
+func _yangi(r: String) -> void:
 	H.yangi_oyin(r)
+	if r == "ochiq":
+		H.s.qiyin = qiyin
+		var p := H.Olam.eshik(bosh)
+		H.s.joyim = [p.x, p.y]
+		H.saqla()
 	_askarlar()
 	for c in ui.get_children(): c.queue_free()
 	var o := Ui.oyna(ui, "Kesh, 1360-yillar")

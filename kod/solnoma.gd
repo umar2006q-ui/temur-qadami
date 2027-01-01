@@ -40,7 +40,7 @@ static func suhbat(v: VBoxContainer, x: Dictionary, yop: Callable) -> void: # v:
 	v.add_child(Ui.matn(t.m, ENI, 21))
 	for i in t.t.size():
 		var q: Array = t.t[i]
-		var iz := Qissa.izoh({"oltin": mini(0, int(q[1].get("oltin", 0))), "foiz": q[1].foiz} if q[1].has("foiz") else {"oltin": mini(0, int(q[1].get("oltin", 0)))})
+		var iz := Qissa.izoh(q[1]) # tugmaning o'zida natijasi ko'rinadi
 		if q.size() > 3: iz += ("; " if iz else "") + "omad %d%%" % roundi(q[3] * 100.0)
 		var b := Ui.tugma(q[0] + ("  (%s)" % iz if iz else ""), func():
 			var m := Qissa.tanla(x, i)
@@ -49,6 +49,7 @@ static func suhbat(v: VBoxContainer, x: Dictionary, yop: Callable) -> void: # v:
 			if t.has("asl"): v.add_child(_asl(t.asl))
 			v.add_child(Ui.tugma("Davom etish", yop, ENI)), ENI)
 		b.add_theme_font_size_override("font_size", 20)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.custom_minimum_size.y = 52
 		b.disabled = not Qissa.qurbmi(q[1])
 		v.add_child(b)

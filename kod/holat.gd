@@ -3,11 +3,12 @@ extends RefCounted
 const Olam = preload("res://kod/olam.gd")
 const FAYL := "user://saqlov.json"
 const YANGI := {"rejim": "hikoya", "kun": 1, "otliq": 6, "kamonchi": 2, "nayzachi": 0, "qalqonchi": 0, "oltin": 60, "husayn": 50, "ittifoq": false,
-	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "avto": false, "tejash": false, "korish": 1, "hisob": 1, "titra": true, "fps": false, "sezgir": 1.0, "boshlangan": false, "organdi": false, "tuman": {}, "talafot": {}, "qamal": {}, "voris": {}, "choqqi": 0, "korilgan": [], "shaxs": {}, "qiyin": 1,
+	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "avto": false, "tejash": false, "korish": 1, "hisob": 1, "titra": true, "fps": false, "sezgir": 1.0, "boshlangan": false, "organdi": false, "tuman": {}, "talafot": {}, "qamal": {}, "voris": {}, "choqqi": 0, "korilgan": [], "shaxs": {}, "qiyin": 1, "ishora": 0, "tugma": {}, "tugma_k": 1.0, "chapaqay": false, "yozuv": 1.0, "ranglar": false,
 	"egalik": {}, "kuch": {}, "munosabat": {}, "todalar": {}, "joyim": [], "nishon": "", "yol": 0.0, "soat": 8.0, "kuch_ot": 100.0, "dunyo_organdi": false,
 	"uylar": {}, "mol": {}, "sovut": 0, "oq": 0, # xonadonlar (kod/oila.gd), bozordan olingan mol, sovut darajasi va qo'shimcha o'q (kod/bozor.gd)
 	"olcham": 0, "yurish": [], "xabar": [], "usul": {}, "soliq": true, "karvon": [], "ombor": {}, "talangan": {}, # karvonlar va shaharlardagi mol (kod/karvon.gd)
 	"sarkarda": [], "yangi_sarkarda": [], "ketgan": [], "jasur": [], "daftar": {}, "malham": 0, "tetik": -1, "ziyofat": -99, "aytilgan": {}, "buyruq": [], "elchi": [], "tugilgan": {}, "qissa": {"ochiq": [], "bolgan": {}, "ahd": [], "solnoma": []}} # soliq: har shahar kamida SOLIQ oltin to'laydi; yurish: davlatlarning yo'ldagi qo'shinlari; xabar: dunyo yangiliklari
+const TELEFON := ["ovoz", "musiqa", "grafika", "avto", "tejash", "korish", "hisob", "titra", "fps", "sezgir", "tugma", "tugma_k", "chapaqay", "yozuv", "ranglar"] # sozlama telefonniki, saqlovniki emas
 const FASL := 7.0 # bir fasl necha kun
 const KUN := 600.0 # bir kecha-kunduz necha soniya
 const BOJ := 6 # kunlar uzaydi: bir kunlik boj ham shuncha barobar
@@ -95,31 +96,53 @@ static func egalla(k: String) -> void:
 
 # ---------- Uzoq qamal: Temur qal'a ostida kunlab turib, garnizonni holdan toydiradi ----------
 # [kuniga garnizonning qancha ulushi kamayadi, bizdan qancha (himoyachiga nisbatan), har 100 askarga oltin, nomi]
+static var qamal_q: Array = [] # [shahar, natija matni]: qamal topshirig'idan keyin dunyoda qamal oynasi yana ochiladi
+const QAMAL_FOYDA := {"och": "Garnizon sekin kamayadi. Hamlada himoyachilar ruhi past, taslim bo'lish ehtimoli tez o'sadi.", "suv": "Garnizon tezroq kamayadi. Hamlada himoyachilar holsiz: tezroq yiqiladi.", "otish": "Eng tez, lekin qimmat. Har kun devorda bitta yoriq ochiladi: hamlaga narvonsiz kirasiz."}
 const QAMAL := {"och": [0.09, 0.02, 0.0, "Yo'llarini to'sib, och qoldirish"], "suv": [0.15, 0.05, 2.0, "Suvini burib yuborish"], "otish": [0.22, 0.09, 5.0, "Manjaniqdan kecha-kunduz otish"]}
 static func qamal_kuni(k: String) -> int: return int(s.qamal.kun) if s.qamal.get("joy", "") == k and s.kun - int(s.qamal.oxir) <= 1 else 0
 static func qamal_narxi(usul: String) -> int: return int(jami() * QAMAL[usul][2] / 100.0)
-static func qamal_qil(k: String, usul: String) -> String: # bir kun o'tadi; natijasini matn qilib qaytaradi
-	var u: Array = QAMAL[usul]
-	var nom: String = Olam.J.joy[k].nom
+static func qamal_xato(k: String, usul: String) -> String:
 	if s.oltin < qamal_narxi(usul): return "Oltin yetmaydi: %d kerak." % qamal_narxi(usul)
 	if jami() * 2 < garnizon(k): return "Qal'ani qurshashga askar yetmaydi: kamida %d kerak." % ceili(garnizon(k) / 2.0)
-	s.oltin -= qamal_narxi(usul)
+	return ""
+static func qamal_taslim(k: String) -> float: # keyingi tongda darvoza o'zi ochilish ehtimoli
+	if qamal_kuni(k) < 2 or jami() < garnizon(k) * 3: return 0.0
+	return minf(0.75, 0.2 + 0.12 * int(s.qamal.get("usul", {}).get("och", 0)) + 0.05 * qamal_kuni(k))
+static func qamal_ishi(k: String, usul: String, galaba: bool, n: Dictionary, safim: Dictionary, yov: int) -> Dictionary: # kod/topshiriq.gd dan keyin: kun natijasi shu jangga bog'liq
+	var yoq := 0
+	for t: String in TURLAR:
+		var y := maxi(0, int(safim[t]) - int(n.get(t, 0)))
+		s[t] = maxi(0, int(s[t]) - y)
+		yoq += y
+	shaxs().jang_tugadi(galaba, int(safim.values().reduce(func(a, b): return a + b)), egasi(k), int(n.get("yarador", 0)))
+	if n.yaralandi and int(s.malham) > 0: s.malham = int(s.malham) - 1
+	var m := qamal_qil(k, usul, 1 if galaba else -1, yov)
+	return {"yoqotish": yoq, "oltin": 0, "davlat": egasi(k), "asir": 0, "olindi": meniki(k), "qoldi": garnizon(k), "ketdi": 0, "matn": ("Topshiriq bajarildi. " if galaba else "Topshiriq bajarilmadi: bu kungi qamal kam foyda berdi. ") + m}
+static func qamal_qil(k: String, usul: String, jang := 0, yov := 0) -> String: # bir kun o'tadi; natijasini matn qilib qaytaradi. jang: 1 topshiriqni o'zim bajardim, -1 uddalay olmadim, 0 sarkardalarga topshirdim
+	var u: Array = QAMAL[usul]
+	var nom: String = Olam.J.joy[k].nom
+	if jang == 0 and qamal_xato(k, usul): return qamal_xato(k, usul)
+	s.oltin = maxi(0, int(s.oltin) - qamal_narxi(usul))
 	var n := qamal_kuni(k)
 	if n == 0: munosabat_ozgar(egasi(k), -45)
 	var egasi_ := egasi(k)
-	s.qamal = {"joy": k, "kun": n + 1, "oxir": s.kun + 1}
+	var us: Dictionary = s.qamal.get("usul", {}) if n else {}
+	if jang >= 0: us[usul] = int(us.get(usul, 0)) + 1
+	s.qamal = {"joy": k, "kun": n + 1, "oxir": s.kun + 1, "usul": us}
 	soat_ot(24.0) # qamaldagi shaharga yordam kirmaydi: garnizoni bu kun to'lmaydi (kunlar)
 	if egasi(k) != egasi_: return "%s ni shu kuni boshqa qo'shin egalladi: endi u %sniki." % [nom, Olam.J.davlat[egasi(k)].nom]
 	var d := garnizon(k)
-	var chiqdi: bool = randf() < 0.22
-	var u_d := mini(d - 1, int(d * minf(0.4, u[0] * (1.0 + 0.2 * n)) * randf_range(0.8, 1.2)))
+	var chiqdi: bool = jang == 0 and randf() < 0.22
+	var u_d := mini(d - 1, int(d * minf(0.4, u[0] * (1.0 + 0.2 * n)) * randf_range(0.8, 1.2) * [1.0, 1.6, 0.4][jang]))
+	u_d = mini(d - 1, maxi(u_d, yov))
 	var yoq := mini(int(jami() * 0.12), int(d * u[1] * (2.5 if chiqdi else 1.0) * randf_range(0.7, 1.3)))
 	yoq = clampi(yoq, 0, maxi(0, jami() - 3))
+	if jang: yoq = 0 # yo'qotish jangda hisoblandi
 	_kamay(yoq)
 	s.kuch[k] = d - u_d
 	var m := "Qamalning %d-kuni. Qal'a %d kishi yo'qotdi, %d qoldi. Bizdan %d kishi ketdi." % [n + 1, u_d, d - u_d, yoq]
 	if chiqdi: m += " Tunda himoyachilar darvozadan chiqib, qarorgohga hujum qilishdi."
-	if n >= 2 and jami() >= (d - u_d) * 3 and randf() < 0.35:
+	if randf() < qamal_taslim(k):
 		egalla(k)
 		m += " Ertalab darvoza ochildi: %s taslim bo'ldi!" % nom
 	saqla()
@@ -175,6 +198,19 @@ static func kunlar(n: int) -> void: # vaqt o'tdi: boj yig'iladi, qamaldagi shaha
 # ---------- Davlatlar o'zaro urushadi: Temur aralashmasa ham dunyo o'zgarib turadi ----------
 const YUR_KUN := 2.0 # qo'shin qo'shni shaharga ikki kunda yetadi
 static func urushqoqmi(k: String) -> bool: return not JOY.has(k) and k != "kesh" and int(Olam.J.joy[k].asos) > 0 and (k != "balx" or not husayn_tirik())
+static func yutish(biz: int, ular: int, qala := false) -> float: # jangdan oldingi taxmin: 0..1. Devor ortidagi himoyachi 1.7 barobar kuchli
+	var r := biz / maxf(1.0, ular * (1.7 if qala else 1.0))
+	return clampf(r * r / (1.0 + r * r), 0.02, 0.98)
+static func xavf(k: String) -> int: return s.yurish.reduce(func(a, y): return a + (int(y.n) if y.ga == k else 0), 0) # shu shahar ustiga kelayotgan askarlar
+static func xabar_turi(m: String) -> int: # 2 xavf, 1 yutuq, 0 yangilik
+	for x: String in ["ustiga yurdi", "shahringiz", "chekindi", "boy berdi", "tortib oldi", "tovon olib"]: if x in m: return 2
+	for x: String in ["ni oldi!", "oldingiz", "qaytib keldi", "tor-mor", "sarkarda bo'ldi", "xizmatga qaytdi", "sovg'a", "qildingiz"]: if x in m: return 1
+	return 0
+static func xabar_joyi(m: String) -> String: # xabarda aytilgan shahar; bo'sh: joy aytilmagan. Uzun nom birinchi: "Xo'jand" ichidan "Jand" chiqmasin
+	var r := ""
+	m = m.replace("Saroyda ", "").replace("Saroyingiz", "") # Saroy shahri emas
+	for k: String in Olam.J.joy: if m.contains(Olam.J.joy[k].nom) and RegEx.create_from_string("\\b%s(ni|ga|da|dan|ning)?\\b" % Olam.J.joy[k].nom).search(m) and (r == "" or Olam.J.joy[k].nom.length() > Olam.J.joy[r].nom.length()): r = k
+	return r
 static func xabar(m: String) -> void:
 	s.xabar.push_front([s.kun, m])
 	s.xabar.resize(mini(s.xabar.size(), 14))
@@ -540,10 +576,10 @@ static func elchi_matn(e: Dictionary) -> Array: # [gapi, rozi tugmasi, rad tugma
 	var joy_: String = Olam.J.joy[e.joy].nom if e.has("joy") else ""
 	var yov: String = Olam.J.davlat[e.yov].nom if e.has("yov") else ""
 	match e.tur:
-		"sulh": return ["%sni oldingiz, qon yetarli to'kildi. Hukmdorim %d oltin yuborib, sulh so'raydi." % [joy_, elchi_oltin(e)], "Sulhga roziman", "Rad etaman"]
-		"tahdid": return ["%s bizniki edi! %d oltin tovon to'lang, yo'qsa qo'shinimiz yo'lga chiqadi." % [joy_, elchi_oltin(e)], "Tovon to'layman", "Kelaversin!"]
-		"yordam": return ["%s %s ustiga bostirib keldi. %d oltin beramiz, bizni yolg'iz qoldirmang." % [yov, joy_, elchi_oltin(e)], "Yordam beraman", "Bu mening urushim emas"]
-		"tobe": return ["Qudratingizni ko'rdik. Hukmdorim qilich yalang'ochlamay, har yili o'lpon to'lashga tayyor: hozir %d oltin." % elchi_oltin(e), "Qabul qilaman", "Shaharlaringizni o'zim olaman"]
+		"sulh": return ["%sni oldingiz, qon yetarli to'kildi. Hukmdorim %d oltin yuborib, sulh so'raydi." % [joy_, elchi_oltin(e)], "Sulhga roziman (+%d oltin)" % elchi_oltin(e), "Rad etaman"]
+		"tahdid": return ["%s bizniki edi! %d oltin tovon to'lang, yo'qsa qo'shinimiz yo'lga chiqadi." % [joy_, elchi_oltin(e)], "Tovon to'layman (−%d oltin)" % elchi_oltin(e), "Kelaversin!"]
+		"yordam": return ["%s %s ustiga bostirib keldi. %d oltin beramiz, bizni yolg'iz qoldirmang." % [yov, joy_, elchi_oltin(e)], "Yordam beraman (+%d oltin)" % elchi_oltin(e), "Bu mening urushim emas"]
+		"tobe": return ["Qudratingizni ko'rdik. Hukmdorim qilich yalang'ochlamay, har yili o'lpon to'lashga tayyor: hozir %d oltin." % elchi_oltin(e), "Qabul qilaman (+%d oltin)" % elchi_oltin(e), "Shaharlaringizni o'zim olaman"]
 		_: return ["Hukmdorim sizni do'st deb biladi%s. Ittifoq tuzaylik." % (", ayniqsa %s kuchayib ketgach" % yov if yov else ""), "Ittifoqqa roziman", "Hozircha yo'q"]
 
 static func elchi_oltin(e: Dictionary) -> int: return clampi(int(davlat_kuchi(e.davlat) * {"sulh": 0.08, "tahdid": 0.05, "yordam": 0.05, "tobe": 0.12}.get(e.tur, 0.0) * float(e.get("savdo", 1.0))), 40, 6000)
@@ -670,7 +706,7 @@ static func _korish(yol: String) -> Dictionary: # ro'yxatda ko'rsatish uchun; bo
 	if not FileAccess.file_exists(yol): return {}
 	var d = JSON.parse_string(FileAccess.get_file_as_string(yol))
 	if not d is Dictionary or not d.has("kun") or not d.has("egalik"): return {}
-	return {"kun": int(d.kun), "shahar": d.egalik.values().count("temur"), "askar": TURLAR.reduce(func(a, t): return a + int(d.get(t, 0)), 0)}
+	return {"joyim": d.get("joyim", []), "kun": int(d.kun), "shahar": d.egalik.values().count("temur"), "askar": TURLAR.reduce(func(a, t): return a + int(d.get(t, 0)), 0)}
 static func nusxa_yoz(i: int) -> void:
 	saqla()
 	if not sinov: DirAccess.copy_absolute(FAYL, _nfayl(i))
@@ -678,7 +714,7 @@ static func nusxa_och(i: int) -> bool: return _och(_nfayl(i))
 # Hikoya va Ochiq dunyo: har birining o'z saqlovi. Hozirgisi FAYL da, ikkinchisi chetda kutib turadi
 static func _rfayl(r: String) -> String: return "user://rejim_%s.json" % r
 static func rejim(r: String) -> Dictionary: # menyuda ko'rsatish uchun; bo'sh: bu rejim hali boshlanmagan
-	if s.rejim == r: return {"kun": int(s.kun), "shahar": shaharlar(), "askar": jami()} if s.boshlangan else {}
+	if s.rejim == r: return {"joyim": s.joyim, "kun": int(s.kun), "shahar": shaharlar(), "askar": jami()} if s.boshlangan else {}
 	return _korish(_rfayl(r))
 static func rejim_saqla() -> void: # boshqa rejimga o'tishdan oldin
 	saqla()
@@ -692,7 +728,7 @@ static func _och(yol: String) -> bool:
 	var eski := s
 	s = YANGI.duplicate(true)
 	yukla()
-	for k in ["ovoz", "musiqa", "grafika", "tejash", "korish", "hisob", "titra", "fps", "sezgir"]: s[k] = eski[k] # sozlama telefonniki, nusxaniki emas
+	for k in TELEFON: s[k] = eski[k] # sozlama telefonniki, nusxaniki emas
 	saqla()
 	return true
 
@@ -700,7 +736,7 @@ static func yangi_oyin(r := "hikoya") -> void:
 	if s.rejim != r: rejim_saqla()
 	var eski := s
 	s = YANGI.duplicate(true)
-	for k in ["ovoz", "musiqa", "grafika", "avto", "tejash", "korish", "hisob", "titra", "fps", "sezgir", "organdi", "qiyin"]: s[k] = eski[k]
+	for k in TELEFON + ["organdi", "qiyin"]: s[k] = eski[k]
 	s.boshlangan = true
 	s.rejim = r
 	s.olcham = 3

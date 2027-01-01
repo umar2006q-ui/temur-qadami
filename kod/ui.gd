@@ -6,6 +6,11 @@ const KOK := Color(0.045, 0.1, 0.24, 0.92)
 const SARLAVHA = preload("res://shrift/sarlavha.ttf")
 const MATN = preload("res://shrift/matn.ttf")
 
+static var k := 1.0 # yozuv kattaligi (Sozlamalar)
+static var ajrat := false # rang ajratish qiyin bo'lsa: yashil/qizil o'rniga ko'k/to'q sariq
+static func yaxshi() -> Color: return Color(0.3, 0.72, 1.0) if ajrat else Color(0.35, 0.8, 0.4)
+static func yomon() -> Color: return Color(1.0, 0.62, 0.05) if ajrat else Color(0.9, 0.25, 0.18)
+
 static func quti(rang: Color, chet := OLTIN, qalin := 2, chekka := 14) -> StyleBoxFlat:
 	var b := StyleBoxFlat.new()
 	b.bg_color = rang
@@ -20,7 +25,7 @@ static func quti(rang: Color, chet := OLTIN, qalin := 2, chekka := 14) -> StyleB
 static func mavzu() -> Theme:
 	var t := Theme.new()
 	t.default_font = MATN
-	t.default_font_size = 24
+	t.default_font_size = int(24 * k)
 	for x: Array in [["normal", KOK], ["hover", Color(0.07, 0.16, 0.36, 0.95)], ["pressed", Color(0.5, 0.36, 0.1, 0.98)], ["disabled", Color(0.08, 0.09, 0.12, 0.8)]]:
 		t.set_stylebox(x[0], "Button", quti(x[1], OLTIN if x[0] != "disabled" else Color(0.35, 0.33, 0.28)))
 	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
@@ -43,7 +48,7 @@ static func ildiz(ota: Node) -> Control:
 static func yozuv(m: String, olcham := 24, rang := QOGOZ, sarlavha := false) -> Label:
 	var l := Label.new()
 	l.text = m
-	l.add_theme_font_size_override("font_size", olcham)
+	l.add_theme_font_size_override("font_size", int(olcham * k))
 	l.add_theme_color_override("font_color", rang)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
 	l.add_theme_constant_override("outline_size", 5)
@@ -124,3 +129,21 @@ static func oyna(c: Control, sarlavha: String) -> Array:
 	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(s)
 	return [p, v]
+
+# Sarkarda kartasi: tug'li qalqonda ismining bosh harfi, yonida ismi, izohi va mahorat chizig'i
+static func nishon(ism: String, izoh: String, ulush: float) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(400, 84)
+	c.draw.connect(func():
+		var m := Vector2(38, 42)
+		var q := PackedVector2Array([m + Vector2(-32, -36), m + Vector2(32, -36), m + Vector2(32, 6), m + Vector2(0, 40), m + Vector2(-32, 6)])
+		c.draw_colored_polygon(q, Color.from_hsv(fposmod(hash(ism) * 0.00137, 1.0), 0.55, 0.42))
+		q.append(q[0])
+		c.draw_polyline(q, OLTIN, 3.0, true)
+		var h := ism.trim_prefix("Amir ").left(1)
+		c.draw_string(SARLAVHA, m + Vector2(-32, 12), h, HORIZONTAL_ALIGNMENT_CENTER, 64, 38, QOGOZ)
+		c.draw_string(SARLAVHA, Vector2(86, 28), ism, HORIZONTAL_ALIGNMENT_LEFT, 314, 25, OLTIN)
+		c.draw_string(MATN, Vector2(86, 54), izoh, HORIZONTAL_ALIGNMENT_LEFT, 314, 19, QOGOZ)
+		c.draw_rect(Rect2(86, 66, 300, 8), Color(0, 0, 0, 0.6))
+		c.draw_rect(Rect2(86, 66, 300 * clampf(ulush, 0.0, 1.0), 8), OLTIN))
+	return c
