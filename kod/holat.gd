@@ -3,12 +3,13 @@ extends RefCounted
 const Olam = preload("res://kod/olam.gd")
 const FAYL := "user://saqlov.json"
 const YANGI := {"rejim": "hikoya", "kun": 1, "otliq": 6, "kamonchi": 2, "nayzachi": 0, "qalqonchi": 0, "oltin": 60, "husayn": 50, "ittifoq": false,
-	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "avto": false, "tejash": false, "korish": 1, "hisob": 1, "titra": true, "fps": false, "sezgir": 1.0, "boshlangan": false, "organdi": false, "tuman": {}, "talafot": {}, "qamal": {}, "voris": {}, "choqqi": 0, "korilgan": [], "shaxs": {}, "qiyin": 1, "ishora": 0, "tugma": {}, "tugma_k": 1.0, "chapaqay": false, "yozuv": 1.0, "ranglar": false,
+	"yengilgan": {}, "ovoz": 0.8, "musiqa": 0.6, "grafika": 2, "avto": false, "tejash": false, "korish": 1, "hisob": 1, "titra": true, "fps": false, "sezgir": 1.0, "boshlangan": false, "organdi": false, "tuman": {}, "talafot": {}, "qamal": {}, "voris": {}, "choqqi": 0, "korilgan": [], "shaxs": {}, "qiyin": 1, "ishora": 0, "tugma": {}, "tugma_k": 1.0, "chapaqay": false, "yozuv": 1.0, "ranglar": false, "kamera": 1,
 	"egalik": {}, "kuch": {}, "munosabat": {}, "todalar": {}, "joyim": [], "nishon": "", "yol": 0.0, "soat": 8.0, "kuch_ot": 100.0, "dunyo_organdi": false,
 	"uylar": {}, "mol": {}, "sovut": 0, "oq": 0, # xonadonlar (kod/oila.gd), bozordan olingan mol, sovut darajasi va qo'shimcha o'q (kod/bozor.gd)
 	"olcham": 0, "yurish": [], "xabar": [], "usul": {}, "soliq": true, "karvon": [], "ombor": {}, "talangan": {}, "sorov": [], "nikoh": {}, # karvonlar va shaharlardagi mol (kod/karvon.gd)
 	"sarkarda": [], "yangi_sarkarda": [], "ketgan": [], "jasur": [], "daftar": {}, "malham": 0, "tetik": -1, "ziyofat": -99, "aytilgan": {}, "buyruq": [], "elchi": [], "tugilgan": {}, "qissa": {"ochiq": [], "bolgan": {}, "ahd": [], "solnoma": []}} # soliq: har shahar kamida SOLIQ oltin to'laydi; yurish: davlatlarning yo'ldagi qo'shinlari; xabar: dunyo yangiliklari
-const TELEFON := ["ovoz", "musiqa", "grafika", "avto", "tejash", "korish", "hisob", "titra", "fps", "sezgir", "tugma", "tugma_k", "chapaqay", "yozuv", "ranglar"] # sozlama telefonniki, saqlovniki emas
+const TELEFON := ["ovoz", "musiqa", "grafika", "avto", "tejash", "korish", "hisob", "titra", "fps", "sezgir", "tugma", "tugma_k", "chapaqay", "yozuv", "ranglar", "kamera"] # sozlama telefonniki, saqlovniki emas
+const KAM := [0.8, 1.0, 1.7, 1.0] # kamera rejimlari: yaqin, o'rta, uzoq, ko'z bilan
 const FASL := 7.0 # bir fasl necha kun
 const KUN := 600.0 # bir kecha-kunduz necha soniya
 const BOJ := 6 # kunlar uzaydi: bir kunlik boj ham shuncha barobar
@@ -42,6 +43,8 @@ static func joy(k: String) -> Dictionary: # jang uchun joy ta'rifi: maxsus to'da
 	if JOY.has(k): return JOY[k]
 	Olam.yukla()
 	var ob := "shom" if s.soat < 7.5 or s.soat > 16.5 else "kunduz" # osmonning o'zi soatga qarab chiziladi
+	var hv := havo(Vector2(s.joyim[0], s.joyim[1]) if k == "toda" and s.get("joyim") else Olam.joy(k) if k != "toda" else Vector2.ZERO)
+	if hv.x == 1.0 and hv.y > 0.4: ob = "yomgir"
 	if k == "toda": return {"nom": toda.nom, "ob": ob, "aql": toda.davlat != "qaroqchi", "oltin": 15 + int(toda.n * 3.5) + (40 if toda.get("karvon", false) else 0)}
 	var j: Dictionary = Olam.J.joy[k]
 	return {"nom": j.nom, "ob": ob, "aql": true, "oltin": 60 + int(j.boj) * 10 + 4 * maxi(0, kishi(k) - int(j.asos))}
@@ -159,6 +162,16 @@ static var _kv: GDScript
 static func karvon() -> GDScript:
 	if not _kv: _kv = load("res://kod/karvon.gd")
 	return _kv
+
+const QUM := ["marv", "kat", "xeva", "jand", "mangishloq", "tabas", "yazd", "kirmon", "bam", "zaranj", "tadmur", "basra", "gazza", "qohira", "lop", "charchan", "kucha", "dunxuan", "xaraxoto"] # cho'l bo'yidagi joylar
+static func havo(p: Vector2) -> Vector2: # shu yer va soatdagi ob-havo: 0 ochiq, 1 yomg'ir, 2 qum bo'roni; kuchi. Har 5 soat bir bo'lak, kunga bog'liq: saqlovda joy egallamaydi
+	var t: float = (s.kun * 24.0 + s.soat) / 5.0
+	var chol := QUM.any(func(k): return Olam.joy(k).distance_to(p) < 420.0)
+	var r := fposmod(sin(floorf(t) * 12.9898 + floorf(p.x / 4000.0) * 3.1) * 43758.5453, 1.0)
+	var f := fposmod(t, 1.0)
+	var kuch := smoothstep(0.0, 0.16, f) * smoothstep(1.0, 0.84, f)
+	if chol: return Vector2(2, kuch) if r < 0.3 else Vector2.ZERO
+	return Vector2(1, kuch) if r < [0.34, 0.12, 0.3, 0.0][["bahor", "yoz", "kuz", "qish"].find(fasl_nomi())] else Vector2.ZERO
 
 static func fasl_nomi() -> String: return ["bahor", "yoz", "kuz", "qish"][int(fposmod((s.kun - 1.0 + s.soat / 24.0) / FASL + 0.2, 4.0))]
 static func soat_ot(n: float) -> int: # n soat o'tdi; nechta yangi kun boshlandi

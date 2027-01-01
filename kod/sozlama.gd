@@ -37,7 +37,7 @@ static func och(ui: Control) -> void:
 		q.add_child(tg[i])
 	rang.call()
 	v.add_child(q)
-	for x: Array in [["Ko'rish masofasi", "korish", ["Yaqin", "O'rta", "Uzoq", "Juda uzoq"]], ["Hisob masofasi", "hisob", ["Yaqin", "O'rta", "Uzoq"]]]:
+	for x: Array in [["Ko'rish masofasi", "korish", ["Yaqin", "O'rta", "Uzoq", "Juda uzoq"]], ["Hisob masofasi", "hisob", ["Yaqin", "O'rta", "Uzoq"]], ["Kamera", "kamera", ["Yaqin", "O'rta", "Uzoq", "Ko'z bilan"]]]:
 		var qm := Ui.qator()
 		var lm := Ui.yozuv(x[0])
 		lm.custom_minimum_size.x = 230
@@ -48,6 +48,7 @@ static func och(ui: Control) -> void:
 		for i in x[2].size():
 			tm.append(Ui.tugma(x[2][i], func():
 				H.s[x[1]] = i
+				if x[1] == "kamera" and H.asosiy and H.asosiy.joriy and H.asosiy.joriy.get("kqiya") != null: H.asosiy.joriy.kuz = H.KAM[i]
 				yangila.call(), 125 if i == 3 else 100))
 			qm.add_child(tm[i])
 		yangila.call()

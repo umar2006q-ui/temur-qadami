@@ -347,6 +347,7 @@ func _uyqu(x: Dictionary, o: Dictionary) -> bool: # hozir uyida bo'ladigan vaqti
 	if o.has("tungi"): return s > 5.0 and s < 20.6
 	if x.xavf: return true
 	if o.has("toy"): return false
+	if d.yer.hv.y > 0.5 and not o.has("tungi") and o.ish != "imom" and (o.ish in ["varrak", "don"] or absi(hash([o.i, H.s.kun, "yogin"])) % 5 < 3): return true # yomg'ir yoki qum bo'ronida ko'pchilik uyiga yashirinadi
 	if qish and not o.has("tungi") and o.ish != "imom": # qishda ko'cha bo'shaydi: varrak va dala yo'q, bolalarning bir qismi qorda o'ynaydi
 		if o.ish in ["varrak", "dala"] or o.has("kir"): return true
 		if absi(hash([o.i, int(s / 3.0)])) % 5 < (3 if o.ish != "don" else 2): return true

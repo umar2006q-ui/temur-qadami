@@ -9,6 +9,7 @@ var loy_m := PackedFloat32Array()
 var botqoqlar: Array = [] # Vector4(x, z, rx, rz)
 var tepalar: Array = [] # Vector4(x, z, radius, balandlik)
 var namlik := 0.0
+var hv := Vector2.ZERO # ob-havo: turi (1 yomg'ir, 2 qum bo'roni) va kuchi 0..1
 var yomgir: MultiMeshInstance3D
 var quyosh: DirectionalLight3D
 var muhit: Environment
@@ -410,13 +411,33 @@ func vaqt_qoy(soat: float) -> void: # quyosh sharqdan chiqadi, tushda janubda, g
 	muhit.ambient_light_color = Color(0.56, 0.48, 0.47).lerp(Color(0.24, 0.32, 0.50), tun)
 	muhit.ambient_light_sky_contribution = 1.0 - 0.75 * kam_nur
 	muhit.ambient_light_energy = atrof * lerpf(0.84, 1.0, maxf(tun, kam_nur)) * (1.0 - 0.35 * kam_nur * tun + 0.25 * (1.0 - tun) + (0.45 if olam.size() else 0.0) * shafaq)
-	muhit.tonemap_exposure = lerpf(lerpf(1.27, 1.5, shafaq) - 0.3 * fasl().z, 2.1, tun)
+	muhit.tonemap_exposure = lerpf(lerpf(1.27, 1.5, shafaq) - 0.3 * fasl().z, 2.1, tun) * lerpf(1.0, 0.66, kun) # kunduzi och devor va qum oqarib ketmasin
+	muhit.tonemap_agx_contrast = lerpf(1.5, 1.75, kun)
+	muhit.adjustment_saturation = lerpf(0.98, 1.03, kun)
+	osmon_m.set_shader_parameter("parda", Color(0, 0, 0, 0))
+	if hv.y <= 0.0: return
+	var qum := hv.x > 1.5
+	muhit.fog_density = lerpf(muhit.fog_density, 0.02 if qum else 0.009, hv.y)
+	muhit.fog_light_color = muhit.fog_light_color.lerp((Color(0.60, 0.45, 0.27) if qum else Color(0.40, 0.44, 0.49)) * lerpf(1.0, 0.16, tun), hv.y)
+	osmon_m.set_shader_parameter("parda", Color(muhit.fog_light_color, hv.y))
+	quyosh.light_energy *= 1.0 - (0.5 if qum else 0.45) * hv.y
+	if not qum: muhit.tonemap_exposure += 0.75 * hv.y
 
 func fasl_qoy() -> void:
 	var f := fasl()
 	for m: ShaderMaterial in fasl_mat + ot_mat: m.set_shader_parameter("fasl", f)
-	if qor and f.z > 0.5: qor.show()
-	elif qor: qor.hide()
+	if not qor: return
+	var k := hv.y if hv.y > 0.02 else float(f.z > 0.5) # yog'in yoki qum bo'lmasa, qishda qor uchqunlari
+	qor.visible = k > 0.0
+	qor.material_override.set_shader_parameter("qor", 1.0 if hv.y <= 0.02 else 2.0 if hv.x > 1.5 else 0.0)
+	qor.material_override.set_shader_parameter("kuch", k)
+
+func havo_qoy(m: Vector2, qad: float) -> void: # m: H.havo(); qad: shu chaqiruvda ko'pi bilan qancha o'zgaradi
+	if hv.x != m.x and hv.y > 0.0 or m.x == 0.0: hv.y = move_toward(hv.y, 0.0, qad)
+	else: hv = Vector2(m.x, move_toward(hv.y, m.y, qad))
+	if olam.size(): namlik = hv.y if hv.x == 1.0 else 0.0
+
+func xira() -> bool: return namlik > 0.5 or (hv.x > 1.5 and hv.y > 0.4) # yomg'ir yoki qum bo'ronida kamon yaqinroqqa yetadi
 
 # ---------- Bosilgan o't: 64 m li oyna Temur bilan yuradi, har piksel yarim metr ----------
 func _iz_tayyorla() -> void:
@@ -451,7 +472,7 @@ func iz_bos(p: Vector2, v: Vector2, kuch := 1.0, en := 2) -> void: # en: yarim m
 
 func _yomgir(qormi := false) -> MultiMeshInstance3D:
 	var q := QuadMesh.new()
-	q.size = Vector2(0.045, 0.045) if qormi else Vector2(0.018, 0.75)
+	q.size = Vector2.ONE # o'lchamini shader beradi
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true

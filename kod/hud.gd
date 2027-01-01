@@ -59,7 +59,7 @@ func _joylar() -> Dictionary: # nom -> [markaz, radius]
 	if j.get("tur") == "ov": r["lochin"] = _yoy(146, 300, 42)
 	if j.tpiy: r["ogir"] = _yoy(172, 300, 46)
 	var x0 := 352.0 # qo'shin buyruqlari joystik yonida: chap bosh barmoq qo'lni siljitmay yetadi
-	if not j.qm: r["saf"] = [Vector2(x0 + 4 * 90.0, h - 64), 38.0]
+	r["saf"] = [Vector2(x0 + 4 * 90.0, h - 64), 38.0]
 	if j.get("qm") and j.qm.mashina.size(): r["nishon"] = [Vector2(w - 392, 58), 36.0]
 	for i in 4: r[AMR[i]] = [Vector2(x0 + i * 90.0, h - 64), 38.0] # qo'shin buyruqlari bitta qatorda, joystik bilan zarba tugmalari orasida
 	if j.get("bosqich") != null and not (j.has_method("_otsiz") and j._otsiz()): # kimga buyruq: uch tur askar
@@ -73,6 +73,7 @@ func _joylar() -> Dictionary: # nom -> [markaz, radius]
 
 func _input(e: InputEvent) -> void:
 	if not is_visible_in_tree() or j.get("tepa"): return
+	if j.has_method("kut"): j.kut()
 	if e is InputEventScreenTouch:
 		var p: Vector2 = get_global_transform_with_canvas().affine_inverse() * e.position
 		if e.pressed and not e.canceled:

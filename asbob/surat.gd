@@ -272,7 +272,7 @@ func _yur() -> void:
 		A.och("jang", {"joy": q[1]})
 		var j: Node = A.joriy
 		await _kut(3)
-		j.jihoz = {"manjaniq": 3, "narvon": 6}
+		j.jihoz = {"manjaniq": 3, "narvon": 6, "taran": 1}
 		for g in j.guruh:
 			if g.tomon == 0 and g.tur == "otliq" and q[6] != "tosh": g.yol = PackedVector2Array([g.langar, Vector2((24.0 if g.langar.x >= 0 else -24.0) if q[6] == "narvon" else 0.0, -34)])
 			j._tasma(g)

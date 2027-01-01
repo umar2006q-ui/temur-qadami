@@ -25,6 +25,9 @@ func _yur() -> void:
 	if tak[0] == "qish":
 		await _qish(H)
 		return
+	if tak[0] == "havo":
+		await _havo(H)
+		return
 	if tak[0] == "binolar":
 		await _binolar(H)
 		return
@@ -127,7 +130,7 @@ func _yur() -> void:
 		elif tak[0].begins_with("tepalik"): # tepalikda saf tortib, botqoq ortida kutish
 			for t: Vector4 in j.yer.tepalar.slice(0, 1): if g.tur == "kamonchi": g.langar = Vector2(t.x, t.y)
 			for i in g.a.size(): g.a[i].p = g.langar + j._orin(g, i, g.a.size())
-	if tak.size() > 4: j.jihoz = {"manjaniq": int(tak[3]), "narvon": int(tak[4])}
+	if tak.size() > 4: j.jihoz = {"manjaniq": int(tak[3]), "narvon": int(tak[4]), "taran": int("taran" in tak[0])}
 	j.boshla()
 	if tak[0].contains("avto"): j.avto_qoy(true)
 	var n := 0
@@ -2227,6 +2230,13 @@ func _qish(H) -> void: # 0.53: qishda varrak yo'q, ko'cha bo'shaydi, gulxan atro
 			j.jch.boshla()
 			j.aho.chiz(0.05, j.tp, Vector2(0, 1))
 			j.jch.tugat()
+		if kun == 95: # yog'inda ko'pchilik uyiga kiradi
+			var uyga := []
+			var el: Array = x.od.filter(func(o): return o.has("kech"))
+			for hv: Vector2 in [Vector2.ZERO, Vector2(1, 1)]:
+				j.yer.hv = hv
+				uyga.append(el.filter(func(o): return j.aho._uyqu(x, o)).size())
+			if uyga[1] < uyga[0] + el.size() * 0.3 or uyga[1] > el.size() * 0.95: print("XATO: yomg'irda uyga kirganlar ", uyga, " jami ", el.size())
 		var tash: Array = x.od.filter(func(o): return not o.uyda)
 		soni.append(tash.size())
 		varrak.append(tash.filter(func(o): return o.ish == "varrak").size())
@@ -2564,6 +2574,11 @@ func _shaxs(H) -> void: # Temurning o'zi: tajriba, imorat, josus, oziq, oila, ha
 	if S.yakun().size() != 2: print("XATO: yakun")
 	for k in H.TURLAR: if S.narx(k) < 1: print("XATO: narx")
 	H.s.shaxs = JSON.parse_string(JSON.stringify(H.s.shaxs)) # saqlovdan keyin sonlar kasr bo'lib keladi
+	var yt := func(nom: String) -> Array: return S.yutuqlar().filter(func(y): return y[0] == nom)[0]
+	var yt0: int = yt.call("Birinchi g'alaba")[2]
+	S.jang_tugadi(false, 10, "husayn", 0)
+	S.jang_tugadi(true, 10, "husayn", 0)
+	if yt.call("Birinchi g'alaba")[2] != yt0 + 1: print("XATO: yutuq g'alabani sanamadi")
 	if S.qobil("jang") != 0 or S.kerak() < 3 or S.bino("kesh", "devor") != 1: print("XATO: saqlovdan keyin")
 	var Sah = load("res://kod/sahnalar.gd")
 	var Odam = load("res://kod/jangchilar.gd").ODAM
@@ -2776,5 +2791,70 @@ func _binolar(H) -> void: # 0.54: har o'lka shahri o'z ko'rinishida; qamalda uch
 	var ol: int = j.bin.b.filter(func(q): return q.ol).size()
 	if ol < 3 or t > 20 * 70: x.append("faqat %d bino olindi" % ol)
 	print("Qoida binolar: %s; o'z qo'shini uch binoni %d soniyada oldi %s" % [soni, t / 20, x if x else "joyida"])
+	if x: print("XATO: ", x)
+	quit()
+
+func _havo(H) -> void: # 0.55: ob-havo, kamera rejimlari, o'q yomg'iri, jangni qayta ko'rish
+	H.Olam.yukla()
+	var x := []
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"rejim": "ochiq", "boshlangan": true, "otliq": 300, "kamonchi": 400, "organdi": true}, true)
+	var son := [0, 0, 0]
+	for i in 3000:
+		H.s.kun = 1 + i / 8
+		H.s.soat = fposmod(i * 3.0, 24.0)
+		for k in ["samarqand", "marv"]:
+			var h: Vector2 = H.havo(H.Olam.joy(k))
+			if h.y > 0.4: son[int(h.x)] += 1
+			if h.x == 1.0 and (k == "marv" or H.fasl_nomi() == "qish"): x.append("noto'g'ri yomg'ir " + k)
+			if h.x == 2.0 and k == "samarqand": x.append("Samarqandda qum bo'roni")
+			if h.y < 0.0 or h.y > 1.0: x.append("kuch chegaradan chiqdi")
+	if son[1] < 200 or son[2] < 400 or son[1] > 1500 or son[2] > 1500: x.append("ob-havo soni %s" % [son])
+	H.s.kun = 8 # bo'ron kuni
+	H.s.soat = 9.5
+	var A = load("res://oyin.tscn").instantiate()
+	root.add_child(A)
+	A.och("jang", {"joy": "marv"})
+	for i in 5: await process_frame
+	var j = A.joriy
+	j.boshla()
+	if j.yer.hv.x != 2.0 or not j.yer.qor.visible or not j.yer.xira(): x.append("bo'ron jangga o'tmadi")
+	for r in 4: # kamera rejimlari
+		H.s.kamera = r
+		j.kuz = H.KAM[r]
+		for i in 20: await process_frame
+		var uz: float = Vector2(j.kam.position.x, j.kam.position.z).distance_to(j.tp)
+		if (uz > 0.5) == (r == 3) or not j.kam.position.is_finite(): x.append("kamera %d uzoqligi %.1f" % [r, uz])
+	H.s.kamera = 1
+	for g in j.guruh: if g.tomon == 1: for a in g.a: a.jon = 400.0
+	var n := 0
+	while j.salvo_sabab() != "" and j.bosqich == "jang" and n < 1200:
+		if n % 100 == 0: j._buyruq("hujum")
+		n += 1
+		await process_frame
+	var oq: int = j.oqlar.size()
+	j.salvo()
+	if j.oqlar.size() < oq + 8: x.append("o'q yomg'iri otilmadi %d" % j.oqlar.size())
+	if j.salvo_sabab() == "": x.append("o'q yomg'iri darrov takrorlanadi")
+	for g in j.guruh: if g.tomon == 1: for a in g.a: a.jon = 1.0
+	j.avto_qoy(true)
+	n = 0
+	while j.bosqich == "jang" and n < 20 * 150:
+		n += 1
+		await process_frame
+	if j.bosqich == "jang": x.append("jang tugamadi")
+	var d := Control.new()
+	A.add_child(d)
+	var kk: int = j.tkr.k.size()
+	j.tkr.och(d)
+	for i in 120: await process_frame
+	if d.visible or j.is_processing() or kk < 10: x.append("qayta ko'rish ochilmadi %d" % kk)
+	j.tkr.ui.find_children("*", "Button", true, false)[0].pressed.emit()
+	for i in 3: await process_frame
+	if not d.visible or not j.is_processing(): x.append("qayta ko'rish yopilmadi")
+	var y := {}
+	for q in x: y[q] = 1
+	x = y.keys()
+	print("Qoida havo: ochiq/yomg'ir/qum %s, qayta ko'rish %d kadr %s" % [son, kk, x if x else "joyida"])
 	if x: print("XATO: ", x)
 	quit()

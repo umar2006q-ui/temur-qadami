@@ -108,7 +108,8 @@ var otir := 0.0 # gulxan yonida o'tirishi
 var tur_t := 0.0 # shuncha vaqtdan beri qimirlamayapti
 var yem: MeshInstance3D
 var temur_o := [Vector3.ZERO, 0.0, 0.0] # chiziladigan joyi va qiyaligi
-var kuz := 1.0 # kamera uzoqligi: ikki barmoq bilan
+var havo := Vector2.ZERO
+var kuz: float = H.KAM[H.s.kamera] # kamera uzoqligi: ikki barmoq bilan
 var ogish := 0.0 # burilishda yonboshlash
 var boyin := 0.0 # -1..1: ot burilishdan oldin bo'ynini o'sha tomonga buradi
 var toxt := 0.0 # 0..1: keskin to'xtayapti
@@ -1455,10 +1456,11 @@ func _ot_yur(dt: float, j: Vector2) -> void:
 	ist *= maxf(0.25, t) if avto and j.length() < 0.12 else t
 	var yer_ := Olam.tur(tp.x, tp.y)
 	var suv := smoothstep(0.2, 0.5, yer_.x)
-	var sirpan := clampf(0.65 * yer.namlik + (0.35 if yer.qor and yer.qor.visible else 0.0), 0.0, 0.7) * (1.0 - 0.6 * smoothstep(0.3, 0.6, yer_.y)) # ho'l yoki qorli yerda tuyoq sirpanadi, yo'lda kamroq
+	var sirpan := clampf(0.65 * yer.namlik + (0.35 if yer.qor and yer.qor.visible and yer.hv.y <= 0.02 else 0.0), 0.0, 0.7) * (1.0 - 0.6 * smoothstep(0.3, 0.6, yer_.y)) # ho'l yoki qorli yerda tuyoq sirpanadi, yo'lda kamroq
 	var qiya := (Olam.bal(tp.x + f.x * 2.0, tp.y + f.y * 2.0) - Olam.bal(tp.x, tp.y)) * 0.5
 	var havoda := tb > Olam.bal(tp.x, tp.y) + 0.06
 	if qiya < -0.2: ist *= maxf(0.45, 1.0 + (qiya + 0.2) * 1.1) # tik pastlikda ot o'zini tutib tushadi
+	if yer.hv.x == 2.0: ist *= 1.0 - 0.2 * yer.hv.y # qum bo'ronida ot boshini egib yuradi
 	var t0 := tez
 	if not havoda: tez = move_toward(tez, ist, (lerpf(6.0, 2.6, tez / TEZ[3]) * (1.0 - 0.5 * sirpan) if ist > tez else (9.5 if j.length() < 0.12 else 7.0) * (1.0 - 0.45 * sirpan) + 5.0 * suv) * dt) # og'ir jism: sekin tezlashadi, birdan to'xtamaydi
 	if ist > 0.5 and not havoda: tez = maxf(0.0, tez - clampf(qiya, -0.5, 0.6) * 3.4 * dt)
@@ -1745,11 +1747,17 @@ func _dam_oyna() -> void:
 
 func _vaqt(dt: float) -> void: # 24 soat = 10 daqiqa
 	if H.soat_ot(dt * 24.0 / H.KUN) and H.boj(): hud.xabar("%d-kun. Boj: +%d oltin" % [H.s.kun, H.boj()], true)
+	if kadr % 30 == 1: havo = H.havo(tp)
+	var t0: float = yer.hv.y
+	yer.havo_qoy(havo, dt * 0.07)
+	if t0 < 0.3 and yer.hv.y >= 0.3: hud.xabar("Yomg'ir yog'yapti: yer sirpanchiq" if yer.hv.x == 1.0 else "Qum bo'roni! Uzoq ko'rinmaydi, ot sekinroq yuradi", yer.hv.x == 1.0)
 	yer.vaqt_qoy(H.s.soat)
 	if kadr % 90 == 45 and H.s.sorov: _chopar()
 	if kadr % 30 == 0:
 		yer.fasl_qoy()
-		O.fon("kunduz", 0.5 * (1.0 - yer.tun))
+		O.fon("yomgir", 0.3 * yer.hv.y if yer.hv.x == 1.0 else 0.0)
+		O.fon("dasht", 0.95 * yer.hv.y if yer.hv.x == 2.0 else 0.0)
+		O.fon("kunduz", 0.5 * (1.0 - yer.tun) * (1.0 - yer.hv.y))
 		O.fon("tun", 0.55 * yer.tun)
 		var sv := 0.0 # daryo shovqini: atrofdagi suvga qarab
 		for i in 13: sv = maxf(sv, smoothstep(0.12, 0.3, Olam.suv(tp.x + cos(i * 1.05) * 9.0 * ceilf(i / 6.0), tp.y + sin(i * 1.05) * 9.0 * ceilf(i / 6.0))) * (1.0 - 0.36 * ceilf(i / 6.0)))
@@ -2046,6 +2054,10 @@ func _kamera(dt: float) -> void:
 	kam.fov = lerpf(kam.fov, 58.0 + tv.length() * 0.6, minf(1.0, 2.5 * dt))
 	var q := tp + f * lerpf(1.5, 9.0, kqis) + f.orthogonal() * -0.4 # kamera devorga taqalganda Temur kadrdan chiqib ketmaydi
 	kam.look_at(Vector3(q.x, lerpf(ty, Olam.bal(q.x, q.y), 0.4) + lerpf(2.0, 1.45, oyoq) - 3.5 * kqiya, q.y))
+	if H.s.kamera == 3 and not kir: # Temurning ko'zi bilan
+		var fk := Vector2(-sin(tyon), -cos(tyon)) * lerpf(0.3, 0.2, oyoq)
+		kam.position = Vector3(tp.x + fk.x, tb + lerpf(2.5, 1.72, oyoq), tp.y + fk.y)
+		kam.basis = Basis.from_euler(Vector3(-kqiya * 0.8 - 0.2, kyon, 0))
 	kam.v_offset = 0.0 if piyoda else (sin(tfaza * TAU) if tez > 8.2 else sin(tfaza * TAU * 2.0) * 0.6) * 0.025 * minf(1.0, tez / 8.0)
 
 func _process(dt: float) -> void:

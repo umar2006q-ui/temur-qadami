@@ -82,7 +82,7 @@ func _ready() -> void:
 	tb.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
 	tb.offset_bottom = 52
 	ui.add_child(tb)
-	var s := Ui.yozuv("%d-kun     Askar: %d     Oltin: %d     Shaharlaringiz: %d" % [H.s.kun, H.jami(), H.s.oltin, H.shaharlar()], 22)
+	var s := Ui.yozuv("%d-kun, %s     Askar: %d     Oltin: %d     Shaharlaringiz: %d     %s" % [H.s.kun, H.fasl_nomi(), H.jami(), H.s.oltin, H.shaharlar(), _havo()], 22)
 	s.position = Vector2(30, 14)
 	ui.add_child(s)
 	var q := Ui.qator()
@@ -126,6 +126,10 @@ func _ready() -> void:
 		m = Olam.joy(param.joy)
 		_joyla()
 		_tanla(param.joy)
+
+func _havo() -> String: # Temur turgan joydagi ob-havo
+	var h := H.havo(tp)
+	return "Ochiq havo" if h.y < 0.3 else ("Qum bo'roni" if h.x == 2.0 else "Qor yog'yapti" if H.fasl_nomi() == "qish" else "Yomg'ir")
 
 func _bor(n: String) -> void: # shaharni o'rtaga olib, kartasini ochadi
 	m = Olam.joy(n)
@@ -269,25 +273,7 @@ func _chiz() -> void:
 		for q in yol: l.append(_e(q))
 		u.draw_polyline(l, Color(0, 0, 0, 0.6), 8.0, true)
 		u.draw_polyline(l, Color(1.0, 0.82, 0.25), 4.0, true)
-	var band: Array[Rect2] = [Rect2(0, 0, 170, 350), Rect2(0, e.y - 100, 760, 100)] # tugmalar ostida yozuv bo'lmasin
-	if k < kamk * 5.0: # davlat nomlari: uzoqdan katta, yaqinda shahar nomlariga joy beradi
-		var dl: Array = davlat_joy.keys()
-		dl.sort_custom(func(a, b): return (999 if a == "temur" else davlat_joy[a][1]) > (999 if b == "temur" else davlat_joy[b][1]))
-		for d: String in dl:
-			var q: Array = davlat_joy[d]
-			if q[1] < 2 and k < kamk * 1.8 and d != "temur": continue
-			var mk: Vector2 = q[0] / q[1]
-			var eng := "" # markazga eng yaqin o'z shahri: nom qo'shnining ustiga tushmasin
-			for n: String in Olam.J.joy: if H.egasi(n) == d and int(Olam.J.joy[n].asos) > 0 and (eng == "" or Olam.joy(n).distance_to(mk) < Olam.joy(eng).distance_to(mk)): eng = n
-			var o := clampi(17 + int(sqrt(q[1]) * 4.0), 19, 38)
-			var nm: String = ("Temur davlati" if d == "temur" else Olam.J.davlat[d].nom).to_upper()
-			var w := Ui.SARLAVHA.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, o).x
-			var p := _e(Olam.joy(eng)) + Vector2(-w * 0.5, -20.0)
-			var j := Rect2(p.x, p.y - o, w, o + 4)
-			if band.any(func(b): return b.grow(9.0).intersects(j)): continue
-			band.append(j)
-			u.draw_string_outline(Ui.SARLAVHA, p, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, o, 7, Color(0.06, 0.04, 0.02, 0.8))
-			u.draw_string(Ui.SARLAVHA, p, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, o, Color(0.72, 0.86, 1.0) if d == "temur" else Color(1.0, 0.93, 0.76))
+	var band: Array[Rect2] = [Rect2(0, 0, 170, 350), Rect2(0, e.y - 100, 890, 100), Rect2(0, 0, e.x, 56), Rect2(e.x - 110, 60, 110, 120), Rect2(e.x - 190, e.y - 180, 190, 180)] # tugmalar ostida yozuv bo'lmasin
 	var nuqta: Array[Vector2] = []
 	var nomlar: Array = Olam.J.joy.keys()
 	nomlar.sort_custom(func(a, b): return (1000 if a == tan or H.meniki(a) else Olam.J.joy[a].asos) > (1000 if b == tan or H.meniki(b) else Olam.J.joy[b].asos))
@@ -309,9 +295,19 @@ func _chiz() -> void:
 			"xaroba": s = [Vector2(-1, 1), Vector2(-1, -0.7), Vector2(-0.3, 0.1), Vector2(0.2, -0.5), Vector2(1, 0.4), Vector2(1, 1)]
 			_: s = [Vector2(-1, 1), Vector2(-1, -0.9), Vector2(-0.4, -0.9), Vector2(-0.4, -0.4), Vector2(0.4, -0.4), Vector2(0.4, -0.9), Vector2(1, -0.9), Vector2(1, 1)]
 		for i in s.size(): s[i] = p + s[i] * r
+		u.draw_set_transform(Vector2(2.5, 3.0)) # soyasi
+		u.draw_colored_polygon(s, Color(0, 0, 0, 0.35))
+		u.draw_set_transform(Vector2.ZERO)
 		u.draw_colored_polygon(s, c)
+		for q: PackedVector2Array in Geometry2D.intersect_polygons(s, PackedVector2Array([p + Vector2(r * 0.15, -2.0 * r), p + Vector2(2.0 * r, -2.0 * r), p + Vector2(2.0 * r, 2.0 * r), p + Vector2(r * 0.15, 2.0 * r)])): u.draw_colored_polygon(q, c.darkened(0.32)) # quyosh chapdan: o'ng yoni soyada
 		s.append(s[0])
 		u.draw_polyline(s, Color(0.08, 0.05, 0.02), 2.0, true)
+		if Olam.J.joy[n].tur in ["shahar", "qala"] and r > 9.0: u.draw_rect(Rect2(p.x - r * 0.2, p.y + r * 0.35, r * 0.4, r * 0.65), Color(0.08, 0.05, 0.02)) # darvoza
+		if Olam.J.joy[n].tur == "shahar" and int(Olam.J.joy[n].asos) >= 60: # yirik shahar: bayroq
+			var t := p + Vector2(0, -1.3 * r)
+			u.draw_line(t, t - Vector2(0, 11), Color(0.08, 0.05, 0.02), 2.0)
+			u.draw_colored_polygon(PackedVector2Array([t - Vector2(0, 12), t + Vector2(10, -8.5), t - Vector2(0, 5)]), Ui.OLTIN)
+		band.append(Rect2(p - Vector2(r, r * 1.3), Vector2(r * 2.0, r * 2.3)))
 		var nom: String = Olam.J.joy[n].nom + ("" if not korinish in [1, 2] or Olam.J.joy[n].asos <= 0 else "  %d" % (H.shahar_boji(n) if korinish == 1 else (H.posbon(n) if H.meniki(n) else H.garnizon(n))))
 		if k < kamk * 1.5 and not n in [tan, H.s.nishon, "kesh"]: continue # uzoqdan davlat nomlari yetarli, shahar nomlari yaqinlashganda chiqadi
 		var o := 19 if Olam.J.joy[n].asos >= 60 or n == tan else 16
@@ -323,6 +319,29 @@ func _chiz() -> void:
 		band.append(j)
 		u.draw_string_outline(f, Vector2(p.x - w * 0.5, j.position.y + o), nom, HORIZONTAL_ALIGNMENT_LEFT, -1, o, 7, Color(0.05, 0.03, 0.01, 0.85))
 		u.draw_string(f, Vector2(p.x - w * 0.5, j.position.y + o), nom, HORIZONTAL_ALIGNMENT_LEFT, -1, o, Ui.QOGOZ)
+	if k < kamk * 5.0: # davlat nomlari: uzoqdan katta, yaqinda shahar nomlariga joy beradi
+		var dl: Array = davlat_joy.keys()
+		dl.sort_custom(func(a, b): return (999 if a == "temur" else davlat_joy[a][1]) > (999 if b == "temur" else davlat_joy[b][1]))
+		for d: String in dl:
+			var q: Array = davlat_joy[d]
+			if q[1] < 2 and k < kamk * 1.8 and d != "temur": continue
+			var mk: Vector2 = q[0] / q[1]
+			var eng := "" # markazga eng yaqin o'z shahri: nom qo'shnining ustiga tushmasin
+			for n: String in Olam.J.joy: if H.egasi(n) == d and int(Olam.J.joy[n].asos) > 0 and (eng == "" or Olam.joy(n).distance_to(mk) < Olam.joy(eng).distance_to(mk)): eng = n
+			var o := clampi(15 + int(sqrt(q[1]) * 3.5), 17, 34)
+			var nm: String = ("Temur davlati" if d == "temur" else Olam.J.davlat[d].nom).to_upper()
+			var w := f.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, o).x
+			var p := Vector2.INF
+			for sil: Vector2 in [Vector2(0, -26), Vector2(0, 62), Vector2(0, -64), Vector2(70, -40), Vector2(-70, -40), Vector2(70, 76), Vector2(-70, 76), Vector2(0, -100), Vector2(0, 104)]: # shahar belgisi va nomlari ustiga tushmaydigan birinchi joy
+				var p1 := _e(Olam.joy(eng)) + Vector2(-w * 0.5, 0) + sil
+				var j1 := Rect2(p1.x, p1.y - o, w, o + 4)
+				if band.any(func(b): return b.grow(4.0).intersects(j1)): continue
+				p = p1
+				break
+			if p == Vector2.INF: continue
+			band.append(Rect2(p.x, p.y - o, w, o + 4))
+			u.draw_string_outline(f, p, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, o, 6, Color(0.06, 0.04, 0.02, 0.85))
+			u.draw_string(f, p, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, o, Color(0.72, 0.86, 1.0) if d == "temur" else Color(1.0, 0.93, 0.76))
 	for y: Dictionary in H.s.yurish if korinish in [0, 2] else []: # davlatlarning qo'shinlari
 		var a := _e(Olam.joy(y.dan))
 		var b := _e(Olam.joy(y.ga))
@@ -360,10 +379,23 @@ func _chiz() -> void:
 		var p := _e(Olam.joy(H.s.nishon))
 		u.draw_arc(p, 21.0, 0.0, TAU, 32, Color(1.0, 0.82, 0.25), 3.0, true)
 	_izohlar(e)
+	_kompas(Vector2(e.x - 62.0, 134.0))
 	var t := _e(tp)
 	u.draw_circle(t, 11, Color(0.05, 0.03, 0.01))
 	u.draw_circle(t, 8, Ui.OLTIN)
 	u.draw_circle(t, 3.5, Color(0.12, 0.2, 0.6))
+
+func _kompas(p: Vector2) -> void: # shimol tepada
+	if panel: return
+	u.draw_circle(p, 36.0, Color(0.03, 0.06, 0.14, 0.6))
+	u.draw_arc(p, 36.0, 0.0, TAU, 48, Color(Ui.OLTIN, 0.8), 2.0, true)
+	for i in 8:
+		var y := Vector2.UP.rotated(i * TAU / 8.0)
+		var uz := 27.0 if i % 2 == 0 else 15.0
+		var yon := y.orthogonal() * (6.0 if i % 2 == 0 else 4.0)
+		u.draw_colored_polygon(PackedVector2Array([p, p + y * uz * 0.28 + yon, p + y * uz]), Ui.OLTIN if i else Color(0.9, 0.25, 0.15))
+		u.draw_colored_polygon(PackedVector2Array([p, p + y * uz * 0.28 - yon, p + y * uz]), (Ui.OLTIN if i else Color(0.9, 0.25, 0.15)).darkened(0.45))
+	_yoz(p + Vector2(-4, -38), "Sh", 15, Ui.QOGOZ)
 
 func _yoz(p: Vector2, s: String, o: int, c: Color, chet := 6) -> void:
 	if chet: u.draw_string_outline(Ui.MATN, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, o, chet, Color(0.05, 0.03, 0.01, 0.9))

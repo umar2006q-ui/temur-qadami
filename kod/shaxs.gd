@@ -37,6 +37,21 @@ static func ruh() -> float: return 3.0 * qobil("buyruq") + foyda("joku", 4.0)
 static func sana(k: String, n := 1) -> void: # hamrohlar topshirig'i shu sonlarga qaraydi
 	x().sanoq[k] = int(x().sanoq.get(k, 0)) + n
 
+static func yutuqlar() -> Array: # [nomi, izohi, hozirgi, kerakli]. Hammasi bor sonlardan hisoblanadi, alohida saqlanmaydi
+	var s: Dictionary = H.s
+	var q: Dictionary = x().sanoq
+	var g := int(q.get("galaba", 0))
+	var n := H.shaharlar()
+	var bino := 0
+	for b: String in BINO: bino += bino_jami(b)
+	var r: Dictionary = x().rekord
+	return [["Birinchi g'alaba", "Bitta jangda g'alaba", g, 1], ["Sohibqiron", "50 jangda g'alaba", g, 50],
+		["Bek", "5 shahar sizniki", n, 5], ["Movarounnahr amiri", "25 shahar sizniki", n, 25], ["Jahongir", "100 shahar sizniki", n, 100],
+		["Ming otliq", "1000 kishilik qo'shin", int(s.choqqi), 1000], ["Tumanboshi", "10 000 kishilik qo'shin", int(s.choqqi), 10000],
+		["Yo'llar posboni", "10 qaroqchi to'dasini tarqatish", int(q.get("qaroqchi", 0)), 10], ["Hech kim qolmaydi", "30 yaradorni qutqarish", int(q.get("yarador", 0)), 30],
+		["Bahodir", "3 marta yakkama-yakkada g'alaba", int(q.get("yakka", 0)), 3], ["Bunyodkor", "10 imorat qurish", bino, 10],
+		["Quda-anda", "Bir xonadon bilan quda bo'lish", s.nikoh.size(), 1], ["Xazina", "Xazinada 10 000 oltin", int(s.oltin), 10000], ["Ovchi", "Ovda qatnashish", int(r.has("ov")), 1]]
+
 static func tajriba(n: int) -> int: # nechta yangi ball chiqdi; har keyingisi qiyinroq
 	var q := x()
 	q.tajriba = int(q.tajriba) + n
@@ -55,6 +70,7 @@ static func jang_tugadi(galaba: bool, dushman: int, davlat: String, yarador: int
 	if yarador: sana("yarador", yarador)
 	if not galaba: return
 	if davlat == "qaroqchi": sana("qaroqchi")
+	sana("galaba")
 	if tajriba(1 + mini(4, int(dushman / 800.0))): H.xabar("Yangi qobiliyat balli: Temur oynasida sarflang.")
 
 # ---------- Imorat, boj, garnizon ----------

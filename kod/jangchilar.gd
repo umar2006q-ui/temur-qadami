@@ -155,7 +155,7 @@ func _yasa(nom: String, meshlar: Array, mt: ShaderMaterial) -> void:
 			si.custom_aabb = mi.custom_aabb
 			si.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 			add_child(si)
-		qat[nom + str(u)] = [mm, PackedFloat32Array(), 0, sy, PackedFloat32Array(), true, mi, si]
+		qat[nom + str(u)] = [mm, PackedFloat32Array(), 0, sy, PackedFloat32Array(), true, mi, si, qat.size()]
 
 static func qadam(v: float) -> float: # ot: shu tezlikda soniyasiga necha to'liq qadam. Uzunliklar (m) kliplardan o'lchangan, tuyoq yerda sirpanmaydi (asbob/tuyoq.py, sinov: harakat); chegaralar shader/odam.gdshader bilan bir xil
 	var y := v / 7.5
@@ -186,8 +186,8 @@ static func silliq(h: Array, nom: String, faza: float, kuch: float, dt: float, t
 	h[2] = move_toward(h[2], kuch if h[0] == nom else 0.0, tez * dt)
 	return h.duplicate() # amal_och() nusxani o'chiradi, odamniki qoladi
 
-static func daraja(uz: float) -> int:
-	var c: Array = CHEGARA[H.s.grafika]
+static func daraja(uz: float) -> int: return daraja_c(CHEGARA[H.s.grafika], uz)
+static func daraja_c(c: Array, uz: float) -> int: # orqa ip uchun: H.s ga tegmaydi
 	uz /= lod
 	return 0 if uz < c[0] else (1 if uz < c[1] else (2 if uz < c[2] else 3))
 
@@ -202,8 +202,9 @@ func boshla(kam: Camera3D = null) -> void: # kam: shu kameraga ko'rinmaydigani c
 		q[1].clear()
 		q[4].clear()
 
-func chetda(p: Vector3, r: float) -> bool: # markazi p, radiusi r bo'lgan narsa kadrga umuman tushmaydi
-	for t: Plane in chet: if t.distance_to(p) > r: return true
+func chetda(p: Vector3, r: float) -> bool: return chetdami(chet, p, r)
+static func chetdami(tekislik: Array, p: Vector3, r: float) -> bool: # markazi p, radiusi r bo'lgan narsa kadrga umuman tushmaydi
+	for t: Plane in tekislik: if t.distance_to(p) > r: return true
 	return false
 
 func kim(kalit: String, rang: float) -> String: # shu kalit va shaxsiy songa qaysi model to'g'ri keladi
@@ -268,6 +269,63 @@ func qayta(l: Array, eski: Vector2) -> Vector2: # o'tgan safar chizilgani o'zgar
 		e[2][11] += eski.y - asl.y
 	for e: Array in l: e[0][e[1]].append_array(e[2])
 	return asl
+
+# Oddiy askar uchun chiz() ning o'zi, lekin umumiy holatga tegmaydi: bir nechta ipda birdan ishlaydi. b: shu ipning buferlari, tekislik: kamera chetlari, [qat raqami * 2 + (1: faqat soyasi)]
+func askar(b: Array, tekislik: Array, kalit: String, daraja_: int, x: float, y: float, z: float, yon: float, olcham: float, qx: float, qz: float,
+		rang: float, faza: float, tez: float, zarba: float, olim: float, yotish: Vector2, buyin: float, latta_: int) -> void:
+	var k: Array = kal[kalit]
+	var o: Array = k[0]
+	var hay := o.is_empty()
+	var ot: bool = hay or o[0]
+	if not hay: olcham *= o[3]
+	var r := 1 if chetdami(tekislik, Vector3(x, y + 1.2, z), 5.0 * maxf(1.0, olcham) + (absf(x - asl.x) + absf(z - asl.y)) * 0.01) else 0 # kamera bir kadrda burilib qolishi mumkin
+	var l: Array = k[2]
+	var q: Array = l[0 if hay else int(fposmod(rang * 97.31, 1.0) * l.size())][daraja_]
+	if r and not q[3]: return
+	if not ot:
+		qx = 0.0
+		qz = 0.0
+	var oldga := 0.0 if ot else yotish.y
+	var oy := yotish.y if ot else 0.0
+	var c := cos(yon) * olcham
+	var s := sin(yon) * olcham
+	var t0 := -yotish.x * c - oldga * s
+	var t1 := c * qx - s * qz
+	var t2 := s * qx + c * qz - oy * olcham
+	var t3 := y - oy * 0.2
+	var t4 := yotish.x * s - oldga * c
+	var bl := float(k[1])
+	var fz := fposmod(faza, 1.0)
+	if hay:
+		var h: PackedFloat32Array = b[q[8] * 2 + r]
+		h.append_array(PackedFloat32Array([c, t0, s, x - asl.x, t1, olcham, t2, t3, -s, t4, c, z - asl.y, 1.0, 1.0, 1.0, rang, fz, tez, zarba, olim]))
+		return
+	var yiq := fmod(olim, 2.0) if latta_ < 0 else 2.0 + latta_
+	if ot:
+		var p: PackedFloat32Array = b[k[3][daraja_][8] * 2 + r]
+		p.append_array(PackedFloat32Array([c, t0, s, x - asl.x, t1, olcham, t2, t3, -s, t4, c, z - asl.y, 0.0, 0.0, bl, rang, fz, tez, buyin, maxf(0.0, yiq)]))
+		bl += 8.0
+		if zarba <= 0.0 and buyin != 0.0: zarba = buyin * 0.5 - 1.0
+	if olim >= 2.0: bl += 4.0
+	var p: PackedFloat32Array = b[q[8] * 2 + r]
+	p.append_array(PackedFloat32Array([c, t0, s, x - asl.x, t1, olcham, t2, t3, -s, t4, c, z - asl.y, 0.0, 0.0, bl, rang, fz, tez, zarba, yiq]))
+
+func bufer() -> Array: # askar() uchun bo'sh buferlar
+	var b := []
+	for i in qat.size() * 2: b.append(PackedFloat32Array())
+	return b
+
+func quy(b: Array) -> void: # orqa ip yozganlarini umumiysiga qo'shadi va bo'shatadi
+	var i := 0
+	for q: Array in qat.values():
+		for r: int in [1, 4]:
+			var p: PackedFloat32Array = b[i]
+			i += 1
+			if p.is_empty(): continue
+			p.append_array(q[r]) # kattasi ko'chirilmaydi: joyi almashadi
+			b[i - 1] = q[r]
+			q[r] = p
+			b[i - 1].clear()
 
 func amal_och() -> void:
 	odam_amal[0] = ""

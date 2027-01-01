@@ -24,5 +24,8 @@ void fragment() {
 	vec4 o = s(p);
 	float chet = smoothstep(0.03, 0.12, distance(o, s(p + vec2(0.7, 0.0))) + distance(o, s(p + vec2(0.0, 0.7))));
 	c = mix(c, c * (0.4 + o.rgb * 1.35), o.a * 0.74); // davlat rangi aniq ajralsin
-	COLOR = vec4(mix(c, o.rgb * 0.3, chet * 0.88), 1.0);
+	c = mix(c, o.rgb * 0.3, chet * 0.88);
+	vec2 w = abs(SCREEN_UV - 0.5) * 2.0; // eski qog'ozga chizilgandek: chetlari jigarrang tus oladi
+	float ch = smoothstep(0.62, 1.15, length(w * vec2(0.92, 0.88)) + (t2(SCREEN_UV * vec2(18.0, 8.0)) - 0.5) * 0.12);
+	COLOR = vec4(mix(c, c * vec3(0.62, 0.47, 0.30), ch), 1.0);
 }

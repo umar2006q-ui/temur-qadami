@@ -5,7 +5,7 @@ const Ui = preload("res://kod/ui.gd")
 const Olam = preload("res://kod/olam.gd")
 const Shaxs = preload("res://kod/shaxs.gd")
 const Boblar = preload("res://kod/boblar.gd")
-const BOLIM := {"kundalik": "Kundalik", "qobil": "Qobiliyat", "qurol": "Qurol", "hamroh": "Hamrohlar", "oila": "Oila", "qurilish": "Qurilish", "josus": "Josuslar", "oyin": "Musobaqa", "saqlov": "Saqlov"}
+const BOLIM := {"kundalik": "Kundalik", "qobil": "Qobiliyat", "qurol": "Qurol", "hamroh": "Hamrohlar", "oila": "Oila", "qurilish": "Qurilish", "josus": "Josuslar", "oyin": "Musobaqa", "yutuq": "Yutuqlar", "saqlov": "Saqlov"}
 const ENI := 760.0
 static var tasdiq := 0 # qaysi nusxa ochilishi so'ralgan
 
@@ -49,6 +49,7 @@ static func och(ui: Control, bolim := "kundalik", xabar := "") -> void:
 		"qurilish": _qurilish(v, qayta)
 		"josus": _josus(v, qayta)
 		"oyin": _oyin(v)
+		"yutuq": _yutuq(v)
 		"saqlov": _saqlov(v, qayta)
 
 static func _satr(v: VBoxContainer, m: String, t: String, ish: Callable, yoqiq := true) -> void: # chapda izoh, o'ngda tugma (t bo'sh bo'lsa faqat matn)
@@ -186,6 +187,15 @@ static func _oyin(v: VBoxContainer) -> void:
 			["yakka", "Yakkama-yakka: pahlavon bilan piyoda olishuv."], ["askar", "Oddiy askar bo'lib bitta jang."], ["oquv", "O'quv jangi: boshqaruvni takrorlash."]]:
 		_satr(v, x[1] + ("\nRekord: %d" % rk[x[0]] if rk.has(x[0]) else ""), "O'ynash", func(): H.asosiy.och("mashq", {"mashq": x[0]}))
 	v.add_child(Ui.matn("Ov, kamon va ko'pkari mukofoti kuniga bir marta beriladi. Bu o'yinlarda haqiqiy askaringiz yo'qolmaydi.", ENI, 18))
+
+static func _yutuq(v: VBoxContainer) -> void:
+	var l := Shaxs.yutuqlar()
+	v.add_child(Ui.yozuv("Qo'lga kiritildi: %d / %d" % [l.filter(func(y): return y[2] >= y[3]).size(), l.size()], 21, Ui.OLTIN))
+	for y: Array in l:
+		var bor: bool = y[2] >= y[3]
+		var m := Ui.matn("%s: %s. %s" % [y[0], y[1], "Bajarildi" if bor else "%d / %d" % [y[2], y[3]]], ENI, 20)
+		if bor: m.add_theme_color_override("font_color", Ui.OLTIN)
+		v.add_child(m)
 
 static func _saqlov(v: VBoxContainer, qayta: Callable) -> void:
 	v.add_child(Ui.matn("O'yin o'zi saqlanib boradi. Bu yerda uch alohida nusxa qoldirib, istalgan paytda qaytishingiz mumkin.", ENI, 19))

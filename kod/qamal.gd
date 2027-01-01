@@ -11,9 +11,10 @@ const T := 2.6 # devorning yarim qalinligi (odam bilan)
 const EN := 14.0 # bo'lak eni
 const DAR := 8 # darvoza bo'lagi
 const TESHIK := 2.8 # yoriq va darvozaning yarim eni
-const NARX := {"manjaniq": 90, "narvon": 25}
-const KOP := {"manjaniq": 3, "narvon": 6}
+const NARX := {"manjaniq": 90, "narvon": 25, "taran": 140}
+const KOP := {"manjaniq": 3, "narvon": 6, "taran": 1}
 const OGIR := 9.8
+const YOGOCH := ["manjaniq", "yelka", "narvon", "taran", "bolta"] # hamma o'lkada bir xil
 const JISM := 130
 const OLCHAM := [0.24, 0.4, 0.62, 0.9]
 var j: Node3D # jang.gd
@@ -25,6 +26,8 @@ var eshik: Array[Node3D] = []
 var och_t := 0.0 # ichkaridan darvozani ochish
 var nishon := DAR + 1
 var mashina: Array = [] # [tugun, yelka, vaqt, otildimi]
+var taran: Node3D # qo'chqor: darvozagacha yuradi va uni uradi
+var tar := {"jon": 100.0, "z": 16.0, "f": 0.0, "v": 0.0} # f: zarba fazasi, v: tezligi
 var narvon := 0 # hali qo'yilmagan narvonlar
 var narvonlar: Array = [] # [x, navbat]
 var tosh: Array = [] # uchayotgan: [bosh, tezlik, t, davom, bo'lak yoki -1]
@@ -42,8 +45,8 @@ static func tomon(p: Vector2) -> int: return 1 if p.y > ZD else -1
 
 func _model(n: String, o: Node3D, p := Vector3.ZERO, uz := "") -> MeshInstance3D:
 	var m := MeshInstance3D.new()
-	m.mesh = Yer.mesh_ol(load("res://model/qamal%s_%s.glb" % ["" if n in ["manjaniq", "yelka", "narvon"] else uslub, n]))
-	m.material_override = Dunyo._shahar_mat() if n in ["manjaniq", "yelka", "narvon"] else mat()
+	m.mesh = Yer.mesh_ol(load("res://model/qamal%s_%s.glb" % ["" if n in YOGOCH else uslub, n]))
+	m.material_override = Dunyo._shahar_mat() if n in YOGOCH else mat()
 	m.position = p
 	if uz: # uzoq modeli bilan
 		var q := _model(uz, o, p)
@@ -159,8 +162,14 @@ func _toshlar(n: int) -> MultiMesh:
 	add_child(i)
 	return m
 
-func jihoz(manjaniq: int, narvon_: int) -> void:
+func jihoz(manjaniq: int, narvon_: int, taran_ := 0) -> void:
 	narvon = narvon_
+	if taran_:
+		taran = Node3D.new()
+		add_child(taran)
+		_model("taran", taran)
+		_model("bolta", taran, Vector3(0, 1.72, 0))
+		taran.position = Vector3(0, yer.bal(0, tar.z), tar.z)
 	for i in manjaniq:
 		var n := Node3D.new()
 		var mx: float = [0.0, -13.0, 13.0][i]
@@ -246,6 +255,43 @@ func zarar(i: int, k: float) -> void:
 	elif hol[i] == 0 and jon[i] < 55.0:
 		hol[i] = 1
 		mi[i].mesh = Yer.mesh_ol(load("res://model/qamal%s_devor1.glb" % uslub))
+
+func _taran_yur(dt: float, jangda: bool) -> void: # shortcut: g'ildiraklari aylanmaydi, yaqin kamerada sezilsa alohida model qilinadi
+	if not taran or tar.jon <= 0.0: return
+	var x := taran.position.x
+	var bor: bool = jangda and hol[DAR] != 2
+	var z: float = ZD + 7.4 if hol[DAR] != 2 else ZD + 19.0 # darvoza singach yo'lni bo'shatadi
+	tar.v = move_toward(tar.v, 1.9 if jangda and absf(tar.z - z) > 0.05 else 0.0, dt)
+	tar.z = move_toward(tar.z, z, tar.v * dt)
+	if hol[DAR] == 2: x = move_toward(x, -9.0, tar.v * 0.8 * dt)
+	taran.position = Vector3(x, yer.bal(x, tar.z), tar.z)
+	var b: Node3D = taran.get_child(1)
+	if bor and absf(tar.z - z) < 0.1:
+		var f0: float = tar.f
+		tar.f = fmod(f0 + dt / 2.6, 1.0)
+		b.position.z = 1.3 * smoothstep(0.0, 0.7, tar.f) if tar.f < 0.7 else lerpf(1.3, -1.0, pow((tar.f - 0.7) / 0.12, 2.0)) if tar.f < 0.82 else lerpf(-1.0, 0.0, smoothstep(0.82, 1.0, tar.f))
+		if f0 < 0.82 and tar.f >= 0.82:
+			O.joyda("taran", Vector3(0, 2, ZD), 1.0)
+			j.ktitra = minf(1.0, j.ktitra + clampf(0.6 - Vector2(0, ZD).distance_to(j.tp) / 70.0, 0.0, 0.5))
+			j._tutun(Vector2(0, ZD + 2.0), 0.9)
+			zarar(DAR, 22.0)
+	else: b.position.z = move_toward(b.position.z, 0.0, dt)
+	b.position.y = 1.72 + b.position.z * b.position.z * 0.12 # osma arqon yoyi
+	if bor and tar.z < ZD + 32.0: # devordagilar qaynoq moy va olov tashlaydi: ularni otib tushiring
+		var n := 0
+		for g in j.guruh: if g.ust and g.tomon == 1: n += g.tirik
+		tar.jon -= dt * minf(2.6, n * 0.06)
+		if tar.jon <= 0.0:
+			Yer.alanga(taran, Vector3(0, 2.0, 0), 4.5)
+			yong.append(taran.position + Vector3(0, 2.5, 0))
+			O.joyda("sur", taran.position, 1.0)
+			j.hud.xabar("Qo'chqorimiz yondi! Devordagi kamonchilarni avval otib tushiring.", false)
+
+func taran_chiz(jch: Node3D, kp: Vector3) -> void: # itaruvchi olti kishi
+	if not taran or tar.jon <= 0.0: return
+	for k in 6:
+		var p := Vector2(taran.position.x + (0.72 if k % 2 else -0.72), tar.z - 1.7 + 1.9 * (k / 2))
+		jch.chiz("piyoda0", j.Jangchilar.daraja(p.distance_to(Vector2(kp.x, kp.z))), p.x, yer.bal(p.x, p.y), p.y, 0.0, 1.0, 0.0, 0.0, 0.75 + k * 0.05, fmod(tar.z * 0.63 + k * 0.17, 1.0), minf(1.0, tar.v / 4.4), 0.0, 0.0)
 
 func darvoza_och(sindi: bool) -> void:
 	if hol[DAR] == 2: return
@@ -382,6 +428,7 @@ func yur(dt: float, jangda: bool) -> void:
 	if yong and j.kadr % 12 == 0: # yong'in tutuni
 		var p: Vector3 = yong[(j.kadr / 12) % yong.size()]
 		j.tut.qosh(p + Vector3(0, 3.5, 0), Vector3(0, 2.6, 0), 5.5, 2.5, 8.5, Color(0.2, 0.19, 0.18, 0.5))
+	_taran_yur(dt, jangda)
 	for n: Array in narvonlar: n[1] -= dt
 	for m: Array in mashina:
 		var y: Node3D = m[1]

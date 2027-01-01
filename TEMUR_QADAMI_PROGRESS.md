@@ -269,6 +269,13 @@ To'liq to'plam (yangi `uy` sinovi bilan) xatosiz tugadi, karvon sinovi 14 dan 14
 ## Sinov natijasi (0.25)
 To'liq to'plam xatosiz tugadi. Undan keyin faqat bitta narsa o'zgardi: hamrohlar kutayotgan voqea odamiga joy beradi (`kod/dunyo.gd`); shundan so'ng `hamroh`, `qissa`, `tosiq samarqand` qayta o'tdi. Karvon sinovi 14 dan 14. Yig'ilgan paketdan menyu, saroy va dunyo ochildi. Ot tumshug'i o'tlaganda yerdan ~0,2 m (oldin 1,25 m). Telefonda o'lchanmagan.
 
+## 0.55 (versiya 56)
+- Jang tezligi: askarlar yurishi va chizishga tayyorlanishi orqa ipda (`kod/jang.gd _yur_hamma, _orqaga, _ipga, kut`). Ish faqat `RenderingServer.frame_pre_draw` da boshlanadi, tugma yoki keyingi kadr kelganda kutib olinadi; orqa ip `H.s` ga tegmasin (bo'lmasa o'yin yopilib qoladi). Serverda skript 6,0-6,5 ms dan 3,1 ms ga tushdi. Telefonda o'lchanmagan.
+- Ob-havo: `H.havo(p)` joy va kunga qarab yomg'ir yoki qum bo'roni; dunyo, jang, kamon masofasi, ot, odamlar (`kod/aholi.gd _uyqu`).
+- Qamalda qo'chqor (`asbob/taran.py`, `kod/qamal.gd _taran_yur`), "O'q yomg'iri" (`kod/jang.gd salvo*`), jangni qayta ko'rish (`kod/takror.gd`), 4 kamera (`H.KAM`), yutuqlar (`kod/shaxs.gd yutuqlar`).
+- Xarita ko'rinishi (`kod/xarita.gd`, `shader/xarita.gdshader`); joylar, chegara va yo'llar o'zgarmagan. Kunduzgi yorug'lik (`kod/yer.gd vaqt_qoy`).
+- 30 g'oya ro'yxati to'liq tekshirildi: yo'q bo'lgani faqat yuqoridagilar edi.
+
 ## 0.54 (versiya 55)
 - Shahar uslublari: `kod/dunyo.gd` `USLUB`, `uslub(k)`; modellari `asbob/obida.py` (model/obida_*.glb). Qamalda ham shu uslub (`kod/qamal.gd` `olka`).
 - Binolar (`kod/binolar.gd`): garnizon >= 60 bo'lsa 3 ta, >= 30 bo'lsa 2 ta. G'alaba `tugadi()` bo'lganda. Guruhlar devorning narigi tomoniga `qm.yollar()` bilan, ochilgan joy orqali boradi; yo'l ochilgach devor oldida to'xtamaydi.
