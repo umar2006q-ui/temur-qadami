@@ -1,5 +1,19 @@
 {
  "davlat": {
+  "alaiye": {
+   "hukmdor": "Alaiye beyi",
+   "munosabat": 0.0,
+   "nom": "Alaiye",
+   "rang": "8a9fb8",
+   "xulq": 0.2
+  },
+  "alan": {
+   "hukmdor": "Alan knyazlari",
+   "munosabat": 0.0,
+   "nom": "Alaniya",
+   "rang": "9a9f7a",
+   "xulq": 0.2
+  },
   "apardi": {
    "hukmdor": "Apardi amiri",
    "munosabat": -10.0,
@@ -21,12 +35,47 @@
    "rang": "9c7a4a",
    "xulq": 0.3
   },
+  "avar": {
+   "hukmdor": "Avar nusali",
+   "munosabat": 0.0,
+   "nom": "Avar yurti",
+   "rang": "7f7a9a",
+   "xulq": 0.4
+  },
   "badaxshon": {
    "hukmdor": "Badaxshon shohi",
    "munosabat": 0.0,
    "nom": "Badaxshon",
    "rang": "8c8f9a",
    "xulq": 0.2
+  },
+  "baltiston": {
+   "hukmdor": "Maqpon",
+   "munosabat": 0.0,
+   "nom": "Baltiston",
+   "rang": "aab0b8",
+   "xulq": 0.1
+  },
+  "baluj": {
+   "hukmdor": "Qabila sardorlari",
+   "munosabat": -10.0,
+   "nom": "Baluj qabilalari",
+   "rang": "b8a07a",
+   "xulq": 0.6
+  },
+  "bolgar": {
+   "hukmdor": "Podsho Ivan Aleksandr",
+   "munosabat": 0.0,
+   "nom": "Bolgariya",
+   "rang": "8f5f6a",
+   "xulq": 0.3
+  },
+  "boroldoy": {
+   "hukmdor": "Boroldoy amiri",
+   "munosabat": 0.0,
+   "nom": "Boroldoy tumani",
+   "rang": "7f8f6a",
+   "xulq": 0.5
   },
   "bulgor": {
    "hukmdor": "Bo'lat Temur",
@@ -35,12 +84,26 @@
    "rang": "5f8f6f",
    "xulq": 0.4
   },
+  "buryat": {
+   "hukmdor": "Buryat no'yonlari",
+   "munosabat": 0.0,
+   "nom": "Buryatlar",
+   "rang": "8f7f5f",
+   "xulq": 0.4
+  },
   "buxoro": {
    "hukmdor": "Sadrlar",
    "munosabat": 10.0,
    "nom": "Buxoro sadrlari",
    "rang": "c2a35e",
    "xulq": 0.1
+  },
+  "cherkas": {
+   "hukmdor": "Cherkas knyazlari",
+   "munosabat": 0.0,
+   "nom": "Cherkaslar",
+   "rang": "6f9a5f",
+   "xulq": 0.5
   },
   "chjan": {
    "hukmdor": "Chjan Shichen",
@@ -56,6 +119,13 @@
    "rang": "b5653f",
    "xulq": 0.3
   },
+  "dobruja": {
+   "hukmdor": "Dobrotitsa",
+   "munosabat": 0.0,
+   "nom": "Dobruja",
+   "rang": "6a8f8a",
+   "xulq": 0.3
+  },
   "duglat": {
    "hukmdor": "Dug'lot amiri",
    "munosabat": -20.0,
@@ -69,6 +139,20 @@
    "nom": "Eretna beyligi",
    "rang": "a88d5a",
    "xulq": 0.4
+  },
+  "feodoro": {
+   "hukmdor": "Feodoro knyazi",
+   "munosabat": 0.0,
+   "nom": "Feodoro",
+   "rang": "a06f8f",
+   "xulq": 0.1
+  },
+  "galich": {
+   "hukmdor": "Galich knyazi",
+   "munosabat": 0.0,
+   "nom": "Galich",
+   "rang": "5f7f5f",
+   "xulq": 0.2
   },
   "gansu": {
    "hukmdor": "Yuan noibi",
@@ -91,6 +175,20 @@
    "rang": "8fa05f",
    "xulq": 0.4
   },
+  "gilgit": {
+   "hukmdor": "Traxan rojasi",
+   "munosabat": 0.0,
+   "nom": "Gilgit",
+   "rang": "8a9aaa",
+   "xulq": 0.1
+  },
+  "gilon": {
+   "hukmdor": "Gilon amirlari",
+   "munosabat": 0.0,
+   "nom": "Gilon",
+   "rang": "4f8f7a",
+   "xulq": 0.2
+  },
   "guge": {
    "hukmdor": "Guge podshosi",
    "munosabat": 0.0,
@@ -103,6 +201,20 @@
    "munosabat": 0.0,
    "nom": "Gurjiston",
    "rang": "b8656a",
+   "xulq": 0.3
+  },
+  "gyantse": {
+   "hukmdor": "Gyantse knyazi",
+   "munosabat": 0.0,
+   "nom": "Gyantse",
+   "rang": "b06a5a",
+   "xulq": 0.1
+  },
+  "hamid": {
+   "hukmdor": "Hamid beyi",
+   "munosabat": 0.0,
+   "nom": "Hamid",
+   "rang": "6f8f9f",
    "xulq": 0.3
   },
   "hisor": {
@@ -147,6 +259,13 @@
    "rang": "b07f56",
    "xulq": 0.5
   },
+  "jammu": {
+   "hukmdor": "Jammu rojasi",
+   "munosabat": 0.0,
+   "nom": "Jammu",
+   "rang": "c08a5a",
+   "xulq": 0.3
+  },
   "jandar": {
    "hukmdor": "Boyazid Kotrum",
    "munosabat": 0.0,
@@ -182,12 +301,33 @@
    "rang": "7a8fb8",
    "xulq": 0.1
   },
+  "kipr": {
+   "hukmdor": "Qirol Pyotr",
+   "munosabat": 0.0,
+   "nom": "Kipr qirolligi",
+   "rang": "b8a04a",
+   "xulq": 0.5
+  },
   "kuku": {
    "hukmdor": "Ko'ko Temur",
    "munosabat": -10.0,
    "nom": "Ko'ko Temur",
    "rang": "8f6b3f",
    "xulq": 0.7
+  },
+  "kumaon": {
+   "hukmdor": "Chand rojasi",
+   "munosabat": 0.0,
+   "nom": "Kumaon",
+   "rang": "7aa06a",
+   "xulq": 0.2
+  },
+  "ladak": {
+   "hukmdor": "Ladak podshosi",
+   "munosabat": 0.0,
+   "nom": "Ladak",
+   "rang": "b09a8a",
+   "xulq": 0.1
   },
   "litva": {
    "hukmdor": "Buyuk knyaz Olgerd",
@@ -202,6 +342,34 @@
    "nom": "Livon ordeni",
    "rang": "d0d0c8",
    "xulq": 0.5
+  },
+  "lurkatta": {
+   "hukmdor": "Otabek Pashang",
+   "munosabat": 0.0,
+   "nom": "Katta Lur",
+   "rang": "8f8a5f",
+   "xulq": 0.3
+  },
+  "lurkichik": {
+   "hukmdor": "Otabek Izziddin",
+   "munosabat": 0.0,
+   "nom": "Kichik Lur",
+   "rang": "a07a5f",
+   "xulq": 0.4
+  },
+  "mamay": {
+   "hukmdor": "Bek Mamay",
+   "munosabat": -10.0,
+   "nom": "Mamay O'rdasi",
+   "rang": "b8904a",
+   "xulq": 0.8
+  },
+  "menteshe": {
+   "hukmdor": "Menteshe beyi",
+   "munosabat": 0.0,
+   "nom": "Menteshe",
+   "rang": "7fa88a",
+   "xulq": 0.3
   },
   "min": {
    "hukmdor": "Chju Yuanchjan",
@@ -224,6 +392,20 @@
    "rang": "7fa58a",
    "xulq": 0.9
   },
+  "moldaviya": {
+   "hukmdor": "Voyevoda Bogdan",
+   "munosabat": 0.0,
+   "nom": "Moldaviya",
+   "rang": "6f7faf",
+   "xulq": 0.5
+  },
+  "mordva": {
+   "hukmdor": "Mordva beklari",
+   "munosabat": 0.0,
+   "nom": "Mordva",
+   "rang": "6a8a5a",
+   "xulq": 0.4
+  },
   "moskva": {
    "hukmdor": "Knyaz Dmitriy",
    "munosabat": 0.0,
@@ -238,6 +420,13 @@
    "rang": "5f8a6a",
    "xulq": 0.2
   },
+  "murom": {
+   "hukmdor": "Murom knyazi",
+   "munosabat": 0.0,
+   "nom": "Murom",
+   "rang": "7f8a9f",
+   "xulq": 0.2
+  },
   "muzaffar": {
    "hukmdor": "Shoh Shujo",
    "munosabat": 0.0,
@@ -245,12 +434,47 @@
    "rang": "b07a8a",
    "xulq": 0.4
   },
+  "nagarkot": {
+   "hukmdor": "Roja Rup Chand",
+   "munosabat": 0.0,
+   "nom": "Nagarkot",
+   "rang": "c0704f",
+   "xulq": 0.4
+  },
+  "narim": {
+   "hukmdor": "Selkup knyazi",
+   "munosabat": 0.0,
+   "nom": "Narim",
+   "rang": "7f9a8f",
+   "xulq": 0.2
+  },
+  "nikudar": {
+   "hukmdor": "Nikudar beklari",
+   "munosabat": -20.0,
+   "nom": "Nikudariylar",
+   "rang": "a8805a",
+   "xulq": 0.8
+  },
   "novgorod": {
    "hukmdor": "Xalq yig'ini",
    "munosabat": 10.0,
    "nom": "Novgorod",
    "rang": "5f7fa8",
    "xulq": 0.2
+  },
+  "novosil": {
+   "hukmdor": "Knyaz Roman",
+   "munosabat": 0.0,
+   "nom": "Novosil",
+   "rang": "9f8a6f",
+   "xulq": 0.2
+  },
+  "noxochu": {
+   "hukmdor": "Naxachu",
+   "munosabat": -10.0,
+   "nom": "Naxachu",
+   "rang": "a88a3f",
+   "xulq": 0.6
   },
   "oltin": {
    "hukmdor": "Saroy xonlari",
@@ -286,6 +510,13 @@
    "nom": "Oyrotlar",
    "rang": "6f7f9a",
    "xulq": 0.8
+  },
+  "pelim": {
+   "hukmdor": "Mansi knyazi",
+   "munosabat": 0.0,
+   "nom": "Pelim",
+   "rang": "6f8f9a",
+   "xulq": 0.3
   },
   "pskov": {
    "hukmdor": "Xalq yig'ini",
@@ -329,6 +560,13 @@
    "rang": "8aa06f",
    "xulq": 0.3
   },
+  "ramazon": {
+   "hukmdor": "Ramazon beyi",
+   "munosabat": 0.0,
+   "nom": "Ramazon beyligi",
+   "rang": "9f6f4f",
+   "xulq": 0.5
+  },
   "ritsar": {
    "hukmdor": "Buyuk magistr",
    "munosabat": -20.0,
@@ -336,12 +574,33 @@
    "rang": "b04a4a",
    "xulq": 0.4
   },
+  "rostov": {
+   "hukmdor": "Knyaz Konstantin",
+   "munosabat": 0.0,
+   "nom": "Rostov",
+   "rang": "a0805f",
+   "xulq": 0.1
+  },
+  "rustamdor": {
+   "hukmdor": "Rustamdor maligi",
+   "munosabat": 0.0,
+   "nom": "Rustamdor",
+   "rang": "7a7f6a",
+   "xulq": 0.3
+  },
   "ryazan": {
    "hukmdor": "Knyaz Oleg",
    "munosabat": 0.0,
    "nom": "Ryazan",
    "rang": "a8674a",
    "xulq": 0.4
+  },
+  "safaviya": {
+   "hukmdor": "Shayx Sadriddin",
+   "munosabat": 20.0,
+   "nom": "Ardabil shayxlari",
+   "rang": "5f9f7f",
+   "xulq": 0.0
   },
   "sakya": {
    "hukmdor": "Sakya lamalari",
@@ -357,12 +616,26 @@
    "rang": "7d6a9c",
    "xulq": 0.4
   },
+  "saruhan": {
+   "hukmdor": "Is'hoq bek",
+   "munosabat": 0.0,
+   "nom": "Saruhan",
+   "rang": "a8925f",
+   "xulq": 0.3
+  },
   "seyiston": {
    "hukmdor": "Seyiston maligi",
    "munosabat": 0.0,
    "nom": "Seyiston",
    "rang": "bf8f7a",
    "xulq": 0.5
+  },
+  "shakki": {
+   "hukmdor": "Shakki hokimi",
+   "munosabat": 0.0,
+   "nom": "Shakki",
+   "rang": "a89f5a",
+   "xulq": 0.2
   },
   "shensi": {
    "hukmdor": "Li Sitsi",
@@ -385,12 +658,26 @@
    "rang": "7a9aa0",
    "xulq": 0.4
   },
+  "sirmur": {
+   "hukmdor": "Sirmur rojasi",
+   "munosabat": 0.0,
+   "nom": "Sirmur",
+   "rang": "a08a4a",
+   "xulq": 0.2
+  },
   "smolensk": {
    "hukmdor": "Knyaz Svyatoslav",
    "munosabat": 0.0,
    "nom": "Smolensk",
    "rang": "7f6f8f",
    "xulq": 0.3
+  },
+  "sun": {
+   "hukmdor": "Xan Liner",
+   "munosabat": 0.0,
+   "nom": "Qizil sallalilar",
+   "rang": "c05a4a",
+   "xulq": 0.7
   },
   "suzdal": {
    "hukmdor": "Knyaz Dmitriy Konstantinovich",
@@ -399,12 +686,26 @@
    "rang": "b07a52",
    "xulq": 0.3
   },
+  "svot": {
+   "hukmdor": "Jahongiriy sultoni",
+   "munosabat": 0.0,
+   "nom": "Svot",
+   "rang": "8fb07a",
+   "xulq": 0.2
+  },
   "sya": {
    "hukmdor": "Min Yuychjen",
    "munosabat": 0.0,
    "nom": "Sya",
    "rang": "6a9a6a",
    "xulq": 0.4
+  },
+  "teke": {
+   "hukmdor": "Teke beyi",
+   "munosabat": 0.0,
+   "nom": "Teke",
+   "rang": "b0846a",
+   "xulq": 0.3
   },
   "temur": {
    "hukmdor": "Siz",
@@ -426,6 +727,13 @@
    "nom": "Tibet",
    "rang": "a0524a",
    "xulq": 0.2
+  },
+  "tojiddin": {
+   "hukmdor": "Tojiddin bek",
+   "munosabat": 0.0,
+   "nom": "Tojiddin beyligi",
+   "rang": "7a8a5f",
+   "xulq": 0.4
   },
   "trabzon": {
    "hukmdor": "Imperator Aleksiy",
@@ -455,6 +763,13 @@
    "rang": "a84a44",
    "xulq": 0.7
   },
+  "valaxiya": {
+   "hukmdor": "Voyevoda Nikolay Aleksandr",
+   "munosabat": 0.0,
+   "nom": "Valaxiya",
+   "rang": "a8705f",
+   "xulq": 0.4
+  },
   "vali": {
    "hukmdor": "Amir Vali",
    "munosabat": -10.0,
@@ -469,6 +784,20 @@
    "rang": "7f5f9f",
    "xulq": 0.1
   },
+  "xan": {
+   "hukmdor": "Chen Yulyan",
+   "munosabat": 0.0,
+   "nom": "Chen Yulyan yurti",
+   "rang": "4f7f9f",
+   "xulq": 0.9
+  },
+  "xasa": {
+   "hukmdor": "Xasa podshosi",
+   "munosabat": 0.0,
+   "nom": "Xasa podsholigi",
+   "rang": "9a7f9a",
+   "xulq": 0.2
+  },
   "xorazm": {
    "hukmdor": "Husayn So'fi",
    "munosabat": 0.0,
@@ -482,6 +811,13 @@
    "nom": "Xuttalon",
    "rang": "b98a4e",
    "xulq": 0.4
+  },
+  "yaroslavl": {
+   "hukmdor": "Yaroslavl knyazi",
+   "munosabat": 0.0,
+   "nom": "Yaroslavl",
+   "rang": "8a5f4f",
+   "xulq": 0.2
   },
   "yelets": {
    "hukmdor": "Yelets knyazi",
@@ -506,19 +842,43 @@
   }
  },
  "fayl": {
-  "malumot/bal.bin": "9b22730272c7b11eab85b4229a6a5526c2bb375195c1cb1d496d7cf66dff0b55",
-  "malumot/joylar.json": "19ccaa3df10dc610c5f2010302ff1ee4288d7f1b6185d49a671821fd96db8e93",
+  "malumot/bal.bin": "ced164a9c3fd00ef4b02c5f5f98ab148af8c228a4a6c516f0b8aff18173910d2",
+  "malumot/joylar.json": "98518da9089319b30ca555f6c2596215b36dc4d4014d93f728822f00c33e9672",
   "malumot/mahalla.json": "68d3226e7423e0dee46d9fc9096dcf07f8102daaaa363cbd910fa80e517a1e0a",
-  "malumot/orm.bin": "544c97a1639caf1ff4323d32926502572e3ebde009e096ac0463ee110d07eab5",
-  "malumot/tur.bin": "ba5c80bd4ff677e988cb097d228d7d687ba836bbd8dabb737e4996b2ef06d73c",
+  "malumot/orm.bin": "732ea29ceb19fe599c1c75073535722b8df95180c41ec233eafcc649f5818e0f",
+  "malumot/tur.bin": "bfe6e9d6537a9fd5399a965aa2ffc4720fc5c5566c7db5adcdef4bbeab328e22",
   "rasm/dala.png": "a1dd7692eebd05a806c3a6157ba7573c47f433635f25e49595cd89e1fc2b2598",
-  "rasm/dunyo_m.png": "ac807d18786574ed1b845dc277319e92d99db7128e22be641c6cc55bd0039d4a",
-  "rasm/dunyo_n.png": "437ae958ed8c8165ef3250b4615c6ea37123761bdf23b9109578e7490b0f3bc0",
+  "rasm/dunyo_m.png": "e10e5ed42965bad38ac3afe06e58eed9587a2054c55a6635fe23712bed171780",
+  "rasm/dunyo_n.png": "dfc6703afdb9136b3dffa31a3710ff57dd0ca359075fbbae83195a07cd22bbbb",
   "rasm/dunyo_r.jpg": "1bfc68e460dcfd3acb8e7c63c9962942a761915dc800622896345fcef5430534",
-  "rasm/dunyo_x.jpg": "22f2f87cd1ed5a3bdcb4ac36ebc7e130974b3cc8b826ff6ccab2c9e1b7c9fcf7",
-  "rasm/viloyat.png": "fc303297a78d3916cc6317129fa8a454dafe81605593463b3f6efecb92c70cd9"
+  "rasm/dunyo_x.jpg": "90515ef6194c7873e6242396cbe3f6173695ccdfec90146bdba11812aef54807",
+  "rasm/viloyat.png": "a7853b432c48893a33b9c874ae6babe5500efb56c07e8dcc1fc12c2a5d17abdb"
  },
  "joy": {
+  "adana": [
+   "Adana",
+   [
+    35.32,
+    36.98
+   ],
+   "ramazon",
+   "qala",
+   -9367.5,
+   497.5,
+   1.131,
+   3.0344,
+   "(-9360.76, 434.86)",
+   [
+    [
+     "sis",
+     355.78000000000003
+    ],
+    [
+     "korikos",
+     1132.58
+    ]
+   ]
+  ],
   "adirna": [
    "Adirna",
    [
@@ -540,6 +900,90 @@
     [
      "oqkirmon",
      2492.09
+    ],
+    [
+     "anhialo",
+     468.73
+    ]
+   ]
+  ],
+  "alaiye": [
+   "Alaiye",
+   [
+    32.1,
+    36.65
+   ],
+   "alaiye",
+   "qala",
+   -10317.5,
+   482.5,
+   58.402,
+   3.0300000000000002,
+   "(-10310.49, 419.89)",
+   [
+    [
+     "larende",
+     527.65
+    ],
+    [
+     "antaliya",
+     959.69
+    ]
+   ]
+  ],
+  "alan": [
+   "Darialon",
+   [
+    44.55,
+    43.15
+   ],
+   "alan",
+   "qala",
+   -6217.5,
+   -2202.5,
+   18.990000000000002,
+   -2.301,
+   "(-6264.44, -2244.52)",
+   [
+    [
+     "majar",
+     747.27
+    ],
+    [
+     "tiflis",
+     804.4300000000001
+    ],
+    [
+     "kutaisi",
+     1253.77
+    ],
+    [
+     "xunzax",
+     1238.53
+    ]
+   ]
+  ],
+  "amasya": [
+   "Amasya",
+   [
+    35.7,
+    40.62
+   ],
+   "eretna",
+   "shahar",
+   -9212.5,
+   -1092.5,
+   24.322,
+   0.8604,
+   "(-9151.85, -1040.33)",
+   [
+    [
+     "niksar",
+     491.45
+    ],
+    [
+     "sinop",
+     520.87
     ]
    ]
   ],
@@ -568,6 +1012,10 @@
     [
      "qashqar",
      1706.3
+    ],
+    [
+     "uzgand",
+     353.48
     ]
    ]
   ],
@@ -596,6 +1044,98 @@
     [
      "marv",
      1088.81
+    ],
+    [
+     "maymana",
+     751.17
+    ],
+    [
+     "qarshi",
+     1922.7
+    ]
+   ]
+  ],
+  "anfen": [
+   "Anfen",
+   [
+    116.78,
+    32.57
+   ],
+   "sun",
+   "shahar",
+   18117.5,
+   2167.5,
+   0.611,
+   2.5019,
+   "(18168.84, 2098.5)",
+   [
+    [
+     "syujou",
+     615.83
+    ],
+    [
+     "intyan",
+     904.94
+    ],
+    [
+     "uchan",
+     1361.3600000000001
+    ]
+   ]
+  ],
+  "angara": [
+   "Angara bo'yi",
+   [
+    104.3,
+    52.5
+   ],
+   "buryat",
+   "orda",
+   13932.5,
+   -6202.5,
+   15.296000000000001,
+   -0.8026000000000001,
+   "(13887.91, -6159.42)",
+   [
+    [
+     "xori",
+     2556.07
+    ],
+    [
+     "qoraqurum",
+     3077.55
+    ],
+    [
+     "kem",
+     8658.630000000001
+    ]
+   ]
+  ],
+  "anhialo": [
+   "Anhialo",
+   [
+    27.6,
+    42.56
+   ],
+   "bolgar",
+   "qala",
+   -12032.5,
+   -1882.5,
+   3.214,
+   0.2303,
+   "(-12018.12, -1821.16)",
+   [
+    [
+     "adirna",
+     468.73
+    ],
+    [
+     "kaliakra",
+     734.0500000000001
+    ],
+    [
+     "kostantiniya",
+     896.74
     ]
    ]
   ],
@@ -628,6 +1168,70 @@
     [
      "qaysariya",
      1191.71
+    ]
+   ]
+  ],
+  "antaliya": [
+   "Antaliya",
+   [
+    30.7,
+    36.95
+   ],
+   "teke",
+   "shahar",
+   -10832.5,
+   407.5,
+   6.375,
+   -3.0978000000000003,
+   "(-10836.0, 327.58)",
+   [
+    [
+     "egirdir",
+     363.87
+    ],
+    [
+     "alaiye",
+     959.69
+    ],
+    [
+     "milas",
+     1630.98
+    ]
+   ]
+  ],
+  "ardabil": [
+   "Ardabil",
+   [
+    48.3,
+    38.25
+   ],
+   "safaviya",
+   "shahar",
+   -4932.5,
+   -127.5,
+   47.962,
+   -0.2194,
+   "(-4949.91, -49.42)",
+   [
+    [
+     "fuman",
+     1758.03
+    ],
+    [
+     "tabriz",
+     1222.19
+    ],
+    [
+     "shamaxi",
+     1517.57
+    ],
+    [
+     "boku",
+     1845.47
+    ],
+    [
+     "ganja",
+     1710.99
     ]
    ]
   ],
@@ -676,6 +1280,10 @@
     [
      "tiflis",
      2991.92
+    ],
+    [
+     "naxchivon",
+     1135.34
     ]
    ]
   ],
@@ -731,6 +1339,38 @@
     ]
    ]
   ],
+  "atbosh": [
+   "Otboshi",
+   [
+    75.8,
+    41.17
+   ],
+   "mogul",
+   "qala",
+   4312.5,
+   -1377.5,
+   73.131,
+   1.6501000000000001,
+   "(4375.3, -1382.49)",
+   [
+    [
+     "issiqkol",
+     618.5500000000001
+    ],
+    [
+     "bolosogun",
+     877.1800000000001
+    ],
+    [
+     "qashqar",
+     1075.3
+    ],
+    [
+     "uzgand",
+     1437.68
+    ]
+   ]
+  ],
   "ayosuluq": [
    "Ayosuluq",
    [
@@ -752,6 +1392,14 @@
     [
      "bursa",
      980.46
+    ],
+    [
+     "milas",
+     1152.6200000000001
+    ],
+    [
+     "oqhisor",
+     370.46
     ]
    ]
   ],
@@ -780,6 +1428,18 @@
     [
      "yelets",
      2515.93
+    ],
+    [
+     "kremuk",
+     1000.16
+    ],
+    [
+     "don",
+     1526.01
+    ],
+    [
+     "mamay",
+     1654.95
     ]
    ]
   ],
@@ -808,6 +1468,10 @@
     [
      "kashmir",
      3517.9300000000003
+    ],
+    [
+     "mingora",
+     3049.84
     ]
    ]
   ],
@@ -836,6 +1500,10 @@
     [
      "hamadon",
      1533.81
+    ],
+    [
+     "xurramobod",
+     1685.8600000000001
     ]
    ]
   ],
@@ -864,6 +1532,38 @@
     [
      "kobul",
      3491.61
+    ],
+    [
+     "bomiyon",
+     3060.53
+    ]
+   ]
+  ],
+  "bam": [
+   "Bam",
+   [
+    58.36,
+    29.15
+   ],
+   "muzaffar",
+   "qala",
+   -1512.5,
+   3807.5,
+   30.811,
+   3.1058000000000003,
+   "(-1510.24, 3744.54)",
+   [
+    [
+     "kirmon",
+     1010.26
+    ],
+    [
+     "hurmuz",
+     1895.18
+    ],
+    [
+     "zaranj",
+     2022.0900000000001
     ]
    ]
   ],
@@ -888,6 +1588,30 @@
     [
      "tom",
      2211.21
+    ],
+    [
+     "narim",
+     3383.42
+    ]
+   ]
+  ],
+  "barguzin": [
+   "Barguzin",
+   [
+    109.6,
+    53.7
+   ],
+   "buryat",
+   "orda",
+   15802.5,
+   -6687.5,
+   21.531,
+   0.1618,
+   "(15812.49, -6626.31)",
+   [
+    [
+     "xori",
+     1350.04
     ]
    ]
   ],
@@ -916,6 +1640,38 @@
     [
      "isfahon",
      4515.51
+    ],
+    [
+     "shustar",
+     1085.8600000000001
+    ]
+   ]
+  ],
+  "beljamen": [
+   "Beljamen",
+   [
+    45.0,
+    49.2
+   ],
+   "oltin",
+   "qala",
+   -5997.5,
+   -4777.5,
+   0.131,
+   2.3662,
+   "(-5953.4, -4822.49)",
+   [
+    [
+     "ukek",
+     1063.64
+    ],
+    [
+     "saroy",
+     1820.3500000000001
+    ],
+    [
+     "don",
+     1386.1000000000001
     ]
    ]
   ],
@@ -947,6 +1703,34 @@
     ]
    ]
   ],
+  "bhatner": [
+   "Bhatner",
+   [
+    74.3,
+    29.58
+   ],
+   "dehli",
+   "qala",
+   3812.5,
+   3592.5,
+   5.891,
+   0.8261000000000001,
+   "(3858.82, 3635.2)",
+   [
+    [
+     "hisorf",
+     506.88
+    ],
+    [
+     "lohur",
+     989.89
+    ],
+    [
+     "multon",
+     2063.05
+    ]
+   ]
+  ],
   "bianlyan": [
    "Bianlyan",
    [
@@ -968,6 +1752,10 @@
     [
      "tszinan",
      1335.99
+    ],
+    [
+     "syujou",
+     1072.45
     ]
    ]
   ],
@@ -988,6 +1776,66 @@
     [
      "shamaxi",
      325.32
+    ],
+    [
+     "ardabil",
+     1845.47
+    ]
+   ]
+  ],
+  "bolosogun": [
+   "Bolosog'un",
+   [
+    75.25,
+    42.75
+   ],
+   "mogul",
+   "xaroba",
+   4132.5,
+   -2062.5,
+   36.162,
+   1.4500000000000002,
+   "(4194.05, -2055.03)",
+   [
+    [
+     "issiqkol",
+     1488.91
+    ],
+    [
+     "atbosh",
+     877.1800000000001
+    ]
+   ]
+  ],
+  "bomiyon": [
+   "Bomiyon",
+   [
+    67.82,
+    34.83
+   ],
+   "husayn2",
+   "qala",
+   1632.5,
+   1357.5,
+   91.60600000000001,
+   1.8441,
+   "(1693.16, 1340.49)",
+   [
+    [
+     "kobul",
+     704.78
+    ],
+    [
+     "gur",
+     888.59
+    ],
+    [
+     "balx",
+     3060.53
+    ],
+    [
+     "qunduz",
+     2316.56
     ]
    ]
   ],
@@ -1079,6 +1927,34 @@
     ]
    ]
   ],
+  "brailov": [
+   "Brailov",
+   [
+    27.9,
+    45.27
+   ],
+   "valaxiya",
+   "shahar",
+   -11892.5,
+   -3127.5,
+   0.971,
+   -2.7510000000000003,
+   "(-11922.96, -3201.47)",
+   [
+    [
+     "yash",
+     791.6800000000001
+    ],
+    [
+     "kaliakra",
+     1345.13
+    ],
+    [
+     "oqkirmon",
+     1035.34
+    ]
+   ]
+  ],
   "bryansk": [
    "Bryansk",
    [
@@ -1104,6 +1980,18 @@
     [
      "yelets",
      1452.09
+    ],
+    [
+     "putivl",
+     966.48
+    ],
+    [
+     "novosil",
+     1135.73
+    ],
+    [
+     "vyazma",
+     1013.5400000000001
     ]
    ]
   ],
@@ -1136,6 +2024,10 @@
     [
      "muxshi",
      3258.75
+    ],
+    [
+     "mordva",
+     3446.03
     ]
    ]
   ],
@@ -1168,6 +2060,42 @@
     [
      "ayosuluq",
      980.46
+    ],
+    [
+     "oqhisor",
+     597.63
+    ]
+   ]
+  ],
+  "bust": [
+   "Bust",
+   [
+    64.4,
+    31.6
+   ],
+   "nikudar",
+   "orda",
+   607.5,
+   2712.5,
+   27.188,
+   1.3105,
+   "(667.41, 2728.46)",
+   [
+    [
+     "qandahor",
+     309.22
+    ],
+    [
+     "faroh",
+     1653.77
+    ],
+    [
+     "zaranj",
+     999.89
+    ],
+    [
+     "gur",
+     3727.21
     ]
    ]
   ],
@@ -1200,6 +2128,14 @@
     [
      "xeva",
      1770.75
+    ],
+    [
+     "omul",
+     406.02
+    ],
+    [
+     "nurota",
+     1102.0
     ]
    ]
   ],
@@ -1228,6 +2164,38 @@
     [
      "sinin",
      3000.83
+    ],
+    [
+     "derge",
+     715.04
+    ]
+   ]
+  ],
+  "champavat": [
+   "Champavat",
+   [
+    80.1,
+    29.35
+   ],
+   "kumaon",
+   "qala",
+   5742.5,
+   3622.5,
+   40.807,
+   1.0385,
+   "(5796.78, 3654.47)",
+   [
+    [
+     "jumla",
+     766.58
+    ],
+    [
+     "guge",
+     1960.55
+    ],
+    [
+     "dehli",
+     1545.88
     ]
    ]
   ],
@@ -1264,6 +2232,10 @@
     [
      "chendu",
      3320.92
+    ],
+    [
+     "xanchjun",
+     1387.43
     ]
    ]
   ],
@@ -1296,6 +2268,10 @@
     [
      "nagchu",
      4653.13
+    ],
+    [
+     "keriya",
+     2072.66
     ]
    ]
   ],
@@ -1324,6 +2300,10 @@
     [
      "chanan",
      3320.92
+    ],
+    [
+     "sunpan",
+     934.4300000000001
     ]
    ]
   ],
@@ -1356,6 +2336,14 @@
     [
      "minsk",
      3115.62
+    ],
+    [
+     "putivl",
+     1151.92
+    ],
+    [
+     "turov",
+     1873.69
     ]
    ]
   ],
@@ -1380,6 +2368,10 @@
     [
      "tobol",
      1875.08
+    ],
+    [
+     "pelim",
+     1540.5900000000001
     ]
    ]
   ],
@@ -1408,6 +2400,34 @@
     [
      "syanyan",
      4467.08
+    ],
+    [
+     "tszyanlin",
+     5560.4400000000005
+    ]
+   ]
+  ],
+  "danin": [
+   "Danin",
+   [
+    119.0,
+    41.6
+   ],
+   "noxochu",
+   "shahar",
+   18892.5,
+   -1537.5,
+   20.692,
+   -2.3562000000000003,
+   "(18831.69, -1598.31)",
+   [
+    [
+     "shangdu",
+     1409.89
+    ],
+    [
+     "xonbaliq",
+     2070.32
     ]
    ]
   ],
@@ -1436,6 +2456,38 @@
     [
      "hojitarxon",
      5369.71
+    ],
+    [
+     "shakki",
+     1607.29
+    ],
+    [
+     "xunzax",
+     740.09
+    ]
+   ]
+  ],
+  "darob": [
+   "Dorobgird",
+   [
+    54.5,
+    28.85
+   ],
+   "muzaffar",
+   "qala",
+   -2907.5,
+   3972.5,
+   38.914,
+   2.1222000000000003,
+   "(-2853.84, 3939.49)",
+   [
+    [
+     "hurmuz",
+     1026.3600000000001
+    ],
+    [
+     "sheroz",
+     1554.18
     ]
    ]
   ],
@@ -1464,6 +2516,10 @@
     [
      "tobol",
      2993.7400000000002
+    ],
+    [
+     "jand",
+     1807.15
     ]
    ]
   ],
@@ -1516,6 +2572,46 @@
     [
      "guge",
      1708.47
+    ],
+    [
+     "hisorf",
+     571.46
+    ],
+    [
+     "nahan",
+     830.28
+    ],
+    [
+     "champavat",
+     1545.88
+    ]
+   ]
+  ],
+  "derge": [
+   "Derge",
+   [
+    98.58,
+    31.85
+   ],
+   "tibet",
+   "orda",
+   12067.5,
+   2637.5,
+   126.616,
+   -2.6097,
+   "(12036.05, 2584.07)",
+   [
+    [
+     "chamdo",
+     715.04
+    ],
+    [
+     "sunpan",
+     2881.35
+    ],
+    [
+     "qaydam",
+     3312.03
     ]
    ]
   ],
@@ -1536,6 +2632,10 @@
     [
      "pskov",
      678.17
+    ],
+    [
+     "narva",
+     1378.79
     ]
    ]
   ],
@@ -1623,6 +2723,34 @@
     ]
    ]
   ],
+  "don": [
+   "Don o'rdasi",
+   [
+    41.3,
+    49.5
+   ],
+   "mamay",
+   "orda",
+   -7307.5,
+   -4882.5,
+   5.216,
+   -1.2466000000000002,
+   "(-7366.27, -4862.75)",
+   [
+    [
+     "azoq",
+     1526.01
+    ],
+    [
+     "beljamen",
+     1386.1000000000001
+    ],
+    [
+     "yelets",
+     2993.4700000000003
+    ]
+   ]
+  ],
   "dunxuan": [
    "Dunxuan",
    [
@@ -1648,6 +2776,42 @@
     [
      "lop",
      4242.18
+    ],
+    [
+     "qaydam",
+     5548.59
+    ]
+   ]
+  ],
+  "egirdir": [
+   "Egirdir",
+   [
+    30.85,
+    37.87
+   ],
+   "hamid",
+   "qala",
+   -10832.5,
+   32.5,
+   37.887,
+   0.032,
+   "(-10830.49, 95.47)",
+   [
+    [
+     "antaliya",
+     363.87
+    ],
+    [
+     "konya",
+     927.8000000000001
+    ],
+    [
+     "kutohiya",
+     1149.71
+    ],
+    [
+     "milas",
+     1370.05
     ]
    ]
   ],
@@ -1712,6 +2876,10 @@
     [
      "irtish",
      3570.01
+    ],
+    [
+     "qoyliq",
+     1117.07
     ]
    ]
   ],
@@ -1747,6 +2915,82 @@
     ]
    ]
   ],
+  "faroh": [
+   "Faroh",
+   [
+    62.11,
+    32.5
+   ],
+   "kart",
+   "qala",
+   -257.5,
+   2352.5,
+   22.731,
+   -0.7954,
+   "(-302.49, 2396.6)",
+   [
+    [
+     "zaranj",
+     683.21
+    ],
+    [
+     "hirot",
+     1205.98
+    ],
+    [
+     "bust",
+     1653.77
+    ]
+   ]
+  ],
+  "fuman": [
+   "Fuman",
+   [
+    49.3,
+    37.2
+   ],
+   "gilon",
+   "qala",
+   -4592.5,
+   332.5,
+   7.335,
+   0.37110000000000004,
+   "(-4569.65, 391.21)",
+   [
+    [
+     "sultoniya",
+     724.83
+    ],
+    [
+     "ardabil",
+     1758.03
+    ]
+   ]
+  ],
+  "galich": [
+   "Galich",
+   [
+    42.35,
+    58.38
+   ],
+   "galich",
+   "qala",
+   -6957.5,
+   -8702.5,
+   5.371,
+   -0.41540000000000005,
+   "(-6989.78, -8629.3)",
+   [
+    [
+     "kostroma",
+     775.12
+    ],
+    [
+     "nijniy",
+     1561.89
+    ]
+   ]
+  ],
   "ganchjou": [
    "Ganchjou",
    [
@@ -1772,6 +3016,46 @@
     [
      "dunxuan",
      2282.88
+    ],
+    [
+     "qaydam",
+     3280.4900000000002
+    ]
+   ]
+  ],
+  "ganja": [
+   "Ganja",
+   [
+    46.37,
+    40.58
+   ],
+   "jaloiriy",
+   "shahar",
+   -5432.5,
+   -1037.5,
+   12.326,
+   -3.096,
+   "(-5436.15, -1117.42)",
+   [
+    [
+     "shakki",
+     311.42
+    ],
+    [
+     "shamaxi",
+     803.5600000000001
+    ],
+    [
+     "naxchivon",
+     2615.66
+    ],
+    [
+     "tiflis",
+     970.61
+    ],
+    [
+     "ardabil",
+     1710.99
     ]
    ]
   ],
@@ -1827,6 +3111,34 @@
     ]
    ]
   ],
+  "gilgit": [
+   "Gilgit",
+   [
+    74.3,
+    35.92
+   ],
+   "gilgit",
+   "qala",
+   3807.5,
+   867.5,
+   82.859,
+   0.7981,
+   "(3852.61, 911.48)",
+   [
+    [
+     "skardu",
+     631.26
+    ],
+    [
+     "mingora",
+     1868.77
+    ],
+    [
+     "yorkand",
+     2507.98
+    ]
+   ]
+  ],
   "guge": [
    "Guge",
    [
@@ -1848,6 +3160,70 @@
     [
      "sakya",
      3362.51
+    ],
+    [
+     "champavat",
+     1960.55
+    ],
+    [
+     "nahan",
+     1668.8400000000001
+    ]
+   ]
+  ],
+  "gur": [
+   "G'ur",
+   [
+    65.25,
+    34.52
+   ],
+   "kart",
+   "qala",
+   772.5,
+   1407.5,
+   79.767,
+   2.4944,
+   "(810.48, 1357.24)",
+   [
+    [
+     "maymana",
+     830.5
+    ],
+    [
+     "bomiyon",
+     888.59
+    ],
+    [
+     "hirot",
+     2166.2
+    ],
+    [
+     "bust",
+     3727.21
+    ]
+   ]
+  ],
+  "gyantse": [
+   "Gyantse",
+   [
+    89.6,
+    28.95
+   ],
+   "gyantse",
+   "qala",
+   8962.5,
+   3882.5,
+   122.81,
+   -2.2708,
+   "(8914.319, 3841.91)",
+   [
+    [
+     "sakya",
+     601.53
+    ],
+    [
+     "lxasa",
+     991.85
     ]
    ]
   ],
@@ -1904,6 +3280,14 @@
     [
      "bagdod",
      1533.81
+    ],
+    [
+     "qazvin",
+     583.39
+    ],
+    [
+     "xurramobod",
+     972.6700000000001
     ]
    ]
   ],
@@ -1928,6 +3312,14 @@
     [
      "basra",
      1433.58
+    ],
+    [
+     "xurramobod",
+     2018.95
+    ],
+    [
+     "shustar",
+     2522.9900000000002
     ]
    ]
   ],
@@ -1984,6 +3376,22 @@
     [
      "zaranj",
      1587.4
+    ],
+    [
+     "faroh",
+     1205.98
+    ],
+    [
+     "qoyin",
+     1360.77
+    ],
+    [
+     "maymana",
+     1330.98
+    ],
+    [
+     "gur",
+     2166.2
     ]
    ]
   ],
@@ -2016,6 +3424,30 @@
     [
      "soliqchi",
      2134.09
+    ]
+   ]
+  ],
+  "hisorf": [
+   "Hisori Feruza",
+   [
+    75.72,
+    29.15
+   ],
+   "dehli",
+   "shahar",
+   4232.5,
+   3887.5,
+   6.251,
+   1.7890000000000001,
+   "(4310.6, 3870.18)",
+   [
+    [
+     "dehli",
+     571.46
+    ],
+    [
+     "bhatner",
+     506.88
     ]
    ]
   ],
@@ -2072,6 +3504,38 @@
     [
      "sheroz",
      1629.51
+    ],
+    [
+     "darob",
+     1026.3600000000001
+    ],
+    [
+     "bam",
+     1895.18
+    ]
+   ]
+  ],
+  "idu": [
+   "Idu",
+   [
+    118.4,
+    36.68
+   ],
+   "sun",
+   "shahar",
+   18737.5,
+   562.5,
+   3.69,
+   -2.2682,
+   "(18671.58, 507.27)",
+   [
+    [
+     "tszinan",
+     869.78
+    ],
+    [
+     "syujou",
+     1167.15
     ]
    ]
   ],
@@ -2120,6 +3584,18 @@
     [
      "uchan",
      1789.27
+    ],
+    [
+     "yanchjou",
+     530.51
+    ],
+    [
+     "anfen",
+     904.94
+    ],
+    [
+     "tszyanchjou",
+     2340.64
     ]
    ]
   ],
@@ -2152,6 +3628,10 @@
     [
      "emil",
      3570.01
+    ],
+    [
+     "qoyliq",
+     3980.54
     ]
    ]
   ],
@@ -2180,6 +3660,14 @@
     [
      "basra",
      4515.51
+    ],
+    [
+     "izaj",
+     1248.41
+    ],
+    [
+     "qum",
+     1283.89
     ]
    ]
   ],
@@ -2244,6 +3732,42 @@
     [
      "oqsu",
      1702.29
+    ],
+    [
+     "atbosh",
+     618.5500000000001
+    ],
+    [
+     "bolosogun",
+     1488.91
+    ]
+   ]
+  ],
+  "izaj": [
+   "Izaj",
+   [
+    49.9,
+    31.9
+   ],
+   "lurkatta",
+   "qala",
+   -4472.5,
+   2632.5,
+   27.096,
+   -2.3562000000000003,
+   "(-4517.05, 2587.95)",
+   [
+    [
+     "shustar",
+     419.8
+    ],
+    [
+     "isfahon",
+     1248.41
+    ],
+    [
+     "sheroz",
+     2365.92
     ]
    ]
   ],
@@ -2268,6 +3792,66 @@
     [
      "bursa",
      944.74
+    ],
+    [
+     "oqhisor",
+     338.62
+    ]
+   ]
+  ],
+  "jammu": [
+   "Jammu",
+   [
+    74.86,
+    32.73
+   ],
+   "jammu",
+   "qala",
+   3972.5,
+   2277.5,
+   10.091000000000001,
+   -0.8109000000000001,
+   "(3926.83, 2320.9)",
+   [
+    [
+     "lohur",
+     584.4300000000001
+    ],
+    [
+     "nagarkot",
+     697.69
+    ],
+    [
+     "kashmir",
+     2158.78
+    ]
+   ]
+  ],
+  "jand": [
+   "Jand",
+   [
+    64.9,
+    44.9
+   ],
+   "oqorda",
+   "xaroba",
+   632.5,
+   -2902.5,
+   3.25,
+   1.8596000000000001,
+   "(691.93, -2920.16)",
+   [
+    [
+     "signoq",
+     909.75
+    ],
+    [
+     "dasht",
+     1807.15
+    ],
+    [
+     "kat",
+     2067.73
     ]
    ]
   ],
@@ -2299,6 +3883,30 @@
     ]
    ]
   ],
+  "jumla": [
+   "Sinja",
+   [
+    82.15,
+    29.3
+   ],
+   "xasa",
+   "qala",
+   6397.5,
+   3727.5,
+   89.993,
+   -2.384,
+   "(6354.21, 3681.73)",
+   [
+    [
+     "champavat",
+     766.58
+    ],
+    [
+     "sakya",
+     2375.16
+    ]
+   ]
+  ],
   "kafa": [
    "Kafa",
    [
@@ -2324,6 +3932,66 @@
     [
      "oqkirmon",
      2124.94
+    ],
+    [
+     "mangup",
+     657.39
+    ],
+    [
+     "orqapi",
+     990.46
+    ],
+    [
+     "kremuk",
+     3834.62
+    ]
+   ]
+  ],
+  "kajur": [
+   "Kajur",
+   [
+    51.73,
+    36.4
+   ],
+   "rustamdor",
+   "qala",
+   -3777.5,
+   772.5,
+   84.047,
+   0.45520000000000005,
+   "(-3749.8, 829.08)",
+   [
+    [
+     "ray",
+     714.97
+    ],
+    [
+     "sari",
+     2737.83
+    ]
+   ]
+  ],
+  "kaliakra": [
+   "Kaliakra",
+   [
+    28.35,
+    43.45
+   ],
+   "dobruja",
+   "qala",
+   -11662.5,
+   -2372.5,
+   3.0420000000000003,
+   -1.6066,
+   "(-11725.46, -2374.76)",
+   [
+    [
+     "anhialo",
+     734.0500000000001
+    ],
+    [
+     "brailov",
+     1345.13
     ]
    ]
   ],
@@ -2355,6 +4023,30 @@
     ]
    ]
   ],
+  "kalot2": [
+   "Kalot baluj",
+   [
+    66.55,
+    29.05
+   ],
+   "baluj",
+   "qala",
+   1172.5,
+   3782.5,
+   59.691,
+   3.0382000000000002,
+   "(1179.0, 3719.84)",
+   [
+    [
+     "shol",
+     500.88
+    ],
+    [
+     "uch",
+     5243.79
+    ]
+   ]
+  ],
   "kamanets": [
    "Kamanets",
    [
@@ -2376,6 +4068,14 @@
     [
      "oqkirmon",
      1611.1000000000001
+    ],
+    [
+     "yash",
+     813.3000000000001
+    ],
+    [
+     "turov",
+     2257.28
     ]
    ]
   ],
@@ -2428,6 +4128,18 @@
     [
      "kobul",
      2485.4900000000002
+    ],
+    [
+     "skardu",
+     306.2
+    ],
+    [
+     "lex",
+     974.1700000000001
+    ],
+    [
+     "jammu",
+     2158.78
     ]
    ]
   ],
@@ -2452,6 +4164,10 @@
     [
      "kafa",
      8071.820000000001
+    ],
+    [
+     "sinop",
+     383.26
     ]
    ]
   ],
@@ -2476,6 +4192,14 @@
     [
      "buxoro",
      1548.03
+    ],
+    [
+     "omul",
+     1935.14
+    ],
+    [
+     "jand",
+     2067.73
     ]
    ]
   ],
@@ -2500,6 +4224,34 @@
     [
      "oyrot",
      1989.99
+    ],
+    [
+     "angara",
+     8658.630000000001
+    ]
+   ]
+  ],
+  "keriya": [
+   "Keriya",
+   [
+    81.65,
+    36.86
+   ],
+   "duglat",
+   "qala",
+   6292.5,
+   482.5,
+   45.452,
+   -2.3562000000000003,
+   "(6247.95, 437.95)",
+   [
+    [
+     "xotan",
+     574.36
+    ],
+    [
+     "charchan",
+     2072.66
     ]
    ]
   ],
@@ -2556,6 +4308,10 @@
     [
      "hisor",
      1204.7
+    ],
+    [
+     "qarshi",
+     425.41
     ]
    ]
   ],
@@ -2584,6 +4340,10 @@
     [
      "zaranj",
      1814.27
+    ],
+    [
+     "bam",
+     1010.26
     ]
    ]
   ],
@@ -2608,6 +4368,14 @@
     [
      "kamanets",
      1410.5
+    ],
+    [
+     "koksuv",
+     923.36
+    ],
+    [
+     "turov",
+     1283.1100000000001
     ]
    ]
   ],
@@ -2640,6 +4408,42 @@
     [
      "kashmir",
      2485.4900000000002
+    ],
+    [
+     "bomiyon",
+     704.78
+    ],
+    [
+     "mingora",
+     2018.51
+    ]
+   ]
+  ],
+  "koksuv": [
+   "Ko'k suv",
+   [
+    30.95,
+    48.6
+   ],
+   "oltin",
+   "orda",
+   -10802.5,
+   -4527.5,
+   5.5,
+   -2.3464,
+   "(-10846.77, -4570.91)",
+   [
+    [
+     "kiyev",
+     923.36
+    ],
+    [
+     "oqkirmon",
+     1174.92
+    ],
+    [
+     "orqapi",
+     2257.84
     ]
    ]
   ],
@@ -2668,6 +4472,10 @@
     [
      "vladimir",
      715.91
+    ],
+    [
+     "novosil",
+     2001.81
     ]
    ]
   ],
@@ -2696,6 +4504,34 @@
     [
      "qaysariya",
      1608.03
+    ],
+    [
+     "egirdir",
+     927.8000000000001
+    ]
+   ]
+  ],
+  "korikos": [
+   "Korikos",
+   [
+    34.15,
+    36.46
+   ],
+   "kipr",
+   "qala",
+   -9807.5,
+   552.5,
+   45.255,
+   -2.9570000000000003,
+   "(-9819.06, 490.57)",
+   [
+    [
+     "larende",
+     598.27
+    ],
+    [
+     "adana",
+     1132.58
     ]
    ]
   ],
@@ -2724,6 +4560,10 @@
     [
      "oqkirmon",
      2919.2200000000003
+    ],
+    [
+     "anhialo",
+     896.74
     ]
    ]
   ],
@@ -2748,6 +4588,50 @@
     [
      "nijniy",
      1252.67
+    ],
+    [
+     "yaroslavl",
+     496.82
+    ],
+    [
+     "galich",
+     775.12
+    ],
+    [
+     "vologda",
+     1215.8
+    ]
+   ]
+  ],
+  "kremuk": [
+   "Kremuk",
+   [
+    39.9,
+    44.75
+   ],
+   "cherkas",
+   "orda",
+   -7787.5,
+   -2887.5,
+   4.651,
+   -3.1374,
+   "(-7787.76, -2949.5)",
+   [
+    [
+     "azoq",
+     1000.16
+    ],
+    [
+     "majar",
+     2357.4500000000003
+    ],
+    [
+     "kutaisi",
+     4368.78
+    ],
+    [
+     "kafa",
+     3834.62
     ]
    ]
   ],
@@ -2776,6 +4660,10 @@
     [
      "turfon",
      4684.82
+    ],
+    [
+     "qorashahar",
+     1395.88
     ]
    ]
   ],
@@ -2808,6 +4696,14 @@
     [
      "majar",
      2019.0
+    ],
+    [
+     "alan",
+     1253.77
+    ],
+    [
+     "kremuk",
+     4368.78
     ]
    ]
   ],
@@ -2832,6 +4728,10 @@
     [
      "anqara",
      993.27
+    ],
+    [
+     "egirdir",
+     1149.71
     ]
    ]
   ],
@@ -2860,6 +4760,10 @@
     [
      "chanan",
      2043.98
+    ],
+    [
+     "sunpan",
+     4623.29
     ]
    ]
   ],
@@ -2884,6 +4788,46 @@
     [
      "sis",
      1042.21
+    ],
+    [
+     "alaiye",
+     527.65
+    ],
+    [
+     "korikos",
+     598.27
+    ]
+   ]
+  ],
+  "lex": [
+   "Lex",
+   [
+    77.58,
+    34.16
+   ],
+   "ladak",
+   "qala",
+   4792.5,
+   1727.5,
+   119.811,
+   -2.2926,
+   "(4745.21, 1685.88)",
+   [
+    [
+     "kashmir",
+     974.1700000000001
+    ],
+    [
+     "skardu",
+     800.78
+    ],
+    [
+     "nagarkot",
+     3759.7400000000002
+    ],
+    [
+     "xotan",
+     3649.38
     ]
    ]
   ],
@@ -2912,6 +4856,14 @@
     [
      "dehli",
      1531.05
+    ],
+    [
+     "jammu",
+     584.4300000000001
+    ],
+    [
+     "bhatner",
+     989.89
     ]
    ]
   ],
@@ -2944,6 +4896,10 @@
     [
      "nagchu",
      3757.56
+    ],
+    [
+     "qorashahar",
+     2484.55
     ]
    ]
   ],
@@ -3004,6 +4960,10 @@
     [
      "sakya",
      1251.76
+    ],
+    [
+     "gyantse",
+     991.85
     ]
    ]
   ],
@@ -3060,6 +5020,82 @@
     [
      "azoq",
      1817.95
+    ],
+    [
+     "alan",
+     747.27
+    ],
+    [
+     "kremuk",
+     2357.4500000000003
+    ]
+   ]
+  ],
+  "mamay": [
+   "Mamay o'rdasi",
+   [
+    35.3,
+    47.6
+   ],
+   "mamay",
+   "orda",
+   -9302.5,
+   -4097.5,
+   1.972,
+   -0.5753,
+   "(-9336.24, -4045.48)",
+   [
+    [
+     "orqapi",
+     526.3
+    ],
+    [
+     "azoq",
+     1654.95
+    ]
+   ]
+  ],
+  "mangishloq": [
+   "Mang'ishloq",
+   [
+    52.9,
+    44.3
+   ],
+   "oltin",
+   "orda",
+   -3427.5,
+   -2587.5,
+   5.976,
+   1.675,
+   "(-3365.84, -2593.95)",
+   [
+    [
+     "urganch",
+     2461.89
+    ]
+   ]
+  ],
+  "mangup": [
+   "Mangup",
+   [
+    33.8,
+    44.62
+   ],
+   "feodoro",
+   "qala",
+   -9842.5,
+   -2872.5,
+   7.246,
+   2.7054,
+   "(-9815.88, -2929.6)",
+   [
+    [
+     "kafa",
+     657.39
+    ],
+    [
+     "oqkirmon",
+     2265.43
     ]
    ]
   ],
@@ -3088,6 +5124,106 @@
     [
      "buxoro",
      1167.39
+    ],
+    [
+     "omul",
+     950.95
+    ],
+    [
+     "maymana",
+     1413.04
+    ]
+   ]
+  ],
+  "maymana": [
+   "Maymana",
+   [
+    64.78,
+    35.92
+   ],
+   "apardi",
+   "qala",
+   542.5,
+   832.5,
+   23.493000000000002,
+   -3.0547,
+   "(537.03, 769.74)",
+   [
+    [
+     "andxud",
+     751.17
+    ],
+    [
+     "gur",
+     830.5
+    ],
+    [
+     "hirot",
+     1330.98
+    ],
+    [
+     "marv",
+     1413.04
+    ],
+    [
+     "sarahs",
+     1287.52
+    ]
+   ]
+  ],
+  "milas": [
+   "Milas",
+   [
+    27.78,
+    37.32
+   ],
+   "menteshe",
+   "qala",
+   -11872.5,
+   287.5,
+   11.451,
+   2.7054,
+   "(-11845.88, 230.4)",
+   [
+    [
+     "ayosuluq",
+     1152.6200000000001
+    ],
+    [
+     "antaliya",
+     1630.98
+    ],
+    [
+     "egirdir",
+     1370.05
+    ]
+   ]
+  ],
+  "mingora": [
+   "Manglavur",
+   [
+    72.43,
+    34.85
+   ],
+   "svot",
+   "qala",
+   3172.5,
+   1312.5,
+   49.935,
+   1.3904,
+   "(3234.48, 1323.8)",
+   [
+    [
+     "gilgit",
+     1868.77
+    ],
+    [
+     "kobul",
+     2018.51
+    ],
+    [
+     "badaxshon",
+     3049.84
     ]
    ]
   ],
@@ -3112,6 +5248,10 @@
     [
      "chernigov",
      3115.62
+    ],
+    [
+     "turov",
+     1281.47
     ]
    ]
   ],
@@ -3147,6 +5287,42 @@
     ]
    ]
   ],
+  "mordva": [
+   "Mordva yurti",
+   [
+    45.2,
+    54.6
+   ],
+   "mordva",
+   "orda",
+   -5997.5,
+   -7087.5,
+   4.371,
+   -1.4104,
+   "(-6058.7, -7077.6)",
+   [
+    [
+     "muxshi",
+     672.59
+    ],
+    [
+     "nijniy",
+     1361.39
+    ],
+    [
+     "bulgor",
+     3446.03
+    ],
+    [
+     "qozon",
+     2999.18
+    ],
+    [
+     "ukek",
+     2057.31
+    ]
+   ]
+  ],
   "moskva": [
    "Moskva",
    [
@@ -3168,6 +5344,10 @@
     [
      "tver",
      817.19
+    ],
+    [
+     "rostov",
+     930.13
     ]
    ]
   ],
@@ -3220,6 +5400,46 @@
     [
      "gazna",
      2144.91
+    ],
+    [
+     "uch",
+     954.5
+    ],
+    [
+     "bhatner",
+     2063.05
+    ],
+    [
+     "shol",
+     3936.2200000000003
+    ]
+   ]
+  ],
+  "murom": [
+   "Murom",
+   [
+    42.05,
+    55.57
+   ],
+   "murom",
+   "qala",
+   -7122.5,
+   -7517.5,
+   4.091,
+   -2.3662,
+   "(-7178.5, -7574.63)",
+   [
+    [
+     "vladimir",
+     843.26
+    ],
+    [
+     "nijniy",
+     1197.96
+    ],
+    [
+     "muxshi",
+     2364.36
     ]
    ]
   ],
@@ -3252,6 +5472,42 @@
     [
      "bulgor",
      3258.75
+    ],
+    [
+     "mordva",
+     672.59
+    ],
+    [
+     "murom",
+     2364.36
+    ]
+   ]
+  ],
+  "nagarkot": [
+   "Nagarkot",
+   [
+    76.27,
+    32.1
+   ],
+   "nagarkot",
+   "qala",
+   4522.5,
+   2577.5,
+   26.927,
+   -1.1121,
+   "(4466.01, 2605.39)",
+   [
+    [
+     "jammu",
+     697.69
+    ],
+    [
+     "nahan",
+     749.42
+    ],
+    [
+     "lex",
+     3759.7400000000002
     ]
    ]
   ],
@@ -3284,6 +5540,110 @@
     [
      "charchan",
      4653.13
+    ]
+   ]
+  ],
+  "nahan": [
+   "Sirmur",
+   [
+    77.3,
+    30.6
+   ],
+   "sirmur",
+   "qala",
+   4732.5,
+   3207.5,
+   11.73,
+   -2.3462,
+   "(4687.51, 3163.4)",
+   [
+    [
+     "nagarkot",
+     749.42
+    ],
+    [
+     "dehli",
+     830.28
+    ],
+    [
+     "guge",
+     1668.8400000000001
+    ]
+   ]
+  ],
+  "narim": [
+   "Narim",
+   [
+    81.5,
+    58.9
+   ],
+   "narim",
+   "orda",
+   6307.5,
+   -8947.5,
+   1.452,
+   -0.8425,
+   "(6261.23, -8906.229)",
+   [
+    [
+     "tom",
+     1804.16
+    ],
+    [
+     "baraba",
+     3383.42
+    ]
+   ]
+  ],
+  "narva": [
+   "Narva",
+   [
+    28.15,
+    59.3
+   ],
+   "livon",
+   "qala",
+   -11727.5,
+   -9022.5,
+   1.491,
+   0.7766000000000001,
+   "(-11671.43, -8965.439)",
+   [
+    [
+     "pskov",
+     695.2
+    ],
+    [
+     "derpt",
+     1378.79
+    ]
+   ]
+  ],
+  "naxchivon": [
+   "Naxchivon",
+   [
+    45.4,
+    39.2
+   ],
+   "jaloiriy",
+   "shahar",
+   -5922.5,
+   -587.5,
+   40.938,
+   -0.8629,
+   "(-5983.28, -535.48)",
+   [
+    [
+     "tabriz",
+     629.16
+    ],
+    [
+     "ganja",
+     2615.66
+    ],
+    [
+     "arjish",
+     1135.34
     ]
    ]
   ],
@@ -3336,6 +5696,46 @@
     [
      "qozon",
      1770.66
+    ],
+    [
+     "murom",
+     1197.96
+    ],
+    [
+     "mordva",
+     1361.39
+    ],
+    [
+     "galich",
+     1561.89
+    ]
+   ]
+  ],
+  "niksar": [
+   "Niksar",
+   [
+    36.95,
+    40.59
+   ],
+   "tojiddin",
+   "qala",
+   -8792.5,
+   -1102.5,
+   25.016000000000002,
+   -0.8343,
+   "(-8839.17, -1060.18)",
+   [
+    [
+     "amasya",
+     491.45
+    ],
+    [
+     "sivas",
+     717.51
+    ],
+    [
+     "trabzon",
+     1248.17
     ]
    ]
   ],
@@ -3372,6 +5772,10 @@
     [
      "tayyuan",
      4258.97
+    ],
+    [
+     "ordos",
+     1782.92
     ]
    ]
   ],
@@ -3396,6 +5800,10 @@
     [
      "sabzavor",
      336.63
+    ],
+    [
+     "qoyin",
+     1143.46
     ]
    ]
   ],
@@ -3420,6 +5828,62 @@
     [
      "torjok",
      1507.79
+    ],
+    [
+     "toropets",
+     1044.38
+    ]
+   ]
+  ],
+  "novosil": [
+   "Novosil",
+   [
+    37.05,
+    52.97
+   ],
+   "novosil",
+   "qala",
+   -8747.5,
+   -6392.5,
+   6.4110000000000005,
+   0.3244,
+   "(-8722.0, -6316.67)",
+   [
+    [
+     "yelets",
+     649.48
+    ],
+    [
+     "bryansk",
+     1135.73
+    ],
+    [
+     "kolomna",
+     2001.81
+    ]
+   ]
+  ],
+  "nurota": [
+   "Nurota",
+   [
+    65.69,
+    40.56
+   ],
+   "mogul",
+   "qala",
+   922.5,
+   -1117.5,
+   15.971,
+   0.2655,
+   "(939.03, -1056.71)",
+   [
+    [
+     "samarqand",
+     669.2
+    ],
+    [
+     "buxoro",
+     1102.0
     ]
    ]
   ],
@@ -3444,6 +5908,10 @@
     [
      "emil",
      1903.92
+    ],
+    [
+     "qoyliq",
+     2354.83
     ]
    ]
   ],
@@ -3503,6 +5971,38 @@
     ]
    ]
   ],
+  "omul": [
+   "Omul",
+   [
+    63.57,
+    39.1
+   ],
+   "buxoro",
+   "qala",
+   207.5,
+   -572.5,
+   6.371,
+   1.1572,
+   "(265.19, -547.18)",
+   [
+    [
+     "buxoro",
+     406.02
+    ],
+    [
+     "marv",
+     950.95
+    ],
+    [
+     "kat",
+     1935.14
+    ],
+    [
+     "xeva",
+     2147.96
+    ]
+   ]
+  ],
   "ongut": [
    "Ongut",
    [
@@ -3528,6 +6028,10 @@
     [
      "kerulen",
      2422.34
+    ],
+    [
+     "ordos",
+     1052.16
     ]
    ]
   ],
@@ -3556,6 +6060,34 @@
     [
      "argun",
      2450.19
+    ]
+   ]
+  ],
+  "oqhisor": [
+   "Oqhisor",
+   [
+    27.84,
+    38.92
+   ],
+   "saruhan",
+   "qala",
+   -11867.5,
+   -387.5,
+   7.606,
+   -0.3855,
+   "(-11891.19, -329.12)",
+   [
+    [
+     "izmir",
+     338.62
+    ],
+    [
+     "ayosuluq",
+     370.46
+    ],
+    [
+     "bursa",
+     597.63
     ]
    ]
   ],
@@ -3588,6 +6120,22 @@
     [
      "adirna",
      2492.09
+    ],
+    [
+     "brailov",
+     1035.34
+    ],
+    [
+     "koksuv",
+     1174.92
+    ],
+    [
+     "mangup",
+     2265.43
+    ],
+    [
+     "orqapi",
+     1766.6000000000001
     ]
    ]
   ],
@@ -3620,6 +6168,66 @@
     [
      "yorkand",
      2968.79
+    ]
+   ]
+  ],
+  "ordos": [
+   "Ordos o'rdasi",
+   [
+    109.6,
+    39.5
+   ],
+   "yuan",
+   "orda",
+   15717.5,
+   -642.5,
+   42.771,
+   -3.0819,
+   "(15713.8, -704.39)",
+   [
+    [
+     "ongut",
+     1052.16
+    ],
+    [
+     "tayyuan",
+     3218.54
+    ],
+    [
+     "ninsya",
+     1782.92
+    ]
+   ]
+  ],
+  "orqapi": [
+   "O'r qopi",
+   [
+    33.7,
+    46.17
+   ],
+   "oltin",
+   "qala",
+   -9652.5,
+   -3697.5,
+   0.052000000000000005,
+   2.4006000000000003,
+   "(-9609.97, -3743.98)",
+   [
+    [
+     "mamay",
+     526.3
+    ],
+    [
+     "kafa",
+     990.46
+    ],
+    [
+     "oqkirmon",
+     1766.6000000000001
+    ],
+    [
+     "koksuv",
+     2257.84
     ]
    ]
   ],
@@ -3675,6 +6283,26 @@
     ]
    ]
   ],
+  "pelim": [
+   "Pelim",
+   [
+    63.1,
+    59.3
+   ],
+   "pelim",
+   "orda",
+   37.5,
+   -9097.5,
+   2.6510000000000002,
+   0.764,
+   "(80.39, -9052.729)",
+   [
+    [
+     "chimgitura",
+     1540.5900000000001
+    ]
+   ]
+  ],
   "polotsk": [
    "Polotsk",
    [
@@ -3700,6 +6328,10 @@
     [
      "smolensk",
      1290.21
+    ],
+    [
+     "vitebsk",
+     694.53
     ]
    ]
   ],
@@ -3728,6 +6360,34 @@
     [
      "polotsk",
      1080.02
+    ],
+    [
+     "narva",
+     695.2
+    ]
+   ]
+  ],
+  "putivl": [
+   "Putivl",
+   [
+    33.87,
+    51.34
+   ],
+   "litva",
+   "qala",
+   -9817.5,
+   -5697.5,
+   4.891,
+   2.6,
+   "(-9776.26, -5766.05)",
+   [
+    [
+     "bryansk",
+     966.48
+    ],
+    [
+     "chernigov",
+     1151.92
     ]
    ]
   ],
@@ -3752,6 +6412,14 @@
     [
      "zaranj",
      1315.73
+    ],
+    [
+     "bust",
+     309.22
+    ],
+    [
+     "shol",
+     1122.47
     ]
    ]
   ],
@@ -3784,6 +6452,42 @@
     [
      "andxud",
      2089.01
+    ],
+    [
+     "qarshi",
+     335.48
+    ]
+   ]
+  ],
+  "qarshi": [
+   "Qarshi",
+   [
+    65.8,
+    38.75
+   ],
+   "mogul",
+   "qala",
+   982.5,
+   -257.5,
+   13.731,
+   2.9015,
+   "(997.48, -318.69)",
+   [
+    [
+     "qaroqchi",
+     335.48
+    ],
+    [
+     "kesh",
+     425.41
+    ],
+    [
+     "termiz",
+     982.5
+    ],
+    [
+     "andxud",
+     1922.7
     ]
    ]
   ],
@@ -3812,6 +6516,38 @@
     [
      "andijon",
      1706.3
+    ],
+    [
+     "atbosh",
+     1075.3
+    ]
+   ]
+  ],
+  "qaydam": [
+   "Qaydam o'rdasi",
+   [
+    97.3,
+    37.4
+   ],
+   "gansu",
+   "orda",
+   11562.5,
+   347.5,
+   86.331,
+   1.2365000000000002,
+   "(11621.07, 367.84)",
+   [
+    [
+     "ganchjou",
+     3280.4900000000002
+    ],
+    [
+     "dunxuan",
+     5548.59
+    ],
+    [
+     "derge",
+     3312.03
     ]
    ]
   ],
@@ -3844,6 +6580,38 @@
     [
      "konya",
      1608.03
+    ]
+   ]
+  ],
+  "qazvin": [
+   "Qazvin",
+   [
+    50.05,
+    36.1
+   ],
+   "jaloiriy",
+   "shahar",
+   -4587.5,
+   1032.5,
+   65.09100000000001,
+   -1.4921,
+   "(-4667.25, 1038.79)",
+   [
+    [
+     "hamadon",
+     583.39
+    ],
+    [
+     "sultoniya",
+     594.21
+    ],
+    [
+     "qum",
+     680.03
+    ],
+    [
+     "ray",
+     1202.46
     ]
    ]
   ],
@@ -3920,6 +6688,94 @@
     [
      "oyrot",
      3660.51
+    ],
+    [
+     "angara",
+     3077.55
+    ]
+   ]
+  ],
+  "qorashahar": [
+   "Qorashahar",
+   [
+    86.57,
+    42.06
+   ],
+   "mogul",
+   "qala",
+   7952.5,
+   -1737.5,
+   33.412,
+   1.8285,
+   "(8013.42, -1753.56)",
+   [
+    [
+     "turfon",
+     1613.53
+    ],
+    [
+     "kucha",
+     1395.88
+    ],
+    [
+     "lop",
+     2484.55
+    ]
+   ]
+  ],
+  "qoyin": [
+   "Qoyin",
+   [
+    59.18,
+    33.73
+   ],
+   "kart",
+   "qala",
+   -1287.5,
+   1797.5,
+   48.131,
+   -0.7426,
+   "(-1330.1, 1843.91)",
+   [
+    [
+     "tabas",
+     1120.15
+    ],
+    [
+     "nishopur",
+     1143.46
+    ],
+    [
+     "hirot",
+     1360.77
+    ]
+   ]
+  ],
+  "qoyliq": [
+   "Qoyliq",
+   [
+    80.2,
+    45.7
+   ],
+   "mogul",
+   "xaroba",
+   5792.5,
+   -3307.5,
+   20.371,
+   2.3662,
+   "(5835.9, -3351.78)",
+   [
+    [
+     "olmaliq",
+     2354.83
+    ],
+    [
+     "emil",
+     1117.07
+    ],
+    [
+     "irtish",
+     3980.54
     ]
    ]
   ],
@@ -3948,6 +6804,10 @@
     [
      "nijniy",
      1770.66
+    ],
+    [
+     "mordva",
+     2999.18
     ]
    ]
   ],
@@ -3976,6 +6836,34 @@
     [
      "dimashq",
      1552.05
+    ]
+   ]
+  ],
+  "qum": [
+   "Qum",
+   [
+    50.88,
+    34.64
+   ],
+   "jaloiriy",
+   "shahar",
+   -4077.5,
+   1422.5,
+   30.762,
+   2.2602,
+   "(-4015.77, 1371.62)",
+   [
+    [
+     "ray",
+     538.94
+    ],
+    [
+     "qazvin",
+     680.03
+    ],
+    [
+     "isfahon",
+     1283.89
     ]
    ]
   ],
@@ -4008,6 +6896,34 @@
     [
      "oyrot",
      3111.37
+    ]
+   ]
+  ],
+  "qunduz": [
+   "Qunduz",
+   [
+    68.5,
+    36.72
+   ],
+   "boroldoy",
+   "qala",
+   1912.5,
+   482.5,
+   12.296,
+   1.8672000000000002,
+   "(1972.75, 464.1)",
+   [
+    [
+     "xuttalon",
+     555.71
+    ],
+    [
+     "termiz",
+     1620.73
+    ],
+    [
+     "bomiyon",
+     2316.56
     ]
    ]
   ],
@@ -4108,6 +7024,46 @@
     [
      "isfahon",
      1325.66
+    ],
+    [
+     "kajur",
+     714.97
+    ],
+    [
+     "qum",
+     538.94
+    ],
+    [
+     "qazvin",
+     1202.46
+    ]
+   ]
+  ],
+  "rostov": [
+   "Rostov",
+   [
+    39.3,
+    57.15
+   ],
+   "rostov",
+   "qala",
+   -8072.5,
+   -8102.5,
+   4.447,
+   2.2122,
+   "(-8008.4, -8150.37)",
+   [
+    [
+     "yaroslavl",
+     292.97
+    ],
+    [
+     "vladimir",
+     1001.5
+    ],
+    [
+     "moskva",
+     930.13
     ]
    ]
   ],
@@ -4196,6 +7152,10 @@
     [
      "domgon",
      1224.05
+    ],
+    [
+     "tabas",
+     2607.18
     ]
    ]
   ],
@@ -4220,6 +7180,14 @@
     [
      "guge",
      3362.51
+    ],
+    [
+     "gyantse",
+     601.53
+    ],
+    [
+     "jumla",
+     2375.16
     ]
    ]
   ],
@@ -4276,6 +7244,10 @@
     [
      "soliqchi",
      686.71
+    ],
+    [
+     "nurota",
+     669.2
     ]
    ]
   ],
@@ -4304,6 +7276,10 @@
     [
      "hirot",
      940.25
+    ],
+    [
+     "maymana",
+     1287.52
     ]
    ]
   ],
@@ -4332,6 +7308,10 @@
     [
      "ray",
      2516.7000000000003
+    ],
+    [
+     "kajur",
+     2737.83
     ]
    ]
   ],
@@ -4360,6 +7340,10 @@
     [
      "ukek",
      1785.1000000000001
+    ],
+    [
+     "beljamen",
+     1820.3500000000001
     ]
    ]
   ],
@@ -4447,6 +7431,34 @@
     ]
    ]
   ],
+  "shakki": [
+   "Shakki",
+   [
+    47.15,
+    41.2
+   ],
+   "shakki",
+   "qala",
+   -5357.5,
+   -1332.5,
+   16.325,
+   -0.546,
+   "(-5390.22, -1278.66)",
+   [
+    [
+     "ganja",
+     311.42
+    ],
+    [
+     "darband",
+     1607.29
+    ],
+    [
+     "tiflis",
+     872.49
+    ]
+   ]
+  ],
   "shamaxi": [
    "Shamaxi",
    [
@@ -4472,6 +7484,14 @@
     [
      "tabriz",
      1812.9
+    ],
+    [
+     "ganja",
+     803.5600000000001
+    ],
+    [
+     "ardabil",
+     1517.57
     ]
    ]
   ],
@@ -4492,6 +7512,10 @@
     [
      "xonbaliq",
      1178.6200000000001
+    ],
+    [
+     "danin",
+     1409.89
     ]
    ]
   ],
@@ -4520,6 +7544,14 @@
     [
      "basra",
      1861.03
+    ],
+    [
+     "darob",
+     1554.18
+    ],
+    [
+     "izaj",
+     2365.92
     ]
    ]
   ],
@@ -4547,6 +7579,70 @@
     ]
    ]
   ],
+  "shol": [
+   "Shol",
+   [
+    67.0,
+    30.25
+   ],
+   "kart",
+   "qala",
+   1337.5,
+   3312.5,
+   57.092,
+   -0.7782,
+   "(1293.28, 3357.37)",
+   [
+    [
+     "kalot2",
+     500.88
+    ],
+    [
+     "qandahor",
+     1122.47
+    ],
+    [
+     "uch",
+     4835.24
+    ],
+    [
+     "multon",
+     3936.2200000000003
+    ]
+   ]
+  ],
+  "shustar": [
+   "Shustar",
+   [
+    48.6,
+    32.05
+   ],
+   "jaloiriy",
+   "shahar",
+   -4852.5,
+   2537.5,
+   1.85,
+   1.3517000000000001,
+   "(-4774.41, 2554.89)",
+   [
+    [
+     "izaj",
+     419.8
+    ],
+    [
+     "xurramobod",
+     670.48
+    ],
+    [
+     "basra",
+     1085.8600000000001
+    ],
+    [
+     "hilla",
+     2522.9900000000002
+    ]
+   ]
+  ],
   "signoq": [
    "Sig'noq",
    [
@@ -4568,6 +7664,10 @@
     [
      "dasht",
      1346.16
+    ],
+    [
+     "jand",
+     909.75
     ]
    ]
   ],
@@ -4599,6 +7699,30 @@
     ]
    ]
   ],
+  "sinop": [
+   "Sinop",
+   [
+    35.1,
+    41.93
+   ],
+   "jandar",
+   "qala",
+   -9472.5,
+   -1482.5,
+   19.571,
+   -2.0581,
+   "(-9528.17, -1512.0)",
+   [
+    [
+     "kastamonu",
+     383.26
+    ],
+    [
+     "amasya",
+     520.87
+    ]
+   ]
+  ],
   "sis": [
    "Sis",
    [
@@ -4624,6 +7748,10 @@
     [
      "larende",
      1042.21
+    ],
+    [
+     "adana",
+     355.78000000000003
     ]
    ]
   ],
@@ -4656,6 +7784,38 @@
     [
      "arzinjon",
      1076.17
+    ],
+    [
+     "niksar",
+     717.51
+    ]
+   ]
+  ],
+  "skardu": [
+   "Skardu",
+   [
+    75.6,
+    35.3
+   ],
+   "baltiston",
+   "qala",
+   4207.5,
+   1247.5,
+   118.905,
+   -0.5829,
+   "(4172.82, 1300.1)",
+   [
+    [
+     "kashmir",
+     306.2
+    ],
+    [
+     "gilgit",
+     631.26
+    ],
+    [
+     "lex",
+     800.78
     ]
    ]
   ],
@@ -4688,6 +7848,18 @@
     [
      "torjok",
      1566.1200000000001
+    ],
+    [
+     "vyazma",
+     1523.4
+    ],
+    [
+     "toropets",
+     947.13
+    ],
+    [
+     "vitebsk",
+     1149.2
     ]
    ]
   ],
@@ -4740,6 +7912,10 @@
     [
      "intyan",
      641.53
+    ],
+    [
+     "yanchjou",
+     730.13
     ]
    ]
   ],
@@ -4768,6 +7944,46 @@
     [
      "tabriz",
      1290.21
+    ],
+    [
+     "fuman",
+     724.83
+    ],
+    [
+     "qazvin",
+     594.21
+    ]
+   ]
+  ],
+  "sunpan": [
+   "Sunpan",
+   [
+    103.6,
+    32.65
+   ],
+   "tibet",
+   "qala",
+   13672.5,
+   2312.5,
+   99.772,
+   0.37110000000000004,
+   "(13695.35, 2371.21)",
+   [
+    [
+     "chendu",
+     934.4300000000001
+    ],
+    [
+     "xanchjun",
+     4137.51
+    ],
+    [
+     "lanchjou",
+     4623.29
+    ],
+    [
+     "derge",
+     2881.35
     ]
    ]
   ],
@@ -4796,6 +8012,70 @@
     [
      "chunsin",
      4467.08
+    ],
+    [
+     "tszyanlin",
+     1126.49
+    ]
+   ]
+  ],
+  "syujou": [
+   "Syujou",
+   [
+    117.2,
+    34.26
+   ],
+   "chjan",
+   "shahar",
+   18277.5,
+   1592.5,
+   1.7710000000000001,
+   -0.046,
+   "(18273.55, 1678.41)",
+   [
+    [
+     "anfen",
+     615.83
+    ],
+    [
+     "bianlyan",
+     1072.45
+    ],
+    [
+     "idu",
+     1167.15
+    ],
+    [
+     "tszinan",
+     1996.0900000000001
+    ]
+   ]
+  ],
+  "tabas": [
+   "Tabas",
+   [
+    56.92,
+    33.6
+   ],
+   "kart",
+   "qala",
+   -2092.5,
+   1892.5,
+   23.099,
+   0.279,
+   "(-2075.15, 1953.06)",
+   [
+    [
+     "qoyin",
+     1120.15
+    ],
+    [
+     "yazd",
+     1543.67
+    ],
+    [
+     "sabzavor",
+     2607.18
     ]
    ]
   ],
@@ -4824,6 +8104,14 @@
     [
      "shamaxi",
      1812.9
+    ],
+    [
+     "naxchivon",
+     629.16
+    ],
+    [
+     "ardabil",
+     1222.19
     ]
    ]
   ],
@@ -4928,6 +8216,10 @@
     [
      "ninsya",
      4258.97
+    ],
+    [
+     "ordos",
+     3218.54
     ]
    ]
   ],
@@ -4952,6 +8244,14 @@
     [
      "hisor",
      653.78
+    ],
+    [
+     "qunduz",
+     1620.73
+    ],
+    [
+     "qarshi",
+     982.5
     ]
    ]
   ],
@@ -4980,6 +8280,18 @@
     [
      "darband",
      2380.7400000000002
+    ],
+    [
+     "alan",
+     804.4300000000001
+    ],
+    [
+     "shakki",
+     872.49
+    ],
+    [
+     "ganja",
+     970.61
     ]
    ]
   ],
@@ -5060,6 +8372,10 @@
     [
      "oltoy",
      2597.9700000000003
+    ],
+    [
+     "narim",
+     1804.16
     ]
    ]
   ],
@@ -5088,6 +8404,38 @@
     [
      "novgorod",
      1507.79
+    ],
+    [
+     "vyazma",
+     914.16
+    ]
+   ]
+  ],
+  "toropets": [
+   "Toropets",
+   [
+    31.63,
+    56.5
+   ],
+   "litva",
+   "qala",
+   -10572.5,
+   -7902.5,
+   5.964,
+   -0.8354,
+   "(-10631.82, -7848.83)",
+   [
+    [
+     "vitebsk",
+     693.62
+    ],
+    [
+     "smolensk",
+     947.13
+    ],
+    [
+     "novgorod",
+     1044.38
     ]
    ]
   ],
@@ -5136,6 +8484,10 @@
     [
      "sivas",
      1119.05
+    ],
+    [
+     "niksar",
+     1248.17
     ]
    ]
   ],
@@ -5164,6 +8516,70 @@
     [
      "tayyuan",
      3559.2200000000003
+    ],
+    [
+     "idu",
+     869.78
+    ],
+    [
+     "syujou",
+     1996.0900000000001
+    ]
+   ]
+  ],
+  "tszyanchjou": [
+   "Tszyanchjou",
+   [
+    115.95,
+    29.65
+   ],
+   "xan",
+   "shahar",
+   17782.5,
+   3622.5,
+   5.091,
+   -2.4416,
+   "(17727.1, 3556.72)",
+   [
+    [
+     "uchan",
+     992.28
+    ],
+    [
+     "intyan",
+     2340.64
+    ],
+    [
+     "xanchjou",
+     3484.07
+    ]
+   ]
+  ],
+  "tszyanlin": [
+   "Tszyanlin",
+   [
+    112.2,
+    30.35
+   ],
+   "xan",
+   "shahar",
+   16587.5,
+   3197.5,
+   2.331,
+   2.4658,
+   "(16641.3, 3130.4)",
+   [
+    [
+     "uchan",
+     764.65
+    ],
+    [
+     "syanyan",
+     1126.49
+    ],
+    [
+     "chunsin",
+     5560.4400000000005
     ]
    ]
   ],
@@ -5196,6 +8612,42 @@
     [
      "kucha",
      4684.82
+    ],
+    [
+     "qorashahar",
+     1613.53
+    ]
+   ]
+  ],
+  "turov": [
+   "Turov",
+   [
+    27.73,
+    52.07
+   ],
+   "litva",
+   "qala",
+   -11902.5,
+   -5952.5,
+   4.522,
+   2.6669,
+   "(-11865.93, -6023.65)",
+   [
+    [
+     "minsk",
+     1281.47
+    ],
+    [
+     "kiyev",
+     1283.1100000000001
+    ],
+    [
+     "chernigov",
+     1873.69
+    ],
+    [
+     "kamanets",
+     2257.28
     ]
    ]
   ],
@@ -5247,6 +8699,34 @@
     ]
    ]
   ],
+  "uch": [
+   "Uch",
+   [
+    71.06,
+    29.24
+   ],
+   "dehli",
+   "shahar",
+   2772.5,
+   3767.5,
+   3.851,
+   1.9706000000000001,
+   "(2846.19, 3736.36)",
+   [
+    [
+     "multon",
+     954.5
+    ],
+    [
+     "shol",
+     4835.24
+    ],
+    [
+     "kalot2",
+     5243.79
+    ]
+   ]
+  ],
   "uchan": [
    "Uchan",
    [
@@ -5268,6 +8748,18 @@
     [
      "intyan",
      1789.27
+    ],
+    [
+     "tszyanlin",
+     764.65
+    ],
+    [
+     "tszyanchjou",
+     992.28
+    ],
+    [
+     "anfen",
+     1361.3600000000001
     ]
    ]
   ],
@@ -5296,6 +8788,14 @@
     [
      "saroy",
      1785.1000000000001
+    ],
+    [
+     "beljamen",
+     1063.64
+    ],
+    [
+     "mordva",
+     2057.31
     ]
    ]
   ],
@@ -5320,6 +8820,62 @@
     [
      "saroychiq",
      3483.28
+    ],
+    [
+     "mangishloq",
+     2461.89
+    ]
+   ]
+  ],
+  "uzgand": [
+   "O'zgand",
+   [
+    73.4,
+    40.77
+   ],
+   "mogul",
+   "qala",
+   3507.5,
+   -1187.5,
+   40.806,
+   -1.5907,
+   "(3444.51, -1188.75)",
+   [
+    [
+     "andijon",
+     353.48
+    ],
+    [
+     "atbosh",
+     1437.68
+    ]
+   ]
+  ],
+  "vitebsk": [
+   "Vitebsk",
+   [
+    30.2,
+    55.15
+   ],
+   "litva",
+   "qala",
+   -11157.5,
+   -7547.5,
+   5.731,
+   -2.3562000000000003,
+   "(-11214.07, -7604.07)",
+   [
+    [
+     "polotsk",
+     694.53
+    ],
+    [
+     "toropets",
+     693.62
+    ],
+    [
+     "smolensk",
+     1149.2
     ]
    ]
   ],
@@ -5352,6 +8908,42 @@
     [
      "nijniy",
      1891.06
+    ],
+    [
+     "murom",
+     843.26
+    ],
+    [
+     "rostov",
+     1001.5
+    ],
+    [
+     "yaroslavl",
+     722.0
+    ]
+   ]
+  ],
+  "vologda": [
+   "Vologda",
+   [
+    39.88,
+    59.2
+   ],
+   "novgorod",
+   "qala",
+   -7792.5,
+   -9052.5,
+   5.09,
+   0.6900000000000001,
+   "(-7741.58, -8990.8)",
+   [
+    [
+     "kostroma",
+     1215.8
+    ],
+    [
+     "yaroslavl",
+     1686.33
     ]
    ]
   ],
@@ -5375,6 +8967,34 @@
     ]
    ]
   ],
+  "vyazma": [
+   "Vyazma",
+   [
+    34.3,
+    55.21
+   ],
+   "smolensk",
+   "qala",
+   -9672.5,
+   -7347.5,
+   7.851,
+   -3.0712,
+   "(-9678.13, -7427.3)",
+   [
+    [
+     "torjok",
+     914.16
+    ],
+    [
+     "smolensk",
+     1523.4
+    ],
+    [
+     "bryansk",
+     1013.5400000000001
+    ]
+   ]
+  ],
   "xanchjou": [
    "Xanchjou",
    [
@@ -5392,6 +9012,34 @@
     [
      "suchjou",
      494.06
+    ],
+    [
+     "tszyanchjou",
+     3484.07
+    ]
+   ]
+  ],
+  "xanchjun": [
+   "Xanchjun",
+   [
+    107.02,
+    33.07
+   ],
+   "shensi",
+   "qala",
+   14807.5,
+   2172.5,
+   28.206,
+   1.8147,
+   "(14890.95, 2151.73)",
+   [
+    [
+     "chanan",
+     1387.43
+    ],
+    [
+     "sunpan",
+     4137.51
     ]
    ]
   ],
@@ -5448,6 +9096,10 @@
     [
      "kalot",
      1775.42
+    ],
+    [
+     "omul",
+     2147.96
     ]
    ]
   ],
@@ -5504,6 +9156,10 @@
     [
      "tszinan",
      1331.99
+    ],
+    [
+     "danin",
+     2070.32
     ]
    ]
   ],
@@ -5524,6 +9180,14 @@
     [
      "onon",
      1770.42
+    ],
+    [
+     "barguzin",
+     1350.04
+    ],
+    [
+     "angara",
+     2556.07
     ]
    ]
   ],
@@ -5548,6 +9212,70 @@
     [
      "charchan",
      2028.6000000000001
+    ],
+    [
+     "keriya",
+     574.36
+    ],
+    [
+     "lex",
+     3649.38
+    ]
+   ]
+  ],
+  "xunzax": [
+   "Xunzax",
+   [
+    46.75,
+    42.55
+   ],
+   "avar",
+   "qala",
+   -5407.5,
+   -1932.5,
+   41.63,
+   2.4133,
+   "(-5365.57, -1979.52)",
+   [
+    [
+     "darband",
+     740.09
+    ],
+    [
+     "alan",
+     1238.53
+    ]
+   ]
+  ],
+  "xurramobod": [
+   "Xurramobod",
+   [
+    48.35,
+    33.49
+   ],
+   "lurkichik",
+   "qala",
+   -4932.5,
+   1927.5,
+   46.291000000000004,
+   0.6447,
+   "(-4894.64, 1977.85)",
+   [
+    [
+     "shustar",
+     670.48
+    ],
+    [
+     "hamadon",
+     972.6700000000001
+    ],
+    [
+     "bagdod",
+     1685.8600000000001
+    ],
+    [
+     "hilla",
+     2018.95
     ]
    ]
   ],
@@ -5572,6 +9300,90 @@
     [
      "hisor",
      523.91
+    ],
+    [
+     "qunduz",
+     555.71
+    ]
+   ]
+  ],
+  "yanchjou": [
+   "Yanchjou",
+   [
+    119.43,
+    32.55
+   ],
+   "min",
+   "shahar",
+   19107.5,
+   2282.5,
+   0.251,
+   -0.046,
+   "(19103.55, 2368.41)",
+   [
+    [
+     "intyan",
+     530.51
+    ],
+    [
+     "suchjou",
+     730.13
+    ]
+   ]
+  ],
+  "yaroslavl": [
+   "Yaroslavl",
+   [
+    39.89,
+    57.63
+   ],
+   "yaroslavl",
+   "shahar",
+   -7842.5,
+   -8297.5,
+   4.051,
+   -0.8121,
+   "(-7900.56, -8242.46)",
+   [
+    [
+     "rostov",
+     292.97
+    ],
+    [
+     "kostroma",
+     496.82
+    ],
+    [
+     "vladimir",
+     722.0
+    ],
+    [
+     "vologda",
+     1686.33
+    ]
+   ]
+  ],
+  "yash": [
+   "Yash",
+   [
+    27.58,
+    47.16
+   ],
+   "moldaviya",
+   "qala",
+   -11937.5,
+   -3912.5,
+   3.887,
+   2.4768000000000003,
+   "(-11898.64, -3962.08)",
+   [
+    [
+     "kamanets",
+     813.3000000000001
+    ],
+    [
+     "brailov",
+     791.6800000000001
     ]
    ]
   ],
@@ -5628,6 +9440,10 @@
     [
      "domgon",
      3169.81
+    ],
+    [
+     "tabas",
+     1543.67
     ]
    ]
   ],
@@ -5656,6 +9472,14 @@
     [
      "azoq",
      2515.93
+    ],
+    [
+     "novosil",
+     649.48
+    ],
+    [
+     "don",
+     2993.4700000000003
     ]
    ]
   ],
@@ -5688,6 +9512,10 @@
     [
      "kashmir",
      2203.93
+    ],
+    [
+     "gilgit",
+     2507.98
     ]
    ]
   ],
@@ -5748,6 +9576,18 @@
     [
      "kirmon",
      1814.27
+    ],
+    [
+     "faroh",
+     683.21
+    ],
+    [
+     "bust",
+     999.89
+    ],
+    [
+     "bam",
+     2022.0900000000001
     ]
    ]
   ]
@@ -6683,6 +10523,426 @@
    2.1918,
    "qishloq0"
   ],
+  "q354_10": [
+   "(-2403.77, 3802.66)",
+   2.5158,
+   "qishloq0"
+  ],
+  "q362_11": [
+   "(-1657.73, 3150.41)",
+   -0.333,
+   "qishloq2"
+  ],
+  "q364_11": [
+   "(-10716.0, -578.0)",
+   -1.5708,
+   "qishloq0"
+  ],
+  "q374_12": [
+   "(3410.33, 2052.54)",
+   2.338,
+   "qishloq1"
+  ],
+  "q377_9": [
+   "(1111.65, -2986.45)",
+   -0.11380000000000001,
+   "ovul0"
+  ],
+  "q388_12": [
+   "(-5359.77, 243.03)",
+   2.6278,
+   "qishloq2"
+  ],
+  "q391_10": [
+   "(-1789.01, 2238.69)",
+   -2.6952000000000003,
+   "qishloq2"
+  ],
+  "q393_13": [
+   "(-10131.84, -7551.84)",
+   0.7854,
+   "rqishloq1"
+  ],
+  "q396_9": [
+   "(-10624.01, -7438.63)",
+   -1.5565,
+   "rqishloq1"
+  ],
+  "q397_12": [
+   "(-9306.22, -6176.24)",
+   2.4454000000000002,
+   "rqishloq1"
+  ],
+  "q398_9": [
+   "(-11688.35, -6411.16)",
+   -1.9636,
+   "rqishloq0"
+  ],
+  "q400_8": [
+   "(18420.17, 2594.2)",
+   2.6224000000000003,
+   "xqishloq1"
+  ],
+  "q401_9": [
+   "(3982.92, 3144.03)",
+   2.0953,
+   "qishloq2"
+  ],
+  "q405_7": [
+   "(-7003.43, -7890.19)",
+   0.8224,
+   "rqishloq0"
+  ],
+  "q406_12": [
+   "(-5760.02, -2375.15)",
+   0.1419,
+   "ovul0"
+  ],
+  "q408_10": [
+   "(-152.63, -81.04)",
+   0.8036000000000001,
+   "qishloq0"
+  ],
+  "q409_12": [
+   "(-559.96, 1919.79)",
+   1.5351000000000001,
+   "qishloq1"
+  ],
+  "q410_9": [
+   "(-9754.0, -6878.0)",
+   -1.5708,
+   "rqishloq1"
+  ],
+  "q419_9": [
+   "(-10273.47, -5826.53)",
+   -0.3367,
+   "rqishloq0"
+  ],
+  "q422_10": [
+   "(76.22, 2930.35)",
+   -2.9101000000000004,
+   "qishloq1"
+  ],
+  "q423_12": [
+   "(-7686.04, -3565.79)",
+   -1.6065,
+   "ovul1"
+  ],
+  "q424_23": [
+   "(3162.28, 3033.85)",
+   0.4862,
+   "qishloq2"
+  ],
+  "q426_12": [
+   "(-6625.98, -8219.149)",
+   -0.1419,
+   "rqishloq1"
+  ],
+  "q430_8": [
+   "(17858.81, 1467.98)",
+   2.8371,
+   "xqishloq1"
+  ],
+  "q435_8": [
+   "(6179.63, -3659.23)",
+   0.2849,
+   "ovul0"
+  ],
+  "q437_10": [
+   "(-837.69, 1794.47)",
+   2.4009,
+   "ovul0"
+  ],
+  "q438_13": [
+   "(-11253.04, -247.25)",
+   -0.298,
+   "qishloq0"
+  ],
+  "q441_17": [
+   "(66.7, 200.68)",
+   3.0208,
+   "qishloq2"
+  ],
+  "q443_19": [
+   "(182.63, 906.0)",
+   -3.1273,
+   "qishloq0"
+  ],
+  "q444_17": [
+   "(-2544.18, 2771.61)",
+   -1.8925,
+   "qishloq2"
+  ],
+  "q447_12": [
+   "(-5466.92, -4956.43)",
+   1.9513,
+   "qishloq0"
+  ],
+  "q448_9": [
+   "(5265.4, 3692.65)",
+   3.0349,
+   "qishloq1"
+  ],
+  "q451_9": [
+   "(-11506.89, -5519.11)",
+   -0.7854,
+   "rqishloq1"
+  ],
+  "q454_7": [
+   "(18614.44, 1283.41)",
+   -2.0791,
+   "xqishloq0"
+  ],
+  "q457_11": [
+   "(-1598.99, 1945.33)",
+   0.4973,
+   "qishloq1"
+  ],
+  "q458_17": [
+   "(17520.33, 1041.46)",
+   0.8036000000000001,
+   "qishloq0"
+  ],
+  "q460_25": [
+   "(14734.16, -5494.2)",
+   -2.9442,
+   "xqishloq0"
+  ],
+  "q462_10": [
+   "(-7879.05, -4587.04)",
+   0.8499,
+   "ovul0"
+  ],
+  "q465_10": [
+   "(434.2, -8579.83)",
+   -1.0517,
+   "rqishloq0"
+  ],
+  "q466_17": [
+   "(7006.58, -1355.63)",
+   -2.5895,
+   "ovul0"
+  ],
+  "q466_8": [
+   "(7598.22, -1474.44)",
+   -2.9997000000000003,
+   "qishloq1"
+  ],
+  "q467_8": [
+   "(17880.17, 2517.8)",
+   0.5191,
+   "xqishloq1"
+  ],
+  "q470_10": [
+   "(-6566.08, -4682.77)",
+   2.8049,
+   "qishloq1"
+  ],
+  "q472_15": [
+   "(1386.0, -3088.0)",
+   -1.5708,
+   "qishloq2"
+  ],
+  "q473_15": [
+   "(-10167.41, -3539.83)",
+   2.5213,
+   "ovul1"
+  ],
+  "q474_22": [
+   "(-5546.14, 3150.02)",
+   2.1711,
+   "qishloq2"
+  ],
+  "q476_16": [
+   "(-11296.89, -4966.89)",
+   -2.3562000000000003,
+   "rqishloq0"
+  ],
+  "q478_13": [
+   "(-4860.0, 2992.0)",
+   1.5708,
+   "qishloq0"
+  ],
+  "q479_11": [
+   "(224.62, -911.43)",
+   2.5503,
+   "qishloq2"
+  ],
+  "q479_21": [
+   "(-397.24, -1506.83)",
+   -0.5191,
+   "ovul1"
+  ],
+  "q481_14": [
+   "(6581.91, -274.49)",
+   0.3619,
+   "qishloq1"
+  ],
+  "q482_13": [
+   "(-10279.55, -3777.81)",
+   -0.4693,
+   "qishloq2"
+  ],
+  "q484_17": [
+   "(-7432.16, -3632.08)",
+   -0.7168,
+   "ovul0"
+  ],
+  "q486_8": [
+   "(-8937.51, -3821.96)",
+   0.2179,
+   "ovul1"
+  ],
+  "q489_21": [
+   "(-7186.59, -3417.44)",
+   -0.5083,
+   "ovul1"
+  ],
+  "q489_29": [
+   "(-6628.32, -3202.35)",
+   -0.4636,
+   "ovul1"
+  ],
+  "q489_8": [
+   "(-7826.02, -3297.22)",
+   1.3597000000000001,
+   "ovul1"
+  ],
+  "q490_20": [
+   "(-6016.99, -6153.22)",
+   2.2711,
+   "qishloq0"
+  ],
+  "q491_16": [
+   "(17574.49, 2610.35)",
+   0.9177000000000001,
+   "xqishloq0"
+  ],
+  "q491_8": [
+   "(17616.02, 3203.71)",
+   -1.1420000000000001,
+   "xqishloq0"
+  ],
+  "q492_11": [
+   "(6633.11, -8369.109)",
+   -0.7854,
+   "ovul0"
+  ],
+  "q493_10": [
+   "(761.92, 3037.84)",
+   2.2876000000000003,
+   "qishloq2"
+  ],
+  "q493_40": [
+   "(2542.66, 2580.44)",
+   -0.7708,
+   "ovul0"
+  ],
+  "q496_58": [
+   "(11826.42, -950.85)",
+   2.7797,
+   "xqishloq1"
+  ],
+  "q498_12": [
+   "(1007.23, 3315.0)",
+   2.4415,
+   "qishloq2"
+  ],
+  "q499_27": [
+   "(-8645.43, -3991.37)",
+   0.1698,
+   "ovul1"
+  ],
+  "q501_16": [
+   "(-8248.649, -4397.89)",
+   1.9011,
+   "qishloq2"
+  ],
+  "q501_29": [
+   "(-8302.0, -5328.0)",
+   1.5708,
+   "rqishloq1"
+  ],
+  "q502_41": [
+   "(5173.08, -175.11)",
+   -0.3743,
+   "qishloq1"
+  ],
+  "q503_8": [
+   "(293.11, -2476.89)",
+   -2.3562000000000003,
+   "ovul0"
+  ],
+  "q504_14": [
+   "(6843.11, -8159.11)",
+   -0.7854,
+   "ovul0"
+  ],
+  "q504_27": [
+   "(6482.0, -7583.0)",
+   3.1416,
+   "ovul1"
+  ],
+  "q507_26": [
+   "(-1736.89, -2339.11)",
+   -0.7854,
+   "ovul1"
+  ],
+  "q507_9": [
+   "(-2963.0, -2711.72)",
+   0.11380000000000001,
+   "ovul0"
+  ],
+  "q508_19": [
+   "(14193.01, -5351.79)",
+   -0.9995,
+   "ovul0"
+  ],
+  "q508_34": [
+   "(13941.31, -4252.66)",
+   -1.9996,
+   "xqishloq0"
+  ],
+  "q510_22": [
+   "(6381.75, -4573.41)",
+   -0.7426,
+   "ovul0"
+  ],
+  "q510_39": [
+   "(5101.9, -5397.9)",
+   2.3562000000000003,
+   "ovul0"
+  ],
+  "q511_112": [
+   "(10900.77, -5584.97)",
+   -0.9319000000000001,
+   "ovul1"
+  ],
+  "q511_22": [
+   "(14310.99, -5118.94)",
+   -1.5494,
+   "xqishloq1"
+  ],
+  "q511_56": [
+   "(13312.38, -3120.25)",
+   0.1559,
+   "xqishloq0"
+  ],
+  "q511_70": [
+   "(12355.47, -3299.89)",
+   -0.311,
+   "xqishloq1"
+  ],
+  "q511_83": [
+   "(11414.18, -3632.77)",
+   2.7247000000000003,
+   "ovul1"
+  ],
+  "q511_96": [
+   "(10848.19, -4432.07)",
+   1.4782000000000002,
+   "ovul0"
+  ],
   "q58_15": [
    "(8319.99, -2698.19)",
    0.8147000000000001,
@@ -6728,12 +10988,28 @@
    1878.0,
    "[P: (-12480.0, -9390.0), S: (32000.0, 13660.0)]"
   ],
-  "uy": 10716
+  "uy": 15203
  },
  "uylar": {
+  "adana": [
+   38,
+   "1d9017a7b4305737"
+  ],
   "adirna": [
-   98,
-   "8fcd49b4ead53914"
+   94,
+   "3e9d46d6dc7a5913"
+  ],
+  "alaiye": [
+   12,
+   "f5bbf4e550f75348"
+  ],
+  "alan": [
+   23,
+   "acc537bbf557bcbb"
+  ],
+  "amasya": [
+   60,
+   "82422e3cb08d27ab"
   ],
   "andijon": [
    36,
@@ -6743,9 +11019,29 @@
    42,
    "0ca6af7d108c14ea"
   ],
+  "anfen": [
+   89,
+   "d2ca9a350a5968c6"
+  ],
+  "angara": [
+   25,
+   "49b41518cead0400"
+  ],
+  "anhialo": [
+   32,
+   "e2625a5285d3ecdf"
+  ],
   "anqara": [
    27,
    "bc4ea788077d2a09"
+  ],
+  "antaliya": [
+   24,
+   "57b9b02bc8375f78"
+  ],
+  "ardabil": [
+   22,
+   "511efd2f728a1750"
   ],
   "arjish": [
    13,
@@ -6758,6 +11054,10 @@
   "astrobod": [
    26,
    "48d1799233554298"
+  ],
+  "atbosh": [
+   13,
+   "c07ca1446e6273d1"
   ],
   "ayosuluq": [
    13,
@@ -6779,25 +11079,45 @@
    29,
    "285f171b02eeb55a"
   ],
+  "bam": [
+   17,
+   "098ce1282455d798"
+  ],
   "baraba": [
    36,
    "5d5f7024d141b6d9"
   ],
+  "barguzin": [
+   8,
+   "f4136d0f0a3398b9"
+  ],
   "basra": [
-   103,
-   "1d78d0f264530174"
+   101,
+   "c7bde8d69e0ed6aa"
+  ],
+  "beljamen": [
+   43,
+   "c6ed83396289f0fe"
   ],
   "beshbaliq": [
    32,
    "37e1a6b50b747066"
   ],
+  "bhatner": [
+   43,
+   "8bd8c6b8343eda90"
+  ],
   "bianlyan": [
    116,
-   "bfc1c68b1ee06405"
+   "eb349704310d59ac"
   ],
   "boku": [
    17,
    "779f93d621c7bf95"
+  ],
+  "bomiyon": [
+   16,
+   "41dfeac0617d75ac"
   ],
   "boshqird": [
    32,
@@ -6807,9 +11127,13 @@
    22,
    "f6315c018780337c"
   ],
+  "brailov": [
+   105,
+   "91482553266a1f95"
+  ],
   "bryansk": [
-   87,
-   "58f766974d882bb3"
+   86,
+   "1e006a6860fd749a"
   ],
   "bulgor": [
    72,
@@ -6819,13 +11143,21 @@
    50,
    "2ac0cbbf320de0a9"
   ],
+  "bust": [
+   9,
+   "8cef6958d82e9601"
+  ],
   "buxoro": [
-   114,
-   "5128f6df2cc9c445"
+   103,
+   "f8258a643be5e8bb"
   ],
   "chamdo": [
    27,
    "c2c55616980e82bc"
+  ],
+  "champavat": [
+   24,
+   "51db8b76161c3766"
   ],
   "chanan": [
    29,
@@ -6847,9 +11179,17 @@
    68,
    "3a1f49cfe8adb725"
   ],
+  "danin": [
+   63,
+   "774b8b622d176a10"
+  ],
   "darband": [
-   6,
-   "f8d71261e2108c95"
+   5,
+   "52fe2f8b69e2171d"
+  ],
+  "darob": [
+   18,
+   "5930e1cc4c800633"
   ],
   "dasht": [
    34,
@@ -6860,12 +11200,16 @@
    "2d910bf693530dd2"
   ],
   "dehli": [
-   127,
-   "a59d67d5b81d3ce1"
+   125,
+   "3da49e49067abf47"
+  ],
+  "derge": [
+   7,
+   "5f225dba693ffcd3"
   ],
   "derpt": [
-   97,
-   "02eaaadac94210b9"
+   96,
+   "450f1729a8612b01"
   ],
   "dimashq": [
    77,
@@ -6876,12 +11220,20 @@
    "7ce52c5621d5fdf2"
   ],
   "domgon": [
-   32,
-   "f93348d275555875"
+   31,
+   "49e2a996a123f84f"
+  ],
+  "don": [
+   31,
+   "cf5c146501e13715"
   ],
   "dunxuan": [
    70,
-   "33eb55d6262640e9"
+   "db55c8914cde057c"
+  ],
+  "egirdir": [
+   13,
+   "0bbb316713a8e41d"
   ],
   "elbiston": [
    17,
@@ -6895,9 +11247,25 @@
    20,
    "775e4a2c0ab47bd4"
   ],
+  "faroh": [
+   42,
+   "c9494ffd910d6a1c"
+  ],
+  "fuman": [
+   18,
+   "9f0f62ada72d8701"
+  ],
+  "galich": [
+   97,
+   "56516ea1b343244d"
+  ],
   "ganchjou": [
-   38,
-   "6f8076a0b99c52d4"
+   37,
+   "2f7804d7665490d8"
+  ],
+  "ganja": [
+   49,
+   "9fb9f7e512ddf27b"
   ],
   "gazna": [
    23,
@@ -6907,9 +11275,21 @@
    22,
    "fdd46bd1c9cba3ad"
   ],
+  "gilgit": [
+   7,
+   "b66f5ef10156b203"
+  ],
   "guge": [
    16,
    "57e5ac4bec9e7707"
+  ],
+  "gur": [
+   29,
+   "d6a68b494f3351ef"
+  ],
+  "gyantse": [
+   27,
+   "0a5bb9b5fbc5cb26"
   ],
   "halab": [
    104,
@@ -6920,28 +11300,36 @@
    "b11bff8792523fad"
   ],
   "hilla": [
-   97,
-   "9e524809f51fe783"
+   95,
+   "72cc19003ae833ce"
   ],
   "hims": [
    27,
    "f9380204bfd7f7d7"
   ],
   "hirot": [
-   55,
-   "89452c2890636a08"
+   54,
+   "56fff1ef6d9e960e"
   ],
   "hisor": [
    17,
    "1736474a668f806e"
+  ],
+  "hisorf": [
+   119,
+   "712957418d542355"
   ],
   "hojitarxon": [
    70,
    "79e06a52ffb72511"
   ],
   "hurmuz": [
-   27,
-   "d9d0c3cb1dc71a47"
+   26,
+   "057fd0a4a562d602"
+  ],
+  "idu": [
+   84,
+   "c8c97895ec27c6da"
   ],
   "ilyos": [
    14,
@@ -6952,12 +11340,12 @@
    "1751c82026af4ec0"
   ],
   "irtish": [
-   27,
-   "3f47a945bcbbef53"
+   26,
+   "3e52e2542bf411fb"
   ],
   "isfahon": [
-   80,
-   "c786d9eedb09101b"
+   78,
+   "c96384c27f782dd0"
   ],
   "iskandariya": [
    91,
@@ -6971,25 +11359,49 @@
    2,
    "61de191f4bb32f9d"
   ],
+  "izaj": [
+   21,
+   "9e39df837a96dd1f"
+  ],
   "izmir": [
    10,
    "2abe58140419f9ef"
+  ],
+  "jammu": [
+   31,
+   "014dcffc043e67eb"
   ],
   "juketau": [
    78,
    "a58fd30f28983cef"
   ],
+  "jumla": [
+   6,
+   "d7d7de0d54fca7f9"
+  ],
   "kafa": [
    56,
    "1714ba412d3fab93"
+  ],
+  "kajur": [
+   10,
+   "540190b3752b3456"
+  ],
+  "kaliakra": [
+   22,
+   "e59da6eb998fb520"
   ],
   "kalot": [
    32,
    "6352916354db1cfd"
   ],
+  "kalot2": [
+   32,
+   "43506a56c3c9c891"
+  ],
   "kamanets": [
-   85,
-   "357f6e2b31d5c607"
+   84,
+   "63f2b26938acdfcc"
   ],
   "karak": [
    30,
@@ -7000,24 +11412,28 @@
    "2291b95816a2bf01"
   ],
   "kastamonu": [
-   22,
-   "fcaf5cc44cb3aa41"
+   20,
+   "3a72cb42e03bf8f3"
   ],
   "kat": [
-   38,
-   "2dcf6e915836cd61"
+   36,
+   "4bdd0456e38025f0"
   ],
   "kem": [
    20,
    "83feecb495558bf4"
+  ],
+  "keriya": [
+   39,
+   "567ff444f73bcaee"
   ],
   "kerulen": [
    20,
    "af6064e3c24c1b13"
   ],
   "kesh": [
-   34,
-   "acbbcc0b0a18488b"
+   33,
+   "6b83fbea655f2154"
   ],
   "kirmon": [
    17,
@@ -7031,13 +11447,21 @@
    19,
    "6816c55ae184f8d6"
   ],
+  "koksuv": [
+   30,
+   "cd0e16b7d3e0e68e"
+  ],
   "kolomna": [
    75,
    "c7a859ceb4cb8294"
   ],
   "konya": [
-   69,
-   "0359168eb4a9fb23"
+   61,
+   "731b1fbd25f85a85"
+  ],
+  "korikos": [
+   13,
+   "0995c549e1de4486"
   ],
   "kostantiniya": [
    33,
@@ -7046,6 +11470,10 @@
   "kostroma": [
    84,
    "c89735a8a09b56e5"
+  ],
+  "kremuk": [
+   30,
+   "ad1a3c7f2b5a4ce3"
   ],
   "kucha": [
    32,
@@ -7060,24 +11488,28 @@
    "5f7ba73afd9c8add"
   ],
   "lanchjou": [
-   28,
-   "8f518c673657a8af"
+   27,
+   "d47994454510ab37"
   ],
   "larende": [
    32,
    "ceccf77224d8fe7f"
   ],
+  "lex": [
+   18,
+   "d5e4e020ac9d3a9a"
+  ],
   "lohur": [
-   130,
-   "4369393e712d3ce3"
+   128,
+   "601aaf87e31c1420"
   ],
   "lop": [
    27,
    "204e1172871ecee5"
   ],
   "loyan": [
-   71,
-   "065c7814da963801"
+   68,
+   "cc2f09d540cc3a70"
   ],
   "lxasa": [
    33,
@@ -7089,15 +11521,43 @@
   ],
   "majar": [
    125,
-   "ddfa1288f4ed3d3b"
+   "32e38c44a0b814eb"
+  ],
+  "mamay": [
+   33,
+   "bcf425ca66d2a1af"
+  ],
+  "mangishloq": [
+   21,
+   "5d19a55d5b66e85c"
+  ],
+  "mangup": [
+   19,
+   "11faae54d85ce94c"
+  ],
+  "maymana": [
+   28,
+   "9e276d80de8577dc"
+  ],
+  "milas": [
+   18,
+   "e60f7d9895c9a976"
+  ],
+  "mingora": [
+   7,
+   "08d3aa7860e04caa"
   ],
   "minsk": [
-   98,
-   "5a20e85a2111e5c0"
+   95,
+   "2b8678d87a6a9343"
   ],
   "mordin": [
    26,
    "5236e8906eedb56b"
+  ],
+  "mordva": [
+   37,
+   "c611f0660d85bbbf"
   ],
   "moskva": [
    89,
@@ -7109,15 +11569,39 @@
   ],
   "multon": [
    117,
-   "da3a1f252b322917"
+   "ff44bae685a9105a"
+  ],
+  "murom": [
+   79,
+   "11d18216b74fdc0d"
   ],
   "muxshi": [
    44,
    "7cb9d8ccb3a65ea9"
   ],
+  "nagarkot": [
+   11,
+   "df9cf651910b92b2"
+  ],
   "nagchu": [
    17,
    "902d92d91e20f1ee"
+  ],
+  "nahan": [
+   30,
+   "be7c2de90f01d9aa"
+  ],
+  "narim": [
+   27,
+   "97f472e707ce6ef2"
+  ],
+  "narva": [
+   93,
+   "0dd5e2d1aeca4a39"
+  ],
+  "naxchivon": [
+   23,
+   "e1953635fb501036"
   ],
   "nedon": [
    12,
@@ -7127,17 +11611,29 @@
    66,
    "9e259b4c25e26e38"
   ],
+  "niksar": [
+   15,
+   "7b92a2330394368d"
+  ],
   "ninsya": [
    40,
    "dc9db1d64f050e88"
   ],
   "nishopur": [
-   52,
-   "7345b289b4768b1c"
+   51,
+   "6ac210fc1684c649"
   ],
   "novgorod": [
    85,
    "6a7e3208bfecfcb3"
+  ],
+  "novosil": [
+   90,
+   "308a184c32522ed7"
+  ],
+  "nurota": [
+   29,
+   "755a9e7ab3705f1e"
   ],
   "olmaliq": [
    18,
@@ -7151,6 +11647,10 @@
    71,
    "db2bef2a2e1fe12e"
   ],
+  "omul": [
+   32,
+   "a776e8233a01a5e9"
+  ],
   "ongut": [
    79,
    "952877042ed445b8"
@@ -7159,13 +11659,25 @@
    17,
    "ad6b1f2dca15f425"
   ],
+  "oqhisor": [
+   20,
+   "63137b073c81e49a"
+  ],
   "oqkirmon": [
-   28,
-   "824702eb3d7a0e75"
+   24,
+   "d72d56d3579668a2"
   ],
   "oqsu": [
    26,
    "b42d551074885b62"
+  ],
+  "ordos": [
+   33,
+   "bdd19be35d01fbd5"
+  ],
+  "orqapi": [
+   42,
+   "9c647cc5f7c4ad49"
   ],
   "otror": [
    31,
@@ -7175,13 +11687,21 @@
    19,
    "c875b18f05718183"
   ],
+  "pelim": [
+   39,
+   "96062bf77ff6a3c6"
+  ],
   "polotsk": [
-   85,
-   "ffc2b45d5abf432e"
+   84,
+   "3213cb79283c34bf"
   ],
   "pskov": [
    70,
    "7b8a7aebb42048cc"
+  ],
+  "putivl": [
+   93,
+   "36b434bce2b9d619"
   ],
   "q100_9": [
    7,
@@ -7248,8 +11768,8 @@
    "b45f10bfa0b595fe"
   ],
   "q140_12": [
-   13,
-   "39d078c95d53a4ae"
+   12,
+   "79fdf47562ae9022"
   ],
   "q142_21": [
    0,
@@ -7444,8 +11964,8 @@
    "c2af90e49118147e"
   ],
   "q201_15": [
-   4,
-   "2c809da630a9146c"
+   3,
+   "ab7aa73777062dad"
   ],
   "q202_16": [
    12,
@@ -7465,7 +11985,7 @@
   ],
   "q206_10": [
    7,
-   "e4d2842925236a5b"
+   "a8c44b87f33883e2"
   ],
   "q206_19": [
    4,
@@ -7608,8 +12128,8 @@
    "91ab9c30d29206ee"
   ],
   "q230_37": [
-   11,
-   "787e6473125e4c97"
+   10,
+   "174d72baedc44ef0"
   ],
   "q232_17": [
    7,
@@ -7628,8 +12148,8 @@
    "f7df2bdfc897684b"
   ],
   "q236_19": [
-   8,
-   "9b73ecabb9d5e269"
+   6,
+   "a42cb348a25beeb1"
   ],
   "q236_9": [
    10,
@@ -7649,7 +12169,7 @@
   ],
   "q238_48": [
    9,
-   "ebf02f7b29c333ed"
+   "25feb4c683520814"
   ],
   "q238_8": [
    4,
@@ -7692,8 +12212,8 @@
    "bf1e969c1aa15119"
   ],
   "q244_12": [
-   9,
-   "981034b1f2863d6d"
+   8,
+   "8e34eb695792fdd9"
   ],
   "q245_12": [
    9,
@@ -7872,8 +12392,8 @@
    "bcc02fae0dbfa2e6"
   ],
   "q267_39": [
-   4,
-   "c2f590cc798d9648"
+   3,
+   "1a7b49cd51359aa9"
   ],
   "q267_57": [
    11,
@@ -7927,6 +12447,342 @@
    3,
    "d31b55eb40604b39"
   ],
+  "q354_10": [
+   5,
+   "94a973f6c6cab5ba"
+  ],
+  "q362_11": [
+   10,
+   "ee938b8df38c4144"
+  ],
+  "q364_11": [
+   8,
+   "a3e8d19d7a1387f2"
+  ],
+  "q374_12": [
+   15,
+   "90b3833b1f6ab0f2"
+  ],
+  "q377_9": [
+   6,
+   "42648f09359e6708"
+  ],
+  "q388_12": [
+   6,
+   "67268e6d91e94c26"
+  ],
+  "q391_10": [
+   9,
+   "e3f6817072b6b7a0"
+  ],
+  "q393_13": [
+   12,
+   "fde0bef893c2a1a8"
+  ],
+  "q396_9": [
+   12,
+   "65c2c49760b9d049"
+  ],
+  "q397_12": [
+   12,
+   "994f905919f96df1"
+  ],
+  "q398_9": [
+   11,
+   "ab8394522321861b"
+  ],
+  "q400_8": [
+   6,
+   "24d71ae015c254f0"
+  ],
+  "q401_9": [
+   10,
+   "0dbaf5af5042238b"
+  ],
+  "q405_7": [
+   11,
+   "6dcc277bdc17e4d7"
+  ],
+  "q406_12": [
+   5,
+   "9e319965b9b447be"
+  ],
+  "q408_10": [
+   13,
+   "8c67fa7d3f7a91b4"
+  ],
+  "q409_12": [
+   9,
+   "ae8986e990d58a97"
+  ],
+  "q410_9": [
+   10,
+   "b9901e237c280b3b"
+  ],
+  "q419_9": [
+   10,
+   "0761791633b43745"
+  ],
+  "q422_10": [
+   14,
+   "a6b59badb4203902"
+  ],
+  "q423_12": [
+   4,
+   "7b419521b752509a"
+  ],
+  "q424_23": [
+   10,
+   "a4c6595fd913ca29"
+  ],
+  "q426_12": [
+   9,
+   "05d8d1ac8d222258"
+  ],
+  "q430_8": [
+   10,
+   "c291b5aef4cc1497"
+  ],
+  "q435_8": [
+   4,
+   "245bde31c1a491b5"
+  ],
+  "q437_10": [
+   2,
+   "2ec4c2856ca91b6c"
+  ],
+  "q438_13": [
+   6,
+   "dce8408cdd0f9d45"
+  ],
+  "q441_17": [
+   10,
+   "62088af539b53a85"
+  ],
+  "q443_19": [
+   13,
+   "0cb665d014297515"
+  ],
+  "q444_17": [
+   9,
+   "4d23ed254187ae9b"
+  ],
+  "q447_12": [
+   13,
+   "63c7ad8299e14494"
+  ],
+  "q448_9": [
+   15,
+   "7d2cc9c4598a51ea"
+  ],
+  "q451_9": [
+   12,
+   "7c06283915d92996"
+  ],
+  "q454_7": [
+   9,
+   "9fb6d664e998ee51"
+  ],
+  "q457_11": [
+   15,
+   "c20e12e7ea33b9f6"
+  ],
+  "q458_17": [
+   13,
+   "36e6d7f679a590e7"
+  ],
+  "q460_25": [
+   4,
+   "06643cd3fbe6e9bf"
+  ],
+  "q462_10": [
+   4,
+   "e1ccaa27e490bde2"
+  ],
+  "q465_10": [
+   11,
+   "3b6f28c7988b5934"
+  ],
+  "q466_17": [
+   6,
+   "491d7adf9271477c"
+  ],
+  "q466_8": [
+   15,
+   "5ec07732a82c665b"
+  ],
+  "q467_8": [
+   5,
+   "d8075960e0bd65bf"
+  ],
+  "q470_10": [
+   13,
+   "069a2b42eaf60cd2"
+  ],
+  "q472_15": [
+   10,
+   "7da36233ed60019e"
+  ],
+  "q473_15": [
+   6,
+   "02b6ba2f54e56ce6"
+  ],
+  "q474_22": [
+   10,
+   "933fc5889c0c8530"
+  ],
+  "q476_16": [
+   11,
+   "3c621a9b752a597d"
+  ],
+  "q478_13": [
+   13,
+   "3b8fe35bd007f29c"
+  ],
+  "q479_11": [
+   10,
+   "b8843447923af56f"
+  ],
+  "q479_21": [
+   4,
+   "20c3fb201654db73"
+  ],
+  "q481_14": [
+   15,
+   "97039cdf1b92db11"
+  ],
+  "q482_13": [
+   10,
+   "c5cdf0e02f350ef1"
+  ],
+  "q484_17": [
+   6,
+   "34e1c2eaba4c3c89"
+  ],
+  "q486_8": [
+   3,
+   "2e5a1058c5c3861d"
+  ],
+  "q489_21": [
+   4,
+   "da9658ba59b5a663"
+  ],
+  "q489_29": [
+   2,
+   "ff244ef6503b8f59"
+  ],
+  "q489_8": [
+   4,
+   "10f1735c5fc5899e"
+  ],
+  "q490_20": [
+   13,
+   "64d040ca459b9a4b"
+  ],
+  "q491_16": [
+   9,
+   "5aeb130849c64105"
+  ],
+  "q491_8": [
+   7,
+   "e6618a1c647d5fb6"
+  ],
+  "q492_11": [
+   4,
+   "b946b8551f33fa3e"
+  ],
+  "q493_10": [
+   10,
+   "7e4271a968234e1f"
+  ],
+  "q493_40": [
+   4,
+   "31b3c9a61de92448"
+  ],
+  "q496_58": [
+   10,
+   "0527d5105f97e89a"
+  ],
+  "q498_12": [
+   9,
+   "790052439fcc2eec"
+  ],
+  "q499_27": [
+   2,
+   "5a27a55b36e561d8"
+  ],
+  "q501_16": [
+   10,
+   "563f37a532515e39"
+  ],
+  "q501_29": [
+   12,
+   "1854250cc2aa396b"
+  ],
+  "q502_41": [
+   15,
+   "7d63cb55043fbc51"
+  ],
+  "q503_8": [
+   4,
+   "b5bee2cd1f02b845"
+  ],
+  "q504_14": [
+   4,
+   "b93c83801df583bd"
+  ],
+  "q504_27": [
+   6,
+   "681301954d0be433"
+  ],
+  "q507_26": [
+   4,
+   "bc89e89c23c44870"
+  ],
+  "q507_9": [
+   4,
+   "a31be28322dddfb9"
+  ],
+  "q508_19": [
+   2,
+   "0e7b34c4e5169d54"
+  ],
+  "q508_34": [
+   6,
+   "6a09336887e702b4"
+  ],
+  "q510_22": [
+   0,
+   "4f53cda18c2baa0c"
+  ],
+  "q510_39": [
+   6,
+   "b6377f3ce80b5a59"
+  ],
+  "q511_112": [
+   1,
+   "3f95fab5cb7ec0af"
+  ],
+  "q511_22": [
+   4,
+   "d14e9216e51e1053"
+  ],
+  "q511_56": [
+   6,
+   "b142a8450568b6dc"
+  ],
+  "q511_70": [
+   10,
+   "f06a4727aee535bb"
+  ],
+  "q511_83": [
+   1,
+   "4e119b5f5ee48ad6"
+  ],
+  "q511_96": [
+   4,
+   "377692c637e2ecaf"
+  ],
   "q58_15": [
    4,
    "05e1e38f4b94b74d"
@@ -7956,20 +12812,32 @@
    "fe3426581724c9a4"
   ],
   "qandahor": [
-   34,
-   "6377e9e6b7503e2a"
+   33,
+   "3b1dcaf371dfc6cc"
   ],
   "qaroqchi": [
    34,
    "5e232deafd7667e3"
   ],
+  "qarshi": [
+   37,
+   "e4fc851659d2cdc2"
+  ],
   "qashqar": [
    79,
    "a680085e516f365a"
   ],
+  "qaydam": [
+   18,
+   "dffb94271c4a2409"
+  ],
   "qaysariya": [
    67,
    "1326a67694857314"
+  ],
+  "qazvin": [
+   42,
+   "a580bacb8f30455d"
   ],
   "qirgiz": [
    16,
@@ -7980,8 +12848,16 @@
    "bedf391d063f1383"
   ],
   "qoraqurum": [
-   53,
-   "4c5e3244ccc37f5e"
+   52,
+   "66fa530b92250c98"
+  ],
+  "qorashahar": [
+   22,
+   "bbf137ea6a6bb87b"
+  ],
+  "qoyin": [
+   30,
+   "3d37aee320fe6918"
   ],
   "qozon": [
    76,
@@ -7991,9 +12867,17 @@
    29,
    "5dee1230e0b5c740"
   ],
+  "qum": [
+   82,
+   "a452660766b764a9"
+  ],
   "qumul": [
    23,
    "eb232b2cf2c5bc78"
+  ],
+  "qunduz": [
+   39,
+   "000a00d5358d8f27"
   ],
   "qunduzcha": [
    31,
@@ -8004,24 +12888,28 @@
    "a86b61e8abbb7494"
   ],
   "ray": [
-   35,
-   "8809115ddf51473e"
+   33,
+   "e216955b5f8952c4"
+  ],
+  "rostov": [
+   90,
+   "2343e5123a471c1e"
   ],
   "ruho": [
    39,
    "396747ba6ac871c7"
   ],
   "ryazan": [
-   72,
-   "fb238b66a048ecef"
+   66,
+   "f62391aa57d3d029"
   ],
   "sabzavor": [
    30,
    "ca59e395d111654e"
   ],
   "sakya": [
-   14,
-   "58b3a318d0f4f7a1"
+   13,
+   "eb38f034cc1abbd1"
   ],
   "samar": [
    31,
@@ -8055,6 +12943,10 @@
    18,
    "42b16c703155e65b"
   ],
+  "shakki": [
+   16,
+   "cbff38ae0b1187f0"
+  ],
   "shamaxi": [
    30,
    "c527388a13fc1183"
@@ -8068,16 +12960,28 @@
    "c520e3fa5d0e55cb"
   ],
   "shibirgon": [
-   38,
-   "de50d2064fd9a263"
+   37,
+   "9bef0ce748f69939"
+  ],
+  "shol": [
+   17,
+   "09515933f2d20616"
+  ],
+  "shustar": [
+   84,
+   "ba81c182908ec427"
   ],
   "signoq": [
-   95,
-   "1a23d53a12b93863"
+   94,
+   "9a83a72ccec8c0d8"
   ],
   "sinin": [
    19,
    "1a15844a4fa1603c"
+  ],
+  "sinop": [
+   10,
+   "aa0459cc30a1e2d7"
   ],
   "sis": [
    24,
@@ -8086,6 +12990,10 @@
   "sivas": [
    80,
    "f5c66f61ef26ae60"
+  ],
+  "skardu": [
+   8,
+   "a9c22d8754526b45"
   ],
   "smolensk": [
    67,
@@ -8103,13 +13011,25 @@
    45,
    "e9ae1bb70402715c"
   ],
+  "sunpan": [
+   25,
+   "e7a13fbe72511384"
+  ],
   "syanyan": [
    81,
    "c63f1f44297bf76d"
   ],
+  "syujou": [
+   83,
+   "dc78536307062f02"
+  ],
+  "tabas": [
+   26,
+   "8d8024700ab67e70"
+  ],
   "tabriz": [
    33,
-   "360d4c6ffcc35693"
+   "5286a1b95640a6a7"
   ],
   "tarobulus": [
    13,
@@ -8124,8 +13044,8 @@
    "1e5dc42cd6bde8f4"
   ],
   "tiflis": [
-   23,
-   "70a60949c29a6182"
+   21,
+   "94ec45508e270c74"
   ],
   "tikrit": [
    39,
@@ -8143,6 +13063,10 @@
    88,
    "7e6978e48ff19125"
   ],
+  "toropets": [
+   95,
+   "18c12913341b6302"
+  ],
   "toshkent": [
    51,
    "78f9d994244c646a"
@@ -8155,9 +13079,21 @@
    82,
    "0123e96ebcf2f066"
   ],
+  "tszyanchjou": [
+   60,
+   "0aaee060dc0cf43f"
+  ],
+  "tszyanlin": [
+   85,
+   "8e4498f3a427c8af"
+  ],
   "turfon": [
    43,
    "a2a55c050a107af2"
+  ],
+  "turov": [
+   87,
+   "40677cc7dc3945cf"
   ],
   "tus": [
    27,
@@ -8167,29 +13103,53 @@
    85,
    "528c230d91a713a6"
   ],
+  "uch": [
+   119,
+   "d2cdbed8e6532eda"
+  ],
   "uchan": [
-   75,
-   "a2c16a8e4aef61fa"
+   74,
+   "556c4cc6458f01d0"
   ],
   "ukek": [
-   89,
-   "7917ecb89b283034"
+   88,
+   "d314f9b517bb2ab6"
   ],
   "urganch": [
    116,
    "802f3b2cc42fccae"
   ],
+  "uzgand": [
+   11,
+   "632dd0a8184d542d"
+  ],
+  "vitebsk": [
+   91,
+   "9ee5490aeacf38b5"
+  ],
   "vladimir": [
    91,
    "f5d9660ec56bbe7b"
+  ],
+  "vologda": [
+   91,
+   "cbe5269f2f409bcc"
   ],
   "vyatka": [
    99,
    "a7159ff32492fd76"
   ],
+  "vyazma": [
+   96,
+   "e1269e5eabfda682"
+  ],
   "xanchjou": [
    78,
    "176f2a39d86276a2"
+  ],
+  "xanchjun": [
+   18,
+   "b847fff75a7fdcce"
   ],
   "xaraxoto": [
    97,
@@ -8212,24 +13172,44 @@
    "03d4cc7eeeb84bf5"
   ],
   "xotan": [
-   93,
-   "c0bae4669c82d122"
+   92,
+   "d87a2c77a582ef2c"
+  ],
+  "xunzax": [
+   11,
+   "9bbb8f387bec927a"
+  ],
+  "xurramobod": [
+   13,
+   "36e0f25caa1c8f58"
   ],
   "xuttalon": [
    11,
    "14094299c882e62c"
+  ],
+  "yanchjou": [
+   87,
+   "3697eac310a90ad0"
+  ],
+  "yaroslavl": [
+   84,
+   "25782d33ec7b7d8b"
+  ],
+  "yash": [
+   38,
+   "7dc494ba3f2c71bc"
   ],
   "yassi": [
    36,
    "8f5e34f87d31446e"
   ],
   "yazd": [
-   52,
-   "de451c7b26d7fb7a"
+   51,
+   "e9f8e002f6d076eb"
   ],
   "yelets": [
-   88,
-   "05d5128178ba3dfe"
+   87,
+   "4ad355def8eda243"
   ],
   "yorkand": [
    33,
@@ -8245,75 +13225,75 @@
   ]
  },
  "yer": {
-  "-1190": "db9827fad46c4a1f",
-  "-1390": "aa91f324456c4a33",
-  "-1590": "fc9133568d56559d",
-  "-1790": "d5fc5a58df7ecdf4",
-  "-190": "2844114b6e5b27fa",
-  "-1990": "47613ee366866cbe",
-  "-2190": "658f79463d3318c8",
-  "-2390": "3a4567e72e741785",
-  "-2590": "021e7d0ba91da65e",
-  "-2790": "d6c0fdc69b59bb2a",
-  "-2990": "bb416de5beab1162",
-  "-3190": "50af6f9ef29eff15",
-  "-3390": "482fcb61c6a997c9",
-  "-3590": "2faba4746ce40ae3",
-  "-3790": "20989216ef8da7bd",
-  "-390": "c43249ec50486af4",
-  "-3990": "4be24c564eeeaf29",
-  "-4190": "c4c07b2a42393449",
-  "-4390": "44696b380d6ba755",
-  "-4590": "0e08c9952b00c85f",
-  "-4790": "b8035a9bf70e5f7e",
-  "-4990": "f9cde8c9c576507a",
-  "-5190": "f33a670b0b38dd10",
-  "-5390": "be5f2e87a78a5606",
-  "-5590": "731577194905bff9",
-  "-5790": "96e1647e07a08c12",
-  "-590": "246e285b48e50f80",
-  "-5990": "16a9a77cd81ab49a",
-  "-6190": "c463b5fce7f29810",
-  "-6390": "e492adabe88cb271",
-  "-6590": "2c64a480bb045c59",
-  "-6790": "bba99d307ae828e5",
-  "-6990": "367089cfe7fd4046",
-  "-7190": "438b0cd018f5187d",
-  "-7390": "271c42b7cb17e42b",
-  "-7590": "c06ba7ec8b7b564d",
-  "-7790": "b0fcc92226992a4e",
-  "-790": "5256395095893fd3",
-  "-7990": "1c3f9bba21a9cdb6",
-  "-8190": "2382bacc3a8f273e",
-  "-8390": "56c4e3fe6dfdce77",
-  "-8590": "dee4c478fb554999",
-  "-8790": "db96e4aeb81e58a6",
-  "-8990": "18d98bbd65d05281",
-  "-9190": "87d5ec86f260e045",
+  "-1190": "55c9e6e354f38913",
+  "-1390": "ab88bcef661ea358",
+  "-1590": "876f96dfd74d0960",
+  "-1790": "b369920d061ffb29",
+  "-190": "4ac76971d71c0ec5",
+  "-1990": "c9c24832d6b452bb",
+  "-2190": "cff7afec7cbd5170",
+  "-2390": "2b61dc6222f33bd5",
+  "-2590": "34217f2fd60c676e",
+  "-2790": "5578bc27ebcdcaf7",
+  "-2990": "00bff86ec0721f83",
+  "-3190": "06f2b6c3a0658839",
+  "-3390": "3be1dc3b193ad5b6",
+  "-3590": "e0089bf07ad6d650",
+  "-3790": "927efcd5fe0e0c2e",
+  "-390": "81015e01ca7030cf",
+  "-3990": "dbdc3628f5ca2668",
+  "-4190": "93033ea89aa12334",
+  "-4390": "3bcb4d246105aa26",
+  "-4590": "7ac9a8b998aa2998",
+  "-4790": "1c0fce0488a729bb",
+  "-4990": "f9842ed131efaea1",
+  "-5190": "daf27df48205064f",
+  "-5390": "f9ce974048c32570",
+  "-5590": "4bfbec0aa5d41db7",
+  "-5790": "2e1f6b85f3acadd3",
+  "-590": "1c4196142001bc18",
+  "-5990": "93295e14572e8b90",
+  "-6190": "9e124f7be63e715e",
+  "-6390": "974c7095b8f53883",
+  "-6590": "61138d78fe2e714b",
+  "-6790": "aac9e21ee629b500",
+  "-6990": "4c2a8f88c53be438",
+  "-7190": "f9a0efd6ffee7e26",
+  "-7390": "17d1c736c2d9f950",
+  "-7590": "1650298640d0ae71",
+  "-7790": "ab6910a3a31efd5e",
+  "-790": "c784264e4d34d189",
+  "-7990": "ab07f2d4e5b3639a",
+  "-8190": "ca09729277576544",
+  "-8390": "eef29861eaebe5d6",
+  "-8590": "cd15624c0d0befac",
+  "-8790": "9698191748596e3f",
+  "-8990": "13c72634908d2a6d",
+  "-9190": "d8470daeedbaab9f",
   "-9390": "3743ebaab52c0877",
-  "-990": "44632b218c47a69b",
-  "10": "7f2c98b5cc5c9c1c",
-  "1010": "9ee7d148859073ec",
-  "1210": "d113ea468db51761",
-  "1410": "07f9811bb3120aac",
-  "1610": "074789c7517148b7",
-  "1810": "938eafdfe1a7c8e0",
-  "2010": "457e53f77d2a8925",
-  "210": "e6cab43b58a7152e",
-  "2210": "099e8005944540b3",
-  "2410": "c96d728c125c665e",
-  "2610": "7eb9b856ef41487a",
-  "2810": "13b88f359571071b",
-  "3010": "8fa97a7c69fc618d",
-  "3210": "853f58df980b6177",
-  "3410": "5c7f9f42973e56c0",
-  "3610": "17bd2f748464abc2",
-  "3810": "177fced8d7ed6bd8",
-  "4010": "8f24081a6575c0ae",
-  "410": "9e0203b0218915f1",
-  "4210": "e92d47cbfecab1f7",
-  "610": "c618dddb9907d351",
-  "810": "87d724cd1be8904e"
+  "-990": "15d42343aa1ff8d5",
+  "10": "75bb1f98bdf7996b",
+  "1010": "0daabeb4fccbbc0f",
+  "1210": "be0f6c40883b7b34",
+  "1410": "2afa97d478246917",
+  "1610": "4b5c8a225f74dbee",
+  "1810": "1ce0715df314e7ce",
+  "2010": "4ab7e5596586d07e",
+  "210": "5bab8e8a6096127e",
+  "2210": "ff32a76f5820a30d",
+  "2410": "485d08ee174867a2",
+  "2610": "6cf66b9b78740629",
+  "2810": "512c19da97233363",
+  "3010": "8e73ebc21d129faf",
+  "3210": "7a74cc6a586240d4",
+  "3410": "4b7e2a8f6bb5b8c3",
+  "3610": "c1cba3a956222593",
+  "3810": "469308327b57c12b",
+  "4010": "fd4d6c4f4674b787",
+  "410": "b1f7d939ec9855d0",
+  "4210": "15973fdfe495d763",
+  "610": "f16a695fac0d0a4b",
+  "810": "28d05e29446b8175"
  },
  "yol": {
   "0 izmir-ayosuluq": [
@@ -9088,13 +14068,125 @@
    60,
    "cd1121e41385746c"
   ],
+  "272 qarshi-qaroqchi": [
+   6,
+   "3e7d5c2791376cba"
+  ],
+  "273 adana-sis": [
+   7,
+   "832ca7274386e5dd"
+  ],
+  "274 rostov-yaroslavl": [
+   5,
+   "6848f1d7a0170503"
+  ],
+  "275 skardu-kashmir": [
+   6,
+   "c4e9369f5ba1691c"
+  ],
+  "276 ganja-shakki": [
+   6,
+   "d60df3d3eb0467cb"
+  ],
+  "277 bust-qandahor": [
+   7,
+   "5ff5d35addfebcf0"
+  ],
+  "278 alaiye-larende": [
+   9,
+   "d563a8231998a2e8"
+  ],
+  "279 korikos-larende": [
+   10,
+   "02790b1512fc1319"
+  ],
   "28 qaroqchi-buxoro": [
    7,
    "ed37f63277055781"
   ],
+  "280 kajur-ray": [
+   11,
+   "9554c5450ddc7559"
+  ],
+  "281 anhialo-adirna": [
+   9,
+   "642f57bea9c580e3"
+  ],
+  "282 omul-buxoro": [
+   7,
+   "d11c3d4fc0f792b2"
+  ],
+  "283 oqhisor-izmir": [
+   6,
+   "e440944d9acabe95"
+  ],
+  "284 milas-ayosuluq": [
+   17,
+   "dfb19bb2a55e9ab5"
+  ],
+  "285 vitebsk-polotsk": [
+   11,
+   "2934d6c418c8eca3"
+  ],
+  "286 oqhisor-ayosuluq": [
+   7,
+   "a5dcfeeea676ba1e"
+  ],
+  "287 uzgand-andijon": [
+   7,
+   "037482d80dc6f3e9"
+  ],
+  "288 sinop-kastamonu": [
+   7,
+   "a0a9bde2eab15a84"
+  ],
+  "289 qarshi-kesh": [
+   8,
+   "8e0b950a95fd72eb"
+  ],
   "29 qozon-bulgor": [
    8,
    "1301a129e13913c3"
+  ],
+  "290 yaroslavl-kostroma": [
+   9,
+   "0c7c4cbc08d448bf"
+  ],
+  "291 antaliya-egirdir": [
+   7,
+   "b0e18e5e0e493e71"
+  ],
+  "292 fuman-sultoniya": [
+   12,
+   "fd8c668b08ddb29c"
+  ],
+  "293 qum-ray": [
+   9,
+   "fdf9504addbbfd7e"
+  ],
+  "294 qazvin-hamadon": [
+   11,
+   "aa66fcdf52912dbf"
+  ],
+  "295 shustar-izaj": [
+   8,
+   "96d16ac265357570"
+  ],
+  "296 qazvin-sultoniya": [
+   11,
+   "465496e6978a7803"
+  ],
+  "297 amasya-niksar": [
+   8,
+   "9cf8b92477f00203"
+  ],
+  "298 maymana-andxud": [
+   12,
+   "eb6a476db0581f4c"
+  ],
+  "299 yanchjou-intyan": [
+   10,
+   "983a76c130ebfa4f"
   ],
   "3 yassi-savron": [
    4,
@@ -9104,41 +14196,441 @@
    7,
    "b7e090b3c6816a7b"
   ],
+  "300 uch-multon": [
+   14,
+   "3e6f3956b3223f50"
+  ],
+  "301 adana-korikos": [
+   18,
+   "5a5a604268cfa99f"
+  ],
+  "302 niksar-sivas": [
+   12,
+   "70fbad58d6dc27c7"
+  ],
+  "303 kajur-sari": [
+   38,
+   "f3ae91f306f2bd3b"
+  ],
+  "304 derge-chamdo": [
+   11,
+   "c8e9000a6d4baf26"
+  ],
+  "305 sinop-amasya": [
+   9,
+   "ccf8efc9d0747e1b"
+  ],
+  "306 hisorf-dehli": [
+   10,
+   "5f394458696d5219"
+  ],
+  "307 qunduz-xuttalon": [
+   10,
+   "3ef1cfa074000289"
+  ],
+  "308 bomiyon-kobul": [
+   12,
+   "480fe8a1666a0e1b"
+  ],
+  "309 mangup-kafa": [
+   10,
+   "6de41f40ecbffb8c"
+  ],
   "31 badaxshon-xuttalon": [
    12,
    "d4932e684cec10a1"
+  ],
+  "310 kalot2-shol": [
+   9,
+   "fcaa75e774a7be4d"
+  ],
+  "311 jammu-lohur": [
+   9,
+   "6ce9ca6d1d10306f"
+  ],
+  "312 narva-pskov": [
+   10,
+   "5c7729f7bbc8b821"
+  ],
+  "313 keriya-xotan": [
+   9,
+   "f8ffbd24fdb58195"
+  ],
+  "314 qunduz-termiz": [
+   24,
+   "f6f2e52f3710d799"
+  ],
+  "315 shakki-darband": [
+   24,
+   "2aa3a41231334636"
+  ],
+  "316 hisorf-bhatner": [
+   8,
+   "a5a38187597e36fe"
+  ],
+  "317 naxchivon-tabriz": [
+   10,
+   "d6c0ae915fcfc6f6"
+  ],
+  "318 novosil-yelets": [
+   10,
+   "a59ba06b3d420df3"
+  ],
+  "319 alaiye-antaliya": [
+   16,
+   "0e9025d6b4875986"
   ],
   "32 qaroqchi-samarqand": [
    8,
    "3f620c6c02978860"
   ],
+  "320 atbosh-issiqkol": [
+   11,
+   "db3ac623938d6df4"
+  ],
+  "321 mamay-orqapi": [
+   8,
+   "cd5308a26885cdf6"
+  ],
+  "322 gyantse-sakya": [
+   10,
+   "38c14248007fc8a0"
+  ],
+  "323 nurota-samarqand": [
+   12,
+   "69ceae9d5c48180a"
+  ],
+  "324 murom-vladimir": [
+   13,
+   "5873de131daf093e"
+  ],
+  "325 skardu-gilgit": [
+   10,
+   "b03f70d9a2d31cfb"
+  ],
+  "326 nurota-buxoro": [
+   17,
+   "0b222f691f025d9b"
+  ],
+  "327 xunzax-darband": [
+   12,
+   "701516777bb798ac"
+  ],
+  "328 fuman-ardabil": [
+   25,
+   "ba0e1718cdbc5f30"
+  ],
+  "329 gyantse-lxasa": [
+   14,
+   "e248b5d3bcc63dcd"
+  ],
   "33 qaroqchi-kesh": [
    11,
    "d8335a0dfb07e317"
+  ],
+  "330 oqhisor-bursa": [
+   9,
+   "9ecba65e46b29faa"
+  ],
+  "331 rostov-vladimir": [
+   15,
+   "1b1a4002ce866237"
+  ],
+  "332 egirdir-konya": [
+   15,
+   "f9fb9a4a8858ccd2"
+  ],
+  "333 idu-tszinan": [
+   13,
+   "c8effdfbedb24759"
+  ],
+  "334 narva-derpt": [
+   19,
+   "4ddaccb9214a3bcf"
+  ],
+  "335 mordva-muxshi": [
+   12,
+   "36db7e6babb1ec62"
+  ],
+  "336 yanchjou-suchjou": [
+   12,
+   "9349f94027f1cc6c"
+  ],
+  "337 syujou-anfen": [
+   10,
+   "ac61ab32ab19e5dd"
+  ],
+  "338 yaroslavl-vladimir": [
+   12,
+   "001dc87c332fccb9"
+  ],
+  "339 galich-kostroma": [
+   11,
+   "c57d76b87a1ff0d6"
   ],
   "34 domgon-astrobod": [
    11,
    "964400f00ee9dbc6"
   ],
+  "340 ganja-shamaxi": [
+   14,
+   "1070f8faecbb9f56"
+  ],
+  "341 kaliakra-anhialo": [
+   13,
+   "f7b84a181a66577f"
+  ],
+  "342 shustar-xurramobod": [
+   11,
+   "85d35c0122b895e1"
+  ],
+  "343 maymana-gur": [
+   14,
+   "392a132f485ca8cd"
+  ],
+  "344 nagarkot-jammu": [
+   10,
+   "ff7c19942b459791"
+  ],
+  "345 xurramobod-hamadon": [
+   15,
+   "05f50b7db7cbb943"
+  ],
+  "346 qum-qazvin": [
+   11,
+   "bf5a189174cfc166"
+  ],
+  "347 faroh-zaranj": [
+   11,
+   "4eb37822f14eeb5f"
+  ],
+  "348 jumla-champavat": [
+   12,
+   "cff98ca5043609a8"
+  ],
+  "349 nahan-nagarkot": [
+   11,
+   "bb7dae66da0c0c4d"
+  ],
   "35 xuttalon-hisor": [
    9,
    "a9c3c088b82230d9"
+  ],
+  "350 naxchivon-ganja": [
+   38,
+   "165aa047f095b5db"
+  ],
+  "351 qazvin-ray": [
+   18,
+   "0ff37c968e29a269"
+  ],
+  "352 bolosogun-issiqkol": [
+   23,
+   "0d49cdbee91add71"
+  ],
+  "353 tszyanlin-uchan": [
+   12,
+   "808572e1c861e174"
+  ],
+  "354 darob-hurmuz": [
+   15,
+   "d1ce0141bf682353"
+  ],
+  "355 vitebsk-toropets": [
+   10,
+   "77d0ce96240ce1a9"
+  ],
+  "356 tszyanlin-syanyan": [
+   15,
+   "904dcafe506ba30f"
+  ],
+  "357 darob-sheroz": [
+   22,
+   "bc14e975bb2c0132"
+  ],
+  "358 qarshi-termiz": [
+   15,
+   "d2d1d2a3b484e4a7"
+  ],
+  "359 orqapi-kafa": [
+   14,
+   "2c6ac42ec23694a6"
   ],
   "36 kutohiya-bursa": [
    8,
    "3847f62d457ed344"
   ],
+  "360 rostov-moskva": [
+   13,
+   "2be0a7372897f11e"
+  ],
+  "361 atbosh-bolosogun": [
+   15,
+   "d9957b9d8b04aafc"
+  ],
+  "362 bam-kirmon": [
+   16,
+   "8406886c2a11d846"
+  ],
+  "363 shol-qandahor": [
+   16,
+   "f544ddecafb21745"
+  ],
+  "364 egirdir-kutohiya": [
+   18,
+   "0dfb7bd3fa9f8683"
+  ],
+  "365 alan-majar": [
+   13,
+   "bf6084684fe24eea"
+  ],
+  "366 lex-kashmir": [
+   15,
+   "f0085c417fd82931"
+  ],
+  "367 alan-tiflis": [
+   13,
+   "d0d07278d74e7a09"
+  ],
+  "368 anhialo-kostantiniya": [
+   15,
+   "7cc39b07b39a8c55"
+  ],
+  "369 vologda-kostroma": [
+   16,
+   "ced684e29ccea3b7"
+  ],
   "37 sayram-toshkent": [
    8,
    "b7ba3fcc2281d18c"
+  ],
+  "370 yash-kamanets": [
+   12,
+   "8807d13035f27e83"
+  ],
+  "371 alan-kutaisi": [
+   19,
+   "3f49fdab4681849a"
+  ],
+  "372 qarshi-andxud": [
+   27,
+   "f3f753bf43721a11"
+  ],
+  "373 izaj-isfahon": [
+   18,
+   "142127e6038b0a29"
+  ],
+  "374 jammu-kashmir": [
+   28,
+   "fcc3207f04587192"
+  ],
+  "375 vologda-yaroslavl": [
+   23,
+   "e11a3e24c9e2cd87"
+  ],
+  "376 lex-skardu": [
+   13,
+   "d2dcc2f4c9a1ac25"
+  ],
+  "377 jand-signoq": [
+   15,
+   "da18f33c02bae7b3"
+  ],
+  "378 atbosh-qashqar": [
+   17,
+   "8a03911b3403d3cb"
+  ],
+  "379 qoyliq-olmaliq": [
+   32,
+   "ab91067e0e3a62cd"
   ],
   "38 juketau-qunduzcha": [
    9,
    "d220cd636d9d9397"
   ],
+  "380 gilgit-mingora": [
+   27,
+   "2d8c673755e9ed2f"
+  ],
+  "381 nahan-dehli": [
+   13,
+   "28c6be0a9e5ec4c6"
+  ],
+  "382 tszyanchjou-uchan": [
+   15,
+   "9f175ccdb7dff2fe"
+  ],
+  "383 koksuv-kiyev": [
+   13,
+   "0b7e2a3f00eee680"
+  ],
+  "384 yash-brailov": [
+   13,
+   "0486659cf55da84f"
+  ],
+  "385 bam-hurmuz": [
+   27,
+   "03c04c83643bfdd2"
+  ],
+  "386 brailov-kaliakra": [
+   20,
+   "8b513c962dc5df74"
+  ],
+  "387 niksar-trabzon": [
+   19,
+   "197956ba26079784"
+  ],
+  "388 ardabil-tabriz": [
+   19,
+   "9dd4bb92cd641ecb"
+  ],
+  "389 putivl-bryansk": [
+   14,
+   "65461ce1a8eaf868"
+  ],
   "39 suchjou-xanchjou": [
    9,
    "8ba7ec13548fc548"
+  ],
+  "390 shakki-tiflis": [
+   14,
+   "afa94d83ac7c6319"
+  ],
+  "391 qoyin-tabas": [
+   15,
+   "7ecf265bd9dcb092"
+  ],
+  "392 vyazma-torjok": [
+   13,
+   "fcf09ae493b5a435"
+  ],
+  "393 vyazma-smolensk": [
+   21,
+   "e755e94cdb34ad59"
+  ],
+  "394 shustar-basra": [
+   17,
+   "3ef4c7803bec93cd"
+  ],
+  "395 atbosh-uzgand": [
+   22,
+   "9aaa2879995146f9"
+  ],
+  "396 toropets-smolensk": [
+   15,
+   "e2d0275f848067df"
+  ],
+  "397 novosil-bryansk": [
+   16,
+   "9cb56133ccce2c2a"
+  ],
+  "398 turov-minsk": [
+   19,
+   "2924fca0d65d7b37"
+  ],
+  "399 sunpan-chendu": [
+   14,
+   "d67100070b61be07"
   ],
   "4 otror-yassi": [
    5,
@@ -9148,41 +14640,441 @@
    8,
    "16728582bd40c105"
   ],
+  "400 anfen-intyan": [
+   13,
+   "83df01bb48854f59"
+  ],
+  "401 bhatner-lohur": [
+   14,
+   "44a23accf3a9775e"
+  ],
+  "402 vitebsk-smolensk": [
+   17,
+   "6270132a98852d4f"
+  ],
+  "403 ganja-tiflis": [
+   16,
+   "74db54dc93a9aacd"
+  ],
+  "404 naxchivon-arjish": [
+   17,
+   "ce91c64192044da7"
+  ],
+  "405 murom-nijniy": [
+   16,
+   "9b26eef284d9a2b2"
+  ],
+  "406 xunzax-alan": [
+   19,
+   "1e4bcd7edab5d4aa"
+  ],
+  "407 bomiyon-gur": [
+   15,
+   "f5904b9fc3d58a47"
+  ],
+  "408 omul-marv": [
+   12,
+   "f20df25111b02aba"
+  ],
+  "409 faroh-hirot": [
+   18,
+   "4b9346aa18b054d8"
+  ],
   "41 sari-astrobod": [
    9,
    "52de7605ccc103a3"
+  ],
+  "410 vyazma-bryansk": [
+   16,
+   "b89067dbfefbf1f0"
+  ],
+  "411 bomiyon-balx": [
+   45,
+   "9f87aeec14ea48ae"
+  ],
+  "412 xanchjun-chanan": [
+   20,
+   "7cfaf59787675f97"
+  ],
+  "413 qum-isfahon": [
+   19,
+   "dcfa759c90f84970"
+  ],
+  "414 nagarkot-lex": [
+   49,
+   "b24af8f806e8d1e0"
+  ],
+  "415 brailov-oqkirmon": [
+   14,
+   "ff36b4a874cc7687"
+  ],
+  "416 mordva-nijniy": [
+   21,
+   "aa2c65a501f204ce"
+  ],
+  "417 qunduz-bomiyon": [
+   32,
+   "59278c1d4567a05c"
+  ],
+  "418 toropets-novgorod": [
+   17,
+   "e5827272166320ab"
+  ],
+  "419 putivl-chernigov": [
+   18,
+   "0f04ce8d4ff6a074"
   ],
   "42 gazna-kobul": [
    9,
    "11ca0a944bb3287f"
   ],
+  "420 champavat-guge": [
+   27,
+   "5293629f9cfdda0b"
+  ],
+  "421 qorashahar-turfon": [
+   25,
+   "8b6a46017460df49"
+  ],
+  "422 bust-faroh": [
+   25,
+   "61d8a310048d6a95"
+  ],
+  "423 kremuk-azoq": [
+   16,
+   "b438ab5a0dd7e58a"
+  ],
+  "424 bhatner-multon": [
+   27,
+   "34d316553a1b4401"
+  ],
+  "425 beljamen-ukek": [
+   15,
+   "d7937c3506d9161e"
+  ],
+  "426 murom-muxshi": [
+   32,
+   "e4b453aa77aab26c"
+  ],
+  "427 galich-nijniy": [
+   22,
+   "f45e006ba9844be3"
+  ],
+  "428 ardabil-shamaxi": [
+   23,
+   "833554fd01c2f7e5"
+  ],
+  "429 bust-zaranj": [
+   16,
+   "c0663cbc79b7e7aa"
+  ],
   "43 kostantiniya-bursa": [
    16,
    "6e7a64f1a8c2da44"
+  ],
+  "430 syujou-bianlyan": [
+   16,
+   "f4bc7fee1e49f4b9"
+  ],
+  "431 ordos-ongut": [
+   15,
+   "36c89b278bc3d468"
+  ],
+  "432 ardabil-boku": [
+   28,
+   "6114f1a4fc6406c1"
+  ],
+  "433 nahan-guge": [
+   23,
+   "c8c23e1044707dab"
+  ],
+  "434 qoyin-nishopur": [
+   18,
+   "434a0d91ab0bb0fb"
+  ],
+  "435 qoyliq-emil": [
+   16,
+   "f7c6164aaf438eeb"
+  ],
+  "436 ardabil-ganja": [
+   26,
+   "ac0b374456aa77a2"
+  ],
+  "437 qoyin-hirot": [
+   19,
+   "bbe4906fcdea2361"
+  ],
+  "438 antaliya-milas": [
+   24,
+   "52314b615191c6a6"
+  ],
+  "439 maymana-hirot": [
+   21,
+   "b10394726ae45552"
   ],
   "44 boyburt-erzurum": [
    11,
    "df8715e28f128667"
   ],
+  "440 barguzin-xori": [
+   20,
+   "b542929796c932a7"
+  ],
+  "441 maymana-marv": [
+   22,
+   "ceb97f98685f3306"
+  ],
+  "442 egirdir-milas": [
+   20,
+   "958f8fdb127f07e0"
+  ],
+  "443 gur-hirot": [
+   32,
+   "cb0d2a054f1b541a"
+  ],
+  "444 tabas-yazd": [
+   22,
+   "aeab6d988dd92f08"
+  ],
+  "445 mingora-kobul": [
+   29,
+   "d351c8b0b782714e"
+  ],
+  "446 novosil-kolomna": [
+   28,
+   "9e4c90a09a72cbc3"
+  ],
+  "447 beljamen-saroy": [
+   26,
+   "5e69739b1cedb866"
+  ],
+  "448 champavat-dehli": [
+   22,
+   "d9c04d97715170ff"
+  ],
+  "449 koksuv-oqkirmon": [
+   18,
+   "21d1d5fd54d604b3"
+  ],
   "45 darband-shamaxi": [
    15,
    "050ceda7e24b2f75"
+  ],
+  "450 maymana-sarahs": [
+   19,
+   "920d67e9d1199406"
+  ],
+  "451 turov-kiyev": [
+   16,
+   "f34b4ee7b40998d9"
+  ],
+  "452 danin-shangdu": [
+   21,
+   "af974ddf905ba1a0"
+  ],
+  "453 danin-xonbaliq": [
+   30,
+   "7fe8c9df7bcda706"
+  ],
+  "454 syujou-idu": [
+   17,
+   "22803829461468a8"
+  ],
+  "455 mingora-badaxshon": [
+   42,
+   "9a68d03dd965bfbd"
+  ],
+  "456 xanchjun-sunpan": [
+   53,
+   "54fb2e91d96b3986"
+  ],
+  "457 tabas-sabzavor": [
+   36,
+   "0fa5dbcdd4ca8caf"
+  ],
+  "458 syujou-tszinan": [
+   26,
+   "45f4c7ffcea46a06"
+  ],
+  "459 turov-chernigov": [
+   24,
+   "124770fe2c233007"
   ],
   "46 iskandariya-qohira": [
    8,
    "5ad9c2648948d7cd"
   ],
+  "460 angara-xori": [
+   35,
+   "ccaf6fce1a0a2ecb"
+  ],
+  "461 ordos-tayyuan": [
+   43,
+   "4041e9c109eafa1f"
+  ],
+  "462 don-azoq": [
+   20,
+   "13b6e0858a49022d"
+  ],
+  "463 ordos-ninsya": [
+   24,
+   "3055236b8dba9739"
+  ],
+  "464 xurramobod-bagdod": [
+   23,
+   "c2b37b28f2ba3cac"
+  ],
+  "465 pelim-chimgitura": [
+   21,
+   "1a706e3ce7130354"
+  ],
+  "466 qorashahar-kucha": [
+   21,
+   "19d97f2fcce8cb73"
+  ],
+  "467 anfen-uchan": [
+   18,
+   "dc0ea30392a97661"
+  ],
+  "468 qaydam-ganchjou": [
+   44,
+   "4f3cfc2a6dfecb66"
+  ],
+  "469 xurramobod-hilla": [
+   28,
+   "620446c823995452"
+  ],
   "47 sari-domgon": [
    18,
    "bbaacb862797c340"
+  ],
+  "470 beljamen-don": [
+   21,
+   "f74c0966dc2350e9"
+  ],
+  "471 gur-bust": [
+   51,
+   "74243763e09d58cd"
+  ],
+  "472 jand-dasht": [
+   28,
+   "59a488f82ba5b7ad"
+  ],
+  "473 mangup-oqkirmon": [
+   31,
+   "ce7df164c7b9d926"
+  ],
+  "474 shustar-hilla": [
+   33,
+   "2a911d9ba5264f6a"
+  ],
+  "475 mordva-bulgor": [
+   50,
+   "70ef273dff360fa4"
+  ],
+  "476 turov-kamanets": [
+   28,
+   "64dfef717b74fd5d"
+  ],
+  "477 qorashahar-lop": [
+   35,
+   "ab30d204de71c2de"
+  ],
+  "478 izaj-sheroz": [
+   34,
+   "83eb7020fd374c34"
+  ],
+  "479 omul-kat": [
+   25,
+   "11da0d5fd7ce01a1"
   ],
   "48 kalot-sarahs": [
    9,
    "c81e4dc0c17ff24b"
   ],
+  "480 omul-xeva": [
+   28,
+   "e77c56d6db2a7c91"
+  ],
+  "481 keriya-charchan": [
+   28,
+   "661a6abc6e4bab19"
+  ],
+  "482 orqapi-oqkirmon": [
+   26,
+   "df312c54c7e65873"
+  ],
+  "483 koksuv-orqapi": [
+   33,
+   "e8649b27e7373216"
+  ],
+  "484 kremuk-majar": [
+   33,
+   "c8b16386e43007c5"
+  ],
+  "485 gilgit-yorkand": [
+   35,
+   "8571dae7d6061fdc"
+  ],
+  "486 mamay-azoq": [
+   23,
+   "86029d32263c6b51"
+  ],
+  "487 bam-zaranj": [
+   29,
+   "a3b094dbc4bd02b5"
+  ],
+  "488 mordva-qozon": [
+   44,
+   "5e99941f60f38428"
+  ],
+  "489 kremuk-kutaisi": [
+   60,
+   "19f529448fd0d6f4"
+  ],
   "49 arjish-erzurum": [
    9,
    "dce1e7ac223c98f1"
+  ],
+  "490 mordva-ukek": [
+   27,
+   "b75b994792766547"
+  ],
+  "491 tszyanchjou-intyan": [
+   33,
+   "2652fc0f622cc127"
+  ],
+  "492 narim-tom": [
+   23,
+   "2a2d08e3f6132843"
+  ],
+  "493 shol-uch": [
+   62,
+   "08261a8b0629af26"
+  ],
+  "494 tszyanchjou-xanchjou": [
+   48,
+   "f0b60b35609adb97"
+  ],
+  "495 shol-multon": [
+   50,
+   "080f5713da8f9bae"
+  ],
+  "496 qaydam-dunxuan": [
+   75,
+   "33d122b6b34bf6e6"
+  ],
+  "497 sunpan-lanchjou": [
+   64,
+   "92544e6ad4116f62"
+  ],
+  "498 kalot2-uch": [
+   68,
+   "2afe9bd74ce730a6"
+  ],
+  "499 kremuk-kafa": [
+   52,
+   "d9562be21734ab09"
   ],
   "5 ilyos-xojand": [
    5,
@@ -9192,9 +15084,57 @@
    10,
    "218858e36205dee6"
   ],
+  "500 sunpan-derge": [
+   40,
+   "6150f3615823edfb"
+  ],
+  "501 don-yelets": [
+   42,
+   "5868412e240ebc08"
+  ],
+  "502 lex-xotan": [
+   50,
+   "74729f09371bb66e"
+  ],
+  "503 jand-kat": [
+   25,
+   "6db6a3fb6a3751d6"
+  ],
+  "504 narim-baraba": [
+   45,
+   "294eea35870c0df8"
+  ],
+  "505 jumla-sakya": [
+   34,
+   "18c33ea238822edd"
+  ],
+  "506 tszyanlin-chunsin": [
+   71,
+   "9af50cf51fe153a1"
+  ],
+  "507 mangishloq-urganch": [
+   33,
+   "66a7d8cb3c738aac"
+  ],
+  "508 angara-qoraqurum": [
+   43,
+   "27a1932cefbc5b3b"
+  ],
+  "509 qaydam-derge": [
+   46,
+   "8532b350797adcee"
+  ],
   "51 elbiston-sivas": [
    10,
    "6255e9051db5ee54"
+  ],
+  "510 qoyliq-irtish": [
+   49,
+   "2034c94085a2acb7"
+  ],
+  "511 angara-kem": [
+   115,
+   "81b3adc3f3e6aa6e"
   ],
   "52 qunduzcha-samar": [
    10,

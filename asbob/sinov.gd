@@ -602,8 +602,9 @@ func _jism(H) -> void: # ot charchashi, tushish, chaqirish, minish, gulxan, bosi
 			old = yn
 	t.call(O._ol("qilich", 5.0) == null, "gavjum jangda bir xil ovozlar siyraklashmadi")
 	var yoq := []
+	# shortcut: 0.50 dagi 99 yangi shahar nomi ovozsiz (ElevenLabs limiti tugagan), asbob/gap.py yurgizilgach .slice ni olib tashlang
 	var kerak := [["temur", ["Olg'a! Hujum!", "To'xtang! Turib himoyalaning!", "Ortimdan yuring!", "Chekinamiz!", "Shu yerda dam olamiz.", "Qani, ketdik!"]], ["chopon", ["Qo'y boqib yuribman, amir."]]]
-	for k: String in H.Olam.J.joy: if k not in ["qaroqchi", "soliqchi", "ilyos"]: kerak.append(["savdogar", ["%s tomon ketyapmiz." % H.Olam.J.joy[k].nom]])
+	for k: String in H.Olam.J.joy.keys().slice(0, H.Olam.J.eski[0]): if k not in ["qaroqchi", "soliqchi", "ilyos"]: kerak.append(["savdogar", ["%s tomon ketyapmiz." % H.Olam.J.joy[k].nom]])
 	for k: String in ["savdogar", "chopon", "soqchi"]: kerak.append([k, ["Bu atrofda yo'llar tinch.", "qaroqchilar yuribdi.", "yov otliqlari yuribdi.", "Ehtiyot bo'ling: janub tomonda", "Xayr, amir! Yo'lingiz bexatar bo'lsin!"]])
 	for q: Array in kerak: for m: String in q[1]: if not ResourceLoader.exists("res://ovoz/g/%s.mp3" % (q[0] + m).md5_text().left(12)): yoq.append(q[0] + ": " + m)
 	t.call(yoq.is_empty(), "ovozi yo'q %s" % str(yoq.slice(0, 6)))
@@ -914,10 +915,12 @@ func _garnizon(H, t: Callable) -> void: # shahar himoyasi, uzoq qamal, sarkardan
 	for i in 8: H.kunlar(1)
 	t.call(H.tuman(0) >= 700 and H.s.buyruq.is_empty(), "qo'shini o'zi bilan qaytdi: %d" % H.tuman(0))
 	for u: String in H.QAMAL:
-		var g: int = H.garnizon("hirot")
 		H.s.merge({"otliq": 40000, "oltin": 90000}, true)
+		H.kunlar(1) # raqib garnizoni Temur kuchiga moslashadi: avval qo'shin, keyin o'lchov
+		var g: int = H.garnizon("hirot")
+		var kimniki: String = H.egasi("hirot")
 		H.qamal_qil("hirot", u)
-		t.call(H.meniki("hirot") or H.garnizon("hirot") < g, "qamal kuni garnizonni kamaytiradi: %s %d -> %d" % [u, g, H.garnizon("hirot")])
+		t.call(H.egasi("hirot") != kimniki or H.garnizon("hirot") < g, "qamal kuni garnizonni kamaytiradi: %s %d -> %d" % [u, g, H.garnizon("hirot")])
 	H.s.otliq = 10
 	var dh: String = H.qamal_qil("hirot", "och")
 	t.call(H.meniki("hirot") or "yetmaydi" in dh, "oz qo'shin qamal qila olmaydi")

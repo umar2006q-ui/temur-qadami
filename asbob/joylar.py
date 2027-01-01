@@ -193,7 +193,106 @@ oltoy|Oltoy o'rdasi|86.0|51.4|oyrot|orda|75|3|Qorli tog'lar orasidagi oyrot yayl
 kem|Kem o'rdasi|94.4|51.7|oyrot|orda|80|4|Yenisey boshidagi yopiq soylik.
 xori|Xori-tumat|107.6|51.9|yuan|orda|75|3|Baykal ortidagi o'rmon mo'g'ullari.
 onon|Onon o'rdasi|111.6|49.2|yuan|orda|110|4|Chingizxon shu daryo bo'yida tug'ilgan.
-argun|Xirxira|118.4|50.4|yuan|xaroba|35|2|Jo'chi Xasar avlodlarining tashlandiq saroy shahri.'''
+argun|Xirxira|118.4|50.4|yuan|xaroba|35|2|Jo'chi Xasar avlodlarining tashlandiq saroy shahri.
+korikos|Korikos|34.15|36.46|kipr|qala|75|8|Kipr qiroli Pyotrning quruqlikdagi dengiz qal'asi. Orolga kemalar shu yerdan boradi.
+milas|Milas|27.78|37.32|menteshe|qala|75|6|Menteshe beylari markazi, Egey dengizi yaqinida.
+oqhisor|Oqhisor|27.84|38.92|saruhan|qala|70|6|Saruhan beyligi shahri, zaytunzorlar orasida.
+egirdir|Egirdir|30.85|37.87|hamid|qala|70|5|Ko'l bo'yidagi Hamid beyligi poytaxti.
+antaliya|Antaliya|30.7|36.95|teke|shahar|80|9|Teke beyligining O'rta yer dengizidagi bandargohi.
+alaiye|Alaiye|32.1|36.65|alaiye|qala|70|7|Dengizga tik tushgan qoya ustidagi qal'a va kemasozlik ustaxonasi.
+adana|Adana|35.32|36.98|ramazon|qala|75|6|Ramazon turkmanlari yurti: paxtazor tekislik.
+niksar|Niksar|36.95|40.59|tojiddin|qala|65|4|Tojiddin beyligi qal'asi, Qora dengiz tog'larida.
+amasya|Amasya|35.7|40.62|eretna|shahar|80|6|Yashil daryo darasidagi qadimiy shahar.
+sinop|Sinop|35.1|41.93|jandar|qala|75|7|Qora dengizning eng qulay bandargohi.
+anhialo|Anhialo|27.6|42.56|bolgar|qala|80|7|Bolgar podsholigining tuz konli dengiz shahri.
+kaliakra|Kaliakra|28.35|43.45|dobruja|qala|75|6|Dobruja knyazligi: dengizga kirib turgan uzun qoya ustidagi qal'a.
+brailov|Brailov|27.9|45.27|valaxiya|shahar|80|7|Valaxiyaning Dunay bo'yidagi bandargohi.
+yash|Yash|27.58|47.16|moldaviya|qala|70|5|Yangi tuzilgan Moldaviya knyazligining savdo shahri.
+mangup|Mangup|33.8|44.62|feodoro|qala|75|5|Qrim tog'idagi g'or shahar, Feodoro knyazligi poytaxti.
+orqapi|O'r qopi|33.7|46.17|oltin|qala|60|5|Qrimga kiradigan tor yo'l darvozasi.
+mamay|Mamay o'rdasi|35.3|47.6|mamay|orda|170|8|Dnepr bo'yidagi bek Mamay qarorgohi. O'zi xon emas, xonlarni u tayinlaydi.
+don|Don o'rdasi|41.3|49.5|mamay|orda|80|4|Don va Edil oralig'idagi yaylov.
+koksuv|Ko'k suv|30.95|48.6|oltin|orda|70|3|Litva qo'shini O'rda beklarini 1362-yilda shu daryo bo'yida yengadi.
+beljamen|Beljamen|45.0|49.2|oltin|qala|70|7|Don bilan Edil eng yaqin kelgan joy: kemalarni quruqlikdan sudrab o'tkazishadi.
+kremuk|Kremuk|39.9|44.75|cherkas|orda|80|4|Cherkas knyazlari yurti, Kavkaz etagidagi o'rmonli soylar.
+alan|Darialon|44.55|43.15|alan|qala|65|4|Alanlar darasi: Kavkazdan o'tadigan eng tor yo'l.
+xunzax|Xunzax|46.75|42.55|avar|qala|70|4|Avar nusallarining baland platodagi qal'asi.
+shakki|Shakki|47.15|41.2|shakki|qala|65|6|Ipakchilar shahri, tog' etagidagi mustaqil amirlik.
+ganja|Ganja|46.37|40.58|jaloiriy|shahar|85|7|Nizomiy Ganjaviy shahri. Shoir qabri shu yerda.
+naxchivon|Naxchivon|45.4|39.2|jaloiriy|shahar|80|6|Mo'mina xotun maqbarasi turgan qadimiy shahar.
+ardabil|Ardabil|48.3|38.25|safaviya|shahar|60|6|Safaviya tariqati shayxlari shahri. Temur keyin shu yerdagi shayxni ziyorat qilgan.
+fuman|Fuman|49.3|37.2|gilon|qala|75|7|Gilon amirlari yurti: nam o'rmon, guruch va ipak.
+kajur|Kajur|51.73|36.4|rustamdor|qala|65|4|Rustamdor maliklarining tog' qal'asi.
+qazvin|Qazvin|50.05|36.1|jaloiriy|shahar|75|6|Alamut tog'lari etagidagi shahar.
+qum|Qum|50.88|34.64|jaloiriy|shahar|60|5|Cho'l chetidagi ziyoratgoh shahar.
+xurramobod|Xurramobod|48.35|33.49|lurkichik|qala|80|4|Kichik Lur otabeklari qal'asi, Zagros tog'ida.
+izaj|Izaj|49.9|31.9|lurkatta|qala|80|4|Katta Lur otabeklari poytaxti, tog' vodiysida.
+shustar|Shustar|48.6|32.05|jaloiriy|shahar|75|7|Qadimiy to'g'onlari bilan mashhur shahar.
+darob|Dorobgird|54.5|28.85|muzaffar|qala|60|4|Aylana devorli qadimiy shahar. Muzaffariylar yaqinda olgan.
+bam|Bam|58.36|29.15|muzaffar|qala|80|5|Dunyodagi eng katta paxsa qal'a.
+tabas|Tabas|56.92|33.6|kart|qala|50|4|Tuz cho'li o'rtasidagi xurmozor voha.
+qoyin|Qoyin|59.18|33.73|kart|qala|55|4|Quhiston za'faroni shu yerda yetishadi.
+faroh|Faroh|62.11|32.5|kart|qala|60|4|Hirot bilan Seyiston orasidagi qal'a.
+bust|Bust|64.4|31.6|nikudar|orda|90|3|Nikudariy mo'g'ullar makoni, eski saroylar xarobasi yonida.
+gur|G'ur|65.25|34.52|kart|qala|65|3|Kartlar ajdodi chiqqan tog' yurti.
+bomiyon|Bomiyon|67.82|34.83|husayn2|qala|50|4|Qoyaga o'yilgan ulkan haykallar vodiysi.
+qunduz|Qunduz|68.5|36.72|boroldoy|qala|90|5|Boroldoy tumani amirlari yurti. Ular Chig'atoy ulusining kuchli qo'shini.
+maymana|Maymana|64.78|35.92|apardi|qala|45|4|Tepaliklar orasidagi otchilar shaharchasi.
+qarshi|Qarshi|65.8|38.75|mogul|qala|60|5|Kebekxon saroyi atrofida qurilgan. Tarixda Temur uni 243 kishi bilan olgan.
+omul|Omul|63.57|39.1|buxoro|qala|50|5|Amudaryo kechuvidagi shahar: Marv va Buxoro yo'li shu yerda.
+nurota|Nurota|65.69|40.56|mogul|qala|40|3|Tog' etagidagi chashma shahri, dasht chegarasi.
+mangishloq|Mang'ishloq|52.9|44.3|oltin|orda|60|3|Kaspiy bo'yidagi turkman yaylovi va kema to'xtash joyi.
+jand|Jand|64.9|44.9|oqorda|xaroba|30|2|Sirdaryo quyi oqimidagi tashlandiq shahar.
+qoyliq|Qoyliq|80.2|45.7|mogul|xaroba|30|3|Bir vaqtlar musulmon, buddaviy va nasroniy birga yashagan shahar.
+bolosogun|Bolosog'un|75.25|42.75|mogul|xaroba|30|2|Qoraxoniylar poytaxti edi, hozir faqat minorasi qolgan.
+uzgand|O'zgand|73.4|40.77|mogul|qala|55|4|Qoraxoniy maqbaralari turgan shahar, Farg'onaning sharqiy darvozasi.
+atbosh|Otboshi|75.8|41.17|mogul|qala|50|3|Norin yaylovidagi qal'a: Qashqar dovoni shu yerdan boshlanadi.
+qorashahar|Qorashahar|86.57|42.06|mogul|qala|60|4|Bo'ston ko'li yonidagi voha.
+keriya|Keriya|81.65|36.86|duglat|qala|45|4|Xo'tan sharqidagi nefrit yo'li vohasi.
+mingora|Manglavur|72.43|34.85|svot|qala|80|4|Svot vodiysidagi Jahongiriy sultonlari qal'asi.
+gilgit|Gilgit|74.3|35.92|gilgit|qala|55|3|Qorqoram darasidagi Traxan rojalari yurti.
+skardu|Skardu|75.6|35.3|baltiston|qala|55|3|Baltiston maqponlari qal'asi, Hind daryosi tepasida.
+lex|Lex|77.58|34.16|ladak|qala|60|4|Ladak podsholigi: muzliklar orasidagi baland cho'l.
+jammu|Jammu|74.86|32.73|jammu|qala|80|5|Jammu rojalari qal'asi. Temur 1399-yilda shu yerdan o'tgan.
+nagarkot|Nagarkot|76.27|32.1|nagarkot|qala|100|9|Kangra qal'asi: xazinasi bilan mashhur Hind ibodatxonasi.
+nahan|Sirmur|77.3|30.6|sirmur|qala|65|4|Himolay etagidagi roja yurti.
+bhatner|Bhatner|74.3|29.58|dehli|qala|90|6|Cho'l chetidagi eng mustahkam qal'a. Temur uni 1398-yilda olgan.
+hisorf|Hisori Feruza|75.72|29.15|dehli|shahar|80|7|Feruzshoh yaqinda qurdirgan shahar va uzun kanallar.
+uch|Uch|71.06|29.24|dehli|shahar|65|6|Besh daryo quyilishidagi so'fiylar shahri.
+shol|Shol|67.0|30.25|kart|qala|45|3|Bo'lon dovoni ustidagi qal'a.
+kalot2|Kalot baluj|66.55|29.05|baluj|qala|60|3|Baluj qabilalari qal'asi, toshloq tog'lar orasida.
+champavat|Champavat|80.1|29.35|kumaon|qala|60|4|Kumaon rojalarining Himolaydagi poytaxti.
+jumla|Sinja|82.15|29.3|xasa|qala|70|4|Xasa podsholigi poytaxti, baland tog' vodiysida.
+gyantse|Gyantse|89.6|28.95|gyantse|qala|70|5|Gyantse knyazlari qal'asi, tepalik ustida.
+derge|Derge|98.58|31.85|tibet|orda|55|3|Sharqiy Tibet qabilalari yurti.
+sunpan|Sunpan|103.6|32.65|tibet|qala|55|4|Choy va ot bozori: Sichuandan Tibetga yo'l.
+qaydam|Qaydam o'rdasi|97.3|37.4|gansu|orda|60|3|Sho'r ko'llar orasidagi mo'g'ul yaylovi.
+ordos|Ordos o'rdasi|109.6|39.5|yuan|orda|90|3|Sariq daryo halqasi ichidagi yaylov.
+danin|Danin|119.0|41.6|noxochu|shahar|130|7|Naxachu qo'shinining tayanchi: Xingan tog'idan sharqqa yo'l.
+idu|Idu|118.4|36.68|sun|shahar|140|9|Qizil sallalilar qo'lidagi Shandun markazi.
+anfen|Anfen|116.78|32.57|sun|shahar|130|9|Qizil sallalilar podshosi Xan Liner shu yerda turadi.
+tszyanchjou|Tszyanchjou|115.95|29.65|xan|shahar|200|12|Chen Yulyan poytaxti. Uning ulkan kemalari Yanszini to'sib turadi.
+tszyanlin|Tszyanlin|112.2|30.35|xan|shahar|130|9|Yanszi o'rtasidagi qadimiy qal'a shahar.
+syujou|Syujou|117.2|34.26|chjan|shahar|120|8|Buyuk kanal bo'yidagi jangchilar shahri.
+yanchjou|Yanchjou|119.43|32.55|min|shahar|130|11|Tuz savdogarlari shahri, Buyuk kanal boshida.
+xanchjun|Xanchjun|107.02|33.07|shensi|qala|85|6|Chinlin tog'lari ortidagi vodiy qal'asi.
+yaroslavl|Yaroslavl|39.89|57.63|yaroslavl|shahar|85|7|Yuqori Edil bo'yidagi mustaqil knyazlik.
+rostov|Rostov|39.3|57.15|rostov|qala|65|5|Ko'l bo'yidagi eng qadimiy knyazliklardan biri.
+galich|Galich|42.35|58.38|galich|qala|60|5|O'rmon ichidagi tuz konli knyazlik.
+vologda|Vologda|39.88|59.2|novgorod|qala|50|5|Shimoliy mo'yna yo'lidagi shaharcha.
+murom|Murom|42.05|55.57|murom|qala|65|5|Oka bo'yidagi knyazlik, mordva o'rmonlari chegarasi.
+novosil|Novosil|37.05|52.97|novosil|qala|55|3|Yuqori Oka knyazlari yurti.
+vyazma|Vyazma|34.3|55.21|smolensk|qala|60|4|Smolensk bilan Moskva orasidagi qal'a.
+toropets|Toropets|31.63|56.5|litva|qala|60|5|Ko'llar orasidagi savdo shahri.
+narva|Narva|28.15|59.3|livon|qala|85|7|Daryo bo'yidagi ritsarlar qal'asi, Novgorod chegarasi.
+vitebsk|Vitebsk|30.2|55.15|litva|qala|80|6|Olgerd yoshligida hukm surgan shahar.
+turov|Turov|27.73|52.07|litva|qala|55|4|Botqoqlar orasidagi qadimiy shahar.
+putivl|Putivl|33.87|51.34|litva|qala|65|4|Dasht chegarasidagi soqchi qal'a.
+mordva|Mordva yurti|45.2|54.6|mordva|orda|65|4|O'rmon asalchilari va ovchilar qabilalari.
+pelim|Pelim|63.1|59.3|pelim|orda|55|3|Mansi knyazlari yurti: qalin tayga va mo'yna.
+narim|Narim|81.5|58.9|narim|orda|50|3|Ob botqoqlaridagi selkuplar yurti.
+angara|Angara bo'yi|104.3|52.5|buryat|orda|70|3|Baykaldan chiqadigan daryo bo'yidagi buryat qabilalari.
+barguzin|Barguzin|109.6|53.7|buryat|orda|60|3|Baykal ortidagi uzoq vodiy.'''
 # davlat: nom, hukmdor, xarita rangi, boshlang'ich munosabat (-100..100), xulq (0 tinch .. 1 bosqinchi)
 D='''temur|Temur|Siz|2f6fb0|100|0
 mogul|Mo'g'uliston|Tug'luq Temurxon|7fa58a|-60|0.9
@@ -266,9 +365,57 @@ livon|Livon ordeni|Orden magistri|d0d0c8|-20|0.5
 litva|Litva|Buyuk knyaz Olgerd|4f7a4a|-10|0.6
 sibir|Sibir|Toybug'a beklari|7a9aa0|0|0.4
 qirgiz|Qirg'izlar|Qirg'iz inoli|a0a86f|0|0.4
-qaroqchi|Qaroqchilar|Boshliqsiz|5a4a3a|-100|1.0'''
+qaroqchi|Qaroqchilar|Boshliqsiz|5a4a3a|-100|1.0
+kipr|Kipr qirolligi|Qirol Pyotr|b8a04a|0|0.5
+menteshe|Menteshe|Menteshe beyi|7fa88a|0|0.3
+saruhan|Saruhan|Is'hoq bek|a8925f|0|0.3
+hamid|Hamid|Hamid beyi|6f8f9f|0|0.3
+teke|Teke|Teke beyi|b0846a|0|0.3
+alaiye|Alaiye|Alaiye beyi|8a9fb8|0|0.2
+ramazon|Ramazon beyligi|Ramazon beyi|9f6f4f|0|0.5
+tojiddin|Tojiddin beyligi|Tojiddin bek|7a8a5f|0|0.4
+bolgar|Bolgariya|Podsho Ivan Aleksandr|8f5f6a|0|0.3
+dobruja|Dobruja|Dobrotitsa|6a8f8a|0|0.3
+valaxiya|Valaxiya|Voyevoda Nikolay Aleksandr|a8705f|0|0.4
+moldaviya|Moldaviya|Voyevoda Bogdan|6f7faf|0|0.5
+feodoro|Feodoro|Feodoro knyazi|a06f8f|0|0.1
+mamay|Mamay O'rdasi|Bek Mamay|b8904a|-10|0.8
+cherkas|Cherkaslar|Cherkas knyazlari|6f9a5f|0|0.5
+alan|Alaniya|Alan knyazlari|9a9f7a|0|0.2
+avar|Avar yurti|Avar nusali|7f7a9a|0|0.4
+shakki|Shakki|Shakki hokimi|a89f5a|0|0.2
+safaviya|Ardabil shayxlari|Shayx Sadriddin|5f9f7f|20|0.0
+gilon|Gilon|Gilon amirlari|4f8f7a|0|0.2
+rustamdor|Rustamdor|Rustamdor maligi|7a7f6a|0|0.3
+lurkichik|Kichik Lur|Otabek Izziddin|a07a5f|0|0.4
+lurkatta|Katta Lur|Otabek Pashang|8f8a5f|0|0.3
+nikudar|Nikudariylar|Nikudar beklari|a8805a|-20|0.8
+boroldoy|Boroldoy tumani|Boroldoy amiri|7f8f6a|0|0.5
+svot|Svot|Jahongiriy sultoni|8fb07a|0|0.2
+gilgit|Gilgit|Traxan rojasi|8a9aaa|0|0.1
+baltiston|Baltiston|Maqpon|aab0b8|0|0.1
+ladak|Ladak|Ladak podshosi|b09a8a|0|0.1
+jammu|Jammu|Jammu rojasi|c08a5a|0|0.3
+nagarkot|Nagarkot|Roja Rup Chand|c0704f|0|0.4
+sirmur|Sirmur|Sirmur rojasi|a08a4a|0|0.2
+kumaon|Kumaon|Chand rojasi|7aa06a|0|0.2
+xasa|Xasa podsholigi|Xasa podshosi|9a7f9a|0|0.2
+baluj|Baluj qabilalari|Qabila sardorlari|b8a07a|-10|0.6
+gyantse|Gyantse|Gyantse knyazi|b06a5a|0|0.1
+noxochu|Naxachu|Naxachu|a88a3f|-10|0.6
+sun|Qizil sallalilar|Xan Liner|c05a4a|0|0.7
+xan|Chen Yulyan yurti|Chen Yulyan|4f7f9f|0|0.9
+yaroslavl|Yaroslavl|Yaroslavl knyazi|8a5f4f|0|0.2
+rostov|Rostov|Knyaz Konstantin|a0805f|0|0.1
+galich|Galich|Galich knyazi|5f7f5f|0|0.2
+murom|Murom|Murom knyazi|7f8a9f|0|0.2
+novosil|Novosil|Knyaz Roman|9f8a6f|0|0.2
+mordva|Mordva|Mordva beklari|6a8a5a|0|0.4
+pelim|Pelim|Mansi knyazi|6f8f9a|0|0.3
+narim|Narim|Selkup knyazi|7f9a8f|0|0.2
+buryat|Buryatlar|Buryat no'yonlari|8f7f5f|0|0.4'''
 j={}
-assert len(J.split('\n'))<250 # viloyat.png raqami bir bayt
+assert len(J.split('\n'))<4000 # viloyat.png raqami ikki bayt (r past, g yuqori)
 for q in J.split('\n'):
     k,n,x,y,d,t,a,b,i=q.split('|'); j[k]=dict(nom=n,joy=[float(x),float(y)],davlat=d,tur=t,asos=int(a),boj=int(b),izoh=i)
 d={q.split('|')[0]:dict(zip(('nom','hukmdor','rang','munosabat','xulq'),(lambda p:[p[1],p[2],p[3],int(p[4]),float(p[5])])(q.split('|')))) for q in D.split('\n')}

@@ -169,8 +169,8 @@ static func _patnis() -> Mesh: # mis patnis, ustida uch kosa va ko'zacha: [x, y,
 	return m
 
 func _elchi_modeli(d: String) -> String:
-	if d in ["yuan", "min", "sya", "chjan", "shensi", "gansu", "kuku", "tibet", "sakya", "guge"]: return "xitoy0"
-	if d in ["usmonli", "misr", "qaramon", "germiyon", "oydin", "jandar", "eretna", "vizantiya", "arab", "muzaffar", "jaloiriy", "kart", "dehli", "hurmuz", "sarbador", "mozandaron", "shirvon", "buxoro", "termiz"]: return "usmonli0"
+	if d in ["yuan", "min", "sya", "chjan", "shensi", "gansu", "kuku", "tibet", "sakya", "guge", "xan", "sun", "gyantse", "ladak"]: return "xitoy0"
+	if d in ["usmonli", "misr", "qaramon", "germiyon", "oydin", "jandar", "eretna", "vizantiya", "arab", "muzaffar", "jaloiriy", "kart", "dehli", "hurmuz", "sarbador", "mozandaron", "shirvon", "buxoro", "termiz", "menteshe", "saruhan", "hamid", "teke", "alaiye", "ramazon", "tojiddin", "kipr", "bolgar", "feodoro", "safaviya", "gilon", "rustamdor", "lurkichik", "lurkatta", "shakki", "svot"]: return "usmonli0"
 	return "mogul0"
 
 func _qosh(kalit: String, tur: String, nom: String, kim: String, p: Vector2, qara: Vector2, amal := "tik", x := {}) -> void: # kalit: kun o'tsa ham shu odam o'z joyida qoladi

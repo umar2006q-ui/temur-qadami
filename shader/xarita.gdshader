@@ -5,7 +5,7 @@ uniform sampler2D rang : filter_nearest, repeat_disable; // har joyga bitta piks
 uniform float yaqin = 1.0; // necha marta kattalashtirilgan
 float t1(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float t2(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); return mix(mix(t1(i), t1(i + vec2(1.0, 0.0)), f.x), mix(t1(i + vec2(0.0, 1.0)), t1(i + vec2(1.0)), f.x), f.y); }
-vec4 e(ivec2 p) { return texelFetch(rang, ivec2(int(texelFetch(viloyat, clamp(p, ivec2(0), textureSize(viloyat, 0) - 1), 0).r * 255.0 + 0.5), 0), 0); }
+vec4 e(ivec2 p) { return texelFetch(rang, ivec2(int(dot(texelFetch(viloyat, clamp(p, ivec2(0), textureSize(viloyat, 0) - 1), 0).rg, vec2(255.0, 65280.0)) + 0.5), 0), 0); }
 vec4 s(vec2 p) { // silliq (B-splayn) namuna
 	vec2 i = floor(p), f = p - i, a = 0.5 * (1.0 - f) * (1.0 - f), c = 0.5 * f * f, b = 1.0 - a - c;
 	vec4 r = vec4(0.0);

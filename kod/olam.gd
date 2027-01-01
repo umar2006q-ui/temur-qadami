@@ -142,19 +142,24 @@ static func yol_chiziq(yl: Array) -> PackedVector2Array: # joylar ketma-ketligi 
 			break
 	return r
 
-static func yaqin_joy(p: Vector2) -> String:
-	var r := ""
+static var _jn := PackedStringArray() # joy nomlari va o'rinlari ketma-ket: yaqin_joy har kadr chaqiriladi
+static var _jp := PackedVector2Array()
+static func yaqin_joy(p: Vector2, son := 9999) -> String: # son: faqat birinchi shuncha joy orasidan
+	if _jn.size() != _joy.size():
+		_jn = PackedStringArray(_joy.keys())
+		_jp = PackedVector2Array(_joy.values())
+	var r := 0
 	var d := 1e18
-	for k: String in J.joy:
-		var u := joy(k).distance_squared_to(p)
+	for i in mini(son, _jp.size()):
+		var u := _jp[i].distance_squared_to(p)
 		if u < d:
 			d = u
-			r = k
-	return r
+			r = i
+	return _jn[r]
 
 # ---------- Shaharlar shakli va darvozasi ----------
-const XITOY := ["yuan", "shensi", "gansu", "sya", "min", "chjan"]
-const RUS := ["moskva", "suzdal", "tver", "ryazan", "yelets", "smolensk", "novgorod", "pskov", "livon", "litva"] # yog'och shaharlar
+const XITOY := ["yuan", "shensi", "gansu", "sya", "min", "chjan", "xan", "sun", "noxochu"]
+const RUS := ["moskva", "suzdal", "tver", "ryazan", "yelets", "smolensk", "novgorod", "pskov", "livon", "litva", "yaroslavl", "rostov", "galich", "murom", "novosil"] # yog'och shaharlar
 const SHIMOL := ["bulgor", "sibir"] # bular ham yog'ochdan quradi, lekin cherkov o'rnida masjid
 const DEVOR := {"xitoy": 62.0, "rus": 56.0, "shahar": 56.0, "qala": 39.0, "orda": 0.0, "xaroba": 0.0}
 static func qolip(k: String) -> String: # shahar modeli: Xitoy shaharlari o'z me'morchiligida

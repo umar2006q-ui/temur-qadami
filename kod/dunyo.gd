@@ -623,7 +623,7 @@ func _qishloqlar() -> void: # yo'l bo'ylab, tekis joylarda: har doim o'sha joyda
 		for q in range(3, y.size() - 1):
 			var p := Vector2(y[q][0], y[q][1])
 			kut -= p.distance_to(Vector2(y[q - 1][0], y[q - 1][1]))
-			if kut > 0.0: continue
+			if kut > 0.0 or i < Olam.J.eski[1] and not "q%d_%d" % [i, q] in Olam.J.eski[2]: continue # eski yo'llarda faqat eski qishloqlar
 			var o := Vector2(y[q + 1][0] - y[q - 1][0], y[q + 1][1] - y[q - 1][1]).normalized().orthogonal()
 			for yn: float in [44.0, -44.0, 62.0, -62.0, 85.0, -85.0]:
 				var c := p + o * yn
@@ -633,7 +633,7 @@ func _qishloqlar() -> void: # yo'l bo'ylab, tekis joylarda: har doim o'sha joyda
 					var e := c + Vector2.from_angle(b * TAU / 6.0) * (15.0 if b < 6 else 30.0)
 					if absf(Olam.bal(e.x, e.y) - h) > 1.6 or Olam.tur(e.x, e.y).x > 0.1 or Olam.tur(e.x, e.y).y > 0.3: mos = false
 				if not mos or qishloqlar.values().any(func(x): return x[0].distance_to(c) < 260.0): continue
-				var yj := Olam.yaqin_joy(c)
+				var yj := Olam.yaqin_joy(c, 9999 if i >= Olam.J.eski[1] else Olam.J.eski[0]) # 0.50 da qo'shilgan joylar eski qishloqlarni o'zgartirmaydi
 				if Olam.joy(yj).distance_to(c) < (140.0 + Mahalla.J.get(qolip(yj), {"R": 120.0}).R): continue
 				var tur := "xqishloq%d" % (g.randi() % 2) if Olam.J.joy[yj].davlat in XITOY else "rqishloq%d" % ((g.randi() % 2) * int(Olam.J.joy[yj].davlat in RUS)) if Olam.J.joy[yj].davlat in RUS + SHIMOL else ("ovul%d" % (g.randi() % 2) if Olam.J.joy[yj].tur == "orda" or g.randf() < (0.7 if c.y < -1500.0 else 0.15) else "qishloq%d" % (g.randi() % 3))
 				qishloqlar["q%d_%d" % [i, q]] = [c, atan2(p.x - c.x, p.y - c.y), tur]

@@ -7,7 +7,7 @@ Ish uzilib qolsa: shu faylni o'qing, `git status` va `git log` bilan solishtirin
 - Ehtiyot: `.godot` papkasi yo'qolsa va hamma narsa qayta import qilinsa, o'zgarmagan modellar ham qismga tushib, hajmni oshirishi mumkin. Tayyor qism ichini ko'rib chiqing.
 - APK 97 MB ga sig'maydi: 0.20 APK qoldi, yangi o'rnatgan odam ilova ichida yangilaydi.
 
-- **XARITA QULFI (egasining qat'iy talabi, 26.12.2026):** dunyo xaritasi, joylar o'rni, davlat chegaralari, yo'llar, daryo, tog', masshtab va koordinatalar HECH QACHON o'zgarmaydi. Optimallashtirish xaritani o'zgartirishni talab qilsa, qilinmaydi. `asbob/xarita_qulf.gd` hammasini 0.35 dan yozib olingan `asbob/xarita_qulf.json` bilan solishtiradi; `asbob/chiqar.sh` uni o'zi yurgizadi va farq bo'lsa chiqarmaydi. Bu json qayta yozilmasin.
+- **XARITA QULFI (egasining qat'iy talabi, 26.12.2026):** dunyo xaritasi, joylar o'rni, davlat chegaralari, yo'llar, daryo, tog', masshtab va koordinatalar HECH QACHON o'zgarmaydi. Optimallashtirish xaritani o'zgartirishni talab qilsa, qilinmaydi. `asbob/xarita_qulf.gd` hammasini 0.35 dan yozib olingan `asbob/xarita_qulf.json` bilan solishtiradi; `asbob/chiqar.sh` uni o'zi yurgizadi va farq bo'lsa chiqarmaydi. Bu json faqat egasi so'raganda yangilanadi: 0.50 da egasi yangi davlatlar qo'shishni so'radi, eskilari siljimadi (pastda).
 
 ## Bosqichlar
 1. [x] Temurga boshqa odam harakati o'tishi, ot tizzasi (sinov: `jism`, `mahalla`). Telefonda tasdiqlanishi kutilmoqda.
@@ -268,6 +268,15 @@ To'liq to'plam (yangi `uy` sinovi bilan) xatosiz tugadi, karvon sinovi 14 dan 14
 
 ## Sinov natijasi (0.25)
 To'liq to'plam xatosiz tugadi. Undan keyin faqat bitta narsa o'zgardi: hamrohlar kutayotgan voqea odamiga joy beradi (`kod/dunyo.gd`); shundan so'ng `hamroh`, `qissa`, `tosiq samarqand` qayta o'tdi. Karvon sinovi 14 dan 14. Yig'ilgan paketdan menyu, saroy va dunyo ochildi. Ot tumshug'i o'tlaganda yerdan ~0,2 m (oldin 1,25 m). Telefonda o'lchanmagan.
+
+## 0.50: xarita to'ldirildi (egasi so'ragan, 01.01.2027)
+
+- 191 -> 290 joy, 72 -> 120 davlat, 272 -> 512 yo'l, 193 -> 277 qishloq. Dunyo chegarasi o'zgarmagan (26-121 sharqiy uzunlik, 28-60 shimoliy kenglik).
+- `asbob/joylar.py` (ro'yxat) -> `asbob/joy_qosh.py` (mavjud xaritaga faqat qo'shadi; `dunyo.py` hammasini qaytadan hisoblaydi, uni ishlatmang). Eski joy, yo'l, davlat va qishloqlarda farq 0. Yangi yo'l kirgan eski shaharlar chetida 10716 uydan 87 tasi olingan.
+- `joylar.json` `eski`: [eski joylar soni, eski yo'llar soni, eski qishloqlar]: qishloq generatori shunga qarab eskilarini aynan qaytaradi.
+- `viloyat.png`: joy raqami endi ikki bayt (r past, g yuqori), `shader/xarita.gdshader`.
+- `asbob/xarita_qulf.json` yangi holat bilan yangilandi; qulf yana kuchda.
+- Hukmdori aniq bilinmaganlarga umumiy unvon yozilgan ("Hamid beyi"). Askar soni va boj o'yin uchun tanlangan.
 
 ## 0.49: ot modeli, dum, plash, piyoda yurish
 

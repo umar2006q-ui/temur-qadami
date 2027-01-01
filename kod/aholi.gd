@@ -477,7 +477,7 @@ func nima(x: Dictionary, o: Dictionary) -> String: # "Hozir nima qilyapsiz?": ha
 	match o.get("nima", ""):
 		"uyga": return "Kech bo'ldi, uyga ketyapman." if not x.xavf else "Qaroqchilar! Uyga yashirinaman!"
 		"to'y": return "Bugun %sning uyida to'y! Siz ham qo'shiling, amirim." % x.toy.uy.ota if x.toy else "To'ydan qaytyapman."
-		"ibodat": return {"islom": "Namozga turgan edim.", "nasroniy": "Cherkovda ibodat vaqti.", "budda": "Budda oldida isiriq tutatyapman.", "tangri": "Kun chiqyapti, Ko'k Tangriga sig'inyapman."}[x.din]
+		"ibodat": return {"islom": "Namozga turgan edim.", "nasroniy": "Cherkovda ibodat vaqti.", "budda": "Budda oldida isiriq tutatyapman.", "hind": "Ibodat vaqti, chiroq yoqyapman.", "tangri": "Kun chiqyapti, Ko'k Tangriga sig'inyapman."}[x.din]
 	match o.get("lavozim", ""):
 		"Darvozabon": return "Shahar darvozasini qo'riqlayman. %s" % ("Kiring, amirim, shahar sizniki." if H.meniki(x.k) else "Tinch niyatda kelgan bo'lsangiz, marhamat.")
 		"Mirshab": return "Mirshabman. Kechasi ko'chalarni aylanaman, xalq tinch uxlasin."
