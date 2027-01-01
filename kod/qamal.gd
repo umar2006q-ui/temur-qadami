@@ -30,6 +30,9 @@ var narvonlar: Array = [] # [x, navbat]
 var tosh: Array = [] # uchayotgan: [bosh, tezlik, t, davom, bo'lak yoki -1]
 var tosh_mm: MultiMesh
 var xalq: Array = [] # maydondagi shaharliklar: {p, uy, qoch, yon, f, v, t, r, kal}
+var parcha: Array = [] # qulayotgan devorlar: [jism, vaqt]
+var yong: Array[Vector3] = [] # yonayotgan uylar
+var olka := "" # o'lka me'morchiligi: kod/dunyo.gd USLUB
 var uslub := "" # "x": Xitoy shahri, "r": shimol shahri
 var zina: Array[Node3D] = []
 
@@ -40,7 +43,7 @@ static func tomon(p: Vector2) -> int: return 1 if p.y > ZD else -1
 func _model(n: String, o: Node3D, p := Vector3.ZERO, uz := "") -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.mesh = Yer.mesh_ol(load("res://model/qamal%s_%s.glb" % ["" if n in ["manjaniq", "yelka", "narvon"] else uslub, n]))
-	m.material_override = Dunyo._shahar_mat(int(uslub == "r" and not n in ["manjaniq", "yelka", "narvon"]))
+	m.material_override = Dunyo._shahar_mat() if n in ["manjaniq", "yelka", "narvon"] else mat()
 	m.position = p
 	if uz: # uzoq modeli bilan
 		var q := _model(uz, o, p)
@@ -50,8 +53,11 @@ func _model(n: String, o: Node3D, p := Vector3.ZERO, uz := "") -> MeshInstance3D
 	o.add_child(m)
 	return m
 
+func mat() -> ShaderMaterial: return Dunyo._shahar_mat(1 if uslub == "r" else Dunyo.qator(olka) if olka else 0)
+
 func qur() -> void:
 	if j.param.joy != "husayn": uslub = {"xitoy": "x", "rus": "r"}.get(Dunyo.qolip(j.param.joy), "")
+	if uslub == "" and j.param.joy != "husayn": olka = Dunyo.uslub(j.param.joy)
 	for i in DAR * 2 + 1:
 		jon.append(260.0 if i == DAR else 100.0)
 		hol.append(0)
@@ -76,6 +82,12 @@ func qur() -> void:
 		mt.set_shader_parameter("yashir", PackedVector3Array([Vector3(-30, -121, 14), Vector3.ZERO, Vector3.ZERO]))
 		for u: MeshInstance3D in [sh] + sh.get_parent().find_children("*", "MeshInstance3D", false, false).filter(func(m): return m.mesh == Yer.mesh_ol(load("res://model/qamalr_shahar_uzoq.glb"))): u.material_override = mt
 		Dunyo._masjid(self, Vector3(-30, 0, -121), 1.25)
+	elif olka: # jome masjid o'rnida o'sha o'lkaning bosh binosi
+		var mt: ShaderMaterial = mat().duplicate()
+		mt.set_shader_parameter("yashir", PackedVector3Array([Vector3(-30, -122, 15.5), Vector3(-13, -115, 2.75), Vector3.ZERO]))
+		yer.fasl_mat.append(mt)
+		for u: MeshInstance3D in find_children("*", "MeshInstance3D", false, false): if u.mesh in [sh.mesh, Yer.mesh_ol(load("res://model/qamal_shahar_uzoq.glb"))]: u.material_override = mt
+		Dunyo.obida(self, olka, Vector3(-30, 0, -122), 1.2)
 	_bozor()
 	_xalq()
 	tosh_mm = _toshlar(6)
@@ -134,6 +146,10 @@ func _toshlar(n: int) -> MultiMesh:
 	m.visible_instance_count = 0
 	var mt := StandardMaterial3D.new()
 	mt.albedo_texture = preload("res://rasm/tosh1.jpg")
+	mt.emission_enabled = true # soya tomoni qop-qora bo'lib qolmasin
+	mt.emission_texture = mt.albedo_texture
+	mt.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	mt.emission = Color(0.95, 0.84, 0.68)
 	mt.albedo_color = Color(0.86, 0.72, 0.54)
 	mt.roughness = 0.95
 	var i := MultiMeshInstance3D.new()
@@ -197,6 +213,12 @@ func yol(a: Vector2, b: Vector2) -> Vector2: # b ga borish uchun hozir qayerga y
 	if absf(a.x - c) < 1.8 + (absf(a.y - ZD) - T) * 0.8: return Vector2(c + clampf(a.x - c, -2.0, 2.0), ZD - s * 7.0)
 	return Vector2(c, ZD + s * 5.5)
 
+func yollar(a: Vector2, b: Vector2) -> PackedVector2Array: # guruh yo'li: devorning narigi tomoniga ochilgan joy orqali
+	if tomon(a) == tomon(b) or not yol_bor(): return PackedVector2Array([b])
+	var s := tomon(a)
+	var x := yol(Vector2(a.x, ZD + s * 20.0), b).x
+	return PackedVector2Array([Vector2(x, ZD + s * 12.0), Vector2(x, ZD - s * 11.0), b])
+
 # ---------- Buzilish ----------
 func zarar(i: int, k: float) -> void:
 	if hol[i] == 2: return
@@ -214,10 +236,12 @@ func zarar(i: int, k: float) -> void:
 		j.jsm.ol("d%d" % i)
 		for q: float in [-1.0, 1.0]: j.jsm.quti("", Vector3(x_ol(i) + q * 5.2, HD / 2, ZD), Vector3(3.6, HD, 3.6))
 		j.jsm.quti("", Vector3(x_ol(i), 0.0, ZD), Vector3(6.8, 1.3, 5.0)) # uyum
-		for n in 26: _bol(Vector3(x_ol(i) + randf_range(-4, 4), yer.bal(x_ol(i), ZD) + randf_range(1, HD), ZD + randf_range(-1, 1.5)), Vector3(randf_range(-4, 4), randf_range(0, 6), randf_range(-5, 9)), randf_range(0.3, 1.0))
+		_parchala(i)
+		for n in 9: _bol(Vector3(x_ol(i) + randf_range(-4, 4), yer.bal(x_ol(i), ZD) + randf_range(1, HD), ZD + randf_range(-1, 1.5)), Vector3(randf_range(-4, 4), randf_range(0, 6), randf_range(-5, 9)), randf_range(0.3, 1.0))
 		j._tutun(Vector2(x_ol(i), ZD), 3.0)
 		O.chal("tosh", 1.0, 0.75)
 		O.chal("sur", 0.8)
+		_yongin(x_ol(i))
 		j.yorildi(i)
 	elif hol[i] == 0 and jon[i] < 55.0:
 		hol[i] = 1
@@ -238,7 +262,32 @@ func darvoza_och(sindi: bool) -> void:
 		j._tutun(Vector2(0, ZD), 2.0)
 		O.chal("taran", 1.0, 0.8)
 		O.chal("sur", 0.8)
+	_yongin(0.0)
 	j.yorildi(DAR)
+
+static var _yol: ImageTexture
+func _parchala(i: int) -> void: # Blenderda hisoblangan qulash: 84 bo'lak, bitta chizish
+	if not _yol:
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://malumot/parcha.json"))
+		_yol = ImageTexture.create_from_image(Image.create_from_data(int(d.bolak), int(d.kadr) * 2, false, Image.FORMAT_RGBAH, Marshalls.base64_to_raw(d.m)))
+	var mt := ShaderMaterial.new()
+	mt.shader = preload("res://shader/parcha.gdshader")
+	mt.set_shader_parameter("yol", _yol)
+	for k in ["qat", "tus"]: if mat().get_shader_parameter(k) != null: mt.set_shader_parameter(k, mat().get_shader_parameter(k))
+	var m := MeshInstance3D.new()
+	m.mesh = Yer.mesh_ol(load("res://model/parcha.glb"))
+	m.material_override = mt
+	m.position = Vector3(x_ol(i), 0, ZD)
+	m.custom_aabb = AABB(Vector3(-12, -3, -22), Vector3(24, 13, 40))
+	add_child(m)
+	parcha.append([m, 0.0])
+
+func _yongin(x: float) -> void: # shaharda uylar yonadi: har yorilishda ikkitasi, jami oltitagacha
+	for i in 2:
+		if yong.size() >= 6: return
+		var p := Vector2([-55.0, -24.0, 22.0, 56.0][(yong.size() * 3 + int(x)) & 3] + randf_range(-5, 5), randf_range(-108, -104))
+		yong.append(Vector3(p.x, yer.bal(p.x, p.y) + 2.6, p.y))
+		Yer.alanga(self, yong[-1], randf_range(3.6, 5.0))
 
 func ichkari(n: int, dt: float) -> void: # narvondan tushganlar darvozani ichkaridan ochadi
 	och_t = och_t + dt if n >= 2 else maxf(0.0, och_t - dt)
@@ -253,9 +302,15 @@ func narvon_qoy(x: float) -> int:
 # ---------- Fizika: bo'laklar kod/jism.gd da haqiqiy jism ----------
 func jismlar() -> void:
 	var mt := StandardMaterial3D.new()
-	mt.albedo_texture = preload("res://rasm/tosh1.jpg")
+	mt.albedo_texture = Siqiq.rasm("yer_qoya.jpg", true)
+	mt.emission_enabled = true # soya tomoni qop-qora bo'lib qolmasin
+	mt.emission_texture = mt.albedo_texture
+	mt.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	mt.emission = Color(0.95, 0.84, 0.68)
 	mt.albedo_color = Color(0.5, 0.4, 0.3) if uslub == "r" else Color(0.62, 0.6, 0.57) if uslub else Color(0.86, 0.72, 0.54)
 	mt.roughness = 0.95
+	mt.uv1_triplanar = true
+	mt.uv1_scale = Vector3.ONE * 0.9
 	j.jsm.yangi("tosh", _markaz(Yer.mesh_ol(preload("res://model/tosh1.glb"))), mt, 480.0, JISM, OLCHAM)
 	var tx := BoxMesh.new()
 	tx.size = Vector3(0.62, 2.9, 0.13)
@@ -318,6 +373,15 @@ func _dumalagan() -> void: # tez dumalayotgan katta tosh odamlarni urib yiqitadi
 		j.portla(Vector2(p.x, p.z), 1.3, 0.0)
 
 func yur(dt: float, jangda: bool) -> void:
+	for k in range(parcha.size() - 1, -1, -1):
+		parcha[k][1] += dt
+		parcha[k][0].material_override.set_shader_parameter("vaqt", parcha[k][1])
+		if parcha[k][1] > 4.7:
+			parcha[k][0].queue_free()
+			parcha.remove_at(k)
+	if yong and j.kadr % 12 == 0: # yong'in tutuni
+		var p: Vector3 = yong[(j.kadr / 12) % yong.size()]
+		j.tut.qosh(p + Vector3(0, 3.5, 0), Vector3(0, 2.6, 0), 5.5, 2.5, 8.5, Color(0.2, 0.19, 0.18, 0.5))
 	for n: Array in narvonlar: n[1] -= dt
 	for m: Array in mashina:
 		var y: Node3D = m[1]

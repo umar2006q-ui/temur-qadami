@@ -324,9 +324,10 @@ func _draw() -> void:
 	if j.tjon < 30.0: draw_rect(Rect2(Vector2.ZERO, size), Color(0.6, 0, 0, 0.16 * (1.0 - j.tjon / 30.0)))
 
 func _kuchlar(w: float) -> void: # ikki tomon kuchi
-	if j.get("ish"): # topshiriq: nima qilish kerak va qancha qoldi
-		_yoz(self, Vector2(w / 2 - 96, 88), j.ish.matn(), 21, Ui.OLTIN)
-		_shkala(Rect2(w / 2 - 196, 98, 200, 9), j.ish.ulushi(), Color(0.35, 0.7, 0.35))
+	var ish = j.get("ish") if j.get("ish") else j.get("bin")
+	if ish: # topshiriq: nima qilish kerak va qancha qoldi
+		_yoz(self, Vector2(w / 2 - 96, 88), ish.matn(), 21, Ui.OLTIN)
+		_shkala(Rect2(w / 2 - 196, 98, 200, 9), ish.ulushi(), Color(0.35, 0.7, 0.35))
 	# bitta chiziq: chegara kimning kuchi ko'p bo'lsa, o'shandan qochadi
 	var biz: float = j.kuch(0) * (j.safim.values().reduce(func(a, b): return a + b, 0) if j.get("safim") else H.jami())
 	var ular: float = j.kuch(1) * j.dushman_jami

@@ -90,6 +90,7 @@ func yur(dt: float) -> void:
 						mn[i].scale = Vector3(1, 0.35, 1)
 						j._tutun(p, 2.5)
 						O.chal("tosh", 0.9, 0.8)
+						Yer.alanga(j, mn[i].position, 1.9)
 						j.hud.xabar("Manjaniq yondi!", false)
 			if j.kadr % 120 == 0: # jangdan chetda qolgan guruhlar manjaniqqa intiladi
 				var t := jon.find(jon.max())

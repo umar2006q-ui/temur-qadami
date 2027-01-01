@@ -25,6 +25,9 @@ func _yur() -> void:
 	if tak[0] == "qish":
 		await _qish(H)
 		return
+	if tak[0] == "binolar":
+		await _binolar(H)
+		return
 	if tak[0] == "ruxsat":
 		await _ruxsat(H)
 		return
@@ -2739,4 +2742,39 @@ func _istehkom(H) -> void: # chapar, handaq, yaradorni olib chiqish; qamalda och
 		await process_frame
 	if absf(j.tp.x - 30.0) < 3.0 or absf(j.tp.y + 42.0) > 1.3: print("XATO: devorda yurish ", j.tp)
 	print("istehkom: bajarildi ", j.tp)
+	quit()
+
+func _binolar(H) -> void: # 0.54: har o'lka shahri o'z ko'rinishida; qamalda uch bino ham olinmaguncha g'alaba yo'q
+	H.Olam.yukla()
+	var W = load("res://kod/dunyo.gd")
+	var x := []
+	var soni := {}
+	for k: String in H.Olam.J.joy: soni[W.uslub(k)] = soni.get(W.uslub(k), 0) + 1
+	for u: String in W.USLUB:
+		if not soni.has(u): x.append("shahri yo'q uslub " + u)
+		for d: String in W.USLUB[u][1]: if not H.Olam.J.davlat.has(d): x.append("noma'lum davlat " + d)
+		for uz in ["", "_uzoq"]: if not ResourceLoader.exists("res://model/obida_%s%s.glb" % [u, uz]): x.append("model yo'q " + u)
+	if W.uslub("dehli") != "hind" or W.uslub("samarqand") != "saroy" or W.uslub("toshkent") != "": x.append("uslub noto'g'ri")
+	H.s = H.YANGI.duplicate(true)
+	H.s.merge({"rejim": "ochiq", "boshlangan": true, "otliq": 900, "kamonchi": 200, "kun": 30, "organdi": true}, true)
+	H.s.kuch["buxoro"] = 400
+	var A = load("res://oyin.tscn").instantiate()
+	root.add_child(A)
+	A.och("jang", {"joy": "buxoro"})
+	for i in 5: await process_frame
+	var j = A.joriy
+	j.boshla()
+	j.qm.darvoza_och(true)
+	if j.bin.b.size() != 3 or j.guruh.filter(func(g): return g.bino).size() != 3: x.append("bino yoki soqchisi kam")
+	for g in j.guruh: if g.tomon == 1: for a in g.a: a.olim = 0.0
+	for i in 60: await process_frame
+	if j.bosqich != "jang": x.append("binolar olinmay jang tugadi")
+	var t := 0
+	while j.bosqich == "jang" and t < 20 * 120:
+		t += 1
+		await process_frame
+	var ol: int = j.bin.b.filter(func(q): return q.ol).size()
+	if ol < 3 or t > 20 * 70: x.append("faqat %d bino olindi" % ol)
+	print("Qoida binolar: %s; o'z qo'shini uch binoni %d soniyada oldi %s" % [soni, t / 20, x if x else "joyida"])
+	if x: print("XATO: ", x)
 	quit()

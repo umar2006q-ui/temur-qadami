@@ -269,6 +269,12 @@ To'liq to'plam (yangi `uy` sinovi bilan) xatosiz tugadi, karvon sinovi 14 dan 14
 ## Sinov natijasi (0.25)
 To'liq to'plam xatosiz tugadi. Undan keyin faqat bitta narsa o'zgardi: hamrohlar kutayotgan voqea odamiga joy beradi (`kod/dunyo.gd`); shundan so'ng `hamroh`, `qissa`, `tosiq samarqand` qayta o'tdi. Karvon sinovi 14 dan 14. Yig'ilgan paketdan menyu, saroy va dunyo ochildi. Ot tumshug'i o'tlaganda yerdan ~0,2 m (oldin 1,25 m). Telefonda o'lchanmagan.
 
+## 0.54 (versiya 55)
+- Shahar uslublari: `kod/dunyo.gd` `USLUB`, `uslub(k)`; modellari `asbob/obida.py` (model/obida_*.glb). Qamalda ham shu uslub (`kod/qamal.gd` `olka`).
+- Binolar (`kod/binolar.gd`): garnizon >= 60 bo'lsa 3 ta, >= 30 bo'lsa 2 ta. G'alaba `tugadi()` bo'lganda. Guruhlar devorning narigi tomoniga `qm.yollar()` bilan, ochilgan joy orqali boradi; yo'l ochilgach devor oldida to'xtamaydi.
+- Olov: `asbob/olov_bl.py` (o'z gaz hisobi + Blender Cycles) -> rasm/olov.png, `Yer.alanga()`. Devor qulashi: `asbob/parcha_bl.py` (Blender qattiq jismlari) -> model/parcha.glb + malumot/parcha.json, `shader/parcha.gdshader`, bitta chizish. `PREMUL_ALPHA_FACTOR` bu renderda ishlamaydi.
+- Sinov: `binolar`. Jami 113.
+
 ## 0.53 (versiya 54)
 - Qish: ko'chada odam ikki barobar kam, varrak va dala ishi yo'q, mo'rilardan tutun (`kod/mahalla.gd` MORI, `tuta`), ko'cha gulxanida isinish (`kod/aholi.gd` `_isin`).
 - Saroy so'rovlari (`kod/sorov.gd`, holatda `sorov`): himoya, bino, ta'mirlash, yengillik, askar, nikoh, yurish. Oynasi `kod/davlat.gd` `sorov`/`sorovlar`, dunyoda `_chopar` ko'rsatadi. Himoyaga javob berilmasa, eng kuchli bo'sh sarkarda ertasiga o'zi boradi; boshqalari 3 kunda eskiradi.

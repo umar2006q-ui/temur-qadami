@@ -498,6 +498,25 @@ func _process(dt: float) -> void:
 	muhit.background_energy_multiplier = 1.0 + chaqmoq * (1.5 + sin(chaqmoq * 40.0))
 	quyosh.light_energy = 0.75 + chaqmoq * 2.2
 
+static var _olov: QuadMesh
+static func alanga(ota: Node3D, o: Vector3, b := 1.0) -> MeshInstance3D: # Blenderda chizilgan olov: bitta kvadrat, balandligi 2.7*b m (shader/olov.gdshader)
+	if not _olov:
+		_olov = QuadMesh.new()
+		_olov.size = Vector2(2.7, 2.7)
+		_olov.center_offset = Vector3(0, 1.3, 0)
+		var mt := ShaderMaterial.new()
+		mt.shader = preload("res://shader/olov.gdshader")
+		mt.set_shader_parameter("rasm", load("res://rasm/olov.png"))
+		_olov.material = mt
+	var m := MeshInstance3D.new()
+	m.mesh = _olov
+	m.position = o
+	m.scale = Vector3(b, b, b)
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.extra_cull_margin = 2.0
+	ota.add_child(m)
+	return m
+
 static func gulxan(ota: Node3D, o: Vector3, b := 1.0) -> OmniLight3D: # o'tin, alanga, uchqun va nur
 	for i in (5 if b > 0.7 else 0):
 		var c := CylinderMesh.new()
@@ -512,7 +531,8 @@ static func gulxan(ota: Node3D, o: Vector3, b := 1.0) -> OmniLight3D: # o'tin, a
 		mi.position = o + Vector3(cos(i * 1.26) * 0.28, 0.35, sin(i * 1.26) * 0.28)
 		mi.rotation = Vector3(0.7 * sin(i * 1.26 + PI), 0, 0.7 * cos(i * 1.26))
 		ota.add_child(mi)
-	for q: Array in [[0.16, 0.9, 42, Color(1.0, 0.45, 0.1), 2.3], [0.025, 2.6, 24, Color(1.0, 0.6, 0.2), 3.2]]:
+	alanga(ota, o, b * 1.2)
+	for q: Array in [[0.025, 2.6, 24, Color(1.0, 0.6, 0.2), 3.2]]:
 		var p := CPUParticles3D.new()
 		var s := SphereMesh.new()
 		s.radius = q[0] * b

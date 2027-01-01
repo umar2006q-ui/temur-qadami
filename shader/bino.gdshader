@@ -14,7 +14,8 @@ uniform sampler2DArray mayda : filter_linear_mipmap, repeat_enable; // loy, g'is
 uniform vec4 fasl = vec4(0.0); // bahor, kuz, qish, tun
 uniform bool yogoch = false; // shimol atlasi (asbob/shimol.py)
 uniform vec3 rang = vec3(0.71, 0.70, 0.68);
-uniform vec3 yashir[3]; // Bulg'or va Sibir shaharlarida cherkovlar ko'rinmaydi: x, z, radius
+uniform vec4 tus = vec4(1.0, 1.0, 1.0, 0.0); // o'lka devorining rangi; a: kulranglik
+uniform vec3 yashir[3]; // joyiga boshqa bino qo'yilgan: kod/dunyo.gd _obida. Bulg'or va Sibir shaharlarida cherkovlar ko'rinmaydi: x, z, radius
 varying vec3 w;
 varying float ly;
 #ifdef YENGIL
@@ -27,7 +28,7 @@ varying float fonus; // rangi (1,0,0): fonus oynasi (asbob/tabiat.py)
 varying flat int qv; // nuqta alfasidagi qatlam raqami, 32: eski atlas
 void vertex() {
 	qv = int(COLOR.a * 32.0 + 0.5);
-	if (yogoch) for (int i = 0; i < 3; i++) if (distance(VERTEX.xz, yashir[i].xy) < yashir[i].z) VERTEX = vec3(yashir[i].x, -30.0, yashir[i].y);
+	if (yashir[0].z > 0.0) for (int i = 0; i < 3; i++) if (distance(VERTEX.xz, yashir[i].xy) < yashir[i].z) VERTEX = vec3(yashir[i].x, -30.0, yashir[i].y);
 	w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	ly = VERTEX.y;
 #ifdef YENGIL
@@ -49,6 +50,7 @@ void fragment() { // Tejamkor va O'rta: bitta shovqin, bitta material, bo'rtmasi
 		c = texture(qat, vec3(UV, float(qv))).rgb * COLOR.rgb;
 		if (uz < 30.0) n = mix(textureGrad(qat_n, vec3(UV, float(qv)), g1, g2).rgb, n, smoothstep(18.0, 30.0, uz));
 		c *= mix(vec3(1.0), mix(vec3(0.80, 0.77, 0.74), vec3(1.12, 1.09, 1.03), smoothstep(0.3, 0.7, a.r)), qv < 4 || qv == 7 || qv == 9 || qv == 12 || qv == 21 || qv == 23 ? 1.0 : 0.35);
+		if (qv < 4 || qv == 7 || qv == 23) c = mix(c, vec3(dot(c, vec3(0.35, 0.5, 0.15))), tus.a) * tus.rgb;
 	} else {
 		c = texture(rasm, UV).rgb * COLOR.rgb * rang * mix(vec3(0.80, 0.77, 0.74), vec3(1.16, 1.12, 1.04), smoothstep(0.3, 0.7, a.r));
 		if (!yogoch && ivec2(floor(UV * 8.0)) == ivec2(4, 3)) c = mix(vec3(dot(c, vec3(0.35, 0.5, 0.15))), c, 0.6) * vec3(0.93, 0.84, 0.73);
@@ -80,6 +82,7 @@ void fragment() {
 		g = n.b;
 		float devor = qv < 4 || qv == 7 || qv == 9 || qv == 12 || qv == 21 || qv == 23 ? 1.0 : 0.35; // devorda dog' va yomg'ir izi ko'proq
 		c *= mix(vec3(1.0), mix(vec3(0.80, 0.77, 0.74), vec3(1.12, 1.09, 1.03), smoothstep(0.3, 0.7, a.r)), devor);
+		if (qv < 4 || qv == 7 || qv == 23) c = mix(c, vec3(dot(c, vec3(0.35, 0.5, 0.15))), tus.a) * tus.rgb;
 		c *= 1.0 - 0.30 * devor * tik * smoothstep(0.52, 0.72, b.g) * smoothstep(0.35, 0.65, a.g);
 		c *= 1.0 + (d.b - 0.5) * 0.24;
 	} else {

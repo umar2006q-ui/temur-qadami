@@ -289,7 +289,7 @@ func _yer() -> void:
 	for k: Array in [["bal_x", bt], ["h0", float(Olam.J.h0)], ["olam_d", yer.olam.olam_d], ["rang_d", Siqiq.rasm("dunyo_r.jpg")],
 			["yer_r", Siqiq.qavat(["yer_maysa.jpg", "yer_quruq.jpg", "yer_shagal.jpg", "yer_qoya.jpg"])], ["yer_n", Siqiq.qavat(["yer_maysa_n.jpg", "yer_shagal_n.jpg"])], ["sh", Yer.SHOVQIN], ["tus", yer.tus], ["quruqlik", 0.6], ["bsh", Yer.SHOVQIN], ["bulut_k", 0.34], ["dala", preload("res://rasm/dala.png")]]: yer_mat.set_shader_parameter(k[0], k[1])
 	await H.asosiy.qadam(0.39, "Uylar")
-	yer.fasl_mat.append_array([yer_mat, _shahar_mat(), _shahar_mat(1), _shahar_mat(2)])
+	yer.fasl_mat.append_array([yer_mat, _shahar_mat()] + _sm.slice(1))
 	mah = Mahalla.new()
 	add_child(mah)
 	mah.boshla(_shahar_mat(), _shahar_mat(1))
@@ -397,7 +397,7 @@ func _daraxt_tayyorla() -> void:
 		q.set_shader_parameter("bsh", Yer.SHOVQIN)
 		q.set_shader_parameter("bulut_k", 0.34)
 		yer.fasl_mat.append(q)
-	for r in 3: _shahar_mat(r).set_shader_parameter("bulut_k", 0.34)
+	for r in _sm.size(): _shahar_mat(r).set_shader_parameter("bulut_k", 0.34)
 	for t in DARAXT.size():
 		var tm: Material = mo if t > 6 and t < 10 else m
 		if t in [4, 5]:
@@ -655,7 +655,9 @@ static func _tabaqa(e: int, och: bool) -> float: return (PI if e else 0.0) + (0.
 
 func _shahar(k: String, p: Vector2, tur: String) -> Node3D:
 	var mj: bool = Olam.J.joy[k].davlat in SHIMOL and tur == "rus"
-	var n := shahar_yasa(tur, mj)
+	var us := uslub(k) if tur in ["shahar", "qala"] else ""
+	var n := shahar_yasa(tur, mj, us)
+	if us and tur == "shahar": obida(n, us, Vector3(-13, 0, -16))
 	if mj: _masjid(n, Vector3(-15, 0, -14), 1.15)
 	n.position = Vector3(p.x, Olam.bal(p.x, p.y), p.y)
 	n.rotation.y = darvoza(k)
@@ -697,7 +699,7 @@ static func _masjid(n: Node3D, p: Vector3, b: float) -> void: # xodadan qurilgan
 		else: mi.visibility_range_end = 300.0
 		n.add_child(mi)
 
-static func shahar_yasa(tur: String, masjid := false) -> Node3D: # yaqin va uzoq modeli bilan; darvoza +z tomonda
+static func shahar_yasa(tur: String, masjid := false, us := "") -> Node3D: # yaqin va uzoq modeli bilan; darvoza +z tomonda
 	var n := Node3D.new()
 	var ch: Array = [0.0, (105.0 if DEVOR.get(tur, 0.0) > 0.0 or tur == "orda" else 75.0) * [0.45, 0.7, 1.0, 1.6][H.s.grafika], [150.0, 300.0, 620.0, 900.0][H.s.grafika] * Motor.korish(), 0.0] # yaqin, o'rta va uzoq modelining chegaralari
 	var m: Array = SHAHAR[tur]
@@ -705,7 +707,7 @@ static func shahar_yasa(tur: String, masjid := false) -> Node3D: # yaqin va uzoq
 	for u in m.size():
 		var mi := MeshInstance3D.new()
 		mi.mesh = Yer.mesh_ol(m[u])
-		mi.material_override = _shahar_mat(2 if masjid else int(tur == "rus" or tur.begins_with("rq")))
+		mi.material_override = _shahar_mat(qator(us, tur == "shahar") if us else 2 if masjid else int(tur == "rus" or tur.begins_with("rq")))
 		mi.visibility_range_begin = ch[u]
 		mi.visibility_range_end = ch[u + 1]
 		if m.size() == 3 and u: # o'rta model ham uzoqda ertaroq yengillashadi
@@ -734,15 +736,46 @@ static func yaqin_masofa(t: SceneTree) -> void: # kod/asosiy.gd har soniyada cha
 		if m.visibility_range_end > 0.0: m.visibility_range_end = r
 		else: m.visibility_range_begin = r
 
+# O'lkalar me'morchiligi: [devor tusi, davlatlari]. Binolari: asbob/obida.py
+const USLUB := {"eron": [Vector4(1.10, 1.02, 0.84, 0.0), ["kart", "sarbador", "vali", "mozandaron", "jaloiriy", "muzaffar", "seyiston", "hurmuz", "shirvon", "qoraqoyunli"]],
+	"misr": [Vector4(1.30, 1.22, 1.06, 0.45), ["misr", "arab"]],
+	"hind": [Vector4(1.22, 0.88, 0.74, 0.1), ["dehli", "kashmir"]],
+	"rum": [Vector4(0.84, 0.86, 0.88, 0.7), ["eretna", "zulqadir", "qaramon", "usmonli", "germiyon", "oydin", "jandar", "oqqoyunli", "artuqiy"]],
+	"gurji": [Vector4(1.20, 1.12, 0.98, 0.55), ["gurjiston", "trabzon", "kilikiya", "vizantiya", "ritsar", "genuya"]],
+	"xorazm": [Vector4(0.96, 0.95, 0.92, 0.15), ["xorazm", "oltin", "oqorda"]],
+	"saroy": [Vector4(1.04, 1.0, 0.92, 0.0), []]}
+static func uslub(k: String) -> String: # shahar qaysi o'lka me'morchiligida; "": Turkiston
+	if k in ["samarqand", "kesh"]: return "saroy"
+	for u: String in USLUB: if Olam.J.joy.has(k) and Olam.J.joy[k].davlat in USLUB[u][1]: return u
+	return ""
+
+static func qator(u: String, bosh := false) -> int: return 4 + USLUB.keys().find(u) * 2 - int(bosh) # _sm dagi o'rni; bosh: jome masjid o'rni bo'sh
+
+static func obida(n: Node3D, u: String, p: Vector3, b := 1.0) -> void: # yaqin va uzoq modeli
+	for i in 2:
+		var mi := MeshInstance3D.new()
+		mi.mesh = Yer.mesh_ol(load("res://model/obida_%s%s.glb" % [u, "_uzoq" if i else ""]))
+		mi.material_override = _shahar_mat()
+		mi.position = p
+		mi.scale = Vector3.ONE * b
+		if i:
+			mi.visibility_range_begin = 170.0
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		else: mi.visibility_range_end = 170.0
+		n.add_child(mi)
+
 static var _sm: Array[ShaderMaterial] = []
 static func _shahar_mat(rus := 0) -> ShaderMaterial: # 0 sharq, 1 shimol yog'och me'morchiligi, 2 o'sha, cherkovsiz
-	if _sm.is_empty(): for r in 3:
+	if _sm.is_empty(): for r in 3 + USLUB.size() * 2:
 		var m := ShaderMaterial.new()
 		m.shader = Siqiq.shader(preload("res://shader/bino.gdshader"))
-		m.set_shader_parameter("rasm", [Siqiq.rasm("qala.jpg"), Siqiq.rasm("shimol.jpg")][mini(r, 1)])
-		m.set_shader_parameter("nor", [Siqiq.rasm("qala_n.jpg"), Siqiq.rasm("shimol_n.jpg")][mini(r, 1)])
-		m.set_shader_parameter("yogoch", r > 0)
+		m.set_shader_parameter("rasm", [Siqiq.rasm("qala.jpg"), Siqiq.rasm("shimol.jpg")][int(r in [1, 2])])
+		m.set_shader_parameter("nor", [Siqiq.rasm("qala_n.jpg"), Siqiq.rasm("shimol_n.jpg")][int(r in [1, 2])])
+		m.set_shader_parameter("yogoch", r in [1, 2])
 		if r == 2: m.set_shader_parameter("yashir", PackedVector3Array([Vector3(-15, -14, 12.5), Vector3(20, 8, 8), Vector3(-2, -22, 4)]))
+		if r > 2: # o'lka uslubi: toq raqamlisida jome masjid o'rni bo'sh, u yerga o'sha o'lkaning bosh binosi qo'yiladi
+			m.set_shader_parameter("tus", USLUB.values()[(r - 3) / 2][0])
+			if r % 2: m.set_shader_parameter("yashir", PackedVector3Array([Vector3(-13, -16, 13.25), Vector3(1, -9, 2.75), Vector3.ZERO]))
 		m.set_shader_parameter("mayda", Siqiq.rasm("mayda.png"))
 		m.set_shader_parameter("qat", Siqiq.rasm("bino.jpg"))
 		m.set_shader_parameter("qat_n", Siqiq.rasm("bino_n.jpg"))
