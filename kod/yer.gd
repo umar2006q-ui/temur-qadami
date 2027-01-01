@@ -280,6 +280,16 @@ func _daraxt(urug: int) -> void: # maydon chetidagi daraxtlar: yaqini to'liq, uz
 		var mi := _mm(mesh_ol([preload("res://model/daraxt0.glb"), preload("res://model/daraxt1.glb"), preload("res://model/daraxt0_uzoq.glb"), preload("res://model/daraxt1_uzoq.glb")][u]), dm, ts, 0.0)
 		if u < 2: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
+static func bino_mat() -> ShaderMaterial: # o'tov, chodir va qarorgoh jihozi: bino materiallari (asbob/usta.py), eski atlassiz
+	if _bm == null:
+		_bm = ShaderMaterial.new()
+		_bm.shader = preload("res://shader/bino.gdshader")
+		_bm.set_shader_parameter("qat", Siqiq.rasm("bino.jpg"))
+		_bm.set_shader_parameter("qat_n", Siqiq.rasm("bino_n.jpg"))
+		_bm.set_shader_parameter("bsh", SHOVQIN)
+	return _bm
+static var _bm: ShaderMaterial
+
 static func mesh_ol(s: PackedScene) -> Mesh:
 	var n := s.instantiate()
 	var m: Mesh = n.find_children("*", "MeshInstance3D", true, false)[0].mesh

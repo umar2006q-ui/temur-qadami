@@ -269,6 +269,11 @@ To'liq to'plam (yangi `uy` sinovi bilan) xatosiz tugadi, karvon sinovi 14 dan 14
 ## Sinov natijasi (0.25)
 To'liq to'plam xatosiz tugadi. Undan keyin faqat bitta narsa o'zgardi: hamrohlar kutayotgan voqea odamiga joy beradi (`kod/dunyo.gd`); shundan so'ng `hamroh`, `qissa`, `tosiq samarqand` qayta o'tdi. Karvon sinovi 14 dan 14. Yig'ilgan paketdan menyu, saroy va dunyo ochildi. Ot tumshug'i o'tlaganda yerdan ~0,2 m (oldin 1,25 m). Telefonda o'lchanmagan.
 
+## 0.46: binolar va qarorgoh
+- `asbob/naqsh.py`: girih, islimiy, turkman guli (o'zini tekshiradi: `python3 asbob/naqsh.py`). `asbob/qatlam.py` (loy, paxsa, g'isht, koshin, gumbaz, o'yma, kigiz, bannoiy, gilam) va `asbob/saroy.py` (koshin, yog'och) shundan foydalanadi.
+- `asbob/meros.py`: yangi o'tov, `lager` (chodir, nayzalar, qozon, tug'lar), darvoza panellari, har uyning tusi va eshik bo'yog'i. O'rni, o'lchami va to'siqlari o'zgarmagan. Hamma model birga 0.45 dan og'ir emas.
+- Qarorgoh va sahnalar o'tovi `Yer.bino_mat()` bilan chiziladi, `rasm/otov.jpg` endi ishlatilmaydi.
+
 ## 0.45: 20 personaj va sovutlar
 Hammasi Blenderda noldan yasaldi (`asbob/odam_bl`). O'rtacha uchburchak 4 darajada: 19142, 2612, 584, 149 (0.44 da 19413, 2694, 600, 154). Oddiy odamlar kiyimi endi o'sha davr bo'yoqlaridan tanlanadi (`shader/odam.gdshader`). Sinov etik tagi yerga tegishini ham tekshiradi.
 

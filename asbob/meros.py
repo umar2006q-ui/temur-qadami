@@ -69,13 +69,13 @@ def model_qoy(s,n,b):
     elif n.startswith('uy'): k=int(n[2]); w,d,h=((9.2,7.4,4.2),(7.8,6.6,3.6),(8.6,7.2,6.2))[k]; uy_(s,w,d,h,0 if k!=2 else 1,toliq=not s.uz,ayv=k!=2)
 def xona(s,w,d,h,y=0.): # ichki uy, boloxona: derazasi devorda
     if s.uz: return uy_(s,w,d,h,0)
-    u=s.u; u.tana(w,d,h,'loy',qad=3.,rang=rr.uniform(.9,1.04))
+    u=s.u; tr,eb=tus(); u.tana(w,d,h,'loy',qad=3.,rang=rr.uniform(.9,1.04)*tr)
     for k in range(4):
         W,D=(w,d) if k%2==0 else (d,w); n=max(1,int(W/2.6))
         with u.joy(a=k*np.pi/2):
             u.tosinlar(W,h-.62,D/2,1.2)
             for j in range(n):
-                with u.joy((j-(n-1)/2)*W/n,.75 if h<3.4 else h*.4,D/2-.1),usta.sodda(): u.deraza(.85,min(1.2,h-1.6),k=.95)
+                with u.joy((j-(n-1)/2)*W/n,.75 if h<3.4 else h*.4,D/2-.1),usta.sodda(): u.deraza(.85,min(1.2,h-1.6),k=.95*eb)
 def ark(s,w,d,h,y=0.): # hokim qo'rg'oni: qiya loy asos, ustida ravoqli g'isht qavat va kungura
     u=s.u; h0=h*.52
     for k in range(4):
@@ -109,14 +109,20 @@ def ustma(nom): # eski quruvchi tasodif va to'siqni hisoblaydi, ko'rinishini yan
     return d
 G['Q']=Q
 # ---------------- uylar
+def tus(): # har uyning o'z tusi va eshik bo'yog'i. Tasodif holati qaytariladi: qolgan qismlar o'zgarmaydi, yaqin va uzoq nusxada bir xil
+    h=rr.bit_generator.state; a,b=rr.random(2); rr.bit_generator.state=h
+    return J([(1,1,1),(1.20,1.25,1.34),(1.05,.93,.83),(.83,.80,.77),(1.08,1.05,.98),(1.16,1.18,1.20)][int(a*6)],float),J([(1,1,1),(.58,.98,1.25),(1,1,1),(.62,1.0,.80),(1.15,.72,.55)][int(b*5)],float)
+def hoshiya(u,x,y,en,by,z,e=.11): # deraza atrofidagi oq ganch
+    o=[(-en/2,0),(en/2,0),(en/2,by),(-en/2,by),(-en/2,0)]; t=[(-en/2-e,-e),(en/2+e,-e),(en/2+e,by+e),(-en/2-e,by+e),(-en/2-e,-e)]
+    for k in range(4): u.yuz([(x+t[k][0],y+t[k][1],z),(x+t[k+1][0],y+t[k+1][1],z),(x+o[k+1][0],y+o[k+1][1],z),(x+o[k][0],y+o[k][1],z)],'boz',rang=(1.28,1.30,1.36))
 def uy_(s,w,d,h,i,toliq=1,ayv=0,teshik=1,poy=.35): # mahalliy: old tomoni +z, markazi 0
-    u=s.u; q='loy' if i==0 else 'gisht'; ik=h>=5
+    u=s.u; q='loy' if i==0 else 'gisht'; ik=h>=5; tr,eb=tus(); tr=tr if i==0 else 1.
     if s.uz: # uzoqdan: quti, tomi chuqurroq, eshik-derazasi bo'yalgan
         for k in range(4):
             W,D=(w,d) if k%2==0 else (d,w)
             with u.joy(a=k*np.pi/2):
-                u.yuz([(-W/2,-.4,D/2),(W/2,-.4,D/2),(W/2,h,D/2),(-W/2,h,D/2)],q)
-                if k==0: u.yuz([(-.6,0,D/2+.02),(.6,0,D/2+.02),(.6,2.1,D/2+.02),(-.6,2.1,D/2+.02)],'oyma')
+                u.yuz([(-W/2,-.4,D/2),(W/2,-.4,D/2),(W/2,h,D/2),(-W/2,h,D/2)],q,rang=tr)
+                if k==0: u.yuz([(-.6,0,D/2+.02),(.6,0,D/2+.02),(.6,2.1,D/2+.02),(-.6,2.1,D/2+.02)],'oyma',rang=eb)
                 for x in np.arange(-W/2+1.5,W/2-1.,2.3):
                     if k==0 and abs(x)<1.1: continue
                     for y in (1.35,4.1)[:1+ik]: u.yuz([(x-.42,y,D/2+.02),(x+.42,y,D/2+.02),(x+.42,y+1.05,D/2+.02),(x-.42,y+1.05,D/2+.02)],'panjara')
@@ -132,13 +138,14 @@ def uy_(s,w,d,h,i,toliq=1,ayv=0,teshik=1,poy=.35): # mahalliy: old tomoni +z, ma
                     if k==0 and abs(x)<1.15 and y<2: continue
                     en=.85 if y<2 else .8; by=1.05 if y<2 else 1.2; oc.append((k,float(x),y,en,by,.2)); dr.append((k,x,y,en,by))
         if ik and not any(o[0]==0 and abs(o[1])<.6 and o[2]>2 for o in oc): oc.append((0,0.,4.05,.8,1.2,.2)); dr.append((0,0.,4.05,.8,1.2))
-    kk=rr.uniform(.86,1.06)*J([1,rr.uniform(.97,1.),rr.uniform(.92,1.)]); u.tana(w,d,h,q,oc,poy=poy if toliq else None,qad=2.2 if toliq else 5.5,rang=kk,nois=(.05 if i==0 else .015)*toliq,R=.13 if i==0 else .05)
+    kk=rr.uniform(.86,1.06)*J([1,rr.uniform(.97,1.),rr.uniform(.92,1.)]); u.tana(w,d,h,q,oc,poy=poy if toliq else None,qad=2.2 if toliq else 5.5,rang=kk*tr,nois=(.05 if i==0 else .015)*toliq,R=.13 if i==0 else .05)
     if toliq and teshik:
-        with u.joy(0,0,d/2-.14): u.eshik(boy=rr.uniform(.85,1.05))
+        with u.joy(0,0,d/2-.14): u.eshik(boy=rr.uniform(.85,1.05)*eb)
         for k,x,y,en,by in dr:
             D=d if k%2==0 else w
             with u.joy(a=k*np.pi/2):
-                with u.joy(x,y,D/2-.2): u.deraza(en,by,qanot=rr.random()<.3,k=rr.uniform(.8,1.05))
+                with u.joy(x,y,D/2-.2): u.deraza(en,by,qanot=rr.random()<.3,k=rr.uniform(.8,1.05)*eb)
+                if i==0 and eb[2]>1: hoshiya(u,x,y,en,by,D/2+.012)
                 with u.joy(x,y+by,D/2-.02): u.blok(en+.35,.12,.1,'yog',.02,.85)
         with u.joy(0,2.15,d/2-.03): u.blok(1.75,.15,.12,'yog',.025,.85)
         if rr.random()<.5: # suv tarnovi
@@ -180,22 +187,84 @@ def poy_(s,x,z,w,d,a):
 def _(s,x,z,b,a,seg):
     with s.u.joy(x,0,z,a): otov(s.u,b)
 def otov(u,b,ichi=0): # keraga, kigiz, belbog'lar, chang'aroq, eshik
-    n=22; t=np.linspace(0,2*np.pi,n+1); g=rr.random(3)*6
-    u.chark([(3.02*b,-.4),(3.0*b,.02),(3.06*b,.7*b),(3.04*b,1.5*b),(3.02*b,1.72*b)],'kigiz',n,qir=lambda th,v:1+.012*np.sin(11*th+g[0])+.008*np.sin(23*th))
-    u.chark([(3.14*b,1.62*b),(3.16*b,1.7*b),(2.7*b,2.25*b),(2.05*b,2.8*b),(1.3*b,3.2*b),(.74*b,3.38*b)],'kigiz',n,(1.02,1.,.97),qir=lambda th,v:1+.010*np.abs(np.sin(9*th))*(1-v)+.006*np.sin(4*th+g[1]))
-    for y,r,h,q,k in((1.42,3.075,.17,'gilam',1.),(.62,3.085,.06,'somon',.8),(1.1,3.085,.05,'somon',.8)): u.chark([(r*b,y*b),(r*b+.02,(y+.01)*b),(r*b+.02,(y+h-.01)*b),(r*b,(y+h)*b)],q,n,k,m=.35 if q=='gilam' else .8)
+    n=24 if ichi else 20; kx=13; g=rr.random(3)*6; f=lambda e,r,y:(np.sin(e)*r*b,y*b,np.cos(e)*r*b)
+    bur=lambda th,v:1+(.016*np.sin(11*th+g[0])+.010*np.sin(23*th+g[2]))*(1.2-v)
+    u.chark([(3.10*b,-.4),(3.07*b,.04),(3.05*b,.55*b),(3.08*b,1.15*b),(3.03*b,1.72*b)],'kigiz',n,(.97,.95,.92),qir=bur)
+    u.chark([(3.15*b,-.3),(3.13*b,.30*b),(3.06*b,.34*b)],'kigiz',n,(.80,.74,.66),qir=bur) # yerga tegib turgan pastki kigiz
+    u.chark([(3.17*b,1.56*b),(3.20*b,1.70*b),(2.98*b,1.98*b),(2.52*b,2.42*b),(1.92*b,2.84*b),(1.30*b,3.18*b),(.76*b,3.38*b)],'kigiz',n,(1.03,1.01,.97),qir=lambda th,v:1+(.014*np.abs(np.sin(6*th+g[1]))+.006*np.sin(17*th))*(1-v)*np.clip(v*5-1.2,0,1)) # tom kigizi: chang'aroqdan osilib turadi
+    u.chark([(3.205*b,1.55*b),(3.235*b,1.70*b),(3.03*b,1.985*b)],'gilam',n,.92,m=.62) # tom chetidagi naqshli hoshiya
+    for y,r,h,q,k in((1.36,3.09,.17,'gilam',1.),(.95,3.085,.05,'somon',.7)): u.chark([(r*b,y*b),(r*b+.025,(y+.01)*b),(r*b+.025,(y+h-.01)*b),(r*b,(y+h)*b)],q,n,k,m=.35 if q=='gilam' else .8)
+    if ichi: # faqat yaqindan ko'rinadigan qarorgoh o'tovida
+        for k in range(kx): # devorni quchgan arqonlar: X shaklida
+            e=(k+.5)/kx*2*np.pi; d=2*np.pi/kx
+            if min(e+d/2,2*np.pi-e-d/2)<.40: continue
+            for p,q in((e,e+d),(e+d,e)): u.gola(f(p,3.23,.36),f(q,3.21,1.38),.011,n=3,q='somon',uch=0,rang=.62)
     for k in range(9): # tom arqonlari
-        e=k/9*2*np.pi+.2; f=lambda r,y:(np.sin(e)*r*b,y*b,np.cos(e)*r*b); P=[f(3.09,1.3),f(3.19,1.7),f(2.74,2.27),f(2.09,2.83),f(1.33,3.23),f(.78,3.41)]
-        for p,q in zip(P,P[1:]): u.gola(p,q,.018,n=3,q='somon',uch=0,rang=.75)
-    u.chark([(.8*b,3.34*b),(.86*b,3.38*b),(.86*b,3.45*b),(.78*b,3.47*b),(.72*b,3.42*b)],'yog',14); u.chark([(.74*b,3.3*b),(.02,3.32*b)][::-1],'yog',10,.1)
-    for e in(0,1.05,2.09): c,q=np.cos(e)*.8*b,np.sin(e)*.8*b; m=(0,3.62*b,0); u.gola((q,3.45*b,c),m,.025,n=4,uch=0); u.gola(m,(-q,3.45*b,-c),.025,n=4,uch=0)
+        e=k/9*2*np.pi+.2; P=[f(e,3.13,1.3),f(e,3.24,1.7),f(e,2.56,2.44),f(e,1.66,3.04),f(e,.80,3.41)]
+        for p,q in zip(P,P[1:]): u.gola(p,q,.018,n=3,q='somon',uch=0,rang=.68)
+    u.chark([(.8*b,3.34*b),(.88*b,3.38*b),(.88*b,3.46*b),(.78*b,3.48*b),(.72*b,3.42*b)],'yog',14,(1.1,.62,.50)); u.chark([(.74*b,3.3*b),(.02,3.32*b)][::-1],'yog',10,.1)
+    for e in(0,1.05,2.09): c,q=np.cos(e)*.8*b,np.sin(e)*.8*b; m=(0,3.64*b,0); u.gola((q,3.45*b,c),m,.025,n=4,uch=0); u.gola(m,(-q,3.45*b,-c),.025,n=4,uch=0)
+    P=J([[f(np.pi+x,r,y) for x in(-1.0,-.5,0,.5,1.0)] for r,y in((1.25,3.28),(.90,3.50),(.45,3.64),(.02,3.69))]); u.tor(P,'kigiz',(.9,.86,.8)); u.tor(P[:,::-1],'kigiz',.5) # tuynuk yopg'ichi yarmiga tortilgan
     z=3.0*b
-    with u.joy(0,0,z-.02):
+    with u.joy(0,0,z+.15):
         u.eshik(1.26*b,1.84*b,0.); 
-        with u.joy(0,1.84*b,.1): u.blok(1.5*b,.14,.2,'yog',.02,.9)
-        P=J([[(x*b,1.9*b+y,.17+zz) for x in(-.72,0,.72)] for y,zz in((0.,.05),(.18,.06),(.36,-.12))]); u.tor(P,'gilam',m=.7)
+        with u.joy(0,1.84*b,.1): u.blok(1.5*b,.14,.2,'yog',.02,(1.1,.62,.50))
+        P=J([[(x*b,1.9*b+y,.20+zz) for x in(-.74,-.25,.25,.74)] for y,zz in((0.,.05),(.10,.13),(.24,.10),(.40,-.16))]); u.tor(P,'gilam',m=.7) # yig'ib qo'yilgan eshik gilami
+        for x in(-.55,0.,.55): u.gola((x*b,1.92*b,.27),(x*b,1.70*b,.26),.022,.035,n=4,q='gilam',uch=0)
     for e in(-1,1):
-        with u.joy(e*.98*b,.0,z-.12,e*.32): u.tor([[(-.28*b,.0,.05),(.28*b,.0,.05)],[(-.25*b,1.5*b,.08),(.25*b,1.5*b,.08)]],'gilam',.95,m=.8)
+        with u.joy(e*1.0*b,.0,z+.0,e*.32): u.tor([[(-.30*b,.0,.07),(.0,.0,.10),(.30*b,.0,.06)],[(-.26*b,1.55*b,.10),(0.,1.55*b,.13),(.26*b,1.55*b,.09)]],'gilam',.95,m=.8)
+    if ichi:
+        for e in(-1,1): # darvozadek tug'lar
+            with u.joy(e*1.9*b,0,z+.9): tug(u,3.4)
+def tug(u,h=4.): # ot dumidan tug': chiviqli dasta, zarhal uch
+    u.gola((0,-.3,0),(0,h,0),.035,.028,n=6,rang=(1.1,.6,.5)); u.chark([(.02,h),(.09,h+.06),(.10,h+.14),(.03,h+.22),(.05,h+.30),(.005,h+.52)],'sopol',8,(1.30,1.02,.42))
+    u.chark([(.05,h-.75),(.17,h-.70),(.15,h-.35),(.07,h-.06),(.04,h)],'somon',9,(.30,.22,.18),m=.5,qir=lambda th,v:1+.18*np.sin(4*th)*(1-v))
+def chodir(u,W=7.6,D=5.6,h=2.5,H=4.6): # sohibqiron chodiri: ikki ustunli qizil chodir, oldi ochiq, ichida gilam va taxt
+    n,k=12,4; x=np.linspace(-1,1,n+1)
+    for e in(-1,1): # tom: tizma arqondan ikki yonga osilgan
+        P=J([[(v*(W/2)*(1-.16*t),h+(H-h)*t**1.25-.10*np.sin(np.pi*t)+.05*np.cos(v*2*np.pi)*t,e*(D/2)*(1-t)) for v in x[::e]] for t in np.linspace(0,1,k+1)]); u.tor(P,'qizil',(1.15,.72,.66),m=3.2); u.tor(P[:,::-1]-[0,.02,0],'adras',.55)
+        nn=36; xx=np.linspace(-1,1,nn+1)[::e]; zz=e*(D/2+.03); P=J([[(v*W/2,h-.30-.09*abs(np.sin(i*np.pi/2)),zz) for i,v in enumerate(xx)],[(v*W/2,h+.03,zz) for v in xx]]); u.tor(P,'gilam',1.,m=.62); u.tor(P[:,::-1]-[0,0,e*.015],'gilam',.6,m=.62)
+    for e in(-1,1): # yon uchburchaklari va devorlari
+        V=J([(e*W/2,h-.02,e*D/2),(e*W/2,h-.02,-e*D/2),(e*W/2*.84,H+.05,0)]); nn_=nrm(np.cross(V[1]-V[0],V[2]-V[0])); u.soch(V,np.repeat(nn_[None],3,0),J([(0,1),(2,1),(1,0.)]),[[0,1,2]],'qizil',(1.15,.72,.66)); u.soch(V[::-1],np.repeat(-nn_[None],3,0),J([(0,1),(2,1),(1,0.)]),[[0,1,2]],'adras',.5)
+    def parda(a,b_,q='adras',rang=.95):
+        a,b_=J(a,float),J(b_,float); m=int(max(6,np.hypot(*(b_-a))*5)); t=np.linspace(0,1,m+1); d=nrm(b_-a); o=J([-d[1],d[0]]); bq=.05*np.sin(np.arange(m+1)*np.pi/1.5)
+        P=J([[(*(a+(b_-a)*v+o*w*q_)[:1],y,(a+(b_-a)*v+o*w*q_)[1]) for v,w in zip(t,bq)] for y,q_ in((-.15,1.5),(h*.5,1.),(h,.4))]); u.tor(P,q,rang,m=2.4); u.tor(P[:,::-1],q,J(rang)*.62,m=2.4)
+    w,d=W/2,D/2; parda((w,-d),(-w,-d)); parda((w,d),(w,-d)); parda((-w,-d),(-w,d)); parda((-w,d),(-w+1.1,d+.12)); parda((w-1.1,d+.12),(w,d))
+    for sx in(-1,0,1): # ustunlar, tortma arqonlar, qoziqlar
+        for sz in(-1,1):
+            if sx or sz>0: u.gola((sx*w*(1 if sx else .30),-.3,sz*d),(sx*w*(1 if sx else .30),h+.1,sz*d),.05,.04,n=7,rang=(1.1,.62,.5)) if sx else [u.gola((q*w*.34,-.3,d),(q*w*.34,h+.1,d),.05,.04,n=7,rang=(1.1,.62,.5)) for q in(-1,1)]
+            a,c=(sx*w,h,sz*d),(sx*(w+1.1)*1.0,.02,sz*(d+1.9)); u.gola(a,c,.014,n=3,q='somon',uch=0,rang=.8); u.gola((c[0],-.15,c[2]),(c[0],.28,c[2]),.035,.028,n=5)
+    for e in(-1,1):
+        u.gola((e*w*.84,-.3,0),(e*w*.84,H+.25,0),.07,.05,n=8,rang=(1.1,.62,.5))
+        with u.joy(e*w*.84,H+.2,0): u.chark([(.04,0),(.12,.06),(.13,.16),(.04,.26),(.06,.34),(.005,.62)],'sopol',9,(1.30,1.02,.42))
+    u.gola((-w*.84,H+.06,0),(w*.84,H+.06,0),.03,n=5,q='somon',uch=0)
+    with u.joy(0,-.1,-.05): u.blok(W-.25,.36,D-.2,'taxta',.02,tomq='gilam',m=1.5) # o't ustidan ko'tarilgan supa
+    with u.joy(0,-.1,d+1.2): u.blok(2.2,.24,2.5,'taxta',.02,tomq='gilam',m=1.3)
+    with u.joy(0,.26,-1.5): u.sori(2.6,1.7)
+def nayzalar(u,n=7): # nayza va qalqonlar suyab qo'yilgan soyabop
+    for z in(-.5,.5): u.gola((-1.2,-.2,z),(-1.2,1.35,0),.035,n=5); u.gola((1.2,-.2,z),(1.2,1.35,0),.035,n=5)
+    u.gola((-1.35,1.32,0),(1.35,1.32,0),.035,n=5)
+    for k in range(n):
+        x=-1.05+k*2.1/(n-1); e=1 if k%2 else -1; u.gola((x,0,e*.62),(x+rr.uniform(-.05,.05),2.35,-e*.42),.018,n=4,uch=0); 
+        with u.oq((x,2.33,-e*.41),(x,2.70,-e*.57)): u.chark([(.014,0),(.045,.10),(.005,.37)],'temir',5,(2.2,2.2,2.3))
+    for x in(-.65,.2,.95):
+        with u.joy(x,.42,.52,0,1.25): u.chark([(.40,0),(.395,.03),(.28,.10),(.10,.15),(.085,.20),(.005,.22)],'qizil' if x<0 else 'adras',14,.8,m=.8); 
+def qozon(u): # uch oyoqli o'choqda qozon, yonida o'tin
+    for k in range(3): a=k/3*2*np.pi; u.gola((np.sin(a)*.62,-.05,np.cos(a)*.62),(np.sin(a)*.10,1.75,np.cos(a)*.10),.03,n=5)
+    u.gola((0,1.66,0),(0,.95,0),.012,n=3,q='temir',uch=0)
+    with u.joy(0,.42,0): u.chark([(.02,0),(.26,.05),(.42,.20),(.46,.38),(.49,.40),(.46,.42),(.40,.36),(.02,.34)],'temir',14,1.3)
+    for k in range(6): a=k*1.05; u.gola((np.sin(a)*.5,.04,np.cos(a)*.5),(np.sin(a)*.08,.17,np.cos(a)*.08),.045,n=5,rang=.5)
+    with u.joy(1.3,0,.3,.4): u.otin(1.2,.5,.55)
+def lager(u): # qarorgoh jihozi bitta modelda (kod/qarorgoh.gd): markazi chodir
+    chodir(u)
+    for x,z,a in((-6.2,2.2,.5),(6.0,2.6,-.4)):
+        with u.joy(x,0,z,a): nayzalar(u)
+    for e in(-1,1):
+        with u.joy(e*2.5,0,4.6): tug(u,4.2)
+    with u.joy(5.2,0,6.2): qozon(u)
+    for x,z,a in((-5.0,4.9,.3),(-5.9,5.3,1.1),(-5.3,5.9,.7)):
+        with u.joy(x,0,z,a): u.qop(1.1)
+    with u.joy(-3.4,0,-4.6,1.9): u.arava()
 # ---------------- shahar devori va darvozasi
 def halqa_devor(s,P,k,h,xar,burj,xit): # P: burchak nuqtalari, oxirgi oraliqda darvoza
     u=s.u; q='xgisht' if xit else 'paxsa'; tq='xgisht' if xit else 'gisht'; T0,T1=1.7,.95
@@ -266,6 +335,11 @@ def peshtoq(s,W,H,w,hs,ko,D,ich,uz=0,orqa=1): # ravoqli darvozaxona: eni W, bala
     g=J([(x,float(u.ravoq_y(x,w,hs,ko))) for x in np.r_[-np.cos(np.linspace(0,np.pi/2,nn+1)[:-1]),0,np.cos(np.linspace(0,np.pi/2,nn+1)[:-1])[::-1]]*w]); L=np.r_[[[-w,.9]],g,[[w,.9]]]
     for r0,q,zz in((.17,'gumbaz',z+.06),): # ravoq qirrasidagi firuza arqon
         for a,b_ in zip(L,L[1:]): u.gola((a[0],a[1],zz),(b_[0],b_[1],zz),r0*.6,n=6,q=q,uch=0,m=.9)
+    for e in(-1,1): # ravoq yonidagi uchinchi panel
+        y0,y1=hs+ko*.1+.25,H-.25-b-.25
+        if pw>.5 and y1-y0>1.2: a0,a1=sorted((e*(w+.22),e*(x1-.12))); tasma(a0,a1,y0,y1,'bannoiy',2.6,z+.05,.06)
+    y0,y1=hs+ko+.75,H-.25-b-.25
+    if y1-y0>.45: tasma(-w-.1,w+.1,y0,y1,'gumbaz',1.3,z+.05,.06); tasma(-w+.1,w-.1,y0+.16,y1-.16,'koshin',max(.5,(y1-y0-.32)),z+.10,.06) # ravoq ustidagi tasma
     # ravoq ustidagi uchburchaklar (koshin) 
     tp=min(H-.25-b-.2,hs+ko+.55); x=np.linspace(-w-.1,w+.1,2*nn+1); yy=J([float(u.ravoq_y(min(abs(v),w),w,hs,ko)) for v in x])+.18; yy=np.minimum(yy,tp-.02); u.tor(J([np.c_[x,yy,np.full(len(x),z+.035)],np.c_[x,np.full(len(x),tp),np.full(len(x),z+.035)]]),'koshin',N=np.broadcast_to([0,0,1.],(2,len(x),3)),uv=J([[(v/1.2+9,-t/1.2+9) for v,t in zip(x,Y)] for Y in(yy,np.full(len(x),tp))]))
 @ustma('darvoza')
@@ -796,6 +870,7 @@ ORTALI=('buyum0','buyum1','buyum3','buyum4','fasad0','fasad1','fasad2','fasadd',
 if __name__=='__main__':
     for k in('buyum0','buyum1','buyum2','buyum3','buyum4','fasad0','fasad1','fasad2','fasadd','fasadx','rasta','hauz','kema','chigir','chigir_g','kir'): meros(k,bir(globals()[k]),0,lod=3 if k in ORTALI else 0,yer=k not in('chigir',))
     meros('buyum5',bir(U.quduq),0,lod=0); meros('chiroq',bir(lambda u:ichida(u,0,2.2,0,0,u.chiroq)),0,lod=0,yer=False)
+    meros('otov',bir(lambda u:otov(u,1.,1)),0,lod=0); meros('lager',bir(lager),0,lod=0)
     meros('masjidcha',masjidcha,0); meros('butxona',ibodat('butxona'),0); meros('cherkovcha',ibodat('cherkovcha',{1:'yonma',17:'tosh',5:'panjara',3:'cherep'}),0)
     for k in range(3): meros(f'qamal_devor{k}',bolakq(k),0,lod=0); meros(f'qamalx_devor{k}',bolakq(k,1),0,lod=0)
     for t,f in(('qamal_burj',qburj),('qamal_darvoza',qdarvoza),('qamal_eshik',tabaqa),('qamal_zina',qzina('paxsa')),('qamal_manjaniq',manjaniq),('qamal_yelka',yelka),('qamal_narvon',narvon),('qamalx_burj',qburjx),('qamalx_darvoza',qdarvozax),('qamalx_eshik',lambda uz:tabaqa(uz,1)),('qamalx_zina',qzina('xgisht'))): meros(t,f,0,lod=0)

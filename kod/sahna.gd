@@ -95,18 +95,12 @@ func _ready() -> void:
 	tayyor = true
 	_keyingi()
 
-func _model(m: PackedScene, p: Vector2, yon: float, rasm := "", b := 1.0) -> void:
+func _model(m: PackedScene, p: Vector2, yon: float) -> void:
 	var i := MeshInstance3D.new()
 	i.mesh = Yer.mesh_ol(m)
-	if rasm:
-		var mt := StandardMaterial3D.new()
-		mt.albedo_texture = Siqiq.rasm(rasm)
-		mt.roughness = 0.95
-		mt.cull_mode = BaseMaterial3D.CULL_DISABLED
-		i.material_override = mt
+	i.material_override = Yer.bino_mat()
 	i.position = Vector3(p.x, yer.bal(p.x, p.y) - 0.15, p.y)
 	i.rotation.y = yon
-	i.scale = Vector3.ONE * b
 	add_child(i)
 
 func _manzara() -> void:
@@ -116,8 +110,8 @@ func _manzara() -> void:
 	jch.zirh = sh.joy in ["dasht", "qala"] # jang oldidan zirhda
 	match sh.joy:
 		"qarorgoh", "bog":
-			for i in 6: _model(otov, Vector2(-17 + i * 7.5, -15 - 4.0 * (i % 2)), 0.4 + i, "otov.jpg")
-			for i in 4: _model(otov, Vector2(-15 if i < 2 else 15, 3.0 - 9.0 * (i % 2)), 1.2 + i, "otov.jpg")
+			for i in 6: _model(otov, Vector2(-17 + i * 7.5, -15 - 4.0 * (i % 2)), 0.4 + i)
+			for i in 4: _model(otov, Vector2(-15 if i < 2 else 15, 3.0 - 9.0 * (i % 2)), 1.2 + i)
 			if sh.joy == "qarorgoh" or sh.soat > 18.5: olov = Yer.gulxan(self, Vector3(-4.5, yer.bal(-4.5, -0.5), -0.5), 0.8) # suhbatdoshning boshi ortida ko'rinmasin
 		"qala":
 			var q := preload("res://kod/dunyo.gd").shahar_yasa("shahar")

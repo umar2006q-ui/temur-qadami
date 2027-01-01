@@ -100,7 +100,7 @@ void fragment() {
 	NORMAL_MAP = vec3(n.xy, 1.0);
 	NORMAL_MAP_DEPTH = 1.0;
 	ROUGHNESS = g;
-	SPECULAR = qv < 32 ? 0.35 : 0.25;
+	SPECULAR = qv < 32 ? mix(0.7, 0.35, smoothstep(0.2, 0.5, g)) : 0.25; // sirlangan koshin yaltiraydi
 	if (hovuz > 0.5) { // hovuz suvi
 		vec2 t1 = texture(bsh, w.xz * 0.16 + TIME * vec2(0.012, 0.009)).rg + texture(bsh, w.xz * 0.27 - TIME * vec2(0.010, 0.014)).gb - 1.0;
 		NORMAL_MAP = vec3(0.5 + t1 * 0.10, 1.0);

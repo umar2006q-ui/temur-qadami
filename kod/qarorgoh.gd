@@ -24,6 +24,7 @@ var joylar: Array = []
 var kirish := -1.0 # ochilish animatsiyasi vaqti, soniya; -1: yo'q
 static var kirdi := false # ilova ochilgandan beri animatsiya ko'rsatildimi
 const KIRISH := 6.0
+const CHODIR := Vector2(13.5, -9.0) # sohibqiron chodiri: askarlar uning joyiga turmaydi
 
 func _ready() -> void:
 	yer = Yer.new()
@@ -37,6 +38,7 @@ func _ready() -> void:
 	_askarlar()
 	olov = Yer.gulxan(self, Vector3(0, yer.bal(0, -2), -2))
 	for i in 3 + mini(5, int(H.jami() / 12.0)): _otov(Vector2(-15 + i * 9.5, -17 - 5.0 * (i % 2)))
+	_otov(CHODIR, preload("res://model/lager.glb"), -0.55)
 	kam = Camera3D.new()
 	kam.fov = 48.0
 	kam.far = 820.0
@@ -57,7 +59,9 @@ func _askarlar() -> void: # gulxan atrofida yarim doira
 		var qat := int(i / 11.0)
 		var a := -PI * 0.93 + (i % 11) / 10.0 * PI * 0.86 + g.randf_range(-0.05, 0.05)
 		var r := 9.0 + qat * 4.0
-		joylar.append([Vector2(cos(a) * r, sin(a) * r - 2.0), "otliq0" if i * H.jami() < H.s.otliq * kop else "kamonchi0", g.randf_range(0.75, 1.15), g.randf()])
+		var p := Vector2(cos(a) * r, sin(a) * r - 2.0)
+		if p.distance_to(CHODIR) < 9.5: continue
+		joylar.append([p, "otliq0" if i * H.jami() < H.s.otliq * kop else "kamonchi0", g.randf_range(0.75, 1.15), g.randf()])
 
 func _mesh(m: Mesh, p: Vector3, rang: Color) -> MeshInstance3D:
 	var i := MeshInstance3D.new()
@@ -70,16 +74,12 @@ func _mesh(m: Mesh, p: Vector3, rang: Color) -> MeshInstance3D:
 	add_child(i)
 	return i
 
-func _otov(p: Vector2) -> void:
-	var m := StandardMaterial3D.new()
-	m.albedo_texture = Siqiq.rasm("otov.jpg")
-	m.roughness = 0.95
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+func _otov(p: Vector2, m: PackedScene = preload("res://model/otov.glb"), yon := 0.4 + p.x * 0.05) -> void:
 	var i := MeshInstance3D.new()
-	i.mesh = Yer.mesh_ol(preload("res://model/otov.glb"))
-	i.material_override = m
+	i.mesh = Yer.mesh_ol(m)
+	i.material_override = Yer.bino_mat()
 	i.position = Vector3(p.x, yer.bal(p.x, p.y) - 0.15, p.y)
-	i.rotation.y = 0.4 + p.x * 0.05
+	i.rotation.y = yon
 	add_child(i)
 
 func _process(dt: float) -> void:

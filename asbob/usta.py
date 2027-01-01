@@ -95,7 +95,7 @@ class U:
             if uch>>e&1: V=np.r_[[c],c+o[:-1]*R]; k=np.arange(n); F=np.c_[k*0,1+k,1+(k+1)%n]; s.soch(V,np.repeat((d*sg)[None],n+1,0),np.c_[(V-c)@u,(V-c)@v]/.9+.5,F if sg>0 else F[:,::-1],q,np.asarray(rang)*1.18)
     def chark(s,prof,q,n=14,rang=1.,m=None,qir=None,uv=None,yoy=(0,2*np.pi),qirra=0): # aylanma jism [(r,y)...] pastdan yuqoriga; qir(burchak,ulush): radius ko'paytmasi
         n=max(6,int(n*.6)) if SIF and not qirra else n
-        p=J(prof,float); d=np.diff(p,axis=0); nn=nrm(np.c_[d[:,1],-d[:,0]]); th=np.linspace(*yoy,n+1); sn,cs=np.sin(th),np.cos(th); L=np.r_[0,np.cumsum(np.hypot(*d.T))]; m=m or OLCH.get(q,1.); Rm=p[:,0].max(); dv_=2 if q in('bannoiy','oyma','adras') else 4; ay=max(1,round((yoy[1]-yoy[0])*Rm/m*dv_)/dv_) # naqshning davri 1/2 yoki 1/4: aylanaga butun son marta sig'masa chokda uziladi
+        p=J(prof,float); d=np.diff(p,axis=0); nn=nrm(np.c_[d[:,1],-d[:,0]]); th=np.linspace(*yoy,n+1); sn,cs=np.sin(th),np.cos(th); L=np.r_[0,np.cumsum(np.hypot(*d.T))]; m=m or OLCH.get(q,1.); Rm=p[:,0].max(); dv_=2 if q in('bannoiy','oyma','adras','koshin','gilam','kigiz','gumbaz') else 4; ay=max(1,round((yoy[1]-yoy[0])*Rm/m*dv_)/dv_) # naqshning davri 1/2 yoki 1/4: aylanaga butun son marta sig'masa chokda uziladi
         g=[0]+[i for i in range(1,len(p)-1) if nn[i-1]@nn[i]<.72]+[len(p)-1] # keskin burilgan joyda qirra
         for a,b in zip(g,g[1:]):
             r,y=p[a:b+1].T; N2=J([nrm(nn[max(a,i-1)]+nn[min(b-1,i)]) for i in range(a,b+1)]); k=np.ones((b-a+1,n+1)) if qir is None else qir(th,(L[a:b+1]/L[-1])[:,None])

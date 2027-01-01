@@ -1,6 +1,7 @@
 """Saroy sirtlari: rasm/s_<nom>.jpg (rang) va rasm/s_<nom>_n.jpg (R,G: qiyalik, B: g'adir-budurlik). python3 asbob/saroy.py [papka]
 Naqshlar Temuriylar bezagi asosida: girih, islimiy, bannoiy g'isht, zarhal shift. Hammasi chok bilmaydigan (gilamdan tashqari)"""
 import numpy as np, cv2, sys
+sys.path.insert(0,'asbob'); from naqsh import girih,burama,gul as gulb
 S=1024; r=np.random.default_rng(7); P=sys.argv[1] if len(sys.argv)>1 else 'rasm'
 v,u=np.mgrid[0:S,0:S]/S
 def sh(f,o=4,s=0): # davriy shovqin 0..1
@@ -21,13 +22,14 @@ def tasod(i,j,s=0): return np.modf(np.abs(np.sin(i*41.3+j*289.1+s)*43758.5))[0]
 def xatam(x,y): a,b=np.abs(x),np.abs(y); return np.minimum(np.maximum(a,b),(a+b)/2**.5) # sakkiz qirrali yulduz
 def gul(x,y,n,r0): return np.hypot(x,y)-r0*(.72+.28*np.cos(n*np.arctan2(y,x)))
 dog=sh(3,3,1); mayda=sh(60,3,2)
-# 1. koshin: yulduz va xoch
-x,y,i,j=katak(4); d=xatam(x,y)-.5/2**.5*.97; ich=d<0
-c=mx(rang(*KOK),MOV,(~ich).astype(float)); c*=(.82+.36*np.where(ich,tasod(i,j),tasod(np.floor(u*4+.5),np.floor(v*4+.5),3)))[...,None]
-g=gul(x,y,8,.19); c=mx(c,ZAR,ch(g,.008,.006)); c=mx(c,OQ,1-ss(0,.008,gul(x,y,8,.10))); c=mx(c,ZAR,1-ss(0,.008,np.hypot(x,y)-.032)); c=mx(c,MOV,ch(gul(x,y,8,.145),.012,.006))
-X,Y=(x+1)%1-.5,(y+1)%1-.5; g2=gul(X,Y,4,.17); c=mx(c,OQ,ch(g2,.007,.006)*(~ich)); c=mx(c,LOJ,(1-ss(0,.008,gul(X,Y,4,.09)))*(~ich)); c=mx(c,ZAR,(1-ss(0,.008,np.hypot(X,Y)-.03))*(~ich))
-tas=ch(d,.021,.006); c=mx(c,OQ,tas); c=mx(c,ZAR,ch(d,.007,.005)); jo=ch(np.abs(d)-.027,.003,.004); c=mx(c,(.05,.06,.10),jo*.8)
-c*=(.86+.28*dog)[...,None]*(.95+.1*mayda)[...,None]; h=tas*.5+.3-jo*.35+ch(g,.01,.01)*.12+(tasod(i,j)*ich)*.05; yoz('koshin',c,h+mayda*.03,.20+.18*dog+tas*.08,5)
+# 1. koshin: girih yulduzlar, ichida gul va islimiy, zarhal chiziqli oq tasma (asbob/naqsh.py)
+t=S//2; YY,XX=np.mgrid[:S,:S]; e,sf=girih(t,ch=.017); q0,q1,q2=(sf==k for k in range(3)); il=burama(t//2,k=2)*(e>.020)
+c=np.where(q0[...,None],KOK,np.where(q2[...,None],LOJ,MOV))*(.80+.40*tasod(np.floor(u*2+.5)*q0,np.floor(v*2+.5)*q0+q1*np.floor(u*4)*3.1))[...,None]
+c=mx(c,(.62,.82,.78),il*q1*.85); c=mx(c,ZAR,(1-ss(0,.004,np.abs(e-.016)))*(~q2)*.9)
+for k,r1,r2,q in((8,.165,.045,OQ),(8,.152,.042,MOV),(8,.100,.040,ZAR),(8,.072,.026,LOJ),(8,.030,.0,OQ)): c=mx(c,q,np.clip(gulb(XX,YY,t,k,r1,r2)*t/2,0,1)*q0)
+for k,r1,r2,q in((4,.052,.030,ZAR),(4,.032,.018,(.56,.14,.10))): c=mx(c,q,np.clip(gulb(XX+t/2,YY+t/2,t,k,r1,r2)*t/2,0,1))
+tas=1-ss(0,.004,e); c=mx(c,OQ,tas); c=mx(c,ZAR,(1-ss(.0025,.0055,np.abs(e+.008)))*.9); jo=ch(e-.005,.0016,.003); c=mx(c,(.05,.06,.10),jo*.8)
+c*=(.88+.24*dog)[...,None]*(.95+.1*mayda)[...,None]; yoz('koshin',c,tas*.55+.3-jo*.35+il*q1*.10+mayda*.03,.18+.16*dog+tas*.08,5)
 # 2. islimiy: spiral novdalar
 K=2*S; b=np.zeros((K,K),'u1'); br=b.copy(); og=b.copy(); mo=b.copy()
 def P9(f): # davriy chizish
@@ -58,10 +60,11 @@ c*=(.78+.42*sh(6,5,5))[...,None]*(.9+.2*mayda)[...,None]; yoz('gisht',c,(1-jo)*.
 X,Y=(u*2)%1,(v*2)%1; i,j=np.floor(u*2),np.floor(v*2); e=np.minimum(np.minimum(X,1-X),np.minimum(Y,1-Y))/2; t=np.abs(sh(2,5,8)-.5)*2; t2=np.abs(sh(4,5,9)-.5)*2
 c=rang(.80,.785,.75)*(.88+.16*tasod(i,j,1))[...,None]*(.86+.24*sh(3,5,10))[...,None]; c=mx(c,(.50,.51,.53),(1-ss(0,.09,t))*.42); c=mx(c,(.63,.55,.44),(1-ss(0,.05,t2))*.22)
 jo=1-ss(.0016,.0045,e); c=mx(c,(.36,.33,.29),jo*.85); c*=(.95+.1*mayda)[...,None]; yoz('marmar',c,(1-jo)*.5+sh(8,4,11)*.10,np.clip(.20+.30*sh(4,4,12)+jo*.5,0,1),4)
-# 5. o'yma yog'och: 1 m, ramka ichida girih
-x,y,i,j=katak(2); d=xatam(x,y)-.30; ram=np.maximum(np.abs(x),np.abs(y)); tol=sh(3,5,13); don=np.sin((u*46+tol*5+sh(2,2,14)*3)*2*np.pi)*.5+.5
-yu=gul(x,y,8,.2); h=np.where(ram>.44,1.,np.where(d<0,.55+.35*ss(0,.03,-d)-.45*ch(yu,.02,.02)-.4*(1-ss(0,.02,gul(x,y,8,.09))),.25+.3*ch(xatam(x,y)-.38,.015,.01)))
-c=rang(.40,.215,.105)*(.62+.55*h)[...,None]*(.78+.3*don*tol+.12*mayda)[...,None]; yoz('yogoch',c,h+don*.05,.46+.22*(1-h),7,512)
+# 5. o'yma yog'och (yong'oq): 1 m, rom ichida girih, oraliqlari islimiy
+t=S//2; e,sf=(np.roll(z,(t//2,t//2),(0,1)) for z in girih(t,ch=.013)); ram=np.maximum(np.abs((u*2)%1-.5),np.abs((v*2)%1-.5)); il=burama(S//4,k=2)*ss(.018,.024,e); tol=sh(3,5,13); don=np.sin((u*46+tol*5+sh(2,2,14)*3)*2*np.pi)*.5+.5
+tas=1-ss(0,.007,e); g=ss(0,.035,gulb(XX+t/2,YY+t/2,t,8,.125,.055)); g2=ss(0,.03,gulb(XX+t/2,YY+t/2,t,8,.055,.02)); h=np.maximum(tas,.10+.50*il*(sf!=0)); h=np.maximum(h,(.10+.62*g-.40*g2)*(sf==0)); h=np.maximum(h,.75*ss(0,.03,gulb(XX,YY,t,4,.05,.035)))
+h=np.where(ram>.45,1.05-.5*ch(ram-.458,.004,.004)-.9*ss(.493,.499,ram),h); hb=lambda s_:cv2.GaussianBlur(np.tile(h,(3,3)).astype('f4'),(0,0),s_)[S:2*S,S:2*S]; soy=np.clip(1-(hb(9)-h)*1.15,.22,1.15)*(.50+.55*hb(1.2))
+c=rang(.34,.195,.105)*soy[...,None]*(.80+.32*don*tol+.14*mayda+.12*dog)[...,None]; yoz('yogoch',c,hb(1.)*.8+don*.03,.44+.24*(1-h),7)
 # 6. zarhal shift: 1.6 m li kesson
 x,y,i,j=katak(2); a=np.arctan2(y,x); R=np.hypot(x,y); a12=np.abs((a+np.pi/12)%(np.pi/6)-np.pi/12); qx=R*np.cos(a12); qy=R*np.sin(a12); y12=((qx-.33)*.45+qy*.893); ram=np.maximum(np.abs(x),np.abs(y))
 c=mx(rang(.10,.20,.42),(.45,.10,.07),(y12<0)*1.); c=mx(c,ZAR,ch(y12,.012,.006)); c=mx(c,ZAR,1-ss(0,.008,gul(x,y,12,.17))); c=mx(c,LOJ,1-ss(0,.008,gul(x,y,12,.10))); c=mx(c,ZAR,1-ss(0,.006,R-.04)); c=mx(c,ZAR,ch(gul(x,y,12,.24),.005,.006))
