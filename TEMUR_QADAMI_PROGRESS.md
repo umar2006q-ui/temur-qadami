@@ -269,6 +269,10 @@ To'liq to'plam (yangi `uy` sinovi bilan) xatosiz tugadi, karvon sinovi 14 dan 14
 ## Sinov natijasi (0.25)
 To'liq to'plam xatosiz tugadi. Undan keyin faqat bitta narsa o'zgardi: hamrohlar kutayotgan voqea odamiga joy beradi (`kod/dunyo.gd`); shundan so'ng `hamroh`, `qissa`, `tosiq samarqand` qayta o'tdi. Karvon sinovi 14 dan 14. Yig'ilgan paketdan menyu, saroy va dunyo ochildi. Ot tumshug'i o'tlaganda yerdan ~0,2 m (oldin 1,25 m). Telefonda o'lchanmagan.
 
+## 0.56 (versiya 57)
+- Qamaldan qaytishda yuklanish ~64% da qotardi: `_qamal_davom` oynasi yuklanish tugamasdan pauza qo'yardi, `kod/yuklash.gd` ham to'xtardi. Endi yuklanish ekrani pauzada ham ishlaydi (`kod/asosiy.gd _och_sekin`). Sinov: `yuklash`.
+- O'chirilgan `dunyo_k` ga murojaat; juda kichik garnizonda bo'sh guruh (`kod/jang.gd _qoshinlar, _himoyachilar`). Sinov: `binolar`.
+
 ## 0.55 (versiya 56)
 - Jang tezligi: askarlar yurishi va chizishga tayyorlanishi orqa ipda (`kod/jang.gd _yur_hamma, _orqaga, _ipga, kut`). Ish faqat `RenderingServer.frame_pre_draw` da boshlanadi, tugma yoki keyingi kadr kelganda kutib olinadi; orqa ip `H.s` ga tegmasin (bo'lmasa o'yin yopilib qoladi). Serverda skript 6,0-6,5 ms dan 3,1 ms ga tushdi. Telefonda o'lchanmagan.
 - Ob-havo: `H.havo(p)` joy va kunga qarab yomg'ir yoki qum bo'roni; dunyo, jang, kamon masofasi, ot, odamlar (`kod/aholi.gd _uyqu`).

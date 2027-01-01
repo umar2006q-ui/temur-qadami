@@ -2317,7 +2317,7 @@ func yangila() -> void: # jang, saroy yoki menyudan qaytildi: dunyo shu orada o'
 	qaytdi()
 	toxta = 10.0
 	parda.color.a = 1.0
-	create_tween().tween_property(parda, "color:a", 0.0, 0.4)
+	create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(parda, "color:a", 0.0, 0.4) # qamal oynasi pauza qo'yadi
 	_qamal_davom()
 
 func _qamal_davom() -> void: # qamal topshirig'idan qaytildi: natija va keyingi kun rejasi

@@ -366,7 +366,7 @@ func _kal(a: Askar) -> void:
 
 func _himoyachilar(d: int) -> Array[Guruh]: # qamal: kamonchi va qo'riqchilar devorda, qolgani darvoza ortida
 	var b: Array[Guruh] = []
-	var sq := maxi(2, int(d * 0.08)) if bin else 0
+	var sq := mini(maxi(2, int(d * 0.08)), int(d * 0.5 / bin.b.size())) if bin else 0
 	if bin: d -= sq * bin.b.size()
 	var ka := int(d * 0.3)
 	var qi := int(d * 0.12)
@@ -405,6 +405,7 @@ func _qoshinlar() -> void:
 	dushman_jami = d
 	bir = maxf(1.0, maxi(sj, d) / float(KOP))
 	d = _maydonga(d)
+	if qm: d = maxi(d, mini(dushman_jami, 16)) # holdan toygan kichik garnizon ham devor va binolarga yetsin
 	var n := _maydonga(safim.otliq)
 	var kn := _maydonga(safim.kamonchi)
 	if n >= 40: _boluk(0, n)

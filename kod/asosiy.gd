@@ -188,6 +188,7 @@ func och(nom: String, param := {}) -> void:
 		return
 	if is_instance_valid(dunyo_k) and (nom == "dunyo" or not dunyo_k.mosmi()):
 		dunyo_k.free()
+		dunyo_k = null
 	if nom != "dunyo" and not is_instance_valid(dunyo_k) and _dunyomi(joriy) and joriy.tayyor and joriy.mosmi() and keng():
 		dunyo_k = joriy
 		remove_child(joriy)
@@ -210,6 +211,7 @@ func _uyga(param: Dictionary, nom := "uy") -> void: # uy ichi: dunyo daraxtdan o
 
 func _och_sekin(nom: String, param: Dictionary) -> void:
 	band = true
+	yuk.process_mode = Node.PROCESS_MODE_ALWAYS # yangi sahna darrov oyna ochib pauza qo'ysa (qamal natijasi) ham yuklanish tugaydi
 	if not yuk.visible: yuk.ochil(NOM[nom])
 	for i in 2: await get_tree().process_frame
 	if joriy: # avval eskisi xotiradan chiqadi, keyin yangisi yuklanadi

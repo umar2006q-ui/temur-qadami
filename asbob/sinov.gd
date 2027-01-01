@@ -2113,6 +2113,15 @@ func _yuklash(H) -> void: # telefondagi haqiqiy yo'l: kirish ekrani, "Yuklanmoqd
 		A.och("xarita")
 		if A.band or A.joriy.get_script() != load("res://kod/xarita.gd") or not A._dunyomi(A.ostki): x.append("xarita ustma-ust ochilmadi")
 		A.yop_xarita()
+	A.och("qarorgoh") # qamal topshirig'idan qaytish: natija oynasi pauza qo'yadi, yuklanish baribir tugashi kerak
+	while A.band: await process_frame
+	if is_instance_valid(A.dunyo_k): A.dunyo_k.free()
+	A.dunyo_k = null
+	H.qamal_q = ["samarqand", "sinov"]
+	A.och("dunyo")
+	var bq := Time.get_ticks_msec()
+	while A.band and Time.get_ticks_msec() - bq < 30000: await process_frame
+	if A.band or A.yuk.visible or not paused: x.append("qamaldan qaytishda yuklanish qotdi")
 	for i in 80: await process_frame
 	if FileAccess.file_exists("user://yuklash.belgi"): x.append("belgi o'chmadi")
 	print("Qoida yuklash: ", "joyida" if x.is_empty() else "XATO " + str(x))
@@ -2772,9 +2781,16 @@ func _binolar(H) -> void: # 0.54: har o'lka shahri o'z ko'rinishida; qamalda uch
 	if W.uslub("dehli") != "hind" or W.uslub("samarqand") != "saroy" or W.uslub("toshkent") != "": x.append("uslub noto'g'ri")
 	H.s = H.YANGI.duplicate(true)
 	H.s.merge({"rejim": "ochiq", "boshlangan": true, "otliq": 900, "kamonchi": 200, "kun": 30, "organdi": true}, true)
-	H.s.kuch["buxoro"] = 400
 	var A = load("res://oyin.tscn").instantiate()
 	root.add_child(A)
+	for q: Array in [[1, 9000], [5, 300], [30, 9000], [300, 9000], [300, 40000]]: # holdan toygan garnizon: bo'sh guruh chiqmasin
+		H.s.kuch["buxoro"] = q[0]
+		H.s.otliq = q[1]
+		A.och("jang", {"joy": "buxoro"})
+		for i in 3: await process_frame
+		if A.joriy.guruh.any(func(g): return g.a.is_empty()) or A.joriy.guruh.filter(func(g): return g.tomon == 1).is_empty(): x.append("bo'sh guruh: garnizon %d" % q[0])
+	H.s.otliq = 900
+	H.s.kuch["buxoro"] = 400
 	A.och("jang", {"joy": "buxoro"})
 	for i in 5: await process_frame
 	var j = A.joriy
