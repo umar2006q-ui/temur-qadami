@@ -11,25 +11,6 @@ var joy := Vector2.INF
 var sek := 0.0
 
 func _init() -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var u := func(l: Array, w: float) -> void: # UV.x: qanot uchiga yaqinlik
-		for q: Vector3 in l:
-			st.set_uv(Vector2(absf(q.x) if w > 0.0 else 0.0, 0.0))
-			st.add_vertex(q)
-	var b := [Vector3(0, 0.045, 0), Vector3(0.05, 0, 0), Vector3(0, -0.05, 0), Vector3(-0.05, 0, 0)]
-	for i in 4: # tana: bosh oldinda (-z), dum orqada
-		var a: Vector3 = b[i]
-		var c: Vector3 = b[(i + 1) % 4]
-		u.call([a, c, Vector3(0, 0.035, -0.24)], 0.0)
-		u.call([c, a, Vector3(0, 0.01, 0.17)], 0.0)
-	u.call([Vector3(0, 0.02, 0.12), Vector3(0.05, 0.0, 0.29), Vector3(-0.05, 0.0, 0.29)], 0.0)
-	for q: float in [-1.0, 1.0]:
-		var l := [Vector3(0.03 * q, 0.02, -0.09), Vector3(0.24 * q, 0.02, -0.11), Vector3(0.21 * q, 0.02, 0.07), Vector3(0.03 * q, 0.02, 0.08)]
-		u.call([l[0], l[1], l[2]], 1.0)
-		u.call([l[0], l[2], l[3]], 1.0)
-		u.call([l[1], Vector3(0.45 * q, 0.02, 0.02), l[2]], 1.0)
-	st.generate_normals()
 	var sh := Shader.new()
 	sh.code = "shader_type spatial; render_mode cull_disabled, specular_disabled;
 void vertex() {
@@ -40,7 +21,7 @@ void vertex() {
 		VERTEX = mix(vec3(s * (0.03 + x * 0.07), 0.035 - x * 0.05, VERTEX.z + x * 0.42), och, o); // yerda qanot yig'iq
 	} else VERTEX.y -= (1.0 - o) * smoothstep(-0.08, -0.24, VERTEX.z) * (-0.05 + 0.15 * step(0.75, sin(INSTANCE_CUSTOM.x))); // cho'qiydi
 }
-void fragment() { ALBEDO = COLOR.rgb; ROUGHNESS = 0.8; if (!FRONT_FACING) NORMAL = -NORMAL; }"
+void fragment() { ALBEDO = COLOR.rgb * 1.1; ROUGHNESS = 0.55; if (!FRONT_FACING) NORMAL = -NORMAL; }"
 	var m := ShaderMaterial.new()
 	m.shader = sh
 	material_override = m
@@ -48,7 +29,7 @@ void fragment() { ALBEDO = COLOR.rgb; ROUGHNESS = 0.8; if (!FRONT_FACING) NORMAL
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.use_colors = true
 	multimesh.use_custom_data = true
-	multimesh.mesh = st.commit()
+	multimesh.mesh = Yer.mesh_ol(preload("res://model/qush.glb")) # asbob/temur_bl/ot_bl.py: uv.x qanot uchiga yaqinlik, rang patlar soyasi (yarim)
 	multimesh.instance_count = N + 1
 	custom_aabb = Yer.CHEKSIZ
 	cast_shadow = SHADOW_CASTING_SETTING_OFF

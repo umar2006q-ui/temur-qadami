@@ -20,6 +20,7 @@ uniform vec3 plash[56]; // Temurning plashi: 7 x 8 nuqta, kod/mato.gd fizikasida
 uniform float mato_bor = 0.0; // 1: plash shakli fizikadan
 uniform float tin_ = -1.0; // turgandagi nafas fazasi (Temurda kod/mato.gd bilan bir xil)
 uniform sampler2D mim : filter_nearest, repeat_disable; // mimika: 28 kanal x nuqtaning siljishi, keyin normal o'zgarishi (asbob/odam/mimika.py, rig.py)
+uniform float dubulga = 0.0; // toj nuqtalarida bosh suyagi ikki marta yozilgan: dubulg'a kiyilganda yashiriladi (asbob/temur_bl/oyin2.py)
 uniform float kozy = 1.6; // ko'z balandligi
 uniform ivec2 mn = ivec2(0); // mimikali nuqtalar soni, shulardan normali o'zgaradiganlari
 uniform int mc = 28; // kanallar soni: uniform bo'lgani uchun drayver tsiklni yoyib yubormaydi (aks holda shader o'nlab soniya yig'iladi)
@@ -156,6 +157,7 @@ void vertex() {
 			ajin += c == 5 || c == 6 ? w * pe : c == 4 ? w * (1.0 - pe) * (1.0 - yo) : c == 3 || c == 8 || c == 9 ? 0.6 * w * yo * (1.0 - pe) : 0.0;
 		}
 	}
+	if (dubulga > 0.5 && ib.x == 2 && ib.y == 2) vj = asos[2];
 	if (yuzlar > 0.5 && (ib.x == 2 || ib.x == 1) && abs(VERTEX.x) < 0.12) { // bosh: kengligi, jag'i, burni, qoshi, soqoli
 		float yk = VERTEX.y - kozy, old = smoothstep(-0.02, -0.09, VERTEX.z), past = smoothstep(-0.015, -0.085, yk) * smoothstep(-0.30, -0.16, yk), w = float(ib.x == 2);
 		vj.x *= 1.0 + w * ((ts(3.1) - 0.5) * 0.18 * smoothstep(0.09, 0.03, yk) + (ts(5.7) - 0.5) * 0.34 * past);

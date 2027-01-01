@@ -1,6 +1,6 @@
 extends SceneTree
 # .godot yo'qolib, hammasi qayta import qilingan bo'lsa: chiqarishdan oldin o'zgarmagan modellarni avvalgi paketlardagi asl nusxasiga qaytaradi, aks holda ular ham qismga tushadi.
-# godot --headless --script asbob/asl_import.gd -- <manbasi o'zgargan fayllar...>. siqiq/ ham shu yerdan olinadi (rasm o'zgarmagan bo'lsa siq.py kerak emas)
+# godot --headless --script asbob/asl_import.gd -- <manbasi o'zgargan fayllar...>. siqiq/ ham shu yerdan olinadi (yetishmaganini siq.py siqadi)
 func _initialize() -> void:
 	var ozgargan := Array(OS.get_cmdline_user_args()).map(func(x): return x.get_file()) # yo'li bilan ham, faqat nomi bilan ham berish mumkin
 	var L := ["yangilanish/oyin.pck"]
@@ -24,7 +24,7 @@ func _initialize() -> void:
 			f.get_32()
 			R.append([p, o, h])
 		for r: Array in R:
-			if not (r[0].begins_with(".godot/imported/") or r[0].begins_with("siqiq/")) or ozgargan.has(r[0].get_file().get_slice("-", 0)): continue
+			if not (r[0].begins_with(".godot/imported/") or r[0].begins_with("siqiq/")) or ozgargan.has(r[0].get_file().get_slice("-", 0).trim_suffix(".z")): continue
 			if r[0].begins_with(".godot") and not FileAccess.file_exists("res://" + r[0]): continue
 			f.seek(bosh + r[1])
 			var w := FileAccess.open("res://" + r[0], FileAccess.WRITE)

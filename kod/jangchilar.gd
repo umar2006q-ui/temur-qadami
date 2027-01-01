@@ -53,7 +53,8 @@ var mato: Mato # Temurning plashi
 var zirh := false: # Temur jangovar zirhda: ustki qavat o'sha suyaklar bilan yuradi (asbob/odam/zirh.py)
 	set(v):
 		zirh = v
-		if v and not mat.has("zirh"): _yasa("zirh", range(4).map(func(_i): return model("zirh")), material("zirh", 0.0))
+		if v and not mat.has("zirh"): _yasa("zirh", [model("zirh")] + model("zirh").get_meta("lod"), material("zirh", 0.0))
+		for n in ["temur", "temurp"]: if mat.has(n): mat[n].set_shader_parameter("dubulga", float(v)) # dubulg'a ostida toj ko'rinmaydi
 var shamol := Vector3(1.6, 0.0, 1.2)
 var kal := {} # kalit -> [ODAM qatori, jamoa, modellarining qatlamlari, otining qatlamlari]
 
@@ -242,6 +243,7 @@ func chiz(kalit: String, daraja_: int, x: float, y: float, z: float, yon: float,
 	if olim >= 0.0:
 		var a: Array = odam_amal
 		if yashir or olim >= 2.0: bl += 4.0
+		if temur: mato.qalin = 0.045 if zirh else 0.0
 		if temur: mato.yur(get_process_delta_time(), Transform3D(Vector3(tr[0], tr[4], tr[8]), Vector3(tr[1], tr[5], tr[9]), Vector3(tr[2], tr[6], tr[10]), Vector3(x, tr[7], z)), ot, tez, faza, zarba, olim, a, boyin if zarba <= 0.0 else 0.0, mat.temur, shamol)
 		if ot and zarba <= 0.0 and boyin != 0.0: zarba = boyin * 0.5 - 1.0
 		var b: PackedFloat32Array = q[bufer]

@@ -362,7 +362,7 @@ void fragment() {
 	float yaqin = smoothstep(9.0, 3.0, -VERTEX.z);
 	if ((tur == 6.0 || tur == 1.0) && yaqin > 0.0) { // yung tolalari
 		vec2 su = fract(vec2(joy.z * 5.3 + joy.x * 3.7, joy.y * 3.1 + joy.z * 0.9));
-		float ip = textureLod(rasm, (vec2(5.0, 2.0) + su * 0.96 + 0.02) / 6.0, clamp(-VERTEX.z * 0.55 - 0.3, 0.0, 4.0)).r;
+		float ip = textureLod(rasm, (vec2(1728.0) + (su * 0.96 + 0.02) * 320.0) / 2048.0, clamp(-VERTEX.z * 0.55 - 0.3, 0.0, 4.0)).r;
 		c *= mix(1.0, 0.35 + ip * 1.2, yaqin * (tur == 1.0 ? 0.25 : hayvon.x < 0.45 && hayvon.x > 0.34 ? 0.0 : 0.38));
 	}
 	c = mix(c, c * 0.1 + jamoa * dot(c, vec3(0.333)) * (temur > 0.5 ? 1.0 : 2.1), o.r * (1.0 - fuqaro) * (tur == 5.0 || tur == 8.0 ? 0.0 : 1.0)) * (0.88 + 0.22 * ts(11.3));

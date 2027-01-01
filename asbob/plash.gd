@@ -77,5 +77,5 @@ func _yur() -> void:
 		var t := "%-7s" % x[0]
 		for k in ["gavda", "oyoq", "qo'l"]: t += "  %s %.1f%% (eng %.1f sm, %s)" % [k, 100.0 * kir.get(k, 0) / maxf(1, son.get(k, 0)), eng.get(k, 0.0) * 100, joyi.get(k, "")]
 		print(t)
-		for k in eng: if eng[k] > (0.25 if x[0] == "min" else 0.06): print("XATO: plash ", x[0], " da ", k, " ichiga kirdi")
+		for k in eng: if (100.0 * kir[k] / son[k] > 12.0 if x[0] == "min" else eng[k] > 0.06): print("XATO: plash ", x[0], " da ", k, " ichiga kirdi")
 	quit()

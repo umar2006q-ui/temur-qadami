@@ -1,12 +1,12 @@
 """Import qilingan etc2 teksturalarni siqadi: siqiq/<nom>.z (kod/siqiq.gd ochadi). chiqar.sh ishlatadi; ro'yxat export_presets.cfg dagi exclude_filter bilan bir xil"""
 import glob,os,re,struct,brotli # pip install brotli: zlib'dan 15% kichik, sifat o'zgarmaydi
 from multiprocessing import Pool
-os.makedirs('siqiq',exist_ok=True); [os.remove(f) for f in glob.glob('siqiq/*')]
+os.makedirs('siqiq',exist_ok=True) # bori (asl_import.gd oldingi paketlardan olgani) qoladi, faqat yetishmagani siqiladi
 FL=re.search(r'exclude_filter="(.*?)"',open('export_presets.cfg').read())[1]; nomlar=re.findall(r'rasm/([\w.]+)',FL); ish=[]
-for n in re.findall(r'malumot/([\w.]+)',FL): x=open(f'malumot/{n}','rb').read(); open(f'siqiq/{n}.z','wb').write(struct.pack('<I',len(x))+brotli.compress(x,quality=11,lgwin=24))
+for n in [n for n in re.findall(r'malumot/([\w.]+)',FL) if not os.path.exists(f'siqiq/{n}.z')]: x=open(f'malumot/{n}','rb').read(); open(f'siqiq/{n}.z','wb').write(struct.pack('<I',len(x))+brotli.compress(x,quality=11,lgwin=24))
 for f in glob.glob('*.gd')+glob.glob('kod/*.gd')+glob.glob('*.tscn')+glob.glob('shader/*'): # paketda asl fayl yo'q: to'g'ridan-to'g'ri murojaat o'yinni ochilmay qo'yadi
     assert not [n for n in nomlar if f'res://rasm/{n}' in open(f).read()],f
-for n in nomlar:
+for n in [n for n in nomlar if not os.path.exists(f'siqiq/{n}.z')]:
     imp=open(f'rasm/{n}.import').read(); b=open(re.search(r'path\.etc2="res://(.*?)"',imp)[1],'rb').read(); L=[]
     assert b[:4] in(b'GST2',b'GSTL'); o=36; q=1 if b[:4]==b'GST2' else struct.unpack('<I',b[8:12])[0]
     for i in range(q):

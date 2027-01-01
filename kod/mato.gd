@@ -16,6 +16,9 @@ var vaqt := 0.0
 var sek := 0.0
 var kor := 0.0 # 1: shakl shu yerdan, 0: modelning o'z harakatidan (yiqilganda)
 var yetakda := false
+var et: Array[Vector3] = [] # to'n etagining orqa sirti: chap 4 nuqta, keyin o'ng
+const ETAK := [[0, 0.90, 0.190], [0, 0.56, 0.225], [1, 0.48, 0.235], [1, 0.15, 0.272]]
+var qalin := 0.0 # jangovar zirh to'ndan qalinroq: plash uning ustidan tushadi
 var ichki_y := PackedVector3Array()
 const VAZN := [[0.6, 0.4, 0.0], [0.0, 1.0, 0.0], [0.0, 0.94, 0.06], [0.0, 0.33, 0.67]] # modelda plash qatorlarining 1, 17, 18-suyakka vazni; pastrog'i faqat 18
 # suyaklar
@@ -128,6 +131,11 @@ func _suyaklar(boyin: float) -> void:
 	else:
 		oy.clear()
 		for b: int in [9, 10, 11, 12, 13, 14]: oy.append(suyak(b)[1])
+		et.clear()
+		for k: int in [23, 25]: # to'n etagining orqasi: o'z suyaklari bilan (son, tizza, etak uchi)
+			for q: Array in ETAK:
+				r = suyak(k + q[0])
+				et.append(r[0] * (Vector3(0.09 * (k - 24), q[1], q[2]) - asos[k + q[0]]) + r[1])
 	kap.clear()
 	var u: Array = [[suyak(3)[1], suyak(4)[1], 0.075], [suyak(4)[1], suyak(5)[1], 0.07], [suyak(6)[1], suyak(7)[1], 0.075], [suyak(7)[1], suyak(8)[1], 0.07]]
 	if not otda: for k: int in [0, 3]: u.append_array([[oy[k], oy[k + 1], 0.16], [oy[k + 1], oy[k + 2], 0.16], [oy[k + 2], oy[k + 2] + (oy[k + 2] - oy[k + 1]) * 0.25, 0.14]])
@@ -144,7 +152,7 @@ func yur(dt: float, t: Transform3D, otda_: bool, y: float, faza: float, zarba: f
 	holat(otda_, y, fposmod(faza, 1.0), tin, zarba, amal)
 	_suyaklar(boyin)
 	var bosh := PackedVector3Array() # yelkaga tikilgan qator
-	for i in NX: bosh.append(tq * (asl[i] - asos[1]) + tt)
+	for i in NX: bosh.append(tq * (asl[i] + Vector3(0, 0.01, 0.03 + qalin) - asos[1]) + tt)
 	if qayta:
 		p.clear()
 		for i in asl.size():
@@ -188,7 +196,7 @@ func _yetakla(k: float, t: Transform3D) -> void:
 		d.x = lerpf(d.x, (-0.38 + (x + 0.38) * (chet + 0.38) / 0.76) * tomon, yig * smoothstep(0.25, 0.7, v)) # yelkada mato keng turadi
 		d = ichki_y[i].lerp(d, k)
 		ichki_y[i] = d
-		d.z = maxf(d.z, _tana(d) + 0.01)
+		d.z = maxf(d.z, _orqa(d) + 0.01)
 		p[i] = t * d
 	o = p.duplicate()
 
@@ -211,21 +219,22 @@ func _tana(q: Vector3) -> float: # gavdaning orqa sirti
 	var a := tq * (Vector3(0, 1.0, 0.0) - asos[1]) + tt
 	var b := tq * (Vector3(0, 1.45, 0.015) - asos[1]) + tt
 	var x := (q.x - lerpf(a.x, b.x, clampf((q.y - a.y) / (b.y - a.y), 0.0, 1.0))) / 0.29
-	if q.y > a.y - 0.25 and absf(x) < 1.0: z = lerpf(a.z, b.z, clampf((q.y - a.y) / (b.y - a.y), -0.3, 1.0)) + 0.13 * sqrt(1.0 - x * x)
+	if q.y > a.y - 0.25 and absf(x) < 1.0: z = lerpf(a.z, b.z, clampf((q.y - a.y) / (b.y - a.y), -0.3, 1.0)) + (0.145 + qalin) * sqrt(1.0 - x * x)
 	return z
 
 func _orqa(q: Vector3) -> float: # gavda va oyoqlarning orqa sirti: plash shundan oldinga o'tmaydi
 	var z := _tana(q)
 	if otda or q.y > oy[0].y: return z
-	var l: Array[float] = [0.0, 0.0]
 	for k in 2:
-		var s := oy[k * 3]
-		var tz := oy[k * 3 + 1]
-		var tp := oy[k * 3 + 2]
-		l[k] = lerpf(tz.z, s.z, (q.y - tz.y) / maxf(0.05, s.y - tz.y)) if q.y > tz.y else lerpf(tp.z, tz.z, clampf((q.y - tp.y) / maxf(0.05, tz.y - tp.y), 0.0, 1.0))
-	var x := maxf(0.0, absf(q.x) - 0.11) / 0.26
-	if x >= 1.0: return z
-	return maxf(z, lerpf(l[0], l[1], smoothstep(-0.10, 0.10, q.x)) + (0.13 + 0.06 * clampf((oy[0].y - q.y) / 0.5, 0.0, 1.0)) * sqrt(1.0 - x * x)) # to'n etagi pastga kengayadi
+		for i in 3: # etakning shu balandlikdagi orqa nuqtasi; ko'tarilgan oyoqda etak uchi sondan baland bo'ladi
+			var a := et[k * 4 + i]
+			var b := et[k * 4 + i + 1]
+			var us := maxf(0.0, q.y - maxf(a.y, b.y)) / 0.25 # mato qatorlari siyrak: tepadagi qator ham oldindan ko'tariladi
+			if us >= 1.0 or (q.y < minf(a.y, b.y) - 0.03 and i < 2): continue
+			var e := a.lerp(b, clampf((a.y - q.y) / (a.y - b.y), 0.0, 1.0)) if absf(a.y - b.y) > 0.02 else (a if a.z > b.z else b)
+			var x := (q.x - e.x) / 0.36
+			if absf(x) < 1.0: z = maxf(z, lerpf(oy[0].z, e.z + 0.02 + qalin, sqrt(1.0 - x * x) * (1.0 - us * us)))
+	return z
 
 func _qadam(t0: Transform3D, t: Transform3D, bosh: PackedVector3Array, shamol: Vector3) -> void:
 	var kuch := 0.55 + 0.45 * sin(sek * 0.9) + 0.25 * sin(sek * 2.3 + 1.0) # shabada bir tekis esmaydi
