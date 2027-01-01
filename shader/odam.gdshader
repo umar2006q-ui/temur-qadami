@@ -257,10 +257,6 @@ void vertex() {
 		tus = temur > 0.5 || z < 0.38 ? vec3(-1.0) : z < 0.58 ? vec3(0.42, 0.20, 0.085) : z < 0.74 ? vec3(0.075, 0.055, 0.045) : z < 0.88 ? vec3(0.50, 0.36, 0.19) : vec3(0.52, 0.51, 0.49);
 	} else tus = jam < 0.5 ? vec3(0.58, 0.97, 1.94) : jam < 1.5 ? vec3(2.3, 0.47, 0.37) : vec3(0.54, 1.3, 0.72); // yorqinligi 1: mato o'z soyasi va naqshini saqlaydi
 }
-vec3 tusla(vec3 c, float a) { // bo'yoq tusini aylantirish
-	vec3 o = vec3(0.57735);
-	return max(c * cos(a) + cross(o, c) * sin(a) + o * dot(o, c) * (1.0 - cos(a)), 0.0);
-}
 void fragment() {
 	vec3 c, o, nm;
 	bool yz = UV.x > 1.0;
@@ -287,17 +283,15 @@ void fragment() {
 		if (o.r > 0.7) c = mix(c, min(textureLod(rasm, UV, 5.0).rgb, vec3(0.12, 0.048, 0.022)), orqa);
 		if (tus.x >= 0.0) c = mix(c, tus * clamp(0.25 + l * 7.0, 0.3, 2.2), o.r * 0.92 * smoothstep(0.30, 0.16, l));
 	} else if (temur < 0.5) {
-		float mt = step(UV.x, 0.75); // kiyim bo'lagi; o'ngda yuz, soch va qo'l
+		float mt = step(UV.x, 0.625); // kiyim bo'lagi; o'ngda yuz, soch va qo'l
 		teri = (1.0 - mt) * step(0.127, UV.y);
 		if (fuqaro > 0.5) {
-			vec3 y = tusla(c, mix(-0.75, 0.42, ts(17.3)) + olka * 0.35);
-			float qz = smoothstep(-0.2, 0.2, (y.r - y.b) / (y.r + y.b + 0.001)), kt = max(c.r, max(c.g, c.b));
-			y = vec3(mix(min(y.r, y.g * 1.15), y.r, qz), y.g, mix(y.b, min(y.b, y.g * 0.95), qz)); // o'sha davr bo'yoqlarida pushti yo'q: ro'yan qizili, nil, jigarrang, zangori
-			c = mix(c, y * (0.72 + 0.5 * ts(29.1)), mt * smoothstep(0.20, 0.46, (kt - min(c.r, min(c.g, c.b))) / (kt + 0.001)) * 0.85); // oq salla va ro'mol oqligicha qoladi
+			float kt = max(c.r, max(c.g, c.b)), b = fract(ts(17.3) + olka * 0.17) * 6.0, tilla = smoothstep(0.50, 0.62, c.g / (c.r + 0.001)) * step(c.b, c.g * 0.8) * step(c.g, c.r);
+			vec3 y = b < 1.0 ? vec3(0.55, 0.95, 1.95) : b < 2.0 ? vec3(2.25, 0.50, 0.36) : b < 3.0 ? vec3(1.55, 0.83, 0.50) : b < 4.0 ? vec3(1.50, 0.92, 0.28) : b < 5.0 ? vec3(0.75, 1.22, 0.70) : c / (l + 0.001); // o'sha davr bo'yoqlari: nil, ro'yan, yong'oq, isparak, zangori yoki o'z rangi
+			c = mix(c, y * l * (0.80 + 0.45 * ts(29.1)), mt * (1.0 - tilla) * smoothstep(0.25, 0.50, (kt - min(c.r, min(c.g, c.b))) / (kt + 0.001)) * 0.85); // oq salla, ro'mol va zar naqsh o'zicha qoladi
 		} else c = mix(c, tus * l, o.r * mt * 0.85);
 		if (yuzlar > 0.5) {
-			c = mix(c, tusla(c, (ts(43.1) - 0.5) * 1.9), mt * (1.0 - otli)); // yaqinlarning choponi har xil
-			float oq = smoothstep(0.45, 0.80, ts(23.9)), so = (1.0 - mt) * step(0.004, UV.y) * step(UV.y, 0.78) * step(UV.x, UV.y < 0.29 ? 0.91 : 1.0) * smoothstep(0.075, 0.022, l);
+			float oq = smoothstep(0.45, 0.80, ts(23.9)), so = (1.0 - mt) * step(0.004, UV.y) * smoothstep(0.24, 0.34, o.g) * smoothstep(0.075, 0.022, l); // ko'z silliq: u oqarmaydi
 			c = mix(c, vec3(0.44, 0.42, 0.39) * (0.55 + 9.0 * l), so * oq);
 			c *= mix(vec3(1.0), mix(vec3(0.74, 0.70, 0.68), vec3(1.16, 1.13, 1.10), ts(31.7)), (1.0 - mt) * (1.0 - so)); // bug'doyrang va oqish teri
 		}

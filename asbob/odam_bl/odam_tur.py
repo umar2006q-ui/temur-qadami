@@ -1,0 +1,34 @@
+# Har personaj: yuzi, yoshi, soqoli, kiyimi. Ranglar - chiziqli (linear) RGB, o'sha davr bo'yoqlari: ro'yan, nil, zarchava, yong'oq po'sti
+ERK={'macrodetails/asian-male-young':.30,'macrodetails/caucasian-male-young':.50,'macrodetails/asian-male-old':.10,'macrodetails/caucasian-male-old':.10}
+def erk(osiyo=.5,keksa=.15): return {'macrodetails/asian-male-young':osiyo*(1-keksa),'macrodetails/caucasian-male-young':(1-osiyo)*(1-keksa),'macrodetails/asian-male-old':osiyo*keksa,'macrodetails/caucasian-male-old':(1-osiyo)*keksa,
+ 'macrodetails/universal-male-young-maxmuscle-averageweight':.5*(1-keksa),'macrodetails/universal-male-young-averagemuscle-averageweight':.5*(1-keksa),'macrodetails/universal-male-old-averagemuscle-averageweight':keksa}
+def y(osiyo,keksa,**k):
+    d=erk(osiyo,keksa); N=dict(yonoq='cheek/?-cheek-bones-incr',lunj='cheek/?-cheek-volume-incr',oriq='cheek/?-cheek-volume-decr',qosh='eyebrows/eyebrows-trans-forward',qoshp='eyebrows/eyebrows-trans-down',qoshb='eyebrows/eyebrows-angle-up',qosha='eyebrows/eyebrows-angle-down',qisiq='eyes/?-eye-height2-decr',kata='eyes/?-eye-height2-incr',epi='eyes/?-eye-epicanthus-in',xalta='eyes/?-eye-bag-incr',kozb='eyes/?-eye-corner2-up',qovoq='eyes/?-eye-eyefold-down',
+     qir='nose/nose-hump-incr',burunb='nose/nose-scale-vert-incr',burunk='nose/nose-width3-incr',burunk1='nose/nose-width2-incr',burunt='nose/nose-width3-decr',uch='nose/nose-point-down',uch2='nose/nose-point-width-incr',puchuq='nose/nose-scale-depth-decr',chuqur='nose/nose-scale-depth-incr',hajm='nose/nose-volume-incr',lab='mouth/mouth-lowerlip-volume-incr',lab2='mouth/mouth-upperlip-volume-incr',yupqa='mouth/mouth-upperlip-volume-decr',ogiz='mouth/mouth-scale-horiz-incr',ogizk='mouth/mouth-scale-horiz-decr',past='mouth/mouth-angles-down',kul='mouth/mouth-angles-up',burma='mouth/mouth-laugh-lines-in',
+     iyak='chin/chin-prominent-incr',jag='chin/chin-width-incr',jagt='chin/chin-width-decr',iyakb='chin/chin-height-incr',dum='head/head-round',oval='head/head-oval',kv='head/head-square',tort='head/head-rectangular',uzun='head/head-scale-vert-incr',yosh='head/head-age-incr',semiz='head/head-fat-incr',ozgin='head/head-fat-decr',uchb='head/head-invertedtriangular',olmos='head/head-diamond')
+    d.update({N[a]:b for a,b in k.items()}); return d
+AYOL={'macrodetails/asian-female-young':.45,'macrodetails/caucasian-female-young':.55,'macrodetails/universal-female-young-averagemuscle-averageweight':1.}
+OGIL={'macrodetails/asian-male-child':.5,'macrodetails/caucasian-male-child':.5,'macrodetails/universal-male-child-averagemuscle-averageweight':1.}
+# soqol: uz - uzunligi, en - lunjga chiqishi (m), zich; kul - oq tola ulushi
+ODAM=dict(
+ qilich=dict(yuz=y(.45,.10,kv=.4,yonoq=.5,qosh=.5,qoshp=.3,qir=.35,jag=.35,burunk=.2,oriq=.4,qisiq=.15),teri=('young2','mid2',.4,(.66,.56,.47)),soqol=dict(uz=.45,en=.075),boy=1.63),
+ bahodir=dict(yuz=y(.55,.30,kv=.6,yonoq=.8,qosh=.8,qoshp=.5,qoshb=.3,qir=.6,hajm=.3,jag=.6,iyak=.3,burunk=.5,burma=.6,past=.3,qisiq=.3,epi=.2,yosh=.3),teri=('mid','old2',.35,(.60,.50,.41)),soqol=dict(uz=1.05,en=.075),boy=1.68),
+ nayza=dict(yuz=y(.70,.05,oval=.4,yonoq=.6,epi=.45,qisiq=.3,puchuq=.2,burunk=.35,ozgin=.3,uch2=.3),teri=('young2','young3',.5,(.68,.57,.47)),soqol=dict(uz=.35,en=.030),boy=1.63),
+ chavandoz=dict(yuz=y(.92,.15,dum=.4,yonoq=1.,epi=.8,qisiq=.45,puchuq=.35,burunk=.5,lunj=.3,kozb=.3,qovoq=.4),teri=('mid2','young3',.4,(.66,.53,.41)),soqol=dict(uz=.55,en=.022,moy=1.),boy=1.60),
+ kamon=dict(yuz=y(.35,.05,uzun=.3,ozgin=.6,qir=.5,burunt=.2,chuqur=.25,kata=.1,oriq=.6,iyak=.3,uchb=.3),teri=('young','young3',.5,(.64,.55,.47)),soqol=dict(uz=.30,en=.075),boy=1.62),
+ amir=dict(yuz=y(.55,.35,tort=.5,uzun=.25,yonoq=.8,qosh=.7,qoshp=.25,qoshb=.5,qir=.7,burunb=.2,oriq=.6,xalta=.5,burma=.6,epi=.25,qisiq=.3,jag=.3),teri=('mid','old2',.4,(.63,.54,.45)),soqol=dict(uz=1.0,en=.066,kul=.10),boy=1.68),
+ vazir=dict(yuz=y(.25,.45,semiz=.45,dum=.3,qosh=.4,hajm=.4,burunk=.3,xalta=.7,burma=.5,lab=.4,qovoq=.5,uch=.3,qir=.3),teri=('mid2','old',.4,(.68,.60,.53)),soqol=dict(uz=1.15,en=.072,kul=.22),boy=1.62),
+ olim=dict(yuz=y(.30,.85,uzun=.4,ozgin=.7,oriq=.8,qosh=.5,qosha=.4,xalta=1.,burma=1.,qir=.5,uch=.4,burunb=.25,yupqa=.4,qovoq=.5,yosh=.6),teri=('old','old2',.4,(.68,.60,.53)),soqol=dict(uz=1.7,en=.075,kul=1.),boy=1.60,ajin=.9),
+ nogora=dict(yuz=y(.50,.02,dum=.5,lunj=.4,kata=.2,burunk=.4,lab=.4,lab2=.3,kul=.3,puchuq=.15),teri=('young3','young2',.4,(.64,.53,.43)),soqol=dict(uz=.22,en=.030,moy=.7),boy=1.60),
+ usmonli=dict(yuz=y(.05,.30,tort=.3,uzun=.2,qosh=.7,qoshb=.2,qir=.9,chuqur=.5,burunb=.3,uch=.5,burunt=.1,kata=.15,iyak=.3,burma=.4),teri=('mid','young2',.4,(.74,.66,.59)),soqol=dict(uz=.95,en=.075,rang=(.035,.014,.006)),boy=1.62),
+ xitoy=dict(yuz=y(1.,.30,oval=.5,semiz=.25,yonoq=.4,epi=1.,qisiq=.5,puchuq=.4,burunk=.3,qovoq=.5,kozb=.3,xalta=.3,ogizk=.2,jagt=.2),teri=('mid2','young',.4,(.78,.69,.58)),soqol=dict(uz=1.15,en=.013,zich=.45,moy=.6),boy=1.62),
+ mogul=dict(yuz=y(1.,.35,dum=.6,kv=.3,yonoq=1.2,epi=.9,qisiq=.55,puchuq=.3,burunk=.6,lunj=.3,qovoq=.6,jag=.5,burma=.5,past=.3,qosh=.3),teri=('mid','old2',.35,(.64,.49,.38)),soqol=dict(uz=.75,en=.018,moy=1.15),boy=1.62),
+ temirchi=dict(yuz=y(.35,.25,kv=.7,jag=.7,semiz=.2,qosh=.6,qoshp=.3,hajm=.5,burunk=.5,lab=.3,burma=.4,yonoq=.4),teri=('mid','old',.3,(.58,.47,.38)),soqol=dict(uz=.85,en=.078),boy=1.60),
+ bobo=dict(yuz=y(.55,.95,oval=.3,ozgin=.8,oriq=.9,yonoq=.7,qosha=.5,xalta=1.1,burma=1.1,qovoq=.7,burunk=.4,uch=.5,hajm=.3,kul=.3,yosh=.8,epi=.2),teri=('old2','old',.45,(.66,.56,.46)),soqol=dict(uz=1.45,en=.078,kul=1.),boy=1.55,ajin=1.),
+ chopon=dict(yuz=y(.80,.40,yonoq=.9,epi=.5,qisiq=.45,burunk=.5,burma=.8,xalta=.5,oriq=.4,dum=.2,qosh=.4,kul=.2),teri=('mid','old2',.5,(.56,.45,.36)),soqol=dict(uz=.8,en=.045,kul=.08),boy=1.60),
+ dehqon=dict(yuz=y(.40,.25,tort=.3,oriq=.5,qosh=.4,qosha=.3,qir=.2,burunk=.3,burma=.5,kul=.25,uch2=.3),teri=('mid2','old',.35,(.58,.47,.38)),soqol=dict(uz=.6,en=.075),boy=1.60),
+ savdogar=dict(yuz=y(.15,.30,semiz=.6,dum=.4,lunj=.5,hajm=.6,qir=.4,uch=.4,lab=.5,kul=.5,qosh=.3,xalta=.4),teri=('mid2','young',.4,(.68,.59,.51)),soqol=dict(uz=.9,en=.075,kul=.06),boy=1.60),
+ ona=dict(jins='f',yuz={**AYOL,'head/head-oval':.4,'eyes/?-eye-epicanthus-in':.25,'cheek/?-cheek-bones-incr':.3,'mouth/mouth-laugh-lines-in':.25,'eyes/?-eye-bag-incr':.2},teri=('young','young3',.3,(.74,.65,.57)),boy=1.50),
+ qiz=dict(jins='f',yuz={**AYOL,'macrodetails/asian-female-young':.60,'macrodetails/caucasian-female-young':.40,'head/head-round':.3,'eyes/?-eye-epicanthus-in':.4,'eyes/?-eye-corner2-up':.3,'nose/nose-scale-depth-decr':.2,'cheek/?-cheek-volume-incr':.2},teri=('young','young',.0,(.80,.71,.63)),boy=1.52),
+ bola=dict(jins='b',yuz={**OGIL,'head/head-round':.3,'eyes/?-eye-epicanthus-in':.3},teri=('young','young3',.3,(.72,.61,.52)),boy=1.24),
+)

@@ -63,3 +63,4 @@ Shriftlar: Cinzel, Alegreya Sans (SIL OFL)
 Dvijok: Godot Engine (MIT), godotengine.org/license
 Temur (0.43): gavdasi, yuz mimikasi, ko'zi va teri asosi MakeHuman loyihasidan (CC0), makehumancommunity.org; yuzi Gerasimov tiklagan qiyofaga qarab qayta haykallangan, soqol, toj, to'n, plash va zirh Blenderda yasalgan (asbob/temur_bl)
 Daraxt shoxlari, o't va qush (0.43): Blenderda yasalgan (asbob/temur_bl), daraxt po'stlog'i yuqoridagi daraxt modellaridan
+20 personaj (0.45): gavdasi, yuz mimikasi, ko'zi va teri asosi MakeHuman loyihasidan (CC0), makehumancommunity.org; kiyim, sovut, qurol, soch va soqol Blenderda yasalgan (asbob/odam_bl)

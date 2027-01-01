@@ -269,6 +269,9 @@ To'liq to'plam (yangi `uy` sinovi bilan) xatosiz tugadi, karvon sinovi 14 dan 14
 ## Sinov natijasi (0.25)
 To'liq to'plam xatosiz tugadi. Undan keyin faqat bitta narsa o'zgardi: hamrohlar kutayotgan voqea odamiga joy beradi (`kod/dunyo.gd`); shundan so'ng `hamroh`, `qissa`, `tosiq samarqand` qayta o'tdi. Karvon sinovi 14 dan 14. Yig'ilgan paketdan menyu, saroy va dunyo ochildi. Ot tumshug'i o'tlaganda yerdan ~0,2 m (oldin 1,25 m). Telefonda o'lchanmagan.
 
+## 0.45: 20 personaj va sovutlar
+Hammasi Blenderda noldan yasaldi (`asbob/odam_bl`). O'rtacha uchburchak 4 darajada: 19142, 2612, 584, 149 (0.44 da 19413, 2694, 600, 154). Oddiy odamlar kiyimi endi o'sha davr bo'yoqlaridan tanlanadi (`shader/odam.gdshader`). Sinov etik tagi yerga tegishini ham tekshiradi.
+
 ## Sinov natijasi (0.24)
 To'liq to'plam xatosiz tugadi. Shundan keyin faqat tungi osmon rangi va tundagi deraza rangi o'zgardi, ekranda ko'rildi. Yig'ilgan paketdan ochilish animatsiyasi, menyu, saroy va dunyo ochildi. Saroy 0,46-0,48 mln uchburchak, 120 dan kam chizish; Samarqand yoni 1,03-1,05 mln (0.23 da shu joyda 1,05). Ovozlar yasalgan, quloq bilan eshitilmagan.
 

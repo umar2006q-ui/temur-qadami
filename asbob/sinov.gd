@@ -834,6 +834,12 @@ func _harakat(H) -> void: # plash fizikasi buzilmaydi va otga kirmaydi; tuyoq, t
 				son += 1
 		var kerak: float = x[1] / (J.qadam(x[1]) if x[0] == "ot" else J.odam(x[1]))
 		if son < 10 or absf(yp / maxi(1, son) / kerak - 1.0) > 0.12: print("XATO: oyoq yerda sirpanadi ", x, " ", yp / maxi(1, son), " kerak ", kerak)
+	for f in DirAccess.get_files_at("res://model/odam"): # etik tagi yerga tegib turadi
+		if f.get_extension() != "res" or f.get_basename() in ["ot", "zirh"]: continue
+		var a: Array = load("res://model/odam/" + f).surface_get_arrays(0)
+		var y := 9.0
+		for i in a[Mesh.ARRAY_VERTEX].size(): if a[Mesh.ARRAY_CUSTOM0][i * 4] in [11, 14]: y = minf(y, a[Mesh.ARRAY_VERTEX][i].y)
+		if absf(y) > 0.015: print("XATO: oyog'i yerda emas ", f, " ", y)
 	H.s.merge({"otliq": 900, "kamonchi": 300, "oltin": 5000}, true)
 	var A = load("res://oyin.tscn").instantiate()
 	root.add_child(A)
